@@ -206,6 +206,29 @@
             }
         }
 
+
+        /* Khusus filter Bulan & Tahun: paksa memenuhi lebar kolom seperti filter lain. */
+        @media screen and (min-width: 640px) and (max-width: 1366px) {
+            .recap-filter-grid > div:has(#filter-month) {
+                width: 100% !important;
+                min-width: 0 !important;
+                justify-self: stretch !important;
+            }
+            #filter-month {
+                display: block !important;
+                width: 100% !important;
+                min-width: 100% !important;
+                max-width: 100% !important;
+                inline-size: 100% !important;
+                min-inline-size: 100% !important;
+                box-sizing: border-box !important;
+                justify-self: stretch !important;
+                height: 42px !important;
+                padding: 8px 10px !important;
+                font-size: 14px !important;
+            }
+        }
+
         @media print {
             body * {
                 visibility: hidden;
