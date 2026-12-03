@@ -122,6 +122,50 @@
             }
         }
 
+
+        /* Perbaikan khusus iPad: cegah kontrol tanggal melebar melewati kolom. */
+        @media screen and (min-width: 640px) and (max-width: 1366px) {
+            #tab-orderan .order-date-type-grid {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 14px !important;
+            }
+            #tab-rekap-nota-pengiriman .shipping-filter-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 12px !important;
+            }
+            #tab-rekap-nota-pengiriman .shipping-filter-grid > div,
+            #tab-rekap-nota-pengiriman .shipping-filter-grid label {
+                min-width: 0 !important;
+            }
+            #tab-rekap-nota-pengiriman .shipping-filter-grid input,
+            #tab-rekap-nota-pengiriman .shipping-filter-grid select {
+                display: block !important; width: 100% !important;
+                min-width: 0 !important; max-width: 100% !important;
+                box-sizing: border-box !important; font-size: 14px !important;
+            }
+            #tab-rekap-nota-pengiriman .shipping-filter-grid input[type="date"] {
+                padding-left: 6px !important; padding-right: 4px !important;
+            }
+            .recap-filter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 12px !important;
+            }
+            .recap-filter-grid > div {
+                min-width: 0 !important; width: 100% !important;
+            }
+            .recap-filter-grid input, .recap-filter-grid select {
+                display: block !important; width: 100% !important;
+                min-width: 0 !important; max-width: 100% !important;
+                box-sizing: border-box !important; font-size: 14px !important;
+            }
+            .recap-filter-grid input[type="date"],
+            .recap-filter-grid input[type="month"] {
+                padding-left: 6px !important; padding-right: 4px !important;
+            }
+        }
+
         @media print {
             body * {
                 visibility: hidden;
