@@ -2263,7 +2263,8 @@
 
         const tabMetadata = {
             'orderan': { title: 'Menu Orderan & Cetak Nota', subtitle: 'Buat atau edit transaksi penjualan, terapkan diskon, dan cetak nota dengan TTD QR' },
-            'resi-pengiriman': { title: 'Menu Resi Pengiriman', subtitle: 'Buat resi dari nota tersimpan, kelola riwayat, dan cetak thermal 80 mm' },\n            'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
+            'resi-pengiriman': { title: 'Menu Resi Pengiriman', subtitle: 'Buat resi dari nota tersimpan, kelola riwayat, dan cetak thermal 80 mm' },
+            'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
             'rekapan-stok': { title: 'Menu Rekapan Stok & Keuntungan', subtitle: 'Pantau sisa stok, kuantitas terjual, modal, keuntungan kotor, dan keuntungan setelah diskon' },
             'setting-perusahaan': { title: 'Setting - Data Perusahaan & Server Cloud', subtitle: 'Kelola profil perusahaan, logo, jabatan, catatan nota, tanda tangan QR, dan API cloud' },
             'setting-pelanggan': { title: 'Setting - Data Pelanggan', subtitle: 'Kelola database pelanggan yang terhubung langsung dengan form orderan' },
@@ -2299,7 +2300,10 @@
                 if (!editingOrderId) {
                     document.getElementById('order-no-badge').textContent = generateInvoiceNumber(document.getElementById('order-date').value);
                 }
-            } else if (tabId === 'resi-pengiriman') {\n                populateShippingOrderSelect();\n                renderShippingHistory();\n            } else if (tabId === 'rekapan-penjualan') {
+            } else if (tabId === 'resi-pengiriman') {
+                populateShippingOrderSelect();
+                renderShippingHistory();
+            } else if (tabId === 'rekapan-penjualan') {
                 populateSalesCustomerFilter();
                 if (!selectedRecapOrderIds.size && appState.orders.length) {
                     selectedRecapOrderIds = new Set(appState.orders.map(o => o.id));
@@ -3601,7 +3605,8 @@
         customers: Array.isArray(payload.customers) ? payload.customers : appState.customers,
         resellers: Array.isArray(payload.resellers) ? payload.resellers : (appState.resellers || []),
         products: Array.isArray(payload.products) ? payload.products : appState.products,
-        orders: Array.isArray(payload.orders) ? payload.orders : appState.orders
+        orders: Array.isArray(payload.orders) ? payload.orders : appState.orders,
+        shippingReceipts: Array.isArray(payload.shippingReceipts) ? payload.shippingReceipts : (appState.shippingReceipts || [])
       };
       if (updatedAt) lastRemoteUpdatedAt = updatedAt;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
