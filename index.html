@@ -3698,11 +3698,15 @@
 
         function deleteCustomer(id) {
             showConfirm('Hapus Pelanggan', 'Yakin ingin menghapus data pelanggan ini?', () => {
-                appState.customers = appState.customers.filter(c => c.id !== id);
+                const deletedAt = new Date().toISOString();
+                appState.deletedRecords = Array.isArray(appState.deletedRecords) ? appState.deletedRecords : [];
+                appState.deletedRecords = appState.deletedRecords.filter(x => !(x.collection === 'customers' && String(x.id) === String(id)));
+                appState.deletedRecords.push({ collection: 'customers', id: String(id), deletedAt });
+                appState.customers = appState.customers.filter(c => String(c.id) !== String(id));
                 saveState();
                 renderCustomersTable();
                 refreshOrderDropdowns();
-                showToast('Data pelanggan dihapus.', 'info');
+                showToast('Data pelanggan dihapus dan penghapusan disinkronkan.', 'info');
             });
         }
 
@@ -3805,11 +3809,15 @@
 
         function deleteProduct(id) {
             showConfirm('Hapus Produk', 'Yakin ingin menghapus produk ini dari master stok?', () => {
-                appState.products = appState.products.filter(p => p.id !== id);
+                const deletedAt = new Date().toISOString();
+                appState.deletedRecords = Array.isArray(appState.deletedRecords) ? appState.deletedRecords : [];
+                appState.deletedRecords = appState.deletedRecords.filter(x => !(x.collection === 'products' && String(x.id) === String(id)));
+                appState.deletedRecords.push({ collection: 'products', id: String(id), deletedAt });
+                appState.products = appState.products.filter(p => String(p.id) !== String(id));
                 saveState();
                 renderProductsTable();
                 refreshOrderDropdowns();
-                showToast('Data produk dihapus.', 'info');
+                showToast('Data produk dihapus dan penghapusan disinkronkan.', 'info');
             });
         }
 
