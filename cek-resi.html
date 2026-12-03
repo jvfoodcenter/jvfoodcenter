@@ -33,7 +33,7 @@ button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid
 <header class="brand-head">
 <img id="company-logo" class="brand-logo" alt="Logo perusahaan">
 <div class="brand-info">
-<div id="company-name" class="brand-name">JV FOOD CENTER</div>
+<div id="company-name" class="brand-name">Memuat informasi perusahaan...</div>
 <h1 id="page-heading">Cek Resi Pengiriman</h1>
 <div id="company-contact" class="brand-contact"></div>
 <div id="company-address" class="brand-address"></div>
@@ -82,7 +82,7 @@ button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid
       const name = typeof data.name === 'string' && data.name.trim() ? data.name.trim() : 'JV FOOD CENTER';
       document.title = `Cek Resi Pengiriman - ${name}`;
       $('company-name').textContent = name;
-      $('page-heading').textContent = `Cek Resi Pengiriman - ${name}`;
+      $('page-heading').textContent = 'Cek Resi Pengiriman';
       $('company-contact').textContent = typeof data.contact === 'string' ? data.contact : '';
       $('company-address').textContent = typeof data.address === 'string' ? data.address : '';
       const logo = safeCompanyLogo(data.logo);
