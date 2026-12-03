@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota | Supabase</title>
+    <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Inter & Plus Jakarta Sans -->
@@ -76,6 +76,27 @@
             height: 120px !important;
             image-rendering: pixelated;
             image-rendering: crisp-edges;
+        }
+
+
+        /* Filter tanggal/bulan responsif untuk Android, iPad/iPhone, dan desktop. */
+        .recap-filter-grid > div { min-width: 0; }
+        .recap-filter-grid input[type="date"],
+        .recap-filter-grid input[type="month"],
+        .recap-filter-grid select {
+            display: block; width: 100%; min-width: 0; max-width: 100%;
+            box-sizing: border-box; font-size: 14px;
+        }
+        .recap-filter-grid input[type="date"],
+        .recap-filter-grid input[type="month"] {
+            min-height: 42px; padding-left: 10px; padding-right: 8px;
+            -webkit-appearance: auto; appearance: auto;
+        }
+        @media (max-width: 639px) {
+            .recap-filter-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (min-width: 640px) and (max-width: 1279px) {
+            .recap-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
         @media print {
@@ -830,26 +851,26 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div>
+                        <div class="recap-filter-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+                            <div class="min-w-0">
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Dari Tanggal</label>
                                 <input type="date" id="filter-date-start" onchange="renderSalesRecapTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
                                 <input type="date" id="filter-date-end" onchange="renderSalesRecapTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Bulan & Tahun</label>
                                 <input type="month" id="filter-month" onchange="renderSalesRecapTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Nama Pelanggan</label>
                                 <select id="filter-customer" onchange="renderSalesRecapTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     <option value="">Semua Pelanggan</option>
                                 </select>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Nama Reseller</label>
                                 <select id="filter-reseller" onchange="renderSalesRecapTable(); renderResellerSalesSummary()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     <option value="">Semua Reseller</option>
@@ -1083,7 +1104,7 @@
                                             <i class="fa-solid fa-cloud"></i>
                                         </div>
                                         <div>
-                                            <h3 class="font-bold text-slate-800 text-sm">Koneksi Database Online Supabase</h3>
+                                            <h3 class="font-bold text-slate-800 text-sm">Koneksi Database Online</h3>
                                             <p class="text-[11px] text-slate-500">Database online untuk sinkronisasi data aplikasi antar perangkat</p>
                                         </div>
                                     </div>
@@ -1099,14 +1120,14 @@
                                 </div>
 
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Project URL Supabase</label>
-                                    <input type="url" id="set-cloud-endpoint" placeholder="https://xxxxxxxx.supabase.co"
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Server Database</label>
+                                    <input type="url" id="set-cloud-endpoint" placeholder="https://alamat-server-database-anda.com"
                                         class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none">
                                 </div>
 
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Anon / Publishable Key Supabase</label>
-                                    <input type="password" id="set-cloud-apikey" placeholder="Tempel anon public key (bukan service_role)"
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kunci Akses Database</label>
+                                    <input type="password" id="set-cloud-apikey" placeholder="Masukkan kunci akses publik database"
                                         class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none">
                                 </div>
 
@@ -1158,7 +1179,7 @@
                                     </div>
                                     <div>
                                         <h3 class="font-bold text-slate-800 text-sm">Keamanan Akun Admin</h3>
-                                        <p class="text-[11px] text-slate-500">Perbarui email/username atau password akun login Supabase Auth</p>
+                                        <p class="text-[11px] text-slate-500">Perbarui email/username atau password akun admin</p>
                                     </div>
                                 </div>
 
@@ -1173,7 +1194,7 @@
                                     </div>
                                 </div>
                                 <p class="text-[11px] text-slate-500 leading-relaxed">
-                                    Perubahan password langsung diterapkan pada akun Supabase Auth aktif. Jika email diubah, periksa kotak masuk email baru untuk tautan konfirmasi bila diaktifkan pada proyek Supabase.
+                                    Perubahan password diterapkan pada akun admin yang sedang digunakan. Jika email diubah, periksa kotak masuk email baru untuk tautan konfirmasi.
                                 </p>
                                 <button type="button" id="update-admin-btn" onclick="updateAdminCredentials()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs transition">
                                     Update Akun Admin
@@ -2643,7 +2664,7 @@
             const c = appState.company || {};
             const companyName = (c.name || 'Nama Perusahaan').trim();
             const roleTitle = getDirectorTitleLabel();
-            document.title = `${companyName} - Sistem Manajemen Penjualan, Stok & Nota | Supabase`;
+            document.title = `${companyName} - Sistem Manajemen Penjualan, Stok & Nota`;
 
             const loginName = document.getElementById('login-company-name');
             const sidebarName = document.getElementById('sidebar-company-name');
@@ -3411,9 +3432,9 @@
                 saveState(false);
                 await syncWithCloud(true);
                 if (appState.cloud.connectionState === 'connected') {
-                    showToast('Logo tersimpan dan berhasil disinkronkan ke Supabase.', 'success');
+                    showToast('Logo tersimpan dan berhasil disinkronkan ke server.', 'success');
                 } else {
-                    showToast('Logo tersimpan di perangkat, tetapi belum berhasil tersinkron ke Supabase. Periksa status cloud.', 'warning');
+                    showToast('Logo tersimpan di perangkat, tetapi belum berhasil disinkronkan ke server. Periksa status koneksi.', 'warning');
                 }
             } catch (err) {
                 showToast(err.message || 'Logo gagal disimpan.', 'error');
@@ -3436,9 +3457,9 @@
             saveState(false);
             await syncWithCloud(true);
             if (appState.cloud.connectionState === 'connected') {
-                showToast('Data perusahaan tersimpan dan berhasil disinkronkan ke Supabase.', 'success');
+                showToast('Data perusahaan tersimpan dan berhasil disinkronkan ke server.', 'success');
             } else {
-                showToast('Data perusahaan tersimpan di perangkat, tetapi belum berhasil tersinkron ke Supabase. Periksa status cloud.', 'warning');
+                showToast('Data perusahaan tersimpan di perangkat, tetapi belum berhasil disinkronkan ke server. Periksa status koneksi.', 'warning');
             }
         }
 
@@ -3889,8 +3910,8 @@
   function client() {
     if (sb) return sb;
     const c = getConfig();
-    if (!c.url || !c.key) throw new Error('Konfigurasi Supabase belum diisi.');
-    if (!window.supabase || !window.supabase.createClient) throw new Error('Library Supabase belum termuat.');
+    if (!c.url || !c.key) throw new Error('Konfigurasi server database belum diisi.');
+    if (!window.supabase || !window.supabase.createClient) throw new Error('Komponen koneksi database belum termuat.');
     sb = window.supabase.createClient(c.url, c.key, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
@@ -4005,7 +4026,7 @@
           lastSync: updatedAt || new Date().toISOString(),
           connectionState: 'connected',
           pendingQueueCount: 0,
-          lastLog: 'Data tersinkronisasi dengan database Supabase.'
+          lastLog: 'Data tersinkronisasi dengan database online.'
         },
         customers: Array.isArray(safePayload.customers) ? safePayload.customers : appState.customers,
         resellers: Array.isArray(safePayload.resellers) ? safePayload.resellers : (appState.resellers || []),
@@ -4051,7 +4072,7 @@
       .maybeSingle();
 
     if (error) {
-      setStatus('sync_failed', 'Gagal memuat data dari Supabase: ' + error.message);
+      setStatus('sync_failed', 'Gagal memuat data dari server: ' + error.message);
       if (manualTrigger) showToast('Gagal menarik data cloud: ' + error.message, 'error');
       throw error;
     }
@@ -4064,9 +4085,9 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
         await pushState(false);
       }
-      if (manualTrigger) showToast('Data terbaru berhasil ditarik dari Supabase!', 'success');
+      if (manualTrigger) showToast('Data terbaru berhasil dimuat dari server!', 'success');
     } else {
-      setStatus('connected', 'Terhubung ke Supabase (belum ada dokumen tersimpan di cloud).');
+      setStatus('connected', 'Terhubung ke server (belum ada data tersimpan).');
       // Jadikan database pusat sumber data bersama pertama kali; unggah data lokal awal.
       appState.cloud.pendingQueueCount = Math.max(1, Number(appState.cloud.pendingQueueCount) || 0);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
@@ -4083,7 +4104,7 @@
       if (!session || !session.user) {
         appState.cloud.pendingQueueCount = Math.max(1, Number(appState.cloud.pendingQueueCount) || 0);
         setStatus('offline_fallback', 'Belum ada sesi login cloud. Perubahan aman tersimpan lokal dan menunggu login.');
-        if (manualTrigger) showToast('Login diperlukan untuk sinkronisasi ke Supabase.', 'warning');
+        if (manualTrigger) showToast('Login diperlukan untuk sinkronisasi data.', 'warning');
         return;
       }
       activeUser = session.user;
@@ -4119,7 +4140,7 @@
       appState.cloud.lastSync = committedAt || new Date().toISOString();
       appState.cloud.pendingQueueCount = 0;
       appState.cloud.connectionState = 'connected';
-      appState.cloud.lastLog = 'Semua perubahan berhasil disinkronkan ke database pusat Supabase.';
+      appState.cloud.lastLog = 'Semua perubahan berhasil disinkronkan ke database pusat.';
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       updateCloudStatusUI();
       if (manualTrigger) showToast('Sinkronisasi ke database pusat berhasil!', 'success');
@@ -4169,8 +4190,8 @@
       const api = window.__getSupabaseClient();
       const { error } = await api.from('jv_food_state').select('id').limit(1);
       if (error) throw error;
-      setStatus('connected', 'Tes koneksi ke Supabase berhasil.');
-      showToast('Koneksi ke database Supabase berhasil!', 'success');
+      setStatus('connected', 'Tes koneksi server berhasil.');
+      showToast('Koneksi database berhasil!', 'success');
     } catch (err) {
       setStatus('sync_failed', 'Tes koneksi gagal: ' + (err.message || 'periksa URL/key/RLS tabel.'));
       showToast('Tes koneksi gagal: ' + (err.message || 'periksa koneksi internet.'), 'error');
@@ -4437,14 +4458,14 @@
         : `Email pemulihan telah diminta ke ${email}. Buka email dan klik tautan reset password.`;
       setFeedbackBox(
         feedbackEl,
-        recoveryMessage + ' Periksa Inbox, Spam, dan Promosi. Pastikan template email Supabase memuat {{ .Token }} serta {{ .ConfirmationURL }} agar kedua metode tersedia.',
+        recoveryMessage + ' Periksa folder Inbox, Spam, dan Promosi. Jika email tidak masuk, hubungi pengelola aplikasi.',
         'success'
       );
       showToast('Permintaan email pemulihan diproses.', 'success');
     } catch (err) {
       const rawMsg = err?.message || 'Periksa alamat email dan koneksi internet.';
       const friendlyMsg = /rate limit/i.test(rawMsg)
-        ? 'Batas kirim email Supabase tercapai (email rate limit exceeded). Jika Anda sudah menerima kode/link dari percobaan sebelumnya, klik "Buka Form Input Password & Token" di bawah, atau reset langsung lewat Supabase Dashboard.'
+        ? 'Batas pengiriman email tercapai. Jika sudah menerima kode atau tautan dari percobaan sebelumnya, gunakan kode atau tautan tersebut.'
         : 'Gagal mengirim email reset password: ' + rawMsg;
       setFeedbackBox(feedbackEl, friendlyMsg, 'error');
     } finally {
@@ -4531,7 +4552,7 @@
       let loginTimeoutId;
       const loginRequest = api.auth.signInWithPassword({ email, password });
       const loginTimeout = new Promise((_, reject) => {
-        loginTimeoutId = setTimeout(() => reject(new Error('Verifikasi membutuhkan waktu terlalu lama (20 detik). Periksa koneksi internet lalu coba lagi. Data Supabase tidak diubah oleh proses ini.')), 20000);
+        loginTimeoutId = setTimeout(() => reject(new Error('Verifikasi membutuhkan waktu terlalu lama (20 detik). Periksa koneksi internet lalu coba lagi. Data tidak diubah oleh proses ini.')), 20000);
       });
       let result;
       try { result = await Promise.race([loginRequest, loginTimeout]); }
@@ -4546,12 +4567,12 @@
       pullData(false, data.user).then(() => {
         subscribeRealtime();
         if ((Number(appState.cloud.pendingQueueCount) || 0) > 0) syncWithCloud(false);
-        showToast('Data Supabase berhasil dimuat.', 'success');
+        showToast('Data berhasil dimuat.', 'success');
       }).catch(err => {
         setStatus('offline_fallback', 'Login berhasil, tetapi data cloud belum termuat. ' + (err.message || ''));
       });
     } catch (err) {
-      showToast('Login gagal: ' + (err.message || 'Periksa email, password, koneksi internet, dan konfigurasi Supabase.'), 'error');
+      showToast('Login gagal: ' + (err.message || 'Periksa email, password, koneksi internet, dan konfigurasi server.'), 'error');
       if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalButtonHTML; }
     }
   }, true);
