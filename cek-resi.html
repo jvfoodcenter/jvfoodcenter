@@ -22,8 +22,9 @@ button{width:100%;padding:14px;margin-top:12px;background:#0f766e;color:white;bo
 button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid #e2e8f0;border-radius:14px;padding:16px;display:none}
 .status{display:inline-block;padding:7px 11px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:12px;font-weight:800;margin:6px 0 12px}
 .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
-.row:last-child{border:0}.row span:first-child{color:#64748b}.row strong{text-align:right;overflow-wrap:anywhere}
-.msg{margin-top:14px;font-size:13px;line-height:1.5}.error{color:#b91c1c}.foot{font-size:11px;color:#94a3b8;text-align:center;margin:16px 4px}
+.row:last-child{border:0}.row span:first-child{color:#64748b}.row strong{text-align:right;overflow-wrap:anywhere;min-width:0}.row{min-width:0;flex-wrap:wrap}.brand-head{min-width:0;flex-wrap:wrap}
+.msg{margin-top:14px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.error{color:#b91c1c}.foot{font-size:11px;color:#94a3b8;text-align:center;margin:16px 4px;overflow-wrap:anywhere}
+@media(max-width:480px){body{padding:12px 10px}.wrap{margin:8px auto}.card{padding:18px 15px}h1{font-size:22px}.row{gap:6px}.row span:first-child,.row strong{flex:1 1 100%;text-align:left}}
 </style>
 </head>
 <body>

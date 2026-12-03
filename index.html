@@ -179,6 +179,29 @@
             body.print-shipping #shipping-print-modal { position:fixed !important; inset:0 !important; }
             body.print-shipping #shipping-print-modal > div { width:80mm !important; max-width:80mm !important; }
         }
+        /* Responsive hardening: prevent controls and action groups from colliding on tablets/phones. */
+        *, *::before, *::after { box-sizing: border-box; }
+        input, select, textarea { min-width: 0; max-width: 100%; }
+        button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+        .tab-section .flex.justify-between,
+        .tab-section .flex.justify-end,
+        .tab-section .flex.items-center { min-width: 0; }
+        .tab-section .flex.items-center.justify-between { flex-wrap: wrap; }
+        .tab-section .flex.justify-end { flex-wrap: wrap; }
+        #recent-orders-list .flex.justify-between { flex-wrap: wrap; gap: .5rem; }
+        #recent-orders-list .flex.justify-end { flex-wrap: wrap; }
+        #recent-orders-list button { min-height: 36px; }
+        #tab-rekap-nota-pengiriman input,
+        #tab-rekap-nota-pengiriman select { width: 100%; min-width: 0; }
+        #tab-rekap-nota-pengiriman .grid { min-width: 0; }
+        @media (min-width: 640px) and (max-width: 1279px) {
+            #tab-rekap-nota-pengiriman .grid.grid-cols-1 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        }
+        @media (max-width: 639px) {
+            .tab-section .flex.justify-between { align-items: flex-start; }
+            #recent-orders-list .flex.justify-end > button { flex: 1 1 auto; }
+            #tab-rekap-nota-pengiriman .grid.grid-cols-2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
@@ -753,7 +776,7 @@
                             </div>
                             <button onclick="printShippingRecapReport()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-print mr-2"></i>Cetak Laporan / Simpan PDF</button>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-3">
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Dari Tanggal Nota</label><input type="date" id="shipping-recap-start" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Sampai Tanggal Nota</label><input type="date" id="shipping-recap-end" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Status Pengiriman</label>
@@ -1402,7 +1425,10 @@
                 { id: 'PROD-5', name: 'Bebek Goreng Sambal Ijo Frozen', stock: 35, cost: 42000, price: 58000 }
             ],
             shippingReceipts: [],
-            orders: [
+            deletedRecords: [],
+            orders: [],
+            /* TEMPLATE_ORDERS_REMOVED: contoh transaksi tidak boleh muncul sebagai riwayat nyata. */
+            /* orders: [
                 {
                     id: 'INV-20261201-001',
                     date: '2026-12-01',
@@ -1436,10 +1462,33 @@
                     discountAmount: 33750,
                     grandTotal: 641250
                 }
-            ]
+            ] */
         };
 
         let appState = loadState();
+        appState.deletedRecords = Array.isArray(appState.deletedRecords) ? appState.deletedRecords : [];
+        // Bersihkan dua invoice contoh bawaan versi lama, hanya jika identitasnya cocok persis.
+        const legacyTemplateOrderIds = new Set(['INV-20261201-001','INV-20261202-001']);
+        const legacyTemplateCustomers = new Set(['RM. Pagi Sore Cabang Utama','Katering Berkah Mandiri']);
+        const beforeTemplateCleanup = appState.orders.length;
+        appState.orders = (appState.orders || []).filter(order =>
+            !(legacyTemplateOrderIds.has(order.id) && legacyTemplateCustomers.has(order.customerName) &&
+              /^2026-12-0[12]$/.test(String(order.date || '')))
+        );
+        {
+            const retainedIds = new Set(appState.orders.map(x => String(x.id)));
+            let templateTombstonesAdded = false;
+            for (const templateId of legacyTemplateOrderIds) {
+                if (!retainedIds.has(templateId) && !appState.deletedRecords.some(x => x.collection === 'orders' && String(x.id) === templateId)) {
+                    appState.deletedRecords.push({ collection: 'orders', id: templateId, deletedAt: new Date().toISOString(), reason: 'legacy-template-cleanup' });
+                    templateTombstonesAdded = true;
+                }
+            }
+            if (appState.orders.length !== beforeTemplateCleanup || templateTombstonesAdded) {
+                appState.cloud.pendingQueueCount = Math.max(1, Number(appState.cloud.pendingQueueCount) || 0);
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+            }
+        }
         let currentCart = [];
         let editingOrderId = null;
         let selectedRecapOrderIds = new Set();
@@ -1576,8 +1625,34 @@
 
         function saveState(autoCloudSync = true) {
             try {
+                // Tandai record yang berubah agar merge lintas perangkat memilih versi record terbaru.
+                let previousState = null;
+                try { previousState = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) {}
+                const stamp = new Date().toISOString();
+                for (const collection of ['customers','resellers','products','orders','shippingReceipts']) {
+                    const previousRows = Array.isArray(previousState?.[collection]) ? previousState[collection] : [];
+                    const previousById = new Map(previousRows.map(row => [String(row.id ?? row.number ?? ''), JSON.stringify(row)]));
+                    if (Array.isArray(appState[collection])) {
+                        appState[collection] = appState[collection].map(row => {
+                            const key = String(row.id ?? row.number ?? '');
+                            return previousById.has(key) && previousById.get(key) === JSON.stringify(row)
+                                ? row : { ...row, updatedAt: stamp };
+                        });
+                    }
+                }
+                if (autoCloudSync) appState.cloud.pendingQueueCount = Math.max(1, Number(appState.cloud.pendingQueueCount) || 0);
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                if (autoCloudSync && appState.cloud.endpoint) syncWithCloud(false);
+                updateCloudStatusUI();
+                if (autoCloudSync && appState.cloud.endpoint) {
+                    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                        appState.cloud.connectionState = 'offline_fallback';
+                        appState.cloud.lastLog = 'Perubahan tersimpan lokal dan menunggu koneksi internet untuk sinkronisasi.';
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                        updateCloudStatusUI();
+                    } else {
+                        syncWithCloud(false);
+                    }
+                }
             } catch (e) {
                 showToast('Gagal menyimpan data lokal (penyimpanan penuh).', 'error');
             }
@@ -1599,7 +1674,7 @@
                 if (manualTrigger) showToast('Data tersimpan di LocalStorage.', 'info');
             } catch (err) {
                 appState.cloud.connectionState = 'sync_failed';
-                appState.cloud.pendingQueueCount = (Number(appState.cloud.pendingQueueCount) || 0) + 1;
+                appState.cloud.pendingQueueCount = Math.max(1, Number(appState.cloud.pendingQueueCount) || 0);
                 appState.cloud.lastLog = 'Sinkronisasi cloud gagal: ' + (err.message || 'periksa koneksi/tabel database') + '. Disimpan di Local Fallback.';
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                 updateCloudStatusUI();
@@ -2070,7 +2145,7 @@
             });
 
             const updatedOrder = {
-                id: invoiceNumber, date: orderDate, ...custData,
+                id: invoiceNumber, date: orderDate, updatedAt: new Date().toISOString(), ...custData,
                 // Disimpan terpisah dari data pelanggan/penerima.
                 resellerName: document.getElementById('order-reseller-select')?.value || '',
                 resellerContact: document.getElementById('order-reseller-contact')?.value.trim() || '',
@@ -2089,6 +2164,7 @@
                 showToast(`Perubahan nota ${invoiceNumber} berhasil disimpan.`, 'success');
             } else {
                 appState.orders.unshift(updatedOrder);
+                appState.deletedRecords = (appState.deletedRecords || []).filter(x => !(x.collection === 'orders' && String(x.id) === String(updatedOrder.id)));
                 selectedRecapOrderIds.add(updatedOrder.id);
                 showToast(preorderMode ? `Pre-order ${invoiceNumber} tersimpan. Cek daftar produk yang harus dibeli/dibuat.` : `Orderan ${invoiceNumber} berhasil disimpan.`, 'success');
             }
@@ -2683,6 +2759,9 @@
                         if (p) p.stock = (Number(p.stock) || 0) + allocated;
                     });
                     appState.orders.splice(idx, 1);
+                    appState.deletedRecords = Array.isArray(appState.deletedRecords) ? appState.deletedRecords : [];
+                    appState.deletedRecords = appState.deletedRecords.filter(x => !(x.collection === 'orders' && String(x.id) === String(orderId)));
+                    appState.deletedRecords.push({ collection: 'orders', id: String(orderId), deletedAt: new Date().toISOString() });
                     selectedRecapOrderIds.delete(orderId);
                     if (editingOrderId === orderId) resetOrderForm();
                     else if (!editingOrderId) {
@@ -3363,11 +3442,16 @@
             }
         }
 
-        function saveCloudConfig() {
+        async function saveCloudConfig() {
             appState.cloud.domain = document.getElementById('set-cloud-domain').value.trim();
             appState.cloud.autoFallback = document.getElementById('set-cloud-autofallback').checked;
             saveState(false);
-            showToast('Konfigurasi Domain & Mode Fallback tersimpan!', 'success');
+            await syncWithCloud(true);
+            if (appState.cloud.connectionState === 'connected') {
+                showToast('Konfigurasi Domain & Mode Fallback tersimpan dan tersinkron!', 'success');
+            } else {
+                showToast('Konfigurasi tersimpan di perangkat, tetapi sinkronisasi cloud belum berhasil.', 'warning');
+            }
         }
 
         async function updateAdminCredentials() {
@@ -3396,6 +3480,7 @@
                 });
                 appState.admin = updatedAuth;
                 saveState(false);
+                await syncWithCloud(false);
                 if (document.getElementById('set-admin-pass')) {
                     document.getElementById('set-admin-pass').value = '';
                 }
@@ -3830,20 +3915,51 @@
       }
     } catch (e) { console.warn('Snapshot lokal tidak dapat diarsipkan:', e); }
   }
-  function mergeRecords(localRows, remoteRows) {
+  function mergeRecords(localRows, remoteRows, deletedKeys = new Set()) {
     const a = Array.isArray(localRows) ? localRows : [];
     const b = Array.isArray(remoteRows) ? remoteRows : [];
     const map = new Map();
     const keyOf = row => row && (row.id ?? row.number ?? row.invoiceNumber ?? null);
     for (const row of a) { const key = keyOf(row); if (key != null) map.set(String(key), row); }
-    for (const row of b) { const key = keyOf(row); if (key != null) map.set(String(key), { ...(map.get(String(key)) || {}), ...row }); }
+    for (const row of b) {
+      const key = keyOf(row);
+      if (key == null) continue;
+      const localRow = map.get(String(key)) || {};
+      const localTime = String(localRow.updatedAt || localRow.updated_at || '');
+      const remoteTime = String(row.updatedAt || row.updated_at || '');
+      map.set(String(key), localTime && (!remoteTime || localTime > remoteTime)
+        ? { ...row, ...localRow }
+        : { ...localRow, ...row });
+    }
+    for (const key of deletedKeys) map.delete(String(key));
     const noId = [...a.filter(x => keyOf(x) == null), ...b.filter(x => keyOf(x) == null)];
     return [...map.values(), ...noId];
   }
   function mergePayloadKeepingRecords(localPayload, remotePayload) {
-    const merged = { ...(remotePayload || {}) };
+    const local = localPayload || {};
+    const remote = remotePayload || {};
+    const tombstones = new Map();
+    for (const item of [...(Array.isArray(local.deletedRecords) ? local.deletedRecords : []), ...(Array.isArray(remote.deletedRecords) ? remote.deletedRecords : [])]) {
+      if (!item || !item.collection || item.id == null) continue;
+      const key = item.collection + ':' + String(item.id);
+      const previous = tombstones.get(key);
+      if (!previous || String(item.deletedAt || '') >= String(previous.deletedAt || '')) tombstones.set(key, item);
+    }
+    // A record deliberately recreated/edited after a tombstone wins over that old deletion.
+    for (const [key, tombstone] of [...tombstones.entries()]) {
+      const splitAt = key.indexOf(':');
+      const collection = key.slice(0, splitAt);
+      const id = key.slice(splitAt + 1);
+      const candidates = [...(Array.isArray(local[collection]) ? local[collection] : []), ...(Array.isArray(remote[collection]) ? remote[collection] : [])];
+      const newestRecord = candidates.filter(row => String(row?.id ?? row?.number ?? row?.invoiceNumber ?? '') === id)
+        .reduce((latest, row) => String(row.updatedAt || row.updated_at || row.createdAt || '') > String(latest || '') ? (row.updatedAt || row.updated_at || row.createdAt) : latest, '');
+      if (newestRecord && String(newestRecord) > String(tombstone.deletedAt || '')) tombstones.delete(key);
+    }
+    const deletedRecords = [...tombstones.values()];
+    const merged = { ...remote, deletedRecords };
     for (const key of ['customers','resellers','products','orders','shippingReceipts']) {
-      merged[key] = mergeRecords(localPayload?.[key], remotePayload?.[key]);
+      const deletedKeys = new Set(deletedRecords.filter(x => x.collection === key).map(x => String(x.id)));
+      merged[key] = mergeRecords(local[key], remote[key], deletedKeys);
     }
     return merged;
   }
@@ -3887,7 +4003,8 @@
         resellers: Array.isArray(safePayload.resellers) ? safePayload.resellers : (appState.resellers || []),
         products: Array.isArray(safePayload.products) ? safePayload.products : appState.products,
         orders: Array.isArray(safePayload.orders) ? safePayload.orders : appState.orders,
-        shippingReceipts: Array.isArray(safePayload.shippingReceipts) ? safePayload.shippingReceipts : (appState.shippingReceipts || [])
+        shippingReceipts: Array.isArray(safePayload.shippingReceipts) ? safePayload.shippingReceipts : (appState.shippingReceipts || []),
+        deletedRecords: Array.isArray(safePayload.deletedRecords) ? safePayload.deletedRecords : (appState.deletedRecords || [])
       };
       if (updatedAt) lastRemoteUpdatedAt = updatedAt;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -3932,54 +4049,72 @@
     }
 
     if (data && data.payload) {
+      const hadPendingLocalChanges = (Number(appState.cloud.pendingQueueCount) || 0) > 0;
       applyRemotePayload(data.payload, data.updated_at);
+      if (hadPendingLocalChanges) {
+        appState.cloud.pendingQueueCount = 1;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+        await pushState(false);
+      }
       if (manualTrigger) showToast('Data terbaru berhasil ditarik dari Supabase!', 'success');
     } else {
       setStatus('connected', 'Terhubung ke Supabase (belum ada dokumen tersimpan di cloud).');
-      if (manualTrigger) showToast('Koneksi Supabase aktif, belum ada data di cloud.', 'info');
+      // Jadikan database pusat sumber data bersama pertama kali; unggah data lokal awal.
+      appState.cloud.pendingQueueCount = Math.max(1, Number(appState.cloud.pendingQueueCount) || 0);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+      await pushState(false);
+      if (manualTrigger) showToast('Database pusat berhasil diinisialisasi dari data perangkat ini.', 'success');
     }
   }
 
   function pushState(manualTrigger = false) {
-    // Serialisasi semua penulisan agar dua perubahan berurutan tidak saling
-    // menimpa karena request jaringan selesai dalam urutan yang berbeda.
     const runPush = async () => {
-    if (applyingRemote) return;
-    const api = window.__getSupabaseClient();
-    const { data: { session } } = await api.auth.getSession();
-    if (!session || !session.user) {
-      setStatus('offline_fallback', 'Sesi login cloud belum aktif. Tersimpan di penyimpanan lokal.');
-      if (manualTrigger) showToast('Login diperlukan untuk sinkronisasi ke Supabase.', 'warning');
-      return;
-    }
-    activeUser = session.user;
+      if (applyingRemote) return;
+      const api = window.__getSupabaseClient();
+      const { data: { session } } = await api.auth.getSession();
+      if (!session || !session.user) {
+        appState.cloud.pendingQueueCount = Math.max(1, Number(appState.cloud.pendingQueueCount) || 0);
+        setStatus('offline_fallback', 'Belum ada sesi login cloud. Perubahan aman tersimpan lokal dan menunggu login.');
+        if (manualTrigger) showToast('Login diperlukan untuk sinkronisasi ke Supabase.', 'warning');
+        return;
+      }
+      activeUser = session.user;
+      archiveLocalSnapshot('before-cloud-push');
 
-    archiveLocalSnapshot('before-cloud-push');
-    // Baca versi cloud terbaru sebelum menulis. Ini mengurangi risiko satu perangkat
-    // mengirim paket lama yang menghapus daftar reseller/nota dari perangkat lain.
-    const { data: latestRow, error: readError } = await api
-      .from('jv_food_state').select('payload, updated_at').eq('id', 'default').maybeSingle();
-    if (readError) throw readError;
-    const cleanState = mergePayloadKeepingRecords(appState, latestRow?.payload || {});
-    if (cleanState.admin) cleanState.admin.password = '';
+      // Compare-and-swap: jika perangkat lain menulis lebih dulu, baca ulang,
+      // gabungkan record + tombstone, lalu coba kembali agar update bersamaan tidak mudah hilang.
+      let committed = false;
+      let committedAt = null;
+      for (let attempt = 0; attempt < 6 && !committed; attempt++) {
+        const { data: latestRow, error: readError } = await api
+          .from('jv_food_state').select('payload, updated_at').eq('id', 'default').maybeSingle();
+        if (readError) throw readError;
+        const cleanState = mergePayloadKeepingRecords(appState, latestRow?.payload || {});
+        if (cleanState.admin) cleanState.admin.password = '';
+        const nextUpdatedAt = new Date().toISOString();
+        const row = { id: 'default', owner_id: session.user.id, payload: cleanState, updated_at: nextUpdatedAt };
+        if (!latestRow) {
+          const { error } = await api.from('jv_food_state').insert(row);
+          if (!error) { committed = true; committedAt = nextUpdatedAt; }
+          else if (!/duplicate|unique/i.test(error.message || '')) throw error;
+        } else {
+          const { data: updated, error } = await api.from('jv_food_state')
+            .update({ owner_id: session.user.id, payload: cleanState, updated_at: nextUpdatedAt })
+            .eq('id', 'default').eq('updated_at', latestRow.updated_at)
+            .select('updated_at').maybeSingle();
+          if (error) throw error;
+          if (updated) { committed = true; committedAt = updated.updated_at || nextUpdatedAt; }
+        }
+      }
+      if (!committed) throw new Error('Data berubah bersamaan dari perangkat lain. Sinkronisasi belum berhasil setelah beberapa percobaan; perubahan tetap tersimpan lokal dan akan dicoba kembali.');
 
-    const { error } = await api
-      .from('jv_food_state')
-      .upsert({
-        id: 'default',
-        owner_id: session.user.id,
-        payload: cleanState,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'id' });
-
-    if (error) {
-      throw error;
-    }
-
-    appState.cloud.lastSync = new Date().toISOString();
-    appState.cloud.pendingQueueCount = 0;
-    setStatus('connected', 'Sinkronisasi ke database Supabase berhasil.');
-    if (manualTrigger) showToast('Sinkronisasi ke server cloud berhasil!', 'success');
+      appState.cloud.lastSync = committedAt || new Date().toISOString();
+      appState.cloud.pendingQueueCount = 0;
+      appState.cloud.connectionState = 'connected';
+      appState.cloud.lastLog = 'Semua perubahan berhasil disinkronkan ke database pusat Supabase.';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      updateCloudStatusUI();
+      if (manualTrigger) showToast('Sinkronisasi ke database pusat berhasil!', 'success');
     };
     const queuedPush = saveInFlight.then(runPush, runPush);
     saveInFlight = queuedPush.catch(() => {});
@@ -4402,6 +4537,7 @@
       if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalButtonHTML; }
       pullData(false, data.user).then(() => {
         subscribeRealtime();
+        if ((Number(appState.cloud.pendingQueueCount) || 0) > 0) syncWithCloud(false);
         showToast('Data Supabase berhasil dimuat.', 'success');
       }).catch(err => {
         setStatus('offline_fallback', 'Login berhasil, tetapi data cloud belum termuat. ' + (err.message || ''));
@@ -4440,7 +4576,7 @@
         activeUser = session.user;
         sessionStorage.setItem('jv_admin_logged_in', 'true');
         enterDashboard();
-        pullData(false, session.user).then(() => subscribeRealtime()).catch(() => {});
+        pullData(false, session.user).then(() => { subscribeRealtime(); if ((Number(appState.cloud.pendingQueueCount) || 0) > 0) syncWithCloud(false); }).catch(() => {});
       } else {
         sessionStorage.removeItem('jv_admin_logged_in');
         $('main-app').classList.add('hidden');
