@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f766e">
-<title>Cek Resi Pengiriman - JV FOOD CENTER</title>
+<title>Cek Resi Pengiriman</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f3f6fa}
 *{box-sizing:border-box}body{margin:0;padding:24px 14px}.wrap{max-width:560px;margin:28px auto}
 .card{background:#fff;border:1px solid #e4e9f0;border-radius:20px;padding:24px;box-shadow:0 12px 36px rgba(15,23,42,.06)}
-.brand{font-size:12px;font-weight:800;letter-spacing:.12em;color:#0f766e}
+.brand-head{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+.brand-logo{width:58px;height:58px;border-radius:14px;object-fit:contain;background:#f8fafc;border:1px solid #e2e8f0;padding:5px;display:none}
+.brand-name{font-size:18px;font-weight:850;letter-spacing:.02em;color:#0f766e;overflow-wrap:anywhere}
+.brand-contact,.brand-address{font-size:12px;color:#64748b;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
 h1{font-size:25px;margin:10px 0 8px}.muted{color:#64748b;font-size:14px;line-height:1.6}
 label{display:block;font-size:13px;font-weight:700;margin:22px 0 7px}
 input{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;outline:none}
@@ -26,8 +29,15 @@ button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid
 <body>
 <main class="wrap">
 <section class="card">
-<div class="brand">JV FOOD CENTER</div>
-<h1>Cek Resi Pengiriman</h1>
+<header class="brand-head">
+<img id="company-logo" class="brand-logo" alt="Logo perusahaan">
+<div>
+<div id="company-name" class="brand-name">JV FOOD CENTER</div>
+<div id="company-contact" class="brand-contact"></div>
+<div id="company-address" class="brand-address"></div>
+</div>
+</header>
+<h1 id="page-heading">Cek Resi Pengiriman</h1>
 <p class="muted">Masukkan nomor resi untuk melihat status pengiriman pesanan Anda.</p>
 <form id="track-form">
 <label for="resi">Nomor Resi</label>
@@ -55,6 +65,38 @@ button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid
   const statusLabels = {resi_dibuat:'Resi Dibuat',sudah_dikirim:'Sudah Dikirim',sudah_diterima:'Sudah Diterima'};
   const $ = id => document.getElementById(id);
   const client = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
+  const safeCompanyLogo = value => {
+    if (typeof value !== 'string') return '';
+    const v = value.trim();
+    if (/^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(v)) return v;
+    if (/^https:\/\//i.test(v)) return v;
+    return '';
+  };
+  async function loadCompanyProfile() {
+    if (!client) return;
+    try {
+      const {data,error} = await client.rpc('public_company_profile');
+      if (error) throw error;
+      if (!data || typeof data !== 'object') return;
+      const name = typeof data.name === 'string' && data.name.trim() ? data.name.trim() : 'JV FOOD CENTER';
+      document.title = `Cek Resi Pengiriman - ${name}`;
+      $('company-name').textContent = name;
+      $('page-heading').textContent = `Cek Resi Pengiriman - ${name}`;
+      $('company-contact').textContent = typeof data.contact === 'string' ? data.contact : '';
+      $('company-address').textContent = typeof data.address === 'string' ? data.address : '';
+      const logo = safeCompanyLogo(data.logo);
+      if (logo) {
+        $('company-logo').src = logo;
+        $('company-logo').style.display = 'block';
+        $('company-logo').onerror = () => { $('company-logo').style.display = 'none'; };
+      } else {
+        $('company-logo').removeAttribute('src');
+        $('company-logo').style.display = 'none';
+      }
+    } catch (err) {
+      console.warn('Company profile could not be loaded:',err);
+    }
+  }
   const dateText = value => {
     if (!value) return 'Belum ada';
     const d = new Date(value);
@@ -97,6 +139,7 @@ button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid
       $('submit').textContent = 'Cek Status Pengiriman';
     }
   }
+  loadCompanyProfile();
   $('track-form').addEventListener('submit',event => {
     event.preventDefault();
     const value = $('resi').value.trim();

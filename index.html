@@ -3329,8 +3329,13 @@
                 const compressedLogo = canvas.toDataURL('image/png', 0.9);
                 appState.company.logo = compressedLogo;
                 applyCompanyBranding();
-                saveState(true);
-                showToast('Logo perusahaan berhasil diperbarui & tersimpan!', 'success');
+                saveState(false);
+                await syncWithCloud(true);
+                if (appState.cloud.connectionState === 'connected') {
+                    showToast('Logo tersimpan dan berhasil disinkronkan ke Supabase.', 'success');
+                } else {
+                    showToast('Logo tersimpan di perangkat, tetapi belum berhasil tersinkron ke Supabase. Periksa status cloud.', 'warning');
+                }
             } catch (err) {
                 showToast(err.message || 'Logo gagal disimpan.', 'error');
             } finally {
@@ -3338,7 +3343,7 @@
             }
         }
 
-        function saveCompanySettings(e) {
+        async function saveCompanySettings(e) {
             e.preventDefault();
             appState.company.name = document.getElementById('set-company-name').value.trim();
             appState.company.directorTitle = document.getElementById('set-director-title').value.trim() || 'Direktur / Admin Utama';
@@ -3349,8 +3354,13 @@
             appState.company.paymentNote = document.getElementById('set-payment-note').value.trim();
 
             applyCompanyBranding();
-            saveState();
-            showToast('Data Perusahaan, Jabatan & Catatan Nota berhasil disimpan!', 'success');
+            saveState(false);
+            await syncWithCloud(true);
+            if (appState.cloud.connectionState === 'connected') {
+                showToast('Data perusahaan tersimpan dan berhasil disinkronkan ke Supabase.', 'success');
+            } else {
+                showToast('Data perusahaan tersimpan di perangkat, tetapi belum berhasil tersinkron ke Supabase. Periksa status cloud.', 'warning');
+            }
         }
 
         function saveCloudConfig() {
