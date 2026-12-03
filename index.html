@@ -212,15 +212,6 @@
                     </div>
                 </div>
 
-                <div>
-                    <label for="forgot-redirect-url-input" class="block text-xs font-bold text-slate-700 mb-1">URL Website Online Tujuan Reset</label>
-                    <div class="login-input-wrap">
-                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center"><i class="fa-solid fa-globe"></i></span>
-                        <input type="url" id="forgot-redirect-url-input" required placeholder="https://domain-aplikasi-anda.com" class="login-field text-xs">
-                    </div>
-                    <p class="text-[11px] text-slate-500 mt-1">Wajib menggunakan URL hosting online (<code class="bg-slate-100 px-1 rounded">https://</code>) dan terdaftar di <strong>Redirect URLs</strong> Supabase.</p>
-                </div>
-
                 <div id="forgot-password-feedback" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
 
                 <div class="flex justify-end gap-2.5 pt-1">
@@ -3283,10 +3274,6 @@
   }
 
   function getResetRedirectUrl() {
-    const customInput = ($('forgot-redirect-url-input')?.value || '').trim();
-    if (isOnlineHttpUrl(customInput)) {
-      return customInput.split('#')[0].split('?')[0];
-    }
     const configuredDomain = (appState.cloud?.domain || '').trim();
     if (isOnlineHttpUrl(configuredDomain)) {
       return configuredDomain.split('#')[0].split('?')[0];
@@ -3296,28 +3283,15 @@
     if (isOnlineHttpUrl(origin)) {
       return origin + pathname;
     }
-    throw new Error('URL website online (https://) belum diisi. Masukkan URL hosting online Anda terlebih dahulu.');
+    return undefined;
   }
 
   window.openForgotPasswordModal = function() {
     const modal = $('forgot-password-modal');
     const emailInput = $('forgot-email-input');
-    const redirectInput = $('forgot-redirect-url-input');
     const loginEmail = ($('login-username')?.value || '').trim();
     if (emailInput) {
       emailInput.value = loginEmail || appState.admin?.username || '';
-    }
-    if (redirectInput) {
-      const origin = window.location.origin;
-      const pathname = window.location.pathname || '/';
-      const savedDomain = (appState.cloud?.domain || '').trim();
-      if (isOnlineHttpUrl(savedDomain)) {
-        redirectInput.value = savedDomain.split('#')[0].split('?')[0];
-      } else if (isOnlineHttpUrl(origin)) {
-        redirectInput.value = origin + pathname;
-      } else {
-        redirectInput.value = '';
-      }
     }
     setFeedbackBox($('forgot-password-feedback'), '');
     if (modal) {
@@ -3401,22 +3375,25 @@
     try {
       const redirectTo = getResetRedirectUrl();
       const api = client();
-      const { error } = await api.auth.resetPasswordForEmail(email, { redirectTo });
+      const options = redirectTo ? { redirectTo } : undefined;
+      const { error } = await api.auth.resetPasswordForEmail(email, options);
       if (error) throw error;
 
-      appState.cloud.domain = redirectTo;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (err) {}
+      if (redirectTo) {
+        appState.cloud.domain = redirectTo;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (err) {}
+      }
       if ($('login-username')) $('login-username').value = email;
       setFeedbackBox(
         feedbackEl,
-        `Tautan reset password online telah dikirim ke ${email} dengan tujuan ${redirectTo}. Buka email Anda lalu klik tautan tersebut untuk mengatur password baru.`,
+        `Tautan reset password telah dikirim ke ${email}. Buka email Anda lalu klik tautan tersebut untuk mengatur password baru.`,
         'success'
       );
       showToast('Email reset password berhasil dikirim.', 'success');
     } catch (err) {
       setFeedbackBox(
         feedbackEl,
-        'Gagal mengirim email reset password: ' + (err.message || 'Periksa alamat email, URL online, dan koneksi internet.'),
+        'Gagal mengirim email reset password: ' + (err.message || 'Periksa alamat email dan koneksi internet.'),
         'error'
       );
     } finally {
