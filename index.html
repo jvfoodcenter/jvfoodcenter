@@ -525,6 +525,14 @@
                                     <input type="date" id="order-date" onchange="handleOrderDateChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                 </div>
                                 <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Pesanan</label>
+                                    <select id="order-fulfillment-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                                        <option value="regular">Pesanan Stok Tersedia</option>
+                                        <option value="preorder">Pre-order (boleh kurang stok)</option>
+                                    </select>
+                                    <p class="text-[10px] text-slate-500 mt-1">Pre-order mencatat kekurangan sebagai daftar produk yang harus dibeli atau dibuat.</p>
+                                </div>
+                                <div>
                                     <div class="flex items-center justify-between mb-1">
                                         <label class="block text-xs font-semibold text-slate-600">Pilih Data Pelanggan</label>
                                         <button type="button" onclick="switchTab('setting-pelanggan')" class="text-[11px] text-brand-600 hover:underline font-semibold">+ Pelanggan Baru</button>
@@ -806,6 +814,29 @@
                             </table>
                         </div>
                     </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-amber-200 overflow-hidden">
+                        <div class="p-5 border-b border-amber-100">
+                            <h2 class="font-bold text-slate-800">Daftar Produk yang Harus Dibeli / Dibuat</h2>
+                            <p class="text-xs text-slate-500 mt-1">Daftar otomatis dari kekurangan pre-order dan stok yang sudah mencapai batas minimum.</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-amber-50 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="py-3 px-4">Produk</th>
+                                        <th class="py-3 px-4">Tindakan</th>
+                                        <th class="py-3 px-4 text-center">Kekurangan Pre-order</th>
+                                        <th class="py-3 px-4 text-center">Stok Saat Ini</th>
+                                        <th class="py-3 px-4 text-center">Minimum Stok</th>
+                                        <th class="py-3 px-4 text-center">Perlu Disiapkan</th>
+                                        <th class="py-3 px-4">Catatan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="procurement-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- ==================== TAB 4A: SETTING - DATA PERUSAHAAN & CLOUD ==================== -->
@@ -1056,8 +1087,21 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Stok</label>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Stok Tersedia</label>
                                 <input type="number" id="product-stock" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Jika stok kurang, penjual harus</label>
+                                    <select id="product-procurement-method" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                                        <option value="buy">Membeli</option>
+                                        <option value="make">Membuat / Produksi</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Batas Minimum Stok</label>
+                                    <input type="number" id="product-min-stock" min="0" value="5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                                </div>
                             </div>
 
                             <div class="grid grid-cols-2 gap-3">
@@ -1511,11 +1555,16 @@
             if (!editingOrderId) return baseStock;
 
             const existingOrder = (appState.orders || []).find(o => o.id === editingOrderId);
-            const oldQtyInEditedOrder = (existingOrder?.items || [])
+            // Hanya stok yang benar-benar pernah dialokasikan oleh nota lama
+            // yang boleh dikembalikan sementara saat nota diedit. Qty pre-order
+            // yang belum tersedia tidak boleh dihitung sebagai stok fisik.
+            const oldAllocatedInEditedOrder = (existingOrder?.items || [])
                 .filter(i => i.productId === productId)
-                .reduce((sum, i) => sum + (Number(i.qty) || 0), 0);
+                .reduce((sum, i) => sum + (i.stockAllocated == null
+                    ? (Number(i.qty) || 0) // kompatibilitas nota lama sebelum fitur pre-order
+                    : Math.max(0, Number(i.stockAllocated) || 0)), 0);
 
-            return baseStock + oldQtyInEditedOrder;
+            return baseStock + oldAllocatedInEditedOrder;
         }
 
         function refreshOrderDropdowns() {
@@ -1575,7 +1624,9 @@
             const id = document.getElementById('order-product-select')?.value || '';
             const product = (appState.products || []).find(p => p.id === id);
             const hint = document.getElementById('product-stock-hint');
-            if (hint) hint.textContent = product ? `Sisa stok tersedia: ${getEffectiveAvailableStock(id)}` : 'Sisa stok tersedia: -';
+            if (hint) hint.textContent = product
+                ? `Sisa stok tersedia: ${getEffectiveAvailableStock(id)} · Jika kurang: ${product.procurementMethod === 'make' ? 'dibuat/produksi' : 'dibeli'}`
+                : 'Sisa stok tersedia: -';
         }
 
         function calcLinePreview() {
@@ -1599,7 +1650,10 @@
 
             const available = getEffectiveAvailableStock(id);
             const already = currentCart.filter(x => x.productId === id).reduce((n, x) => n + x.qty, 0);
-            if (qty + already > available) return showToast(`Kuantitas melebihi stok tersedia (${available}).`, 'warning');
+            const preorderMode = document.getElementById('order-fulfillment-mode')?.value === 'preorder';
+            if (qty + already > available && !preorderMode) {
+                return showToast(`Stok tidak cukup (${available}). Ubah jenis pesanan menjadi Pre-order jika tetap ingin menerima pesanan.`, 'warning');
+            }
 
             const existing = currentCart.find(x => x.productId === id);
             if (existing) {
@@ -1691,6 +1745,8 @@
 
             document.getElementById('order-no-badge').textContent = order.id;
             document.getElementById('order-date').value = order.date || new Date().toISOString().slice(0, 10);
+            const fulfillmentMode = document.getElementById('order-fulfillment-mode');
+            if (fulfillmentMode) fulfillmentMode.value = order.fulfillmentMode === 'preorder' ? 'preorder' : 'regular';
 
             const customerSelect = document.getElementById('order-customer-select');
             if (customerSelect) {
@@ -1730,6 +1786,8 @@
             document.getElementById('order-qty').value = 1;
             document.getElementById('order-discount-type').value = 'nominal';
             document.getElementById('order-discount-value').value = 0;
+            const fulfillmentMode = document.getElementById('order-fulfillment-mode');
+            if (fulfillmentMode) fulfillmentMode.value = 'regular';
             document.getElementById('order-customer-info').classList.add('hidden');
             const today = new Date().toISOString().slice(0, 10);
             document.getElementById('order-date').value = today;
@@ -1745,7 +1803,7 @@
             const customerId = document.getElementById('order-customer-select').value;
             const customer = (appState.customers || []).find(c => c.id === customerId);
             const existingOrder = editingOrderId ? (appState.orders || []).find(o => o.id === editingOrderId) : null;
-
+            const preorderMode = document.getElementById('order-fulfillment-mode')?.value === 'preorder';
             if (!customer && !existingOrder) return showToast('Pilih pelanggan terlebih dahulu.', 'warning');
             if (!currentCart.length) return showToast('Tambahkan minimal satu produk.', 'warning');
 
@@ -1754,65 +1812,78 @@
                 const p = appState.products.find(x => x.id === item.productId);
                 if (!p) return showToast(`Produk ${item.productName} tidak ditemukan.`, 'error');
                 const itemQty = Number(item.qty) || 0;
-                if (!Number.isInteger(itemQty) || itemQty < 1) {
-                    return showToast(`Kuantitas ${item.productName} tidak valid.`, 'warning');
-                }
+                if (!Number.isInteger(itemQty) || itemQty < 1) return showToast(`Kuantitas ${item.productName} tidak valid.`, 'warning');
                 const nextQty = (qtyByProduct.get(item.productId) || 0) + itemQty;
                 const maxAllowed = getEffectiveAvailableStock(item.productId);
-                if (nextQty > maxAllowed) {
-                    return showToast(`Stok ${item.productName} tidak mencukupi (tersedia ${maxAllowed}).`, 'error');
-                }
+                if (nextQty > maxAllowed && !preorderMode) return showToast(`Stok ${item.productName} tidak mencukupi (tersedia ${maxAllowed}). Pilih mode Pre-order untuk menerima kekurangannya.`, 'error');
                 qtyByProduct.set(item.productId, nextQty);
             }
 
             const totals = recalculateOrderTotals();
             const orderDate = document.getElementById('order-date').value || new Date().toISOString().slice(0, 10);
             const invoiceNumber = editingOrderId ? editingOrderId : generateInvoiceNumber(orderDate);
-
             const custData = customer
                 ? { customerId: customer.id, customerName: customer.name, customerContact: customer.contact || '', customerAddress: customer.address || '' }
                 : { customerId: existingOrder.customerId || '', customerName: existingOrder.customerName || '-', customerContact: existingOrder.customerContact || '', customerAddress: existingOrder.customerAddress || '' };
 
-            const updatedOrder = {
-                id: invoiceNumber,
-                date: orderDate,
-                ...custData,
-                items: currentCart.map(x => ({ ...x })),
-                subtotal: totals.subtotal,
-                discountType: document.getElementById('order-discount-type').value,
-                discountInput: Number(document.getElementById('order-discount-value').value) || 0,
-                discountAmount: totals.discount,
-                grandTotal: totals.grandTotal
-            };
-
+            // Pulihkan stok yang sebelumnya dialokasikan oleh nota yang sedang diedit.
             if (existingOrder) {
                 (existingOrder.items || []).forEach(oldItem => {
                     const p = appState.products.find(x => x.id === oldItem.productId);
-                    if (p) p.stock = Number(p.stock) + (Number(oldItem.qty) || 0);
+                    const oldAllocated = oldItem.stockAllocated == null ? (Number(oldItem.qty) || 0) : (Number(oldItem.stockAllocated) || 0);
+                    if (p) p.stock = (Number(p.stock) || 0) + oldAllocated;
                 });
-                updatedOrder.items.forEach(newItem => {
-                    const p = appState.products.find(x => x.id === newItem.productId);
-                    if (p) p.stock = Number(p.stock) - (Number(newItem.qty) || 0);
-                });
+            }
 
+            const allocatedByProduct = new Map();
+            const updatedItems = currentCart.map(item => {
+                const p = appState.products.find(x => x.id === item.productId);
+                const available = Math.max(0, Number(p.stock) || 0) - (allocatedByProduct.get(item.productId) || 0);
+                const allocated = Math.min(Number(item.qty) || 0, Math.max(0, available));
+                const shortage = Math.max(0, (Number(item.qty) || 0) - allocated);
+                allocatedByProduct.set(item.productId, (allocatedByProduct.get(item.productId) || 0) + allocated);
+                return { ...item, stockAllocated: allocated, preorderQty: shortage, procurementMethod: p.procurementMethod === 'make' ? 'make' : 'buy' };
+            });
+
+            if (!preorderMode && updatedItems.some(item => item.preorderQty > 0)) {
+                if (existingOrder) (existingOrder.items || []).forEach(oldItem => {
+                    const p = appState.products.find(x => x.id === oldItem.productId);
+                    const oldAllocated = oldItem.stockAllocated == null ? (Number(oldItem.qty) || 0) : (Number(oldItem.stockAllocated) || 0);
+                    if (p) p.stock = Math.max(0, (Number(p.stock) || 0) - oldAllocated);
+                });
+                return showToast('Stok tidak cukup untuk pesanan reguler. Gunakan Pre-order.', 'error');
+            }
+
+            updatedItems.forEach(item => {
+                const p = appState.products.find(x => x.id === item.productId);
+                if (p) p.stock = Math.max(0, (Number(p.stock) || 0) - (Number(item.stockAllocated) || 0));
+            });
+
+            const updatedOrder = {
+                id: invoiceNumber, date: orderDate, ...custData,
+                fulfillmentMode: preorderMode ? 'preorder' : 'regular',
+                fulfillmentStatus: updatedItems.some(item => item.preorderQty > 0) ? 'Menunggu pembelian/produksi' : 'Siap dipenuhi',
+                items: updatedItems, subtotal: totals.subtotal,
+                discountType: document.getElementById('order-discount-type').value,
+                discountInput: Number(document.getElementById('order-discount-value').value) || 0,
+                discountAmount: totals.discount, grandTotal: totals.grandTotal
+            };
+
+            if (existingOrder) {
                 const idx = appState.orders.findIndex(o => o.id === editingOrderId);
                 if (idx > -1) appState.orders[idx] = updatedOrder;
                 showToast(`Perubahan nota ${invoiceNumber} berhasil disimpan.`, 'success');
             } else {
-                updatedOrder.items.forEach(item => {
-                    const p = appState.products.find(x => x.id === item.productId);
-                    p.stock = Number(p.stock) - item.qty;
-                });
                 appState.orders.unshift(updatedOrder);
                 selectedRecapOrderIds.add(updatedOrder.id);
-                showToast(`Orderan ${invoiceNumber} berhasil disimpan.`, 'success');
+                showToast(preorderMode ? `Pre-order ${invoiceNumber} tersimpan. Cek daftar produk yang harus dibeli/dibuat.` : `Orderan ${invoiceNumber} berhasil disimpan.`, 'success');
             }
-
             saveState();
             resetOrderForm();
             renderProductsTable();
             renderRecentOrders();
             renderSalesRecapTable();
+            renderStockRecapTable();
             if (printAfterSave) openInvoicePrintModal(updatedOrder.id);
         }
 
@@ -1958,6 +2029,7 @@
                 renderSalesRecapTable();
             } else if (tabId === 'rekapan-stok') {
                 renderStockRecapTable();
+                renderProcurementList();
             } else if (tabId === 'setting-perusahaan') {
                 loadCompanyFormValues();
             } else if (tabId === 'setting-pelanggan') {
@@ -2084,7 +2156,12 @@
                     const ord = appState.orders[idx];
                     ord.items.forEach(item => {
                         const p = appState.products.find(prod => prod.id === item.productId);
-                        if (p) p.stock += item.qty;
+                        // Pre-order shortage belum pernah mengurangi stok fisik.
+                        // Kembalikan hanya bagian stok yang benar-benar dialokasikan.
+                        const allocated = item.stockAllocated == null
+                            ? (Number(item.qty) || 0) // nota lama sebelum pencatatan alokasi
+                            : Math.max(0, Number(item.stockAllocated) || 0);
+                        if (p) p.stock = (Number(p.stock) || 0) + allocated;
                     });
                     appState.orders.splice(idx, 1);
                     selectedRecapOrderIds.delete(orderId);
@@ -2539,6 +2616,35 @@
             document.getElementById('stock-kpi-sold').textContent = `${totalSoldQty} Unit`;
             document.getElementById('stock-kpi-gross-profit').textContent = formatRupiah(totalGrossProfit);
             document.getElementById('stock-kpi-net-profit').textContent = formatRupiah(totalNetProfit);
+            renderProcurementList();
+        }
+
+        function renderProcurementList() {
+            const tbody = document.getElementById('procurement-tbody');
+            if (!tbody) return;
+            const products = appState.products || [];
+            const rows = products.map(p => {
+                const pendingPreorder = (appState.orders || []).reduce((sum, order) =>
+                    sum + (order.items || []).filter(item => item.productId === p.id)
+                        .reduce((n, item) => n + Math.max(0, Number(item.preorderQty) || 0), 0), 0);
+                const stock = Math.max(0, Number(p.stock) || 0);
+                const minStock = Math.max(0, Number(p.minStock) || 0);
+                const replenish = Math.max(0, minStock - stock);
+                const needed = pendingPreorder + replenish;
+                if (!needed) return '';
+                const method = p.procurementMethod === 'make' ? 'Buat / Produksi' : 'Beli';
+                return `<tr class="hover:bg-amber-50/50">
+                    <td class="py-3 px-4 font-semibold">${escapeHTML(p.name)}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs font-bold ${p.procurementMethod === 'make' ? 'bg-violet-100 text-violet-700' : 'bg-sky-100 text-sky-700'}">${method}</span></td>
+                    <td class="py-3 px-4 text-center font-bold text-red-600">${pendingPreorder}</td>
+                    <td class="py-3 px-4 text-center">${stock}</td>
+                    <td class="py-3 px-4 text-center">${minStock}</td>
+                    <td class="py-3 px-4 text-center font-extrabold text-amber-700">${needed}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">${pendingPreorder ? 'Untuk memenuhi pesanan pre-order' : 'Stok mencapai batas minimum'}</td>
+                </tr>`;
+            }).filter(Boolean);
+            tbody.innerHTML = rows.length ? rows.join('') :
+                '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Belum ada produk yang perlu dibeli atau dibuat.</td></tr>';
         }
 
         function printStockReport() {
@@ -2904,7 +3010,7 @@
                 const margin = p.price - p.cost;
                 return `
                     <tr class="hover:bg-slate-50">
-                        <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHTML(p.name)}</td>
+                        <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHTML(p.name)}<div class="text-[10px] font-medium text-slate-400">${p.procurementMethod === 'make' ? 'Dibuat sendiri' : 'Dibeli'} · Min. stok ${Number(p.minStock) || 0}</div></td>
                         <td class="py-3.5 px-4 text-center">
                             <span class="px-2.5 py-1 rounded-full text-xs font-bold ${p.stock <= 10 ? 'bg-red-100 text-red-700' : 'bg-brand-50 text-brand-700'}">
                                 ${p.stock}
@@ -2942,6 +3048,9 @@
             const stock = rawStock;
             const cost = rawCost;
             const price = rawPrice;
+            const procurementMethod = document.getElementById('product-procurement-method')?.value === 'make' ? 'make' : 'buy';
+            const minStock = Math.max(0, Number(document.getElementById('product-min-stock')?.value) || 0);
+            if (!Number.isInteger(minStock)) return showToast('Batas minimum stok harus bilangan bulat 0 atau lebih.', 'warning');
 
             if (price < cost) {
                 showToast('Perhatian: Harga jual lebih rendah dari harga modal (margin negatif).', 'warning');
@@ -2949,11 +3058,11 @@
             if (id) {
                 const idx = appState.products.findIndex(p => p.id === id);
                 if (idx > -1) {
-                    appState.products[idx] = { id, name, stock, cost, price };
+                    appState.products[idx] = { ...appState.products[idx], id, name, stock, cost, price, procurementMethod, minStock };
                     showToast('Data produk diperbarui!', 'success');
                 }
             } else {
-                appState.products.push({ id: 'PROD-' + Date.now(), name, stock, cost, price });
+                appState.products.push({ id: 'PROD-' + Date.now(), name, stock, cost, price, procurementMethod, minStock });
                 showToast('Produk baru ditambahkan!', 'success');
             }
 
@@ -2971,6 +3080,8 @@
             document.getElementById('product-stock').value = p.stock;
             document.getElementById('product-cost').value = p.cost;
             document.getElementById('product-price').value = p.price;
+            document.getElementById('product-procurement-method').value = p.procurementMethod || 'buy';
+            document.getElementById('product-min-stock').value = Number(p.minStock) || 0;
             document.getElementById('product-form-title').textContent = 'Edit Data Produk';
             document.getElementById('cancel-edit-product-btn').classList.remove('hidden');
         }
@@ -3163,7 +3274,10 @@
     }
   }
 
-  async function pushState(manualTrigger = false) {
+  function pushState(manualTrigger = false) {
+    // Serialisasi semua penulisan agar dua perubahan berurutan tidak saling
+    // menimpa karena request jaringan selesai dalam urutan yang berbeda.
+    const runPush = async () => {
     if (applyingRemote) return;
     const api = window.__getSupabaseClient();
     const { data: { session } } = await api.auth.getSession();
@@ -3194,6 +3308,10 @@
     appState.cloud.pendingQueueCount = 0;
     setStatus('connected', 'Sinkronisasi ke database Supabase berhasil.');
     if (manualTrigger) showToast('Sinkronisasi ke server cloud berhasil!', 'success');
+    };
+    const queuedPush = saveInFlight.then(runPush, runPush);
+    saveInFlight = queuedPush.catch(() => {});
+    return queuedPush;
   }
 
   function subscribeRealtime() {
