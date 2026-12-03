@@ -195,7 +195,7 @@
                     </div>
                     <div>
                         <h3 class="text-base font-extrabold text-slate-900">Lupa Password Admin</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Tautan reset password akan dikirim ke email terdaftar.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Tautan reset password online akan dikirim ke email terdaftar.</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeForgotPasswordModal()" aria-label="Tutup modal lupa password" class="text-slate-400 hover:text-slate-700 p-1">
@@ -210,6 +210,15 @@
                         <span class="absolute inset-y-0 left-0 pl-4 flex items-center"><i class="fa-solid fa-at"></i></span>
                         <input type="email" id="forgot-email-input" required autocomplete="email" placeholder="contoh: admin@perusahaan.com" class="login-field">
                     </div>
+                </div>
+
+                <div>
+                    <label for="forgot-redirect-url-input" class="block text-xs font-bold text-slate-700 mb-1">URL Website Online Tujuan Reset</label>
+                    <div class="login-input-wrap">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center"><i class="fa-solid fa-globe"></i></span>
+                        <input type="url" id="forgot-redirect-url-input" required placeholder="https://domain-aplikasi-anda.com" class="login-field text-xs">
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">Wajib menggunakan URL hosting online (<code class="bg-slate-100 px-1 rounded">https://</code>) dan terdaftar di <strong>Redirect URLs</strong> Supabase.</p>
                 </div>
 
                 <div id="forgot-password-feedback" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
@@ -1128,7 +1137,7 @@
                 paymentNote: 'Pembayaran Transfer Bank BCA: 8890-1122-33 a.n. JV FOOD CENTER'
             },
             cloud: {
-                domain: window.location.href || 'https://app.jvfoodcenter.com',
+                domain: /^https?:\/\//i.test(window.location.href) && !/localhost|127\.0\.0\.1/i.test(window.location.href) ? window.location.href.split('#')[0].split('?')[0] : '',
                 endpoint: '',
                 apiKey: '',
                 autoFallback: true,
@@ -1345,47 +1354,26 @@
         }
 
         async function syncWithCloud(manualTrigger = false) {
-            const endpoint = appState.cloud.endpoint;
             const syncIcon = document.getElementById('sync-icon');
-            const dot = document.getElementById('cloud-indicator-dot');
-            const statusText = document.getElementById('cloud-indicator-text');
-
-            if (!endpoint) {
-                if (manualTrigger) showToast('URL Endpoint Cloud belum diisi. Data tersimpan aman di LocalStorage.', 'info');
-                return;
-            }
-
             if (syncIcon) syncIcon.classList.add('fa-spin');
-            if (statusText) statusText.textContent = 'Menyinkronkan...';
 
             try {
-                const response = await fetchWithTimeout(endpoint, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        ...(appState.cloud.apiKey ? { 'Authorization': `Bearer ${appState.cloud.apiKey}` } : {})
-                    },
-                    body: JSON.stringify({
-                        source: 'JV_FOOD_CENTER_WEB',
-                        domain: appState.cloud.domain,
-                        timestamp: new Date().toISOString(),
-                        payload: appState
-                    })
-                });
-
-                if (response.ok) {
-                    appState.cloud.lastSync = new Date().toISOString();
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                    if (statusText) statusText.textContent = 'Cloud Terhubung';
-                    if (manualTrigger) showToast('Sinkronisasi ke server cloud berhasil!', 'success');
-                } else {
-                    throw new Error(`HTTP ${response.status}`);
+                if (typeof window.__supabasePushState === 'function') {
+                    await window.__supabasePushState(manualTrigger);
+                    return;
                 }
+                appState.cloud.connectionState = 'offline_fallback';
+                appState.cloud.lastLog = 'Data tersimpan di penyimpanan lokal (Local Fallback).';
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateCloudStatusUI();
+                if (manualTrigger) showToast('Data tersimpan di LocalStorage.', 'info');
             } catch (err) {
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-                if (statusText) statusText.textContent = 'Offline / Local Fallback';
-                if (manualTrigger) showToast('Server cloud tidak merespons. Data tetap tersimpan di penyimpanan lokal.', 'warning');
+                appState.cloud.connectionState = 'sync_failed';
+                appState.cloud.pendingQueueCount = (Number(appState.cloud.pendingQueueCount) || 0) + 1;
+                appState.cloud.lastLog = 'Sinkronisasi cloud gagal: ' + (err.message || 'periksa koneksi/tabel database') + '. Disimpan di Local Fallback.';
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateCloudStatusUI();
+                if (manualTrigger) showToast('Sinkronisasi cloud gagal. Data tetap aman di penyimpanan lokal.', 'warning');
             } finally {
                 if (syncIcon) syncIcon.classList.remove('fa-spin');
             }
@@ -2489,7 +2477,10 @@
                     }
                     const rec = map[item.productId];
                     const itemRev = Number(item.total) || 0;
-                    const itemCost = (Number(item.costPrice ?? rec.cost) || 0) * (Number(item.qty) || 0);
+                    const resolvedUnitCost = Number.isFinite(Number(item.costPrice)) && Number(item.costPrice) > 0
+                        ? Number(item.costPrice)
+                        : (Number(rec.cost) || 0);
+                    const itemCost = resolvedUnitCost * (Number(item.qty) || 0);
                     let itemDiscShare = 0;
                     if (orderSubtotal > 0 && orderDiscount > 0) {
                         if (idx === items.length - 1) {
@@ -2728,20 +2719,44 @@
             showToast('Konfigurasi Domain & Mode Fallback tersimpan!', 'success');
         }
 
-        function updateAdminCredentials() {
+        async function updateAdminCredentials() {
             const u = document.getElementById('set-admin-user').value.trim();
             const p = document.getElementById('set-admin-pass').value.trim();
-            if (!u || !p) return showToast('Username dan password tidak boleh kosong!', 'warning');
+            if (!u && !p) return showToast('Masukkan email/username atau password baru!', 'warning');
+            if (p && p.length < 6) return showToast('Password baru minimal 6 karakter!', 'warning');
 
-            const updatedAuth = persistAdminCredentials({
-                username: u,
-                password: p,
-                updatedAt: new Date().toISOString(),
-                customized: true
-            });
-            appState.admin = updatedAuth;
-            saveState(false);
-            showToast(`Kredensial Admin ("${updatedAuth.username}") berhasil diperbarui!`, 'success');
+            const btn = document.getElementById('update-admin-btn');
+            const origHTML = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memperbarui...';
+            }
+
+            try {
+                if (typeof window.__updateSupabaseAdminAccount === 'function') {
+                    await window.__updateSupabaseAdminAccount(u, p);
+                }
+                const currentAuth = readStoredAdminAuth(appState.admin);
+                const updatedAuth = persistAdminCredentials({
+                    username: u || currentAuth.username,
+                    password: p || currentAuth.password,
+                    updatedAt: new Date().toISOString(),
+                    customized: true
+                });
+                appState.admin = updatedAuth;
+                saveState(false);
+                if (document.getElementById('set-admin-pass')) {
+                    document.getElementById('set-admin-pass').value = '';
+                }
+                showToast(`Kredensial Admin ("${updatedAuth.username}") berhasil diperbarui!`, 'success');
+            } catch (err) {
+                showToast('Gagal memperbarui akun: ' + (err.message || 'Periksa sesi login & koneksi.'), 'error');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHTML;
+                }
+            }
         }
 
         function exportBackupJSON() {
@@ -2989,7 +3004,187 @@
             }
         });
 
-        window.addEventListener('online', () => {
+      
+  function setStatus(mode, logText) {
+    appState.cloud.connectionState = mode || 'offline_fallback';
+    if (logText) appState.cloud.lastLog = logText;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    updateCloudStatusUI();
+  }
+
+  function applyRemotePayload(payload, updatedAt = null) {
+    if (!payload || typeof payload !== 'object') return;
+    applyingRemote = true;
+    try {
+      const existingAuth = readStoredAdminAuth(appState.admin);
+      const resolvedAuth = existingAuth.customized
+        ? existingAuth
+        : normalizeAdminCredentials(payload.admin, existingAuth);
+      const persistedAuth = persistAdminCredentials(resolvedAuth);
+
+      const prevLogo = appState.company?.logo || '';
+      const logoCleared = Boolean(appState.company?.logoCleared);
+
+      appState = {
+        ...JSON.parse(JSON.stringify(defaultState)),
+        ...payload,
+        admin: persistedAuth,
+        company: {
+          ...defaultState.company,
+          ...(payload.company || {}),
+          logo: logoCleared ? '' : ((payload.company && payload.company.logo) || prevLogo || ''),
+          logoCleared
+        },
+        cloud: {
+          ...defaultState.cloud,
+          ...(payload.cloud || {}),
+          endpoint: CENTRAL_SUPABASE_URL,
+          apiKey: CENTRAL_SUPABASE_KEY,
+          lastSync: updatedAt || new Date().toISOString(),
+          connectionState: 'connected',
+          pendingQueueCount: 0,
+          lastLog: 'Data tersinkronisasi dengan database Supabase.'
+        },
+        customers: Array.isArray(payload.customers) ? payload.customers : appState.customers,
+        products: Array.isArray(payload.products) ? payload.products : appState.products,
+        orders: Array.isArray(payload.orders) ? payload.orders : appState.orders
+      };
+      if (updatedAt) lastRemoteUpdatedAt = updatedAt;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      applyCompanyBranding();
+      refreshOrderDropdowns();
+      renderRecentOrders();
+      renderCustomersTable();
+      renderProductsTable();
+      renderSalesRecapTable();
+      renderStockRecapTable();
+      updateCloudStatusUI();
+    } finally {
+      applyingRemote = false;
+    }
+  }
+
+  async function pullData(manualTrigger = false, userObj = null) {
+    const user = userObj || activeUser;
+    const api = client();
+    if (!user) {
+      const { data: { session } } = await api.auth.getSession();
+      if (!session || !session.user) {
+        if (manualTrigger) showToast('Silakan login terlebih dahulu untuk menarik data cloud.', 'warning');
+        return;
+      }
+      activeUser = session.user;
+    }
+
+    const { data, error } = await api
+      .from('jv_food_state')
+      .select('payload, updated_at')
+      .eq('id', 'default')
+      .maybeSingle();
+
+    if (error) {
+      setStatus('sync_failed', 'Gagal memuat data dari Supabase: ' + error.message);
+      if (manualTrigger) showToast('Gagal menarik data cloud: ' + error.message, 'error');
+      throw error;
+    }
+
+    if (data && data.payload) {
+      applyRemotePayload(data.payload, data.updated_at);
+      if (manualTrigger) showToast('Data terbaru berhasil ditarik dari Supabase!', 'success');
+    } else {
+      setStatus('connected', 'Terhubung ke Supabase (belum ada dokumen tersimpan di cloud).');
+      if (manualTrigger) showToast('Koneksi Supabase aktif, belum ada data di cloud.', 'info');
+    }
+  }
+
+  async function pushState(manualTrigger = false) {
+    if (applyingRemote) return;
+    const api = client();
+    const { data: { session } } = await api.auth.getSession();
+    if (!session || !session.user) {
+      setStatus('offline_fallback', 'Sesi login cloud belum aktif. Tersimpan di penyimpanan lokal.');
+      if (manualTrigger) showToast('Login diperlukan untuk sinkronisasi ke Supabase.', 'warning');
+      return;
+    }
+    activeUser = session.user;
+
+    const cleanState = JSON.parse(JSON.stringify(appState));
+    if (cleanState.admin) cleanState.admin.password = '';
+
+    const { error } = await api
+      .from('jv_food_state')
+      .upsert({
+        id: 'default',
+        owner_id: session.user.id,
+        payload: cleanState,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+
+    if (error) {
+      throw error;
+    }
+
+    appState.cloud.lastSync = new Date().toISOString();
+    appState.cloud.pendingQueueCount = 0;
+    setStatus('connected', 'Sinkronisasi ke database Supabase berhasil.');
+    if (manualTrigger) showToast('Sinkronisasi ke server cloud berhasil!', 'success');
+  }
+
+  function subscribeRealtime() {
+    try {
+      const api = client();
+      if (realtimeChannel) {
+        api.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      realtimeChannel = api
+        .channel('jv_food_state_changes')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'jv_food_state', filter: 'id=eq.default' }, (payload) => {
+          const nextRow = payload?.new;
+          if (!nextRow || !nextRow.payload) return;
+          if (nextRow.updated_at && nextRow.updated_at === lastRemoteUpdatedAt) return;
+          applyRemotePayload(nextRow.payload, nextRow.updated_at);
+        })
+        .subscribe();
+    } catch (e) {}
+  }
+
+  window.__supabasePushState = pushState;
+  window.__updateSupabaseAdminAccount = async function(newEmail, newPassword) {
+    const api = client();
+    const { data: { session } } = await api.auth.getSession();
+    if (session && session.user) {
+      const updates = {};
+      if (newEmail && newEmail !== session.user.email) updates.email = newEmail;
+      if (newPassword) updates.password = newPassword;
+      if (Object.keys(updates).length > 0) {
+        const { data, error } = await api.auth.updateUser(updates);
+        if (error) throw error;
+        if (data?.user) activeUser = data.user;
+      }
+    }
+  };
+
+  window.testCloudConnection = async function() {
+    try {
+      const api = client();
+      const { error } = await api.from('jv_food_state').select('id').limit(1);
+      if (error) throw error;
+      setStatus('connected', 'Tes koneksi ke Supabase berhasil.');
+      showToast('Koneksi ke database Supabase berhasil!', 'success');
+    } catch (err) {
+      setStatus('sync_failed', 'Tes koneksi gagal: ' + (err.message || 'periksa URL/key/RLS tabel.'));
+      showToast('Tes koneksi gagal: ' + (err.message || 'periksa koneksi internet.'), 'error');
+    }
+  };
+
+  window.pullFromCloud = async function() {
+    try {
+      await pullData(true);
+    } catch (e) {}
+  };
+
+  window.addEventListener('online', () => {
             appState.cloud.lastLog = 'Jaringan internet terdeteksi kembali.';
             updateCloudStatusUI();
             if ((appState.cloud.endpoint || '').trim() && appState.cloud.autoFallback !== false) syncWithCloud(false);
@@ -3079,25 +3274,50 @@
     } catch (e) {}
   }
 
+  function isOnlineHttpUrl(val) {
+    if (!val || typeof val !== 'string') return false;
+    const trimmed = val.trim();
+    if (!/^https?:\/\//i.test(trimmed)) return false;
+    if (/localhost|127\.0\.0\.1|\[::1\]|\.local(\/|:|$)/i.test(trimmed)) return false;
+    return true;
+  }
+
   function getResetRedirectUrl() {
-    const origin = window.location.origin;
-    const pathname = window.location.pathname || '/';
-    if (origin && origin !== 'null' && !origin.startsWith('file:')) {
-      return origin + pathname;
+    const customInput = ($('forgot-redirect-url-input')?.value || '').trim();
+    if (isOnlineHttpUrl(customInput)) {
+      return customInput.split('#')[0].split('?')[0];
     }
     const configuredDomain = (appState.cloud?.domain || '').trim();
-    if (/^https?:\/\//i.test(configuredDomain)) {
+    if (isOnlineHttpUrl(configuredDomain)) {
       return configuredDomain.split('#')[0].split('?')[0];
     }
-    return window.location.href.split('#')[0].split('?')[0];
+    const origin = window.location.origin;
+    const pathname = window.location.pathname || '/';
+    if (isOnlineHttpUrl(origin)) {
+      return origin + pathname;
+    }
+    throw new Error('URL website online (https://) belum diisi. Masukkan URL hosting online Anda terlebih dahulu.');
   }
 
   window.openForgotPasswordModal = function() {
     const modal = $('forgot-password-modal');
     const emailInput = $('forgot-email-input');
+    const redirectInput = $('forgot-redirect-url-input');
     const loginEmail = ($('login-username')?.value || '').trim();
     if (emailInput) {
       emailInput.value = loginEmail || appState.admin?.username || '';
+    }
+    if (redirectInput) {
+      const origin = window.location.origin;
+      const pathname = window.location.pathname || '/';
+      const savedDomain = (appState.cloud?.domain || '').trim();
+      if (isOnlineHttpUrl(savedDomain)) {
+        redirectInput.value = savedDomain.split('#')[0].split('?')[0];
+      } else if (isOnlineHttpUrl(origin)) {
+        redirectInput.value = origin + pathname;
+      } else {
+        redirectInput.value = '';
+      }
     }
     setFeedbackBox($('forgot-password-feedback'), '');
     if (modal) {
@@ -3160,294 +3380,6 @@
     }
   };
 
-  function setStatus(state, message) {
-    appState.cloud.connectionState = state;
-    appState.cloud.lastLog = message;
-    if (state === 'connected') {
-      appState.cloud.lastSync = new Date().toISOString();
-      appState.cloud.pendingQueueCount = 0;
-    }
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {}
-    if (typeof updateCloudStatusUI === 'function') updateCloudStatusUI();
-  }
-
-  function cloudPayload() {
-    return {
-      schema_version: 1,
-      company: appState.company,
-      customers: appState.customers,
-      products: appState.products,
-      orders: appState.orders
-    };
-  }
-
-  function applyPayload(payload) {
-    if (!payload || typeof payload !== 'object') return;
-    applyingRemote = true;
-    if (payload.company && typeof payload.company === 'object') {
-      const prevLogo = appState.company?.logo || '';
-      const explicitlyCleared = Boolean(payload.company.logoCleared);
-      appState.company = { ...appState.company, ...payload.company };
-      if (!appState.company.logo && !explicitlyCleared && prevLogo) {
-        appState.company.logo = prevLogo;
-      }
-      if (explicitlyCleared) {
-        appState.company.logo = '';
-      }
-    }
-    if (Array.isArray(payload.customers)) appState.customers = payload.customers;
-    if (Array.isArray(payload.products)) appState.products = payload.products;
-    if (Array.isArray(payload.orders)) appState.orders = payload.orders;
-    appState.admin = { username: '', password: '', updatedAt: null, customized: true };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-    applyingRemote = false;
-    try {
-      applyCompanyBranding();
-      refreshOrderDropdowns();
-      renderRecentOrders();
-      renderCustomersTable();
-      renderProductsTable();
-      populateSalesCustomerFilter();
-      renderSalesRecapTable();
-      renderStockRecapTable();
-      loadCompanyFormValues();
-      if (editingOrderId) {
-        const stillExists = (appState.orders || []).some(o => o.id === editingOrderId);
-        if (!stillExists) {
-          resetOrderForm();
-          showToast('Nota yang sedang diedit telah dihapus dari perangkat lain.', 'warning');
-        } else {
-          showToast(`Data cloud diperbarui saat Anda mengedit nota ${editingOrderId}.`, 'info');
-        }
-      }
-    } catch (e) {}
-  }
-
-  async function pullData(showToastMessage = false, knownUser = null) {
-    if (recoveryModeActive) return;
-    const api = client();
-    let user = knownUser;
-    if (!user) {
-      const { data: { user: sessionUser }, error: userErr } = await api.auth.getUser();
-      if (userErr || !sessionUser) throw new Error('Sesi login tidak ditemukan.');
-      user = sessionUser;
-    }
-    activeUser = user;
-    const { data, error } = await api.from('jv_food_center_data').select('payload, updated_at').eq('user_id', user.id).maybeSingle();
-    if (error) throw error;
-    if (data && data.payload) {
-      applyPayload(data.payload);
-      lastRemoteUpdatedAt = data.updated_at;
-      setStatus('connected', 'Data berhasil dimuat dari database Supabase.');
-    } else {
-      setStatus('connected', 'Terhubung ke Supabase. Belum ada data tersimpan di cloud untuk akun ini.');
-    }
-    if (showToastMessage) showToast('Data terbaru berhasil diambil dari database online.', 'success');
-  }
-
-  async function pushData(silent = true) {
-    if (!activeUser) {
-      const { data: { user } } = await client().auth.getUser();
-      if (!user) return false;
-      activeUser = user;
-    }
-    const pendingSnapshot = Number(appState.cloud.pendingQueueCount) || 0;
-    const row = { user_id: activeUser.id, payload: cloudPayload(), updated_at: new Date().toISOString() };
-    const { error } = await client().from('jv_food_center_data').upsert(row, { onConflict: 'user_id' });
-    if (error) throw error;
-    lastRemoteUpdatedAt = row.updated_at;
-    const remaining = Math.max(0, (Number(appState.cloud.pendingQueueCount) || 0) - pendingSnapshot);
-    appState.cloud.pendingQueueCount = remaining;
-    if (remaining === 0) {
-      setStatus('connected', 'Database online tersinkron pada ' + new Date().toLocaleString('id-ID') + '.');
-      if (hasDeferredRemoteUpdate) {
-        hasDeferredRemoteUpdate = false;
-        pullData(false).catch(() => {});
-      }
-    } else {
-      updateCloudStatusUI();
-    }
-    if (!silent) showToast('Perubahan berhasil disimpan ke database online.', 'success');
-    return true;
-  }
-
-  function queueSave() {
-    if (applyingRemote || !activeUser) return;
-    clearTimeout(saveTimer);
-    appState.cloud.pendingQueueCount = (Number(appState.cloud.pendingQueueCount) || 0) + 1;
-    updateCloudStatusUI();
-    saveTimer = setTimeout(() => {
-      saveInFlight = saveInFlight.then(() => pushData(true)).catch(err => {
-        setStatus(navigator.onLine === false ? 'offline_fallback' : 'sync_failed', 'Gagal sinkron: ' + (err.message || 'koneksi bermasalah') + '. Data lokal tetap disimpan.');
-      });
-    }, 500);
-  }
-
-  function subscribeRealtime() {
-    if (!activeUser) return;
-    if (realtimeChannel) client().removeChannel(realtimeChannel);
-    realtimeChannel = client().channel('jv-food-center-' + activeUser.id)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'jv_food_center_data', filter: 'user_id=eq.' + activeUser.id }, (event) => {
-        const row = event.new;
-        if (!row || !row.payload || row.updated_at === lastRemoteUpdatedAt) return;
-        if ((Number(appState.cloud.pendingQueueCount) || 0) > 0) {
-          hasDeferredRemoteUpdate = true;
-          return;
-        }
-        lastRemoteUpdatedAt = row.updated_at;
-        applyPayload(row.payload);
-        setStatus('connected', 'Perubahan dari perangkat lain diterima secara realtime.');
-      }).subscribe((status) => {
-        if (status === 'SUBSCRIBED') setStatus('connected', 'Realtime database online aktif.');
-      });
-  }
-
-  window.saveSupabaseSetup = function() {
-    setConfig();
-    showToast('Konfigurasi database online tersimpan.', 'success');
-  };
-
-  window.saveCloudConfig = function() {
-    setConfig();
-    appState.cloud.domain = $('set-cloud-domain').value.trim();
-    appState.cloud.autoFallback = $('set-cloud-autofallback').checked;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-    showToast('Konfigurasi Supabase berhasil disimpan.', 'success');
-    if (activeUser) pullData(false).catch(e => showToast('Koneksi database gagal: ' + e.message, 'error'));
-  };
-
-  window.testCloudConnection = async function() {
-    try {
-      setConfig();
-      const { data: { session }, error } = await client().auth.getSession();
-      if (error) throw error;
-      if (!session) throw new Error('Belum ada sesi login aktif.');
-      await pullData(false);
-      showToast('Database Supabase terhubung dan dapat diakses.', 'success');
-    } catch (e) {
-      setStatus('sync_failed', e.message);
-      showToast('Tes database gagal: ' + e.message, 'error');
-    }
-  };
-
-  function lockCentralConfigFields() {
-    const endpoint = $('set-cloud-endpoint'), apiKey = $('set-cloud-apikey');
-    if (endpoint) { endpoint.value = CENTRAL_SUPABASE_URL; endpoint.readOnly = true; endpoint.disabled = true; }
-    if (apiKey) { apiKey.value = 'Publishable Key terpasang secara terpusat'; apiKey.readOnly = true; apiKey.disabled = true; }
-    const loginUrl = $('login-supabase-url'), loginKey = $('login-supabase-key');
-    if (loginUrl) loginUrl.value = CENTRAL_SUPABASE_URL;
-    if (loginKey) loginKey.value = CENTRAL_SUPABASE_KEY;
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lockCentralConfigFields);
-  else lockCentralConfigFields();
-
-  window.syncWithCloud = async function(manualTrigger = false) {
-    try {
-      if (saveTimer) {
-        clearTimeout(saveTimer);
-        saveTimer = null;
-      }
-      saveInFlight = saveInFlight.then(() => pushData(!manualTrigger));
-      await saveInFlight;
-      if (manualTrigger) showToast('Sinkronisasi database berhasil.', 'success');
-      return true;
-    } catch (e) {
-      setStatus(navigator.onLine === false ? 'offline_fallback' : 'sync_failed', 'Sinkronisasi gagal: ' + e.message + '. Data lokal tetap tersimpan.');
-      if (manualTrigger) showToast('Sinkronisasi gagal: ' + e.message, 'warning');
-      return false;
-    }
-  };
-
-  window.pullFromCloud = async function() {
-    try { await pullData(true); }
-    catch (e) { setStatus('sync_failed', 'Gagal mengambil data: ' + e.message); showToast('Pull database gagal: ' + e.message, 'error'); }
-  };
-
-  window.saveState = function(autoCloudSync = true) {
-    try {
-      appState.admin = { username: '', password: '', updatedAt: null, customized: true };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      updateCloudStatusUI();
-      if (autoCloudSync) queueSave();
-    } catch (e) { showToast('Gagal menyimpan data lokal: ' + e.message, 'error'); }
-  };
-
-  window.updateAdminCredentials = async function() {
-    const newEmail = ($('set-admin-user')?.value || '').trim();
-    const newPassword = ($('set-admin-pass')?.value || '').trim();
-
-    if (!newEmail && !newPassword) {
-      showToast('Isi email baru atau password baru terlebih dahulu.', 'warning');
-      return;
-    }
-    if (newPassword && newPassword.length < 6) {
-      showToast('Password baru minimal 6 karakter.', 'warning');
-      return;
-    }
-
-    const btn = $('update-admin-btn');
-    const origHTML = btn ? btn.innerHTML : '';
-    if (btn) {
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Menyimpan...';
-    }
-
-    try {
-      const api = client();
-      const { data: { session }, error: sessErr } = await api.auth.getSession();
-      if (sessErr || !session || !session.user) {
-        throw new Error('Sesi login admin tidak ditemukan. Silakan login ulang terlebih dahulu.');
-      }
-
-      const attributes = {};
-      const currentSessionEmail = (session.user.email || '').trim();
-      const emailChanged = Boolean(newEmail && newEmail !== currentSessionEmail);
-      if (emailChanged) attributes.email = newEmail;
-      if (newPassword) attributes.password = newPassword;
-
-      const { data, error } = await api.auth.updateUser(attributes);
-      if (error) throw error;
-
-      const updatedEmail = (data?.user?.email || (emailChanged ? newEmail : currentSessionEmail) || '').trim();
-      if (updatedEmail) {
-        appState.admin = { username: updatedEmail, password: '', updatedAt: new Date().toISOString(), customized: true };
-        persistAdminCredentials(appState.admin);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        const loginUserInput = $('login-username');
-        if (loginUserInput) loginUserInput.value = updatedEmail;
-        if ($('set-admin-user')) $('set-admin-user').value = updatedEmail;
-      }
-      if ($('set-admin-pass')) $('set-admin-pass').value = '';
-
-      if (emailChanged && newPassword) {
-        showToast('Password diperbarui; periksa email baru untuk konfirmasi perubahan email.', 'success');
-      } else if (emailChanged) {
-        showToast('Permintaan ubah email dikirim; cek kotak masuk email baru untuk konfirmasi.', 'info');
-      } else {
-        showToast('Password akun admin berhasil diperbarui!', 'success');
-      }
-    } catch (err) {
-      showToast('Gagal memperbarui akun admin: ' + (err.message || 'terjadi kesalahan'), 'error');
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = origHTML;
-      }
-    }
-  };
-
-  window.logoutAdmin = function() {
-    showConfirm('Keluar Aplikasi', 'Apakah Anda yakin ingin keluar dari akun admin?', async () => {
-      try { if (realtimeChannel) await client().removeChannel(realtimeChannel); await client().auth.signOut(); } catch (e) {}
-      activeUser = null;
-      recoveryModeActive = false;
-      sessionStorage.removeItem('jv_admin_logged_in');
-      $('main-app').classList.add('hidden');
-      $('login-screen').classList.remove('hidden');
-    });
-  };
-
   $('forgot-password-form')?.addEventListener('submit', async function(e) {
     e.preventDefault();
     const email = ($('forgot-email-input')?.value || '').trim();
@@ -3467,22 +3399,24 @@
     setFeedbackBox(feedbackEl, '');
 
     try {
-      const api = client();
       const redirectTo = getResetRedirectUrl();
+      const api = client();
       const { error } = await api.auth.resetPasswordForEmail(email, { redirectTo });
       if (error) throw error;
 
+      appState.cloud.domain = redirectTo;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (err) {}
       if ($('login-username')) $('login-username').value = email;
       setFeedbackBox(
         feedbackEl,
-        `Tautan reset password telah dikirim ke ${email}. Buka email Anda lalu klik tautan tersebut untuk mengatur password baru.`,
+        `Tautan reset password online telah dikirim ke ${email} dengan tujuan ${redirectTo}. Buka email Anda lalu klik tautan tersebut untuk mengatur password baru.`,
         'success'
       );
       showToast('Email reset password berhasil dikirim.', 'success');
     } catch (err) {
       setFeedbackBox(
         feedbackEl,
-        'Gagal mengirim email reset password: ' + (err.message || 'Periksa alamat email dan koneksi internet.'),
+        'Gagal mengirim email reset password: ' + (err.message || 'Periksa alamat email, URL online, dan koneksi internet.'),
         'error'
       );
     } finally {
