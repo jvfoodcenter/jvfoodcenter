@@ -753,7 +753,7 @@
                             </div>
                             <button onclick="printShippingRecapReport()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-print mr-2"></i>Cetak Laporan / Simpan PDF</button>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Dari Tanggal Nota</label><input type="date" id="shipping-recap-start" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Sampai Tanggal Nota</label><input type="date" id="shipping-recap-end" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Status Pengiriman</label>
@@ -762,6 +762,8 @@
                                 </select>
                             </div>
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cari Nota / Resi / Pelanggan / Reseller</label><input id="shipping-recap-search" oninput="renderShippingRecap()" placeholder="Ketik kata kunci..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Filter Pelanggan</label><select id="shipping-recap-customer" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="">Semua Pelanggan</option></select></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Filter Reseller</label><select id="shipping-recap-reseller" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="">Semua Reseller</option></select></div>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
@@ -2125,7 +2127,7 @@
             const ymd = date.getFullYear() + String(date.getMonth()+1).padStart(2,'0') + String(date.getDate()).padStart(2,'0');
             let number;
             do {
-                const seq = String(Math.floor(Math.random() * 90000) + 10000);
+                const seq = String(Math.floor(Math.random() * 90000000) + 10000000);
                 number = `RESI-${ymd}-${seq}`;
             } while ((appState.shippingReceipts || []).some(r => r.number === number));
             return number;
@@ -2174,10 +2176,28 @@
             return { key, receipt };
         }
 
+        function populateShippingRecapFilters() {
+            const customerSelect = document.getElementById('shipping-recap-customer');
+            const resellerSelect = document.getElementById('shipping-recap-reseller');
+            if (!customerSelect || !resellerSelect) return;
+            const oldCustomer = customerSelect.value;
+            const oldReseller = resellerSelect.value;
+            const uniqueSorted = values => [...new Set(values.map(v => String(v || '').trim()).filter(Boolean))]
+                .sort((a,b) => a.localeCompare(b, 'id'));
+            const customers = uniqueSorted((appState.orders || []).map(o => o.customerName));
+            const resellers = uniqueSorted((appState.orders || []).map(o => o.resellerName || o.orderByName));
+            customerSelect.innerHTML = '<option value="">Semua Pelanggan</option>' + customers.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join('');
+            resellerSelect.innerHTML = '<option value="">Semua Reseller</option>' + resellers.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join('');
+            if (customers.includes(oldCustomer)) customerSelect.value = oldCustomer;
+            if (resellers.includes(oldReseller)) resellerSelect.value = oldReseller;
+        }
+
         function getFilteredShippingRecapRows() {
             const start = document.getElementById('shipping-recap-start')?.value || '';
             const end = document.getElementById('shipping-recap-end')?.value || '';
             const status = document.getElementById('shipping-recap-status')?.value || '';
+            const customer = document.getElementById('shipping-recap-customer')?.value || '';
+            const reseller = document.getElementById('shipping-recap-reseller')?.value || '';
             const query = (document.getElementById('shipping-recap-search')?.value || '').trim().toLowerCase();
             return (appState.orders || []).filter(order => {
                 const date = String(order.date || '');
@@ -2185,6 +2205,8 @@
                 if (end && date > end) return false;
                 const delivery = getShippingStatusForOrder(order);
                 if (status && delivery.key !== status) return false;
+                if (customer && String(order.customerName || '') !== customer) return false;
+                if (reseller && String(order.resellerName || order.orderByName || '') !== reseller) return false;
                 const r = delivery.receipt;
                 const haystack = [order.id, order.customerName, order.resellerName, order.orderByName, r?.number, r?.recipient].join(' ').toLowerCase();
                 return !query || haystack.includes(query);
@@ -2193,6 +2215,7 @@
         }
 
         function renderShippingRecap() {
+            populateShippingRecapFilters();
             const rows = getFilteredShippingRecapRows();
             const counts = { total: rows.length, belum_resi: 0, resi_dibuat: 0, sudah_dikirim: 0, sudah_diterima: 0 };
             rows.forEach(row => counts[row.key]++);
@@ -2237,8 +2260,16 @@
             }
             receipt.deliveryStatus = nextStatus;
             receipt.statusUpdatedAt = new Date().toISOString();
-            if (nextStatus === 'sudah_dikirim' && !receipt.shippedAt) receipt.shippedAt = receipt.statusUpdatedAt;
-            if (nextStatus === 'sudah_diterima' && !receipt.deliveredAt) receipt.deliveredAt = receipt.statusUpdatedAt;
+            if (nextStatus === 'resi_dibuat') {
+                receipt.shippedAt = null;
+                receipt.deliveredAt = null;
+            } else if (nextStatus === 'sudah_dikirim') {
+                if (!receipt.shippedAt) receipt.shippedAt = receipt.statusUpdatedAt;
+                receipt.deliveredAt = null;
+            } else if (nextStatus === 'sudah_diterima') {
+                if (!receipt.shippedAt) receipt.shippedAt = receipt.statusUpdatedAt;
+                if (!receipt.deliveredAt) receipt.deliveredAt = receipt.statusUpdatedAt;
+            }
             saveState();
             renderShippingRecap();
             renderShippingHistory();
@@ -2256,6 +2287,8 @@
             const end = document.getElementById('shipping-recap-end').value;
             const statusFilter = document.getElementById('shipping-recap-status').value;
             const search = document.getElementById('shipping-recap-search').value.trim();
+            const customerFilter = document.getElementById('shipping-recap-customer')?.value || '';
+            const resellerFilter = document.getElementById('shipping-recap-reseller')?.value || '';
             const statusCounts = { belum_resi: 0, resi_dibuat: 0, sudah_dikirim: 0, sudah_diterima: 0 };
             rows.forEach(row => statusCounts[row.key]++);
             const period = start || end ? `${start || 'Awal'} s/d ${end || 'Sekarang'}` : 'Semua Periode';
@@ -2271,7 +2304,7 @@
                         <div><h1 style="font-size:20px;font-weight:bold;margin:0">${escapeHTML(company.name || 'JV FOOD CENTER')}</h1><p style="font-size:11px;margin:4px 0">${escapeHTML(company.address || '')}</p><p style="font-size:11px;margin:0">${escapeHTML(company.contact || '')}</p></div>
                         <div style="text-align:right"><h2 style="font-size:14px;margin:0">REKAP NOTA & PENGIRIMAN</h2><p style="font-size:11px;margin:5px 0">Periode nota: ${escapeHTML(period)}</p><p style="font-size:10px;margin:0">Dicetak: ${new Date().toLocaleString('id-ID')}</p></div>
                     </div>
-                    <p style="font-size:11px;margin:0 0 10px">Filter status: <b>${escapeHTML(statusFilter ? SHIPPING_STATUS_LABELS[statusFilter] : 'Semua Status')}</b> · Pencarian: <b>${escapeHTML(search || '—')}</b></p>
+                    <p style="font-size:11px;margin:0 0 10px">Filter status: <b>${escapeHTML(statusFilter ? SHIPPING_STATUS_LABELS[statusFilter] : 'Semua Status')}</b> · Pelanggan: <b>${escapeHTML(customerFilter || 'Semua')}</b> · Reseller: <b>${escapeHTML(resellerFilter || 'Semua')}</b> · Pencarian: <b>${escapeHTML(search || '—')}</b></p>
                     <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:11px;margin-bottom:14px">
                         <b>Total Nota: ${rows.length}</b><b>Belum Ada Resi: ${statusCounts.belum_resi}</b><b>Resi Dibuat: ${statusCounts.resi_dibuat}</b><b>Sudah Dikirim: ${statusCounts.sudah_dikirim}</b><b>Sudah Diterima: ${statusCounts.sudah_diterima}</b>
                     </div>
@@ -2294,8 +2327,31 @@
             box.innerHTML = list.map(r => `<div class="border border-slate-200 rounded-xl p-3 space-y-2">
                 <div class="flex justify-between gap-2"><strong class="font-mono text-xs text-brand-700">${escapeHTML(r.number)}</strong><span class="text-[11px] text-slate-500">${formatDateID((r.createdAt||'').slice(0,10))}</span></div>
                 <div class="text-xs"><strong>${escapeHTML(r.recipient)}</strong><div class="text-slate-500">${escapeHTML(r.orderId)} · ${escapeHTML(r.phone)}</div><div class="text-slate-500">${escapeHTML(r.address)}</div><div class="mt-1 font-semibold text-indigo-700">${SHIPPING_STATUS_LABELS[r.deliveryStatus] || 'Resi Dibuat'}</div></div>
-                <div class="flex justify-end"><button onclick="openShippingPrint('${escapeJS(r.number)}')" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Ulang</button></div>
+                <div class="flex flex-wrap justify-end gap-2"><button onclick="copyPublicTrackingLink('${escapeJS(r.number)}')" class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-bold"><i class="fa-solid fa-link mr-1"></i>Salin Link Cek Resi</button><button onclick="openShippingPrint('${escapeJS(r.number)}')" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Ulang</button></div>
             </div>`).join('');
+        }
+
+        async function copyPublicTrackingLink(number) {
+            const url = new URL('cek-resi.html', window.location.href);
+            url.searchParams.set('no', number);
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(url.toString());
+                } else {
+                    const temp = document.createElement('textarea');
+                    temp.value = url.toString();
+                    temp.style.position = 'fixed';
+                    temp.style.opacity = '0';
+                    document.body.appendChild(temp);
+                    temp.select();
+                    const copied = document.execCommand('copy');
+                    temp.remove();
+                    if (!copied) throw new Error('Browser tidak mengizinkan penyalinan otomatis.');
+                }
+                showToast('Link cek resi berhasil disalin. Kirim link ini kepada pelanggan.', 'success');
+            } catch (err) {
+                showToast('Gagal menyalin link. Silakan salin alamat halaman cek-resi.html secara manual.', 'warning');
+            }
         }
 
         function openShippingPrint(number) {
@@ -2311,7 +2367,7 @@
                 <div class="cut"></div><strong>RINCIAN BARANG</strong>${(r.items||[]).map(i=>`<div class="line"><span class="wrap">${escapeHTML(i.productName)}</span><strong> x ${Number(i.qty)||0}</strong></div>`).join('')}
                 ${r.orderNote ? `<div class="cut"></div><strong>CATATAN NOTA</strong><div class="wrap">${escapeHTML(r.orderNote)}</div>` : ''}
                 ${r.note ? `<div class="cut"></div><strong>CATATAN PENGIRIMAN</strong><div class="wrap">${escapeHTML(r.note)}</div>` : ''}
-                <div class="cut"></div><div class="center">Terima kasih<br>Mohon periksa paket saat diterima</div><div class="center" style="font-size:10px;margin-top:8px">${new Date(r.createdAt).toLocaleString('id-ID')}</div>`;
+                <div class="cut"></div><div class="center">CEK STATUS PENGIRIMAN</div><div class="center" style="font-size:10px;word-break:break-all">${escapeHTML(new URL('cek-resi.html', window.location.href).toString())}?no=${encodeURIComponent(r.number)}</div><div class="cut"></div><div class="center">Terima kasih<br>Mohon periksa paket saat diterima</div><div class="center" style="font-size:10px;margin-top:8px">${new Date(r.createdAt).toLocaleString('id-ID')}</div>`;
             document.getElementById('shipping-print-modal').classList.remove('hidden');
             document.getElementById('shipping-print-modal').classList.add('flex');
         }
@@ -3833,6 +3889,8 @@
       renderProductsTable();
       renderSalesRecapTable();
       renderStockRecapTable();
+      if (document.getElementById('shipping-recap-tbody')) renderShippingRecap();
+      if (document.getElementById('shipping-history')) renderShippingHistory();
       updateCloudStatusUI();
     } finally {
       applyingRemote = false;

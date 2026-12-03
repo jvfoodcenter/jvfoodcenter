@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<title>Cek Resi Pengiriman - JV FOOD CENTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px}.wrap{max-width:560px;margin:28px auto}
+.card{background:#fff;border:1px solid #e4e9f0;border-radius:20px;padding:24px;box-shadow:0 12px 36px rgba(15,23,42,.06)}
+.brand{font-size:12px;font-weight:800;letter-spacing:.12em;color:#0f766e}
+h1{font-size:25px;margin:10px 0 8px}.muted{color:#64748b;font-size:14px;line-height:1.6}
+label{display:block;font-size:13px;font-weight:700;margin:22px 0 7px}
+input{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;outline:none}
+input:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+button{width:100%;padding:14px;margin-top:12px;background:#0f766e;color:white;border:0;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid #e2e8f0;border-radius:14px;padding:16px;display:none}
+.status{display:inline-block;padding:7px 11px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:12px;font-weight:800;margin:6px 0 12px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+.row:last-child{border:0}.row span:first-child{color:#64748b}.row strong{text-align:right;overflow-wrap:anywhere}
+.msg{margin-top:14px;font-size:13px;line-height:1.5}.error{color:#b91c1c}.foot{font-size:11px;color:#94a3b8;text-align:center;margin:16px 4px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="card">
+<div class="brand">JV FOOD CENTER</div>
+<h1>Cek Resi Pengiriman</h1>
+<p class="muted">Masukkan nomor resi untuk melihat status pengiriman pesanan Anda.</p>
+<form id="track-form">
+<label for="resi">Nomor Resi</label>
+<input id="resi" name="resi" maxlength="64" autocomplete="off" placeholder="Contoh: RESI-20261204-12345" required>
+<button id="submit" type="submit">Cek Status Pengiriman</button>
+</form>
+<div id="message" class="msg" role="status" aria-live="polite"></div>
+<section id="result" class="result" aria-live="polite">
+<div class="muted">Status terakhir pengiriman</div>
+<div id="status" class="status"></div>
+<div class="row"><span>Nomor Resi</span><strong id="out-number">-</strong></div>
+<div class="row"><span>Penerima</span><strong id="out-recipient">-</strong></div>
+<div class="row"><span>Pengirim / Reseller</span><strong id="out-reseller">-</strong></div>
+<div class="row"><span>Resi dibuat</span><strong id="out-created">-</strong></div>
+<div class="row"><span>Dikirim</span><strong id="out-shipped">-</strong></div>
+<div class="row"><span>Diterima</span><strong id="out-delivered">-</strong></div>
+</section>
+</section>
+<p class="foot">Informasi status diperbarui oleh admin JV FOOD CENTER. Halaman ini bukan pelacakan GPS kurir.</p>
+</main>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://lokregjqsmohzsxkkcoj.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_uxfE0h1fZ20GbkQzdqd9Rg_qorPVvAd';
+  const statusLabels = {resi_dibuat:'Resi Dibuat',sudah_dikirim:'Sudah Dikirim',sudah_diterima:'Sudah Diterima'};
+  const $ = id => document.getElementById(id);
+  const client = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
+  const dateText = value => {
+    if (!value) return 'Belum ada';
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString('id-ID');
+  };
+  async function lookup(value) {
+    $('message').className = 'msg';
+    $('message').textContent = '';
+    $('result').style.display = 'none';
+    if (!client) {
+      $('message').className = 'msg error';
+      $('message').textContent = 'Layanan database belum termuat. Periksa koneksi internet lalu coba kembali.';
+      return;
+    }
+    $('submit').disabled = true;
+    $('submit').textContent = 'Sedang mencari...';
+    try {
+      const {data,error} = await client.rpc('public_track_shipping_receipt',{p_resi:value.trim()});
+      if (error) throw error;
+      if (!data || typeof data !== 'object' || !data.number) {
+        $('message').className = 'msg error';
+        $('message').textContent = 'Nomor resi tidak ditemukan. Periksa kembali nomor yang Anda masukkan.';
+        return;
+      }
+      const statusKey = statusLabels[data.deliveryStatus] ? data.deliveryStatus : 'resi_dibuat';
+      $('status').textContent = statusLabels[statusKey];
+      $('out-number').textContent = data.number || '-';
+      $('out-recipient').textContent = data.recipient || '-';
+      $('out-reseller').textContent = data.resellerName || '-';
+      $('out-created').textContent = dateText(data.createdAt);
+      $('out-shipped').textContent = dateText(data.shippedAt);
+      $('out-delivered').textContent = dateText(data.deliveredAt);
+      $('result').style.display = 'block';
+    } catch (err) {
+      console.error('Tracking lookup failed:',err);
+      $('message').className = 'msg error';
+      $('message').textContent = 'Pengecekan belum dapat dilakukan. Pastikan fungsi cek resi Supabase sudah dipasang. Jika masalah berlanjut, hubungi admin.';
+    } finally {
+      $('submit').disabled = false;
+      $('submit').textContent = 'Cek Status Pengiriman';
+    }
+  }
+  $('track-form').addEventListener('submit',event => {
+    event.preventDefault();
+    const value = $('resi').value.trim();
+    if (value) lookup(value);
+  });
+  const initial = new URLSearchParams(location.search).get('no');
+  if (initial) { $('resi').value = initial; lookup(initial); }
+})();
+</script>
+</body>
+</html>
