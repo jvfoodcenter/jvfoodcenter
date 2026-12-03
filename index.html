@@ -3064,7 +3064,7 @@
 
   async function pullData(manualTrigger = false, userObj = null) {
     const user = userObj || activeUser;
-    const api = client();
+    const api = window.__getSupabaseClient();
     if (!user) {
       const { data: { session } } = await api.auth.getSession();
       if (!session || !session.user) {
@@ -3097,7 +3097,7 @@
 
   async function pushState(manualTrigger = false) {
     if (applyingRemote) return;
-    const api = client();
+    const api = window.__getSupabaseClient();
     const { data: { session } } = await api.auth.getSession();
     if (!session || !session.user) {
       setStatus('offline_fallback', 'Sesi login cloud belum aktif. Tersimpan di penyimpanan lokal.');
@@ -3130,7 +3130,7 @@
 
   function subscribeRealtime() {
     try {
-      const api = client();
+      const api = window.__getSupabaseClient();
       if (realtimeChannel) {
         api.removeChannel(realtimeChannel);
         realtimeChannel = null;
@@ -3149,7 +3149,7 @@
 
   window.__supabasePushState = pushState;
   window.__updateSupabaseAdminAccount = async function(newEmail, newPassword) {
-    const api = client();
+    const api = window.__getSupabaseClient();
     const { data: { session } } = await api.auth.getSession();
     if (session && session.user) {
       const updates = {};
@@ -3165,7 +3165,7 @@
 
   window.testCloudConnection = async function() {
     try {
-      const api = client();
+      const api = window.__getSupabaseClient();
       const { error } = await api.from('jv_food_state').select('id').limit(1);
       if (error) throw error;
       setStatus('connected', 'Tes koneksi ke Supabase berhasil.');
@@ -3246,6 +3246,8 @@
     });
     return sb;
   }
+  // Bridge agar script utama dapat mengakses client Supabase dalam scope ini.
+  window.__getSupabaseClient = client;
 
   function setFeedbackBox(el, message, tone = 'info') {
     if (!el) return;
