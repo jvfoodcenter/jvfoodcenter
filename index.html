@@ -185,7 +185,7 @@
         </div>
     </div>
 
-        <!-- ==================== MODAL LUPA PASSWORD (KIRIM KE EMAIL) ==================== -->
+        <!-- ==================== MODAL LUPA PASSWORD (KIRIM KE EMAIL / VERIFIKASI KODE) ==================== -->
     <div id="forgot-password-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5">
             <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
@@ -195,7 +195,7 @@
                     </div>
                     <div>
                         <h3 class="text-base font-extrabold text-slate-900">Lupa Password Admin</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Tautan reset password online akan dikirim ke email terdaftar.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Kirim tautan / kode pemulihan ke email terdaftar atau verifikasi link/token.</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeForgotPasswordModal()" aria-label="Tutup modal lupa password" class="text-slate-400 hover:text-slate-700 p-1">
@@ -223,12 +223,24 @@
                     </button>
                 </div>
             </form>
+
+            <div class="border-t border-slate-100 pt-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-slate-700">Sudah dapat email / kode OTP?</span>
+                    <button type="button" onclick="openResetPasswordModal(document.getElementById('forgot-email-input')?.value || '')" class="text-[11px] font-bold text-brand-700 hover:underline">
+                        Buka Form Input Password & Token
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                    Jika email masuk tanpa tautan klik (misalnya pemblokir HTML/link pada klien email), Anda dapat menyalin <strong>kode OTP 6–8 digit</strong> atau <strong>URL lengkap / token</strong> dari email dan memasukkannya langsung di form reset password.
+                </p>
+            </div>
         </div>
     </div>
 
     <!-- ==================== MODAL RESET PASSWORD BARU ==================== -->
     <div id="reset-password-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
             <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-lg shrink-0">
@@ -245,6 +257,25 @@
             </div>
 
             <form id="reset-password-form" class="space-y-4">
+                <div id="reset-manual-verify-box" class="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-amber-900">Verifikasi Email / Kode OTP / Link (Opsional jika sudah masuk via link)</span>
+                    </div>
+                    <div>
+                        <label for="reset-email-input" class="block text-[11px] font-bold text-slate-700 mb-1">Email Akun Admin</label>
+                        <input type="email" id="reset-email-input" autocomplete="email" placeholder="jvfoodcenter@gmail.com"
+                            class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:border-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="reset-token-or-otp-input" class="block text-[11px] font-bold text-slate-700 mb-1">Kode OTP / Token / URL Reset dari Email</label>
+                        <input type="text" id="reset-token-or-otp-input" autocomplete="one-time-code" placeholder="Tempel kode OTP (mis. 123456) atau link reset dari email"
+                            class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:border-emerald-500 focus:outline-none">
+                        <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">
+                            Isi kolom ini bila link di email tidak bisa diklik atau email berisi kode/URL pemulihan. Jika Anda sudah membuka halaman ini langsung dari link email, kolom ini bisa dibiarkan kosong.
+                        </p>
+                    </div>
+                </div>
+
                 <div>
                     <label for="reset-new-password" class="block text-xs font-bold text-slate-700 mb-1.5">Password Baru (minimal 6 karakter)</label>
                     <div class="login-input-wrap">
@@ -3309,18 +3340,109 @@
     }
   };
 
+  function extractRecoveryParamsFromString(rawValue) {
+    const trimmed = String(rawValue || '').trim();
+    const out = { tokenHash: '', otpCode: '', code: '', accessToken: '', refreshToken: '' };
+    if (!trimmed) return out;
+
+    const tryParseUrl = (candidate) => {
+      try {
+        const u = new URL(candidate);
+        const searchParams = new URLSearchParams(u.search || '');
+        const hashParams = new URLSearchParams((u.hash || '').replace(/^#/, ''));
+        return { searchParams, hashParams };
+      } catch (e) {
+        return null;
+      }
+    };
+
+    const parsedUrl = tryParseUrl(trimmed) || tryParseUrl('https://placeholder.local/' + trimmed.replace(/^[/?#]+/, ''));
+    if (parsedUrl) {
+      const sp = parsedUrl.searchParams;
+      const hp = parsedUrl.hashParams;
+      out.tokenHash = sp.get('token_hash') || sp.get('token') || hp.get('token_hash') || hp.get('token') || '';
+      out.code = sp.get('code') || hp.get('code') || '';
+      out.accessToken = hp.get('access_token') || sp.get('access_token') || '';
+      out.refreshToken = hp.get('refresh_token') || sp.get('refresh_token') || '';
+    }
+
+    if (!out.tokenHash && !out.code && !out.accessToken) {
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(trimmed)) {
+        out.tokenHash = trimmed;
+      } else if (/^\d{4,10}$/.test(trimmed)) {
+        out.otpCode = trimmed;
+      } else {
+        const otpMatch = trimmed.match(/\b(\d{6,8})\b/);
+        if (otpMatch) out.otpCode = otpMatch[1];
+      }
+    }
+    return out;
+  }
+
+  async function ensureRecoverySession(emailInputVal, rawTokenOrLinkVal) {
+    const api = client();
+    const { data: { session }, error: sessErr } = await api.auth.getSession();
+    if (!sessErr && session && session.user) {
+      return session;
+    }
+
+    const extracted = extractRecoveryParamsFromString(rawTokenOrLinkVal);
+    const targetEmail = (emailInputVal || $('reset-email-input')?.value || $('forgot-email-input')?.value || $('login-username')?.value || '').trim();
+
+    if (extracted.accessToken) {
+      const { data, error } = await api.auth.setSession({
+        access_token: extracted.accessToken,
+        refresh_token: extracted.refreshToken || extracted.accessToken
+      });
+      if (!error && data?.session?.user) return data.session;
+    }
+
+    if (extracted.code && typeof api.auth.exchangeCodeForSession === 'function') {
+      const { data, error } = await api.auth.exchangeCodeForSession(extracted.code);
+      if (!error && data?.session?.user) return data.session;
+    }
+
+    if (extracted.tokenHash) {
+      const verifyPayload = targetEmail
+        ? { email: targetEmail, token: extracted.tokenHash, type: 'recovery' }
+        : { token_hash: extracted.tokenHash, type: 'recovery' };
+      const { data, error } = await api.auth.verifyOtp(verifyPayload);
+      if (!error && data?.session?.user) return data.session;
+    }
+
+    if (extracted.otpCode) {
+      if (!targetEmail) {
+        throw new Error('Masukkan alamat email admin terlebih dahulu untuk memverifikasi kode OTP.');
+      }
+      const { data, error } = await api.auth.verifyOtp({
+        email: targetEmail,
+        token: extracted.otpCode,
+        type: 'recovery'
+      });
+      if (!error && data?.session?.user) return data.session;
+    }
+
+    throw new Error('Sesi pemulihan belum aktif. Klik tautan dari email atau tempel kode OTP / link reset dari email pada kolom di atas.');
+  }
+
   window.openResetPasswordModal = function(emailText = '') {
     recoveryModeActive = true;
+    closeForgotPasswordModal();
     const modal = $('reset-password-modal');
     const targetEl = $('reset-target-email');
+    const emailInput = $('reset-email-input');
+    const tokenInput = $('reset-token-or-otp-input');
     const passInput = $('reset-new-password');
     const confirmInput = $('reset-confirm-password');
 
+    const resolvedEmail = (emailText || $('forgot-email-input')?.value || $('login-username')?.value || appState.admin?.username || '').trim();
+    if (emailInput) emailInput.value = resolvedEmail;
+    if (tokenInput) tokenInput.value = '';
     if (passInput) passInput.value = '';
     if (confirmInput) confirmInput.value = '';
     if (targetEl) {
-      targetEl.textContent = emailText
-        ? `Atur password baru untuk akun: ${emailText}`
+      targetEl.textContent = resolvedEmail
+        ? `Atur password baru untuk akun: ${resolvedEmail}`
         : 'Masukkan password baru untuk akun admin Anda.';
     }
     setFeedbackBox($('reset-password-feedback'), '');
@@ -3375,7 +3497,7 @@
     try {
       const redirectTo = getResetRedirectUrl();
       const api = client();
-      const options = redirectTo ? { redirectTo } : undefined;
+      const options = redirectTo ? { emailRedirectTo: redirectTo, redirectTo } : undefined;
       const { error } = await api.auth.resetPasswordForEmail(email, options);
       if (error) throw error;
 
@@ -3384,18 +3506,19 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (err) {}
       }
       if ($('login-username')) $('login-username').value = email;
+      if ($('reset-email-input')) $('reset-email-input').value = email;
       setFeedbackBox(
         feedbackEl,
-        `Tautan reset password telah dikirim ke ${email}. Buka email Anda lalu klik tautan tersebut untuk mengatur password baru.`,
+        `Permintaan reset password telah dikirim ke ${email}. Cek Inbox/Spam; jika isi email kosong atau tidak ada tombol klik, gunakan tombol "Buka Form Input Password & Token" di bawah untuk verifikasi kode OTP / token / link.`,
         'success'
       );
-      showToast('Email reset password berhasil dikirim.', 'success');
+      showToast('Permintaan reset password diproses.', 'success');
     } catch (err) {
-      setFeedbackBox(
-        feedbackEl,
-        'Gagal mengirim email reset password: ' + (err.message || 'Periksa alamat email dan koneksi internet.'),
-        'error'
-      );
+      const rawMsg = err?.message || 'Periksa alamat email dan koneksi internet.';
+      const friendlyMsg = /rate limit/i.test(rawMsg)
+        ? 'Batas kirim email Supabase tercapai (email rate limit exceeded). Jika Anda sudah menerima kode/link dari percobaan sebelumnya, klik "Buka Form Input Password & Token" di bawah, atau reset langsung lewat Supabase Dashboard.'
+        : 'Gagal mengirim email reset password: ' + rawMsg;
+      setFeedbackBox(feedbackEl, friendlyMsg, 'error');
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -3406,6 +3529,8 @@
 
   $('reset-password-form')?.addEventListener('submit', async function(e) {
     e.preventDefault();
+    const emailInputVal = ($('reset-email-input')?.value || '').trim();
+    const tokenOrLinkVal = ($('reset-token-or-otp-input')?.value || '').trim();
     const newPassword = $('reset-new-password')?.value || '';
     const confirmPassword = $('reset-confirm-password')?.value || '';
     const feedbackEl = $('reset-password-feedback');
@@ -3429,15 +3554,11 @@
 
     try {
       const api = client();
-      const { data: { session }, error: sessErr } = await api.auth.getSession();
-      if (sessErr || !session || !session.user) {
-        throw new Error('Sesi pemulihan tidak ditemukan atau sudah kedaluwarsa. Silakan minta ulang link reset password dari email.');
-      }
-
+      const session = await ensureRecoverySession(emailInputVal, tokenOrLinkVal);
       const { data, error } = await api.auth.updateUser({ password: newPassword });
       if (error) throw error;
 
-      const userEmail = (data?.user?.email || session.user.email || '').trim();
+      const userEmail = (data?.user?.email || session.user?.email || emailInputVal || '').trim();
       activeUser = data?.user || session.user;
       recoveryModeActive = false;
       cleanRecoveryUrl();
