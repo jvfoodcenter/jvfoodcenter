@@ -555,17 +555,15 @@
                                 <p class="text-slate-500" id="cust-preview-address">-</p>
                             </div>
 
-                            <div class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
-                                <div class="flex items-center gap-2 border-b border-indigo-100 pb-2">
-                                    <i class="fa-solid fa-user-tag text-indigo-600"></i>
-                                    <div><h3 class="text-xs font-bold uppercase tracking-wider text-indigo-900">Data Reseller / Pemesan</h3><p class="text-[10px] text-indigo-700">Pihak yang melakukan order. Terpisah dari pelanggan/penerima barang.</p></div>
+                            <div class="rounded-2xl border border-indigo-100 bg-white p-4 space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2"><i class="fa-solid fa-user-tag text-indigo-600"></i><h3 class="text-xs font-bold text-slate-800">Data Reseller</h3></div>
+                                    <button type="button" onclick="switchTab('setting-reseller')" class="text-[11px] font-semibold text-indigo-600 hover:underline">+ Reseller Baru</button>
                                 </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div><label for="order-reseller-name" class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Reseller / Pemesan</label><input type="text" id="order-reseller-name" list="reseller-options" maxlength="120" placeholder="Nama reseller atau orang yang order" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></div>
-                                    <div><label for="order-reseller-contact" class="block text-[11px] font-semibold text-slate-600 mb-1">Kontak / WhatsApp Reseller</label><input type="text" id="order-reseller-contact" maxlength="60" placeholder="Nomor telepon / WhatsApp" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></div>
-                                    <datalist id="reseller-options"></datalist>
+                                    <div><label for="order-reseller-select" class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Reseller</label><select id="order-reseller-select" onchange="onSelectOrderReseller()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="">-- Tanpa Reseller --</option></select></div>
+                                    <div><label for="order-reseller-contact" class="block text-[11px] font-semibold text-slate-600 mb-1">Kontak Reseller</label><input type="text" id="order-reseller-contact" readonly placeholder="Kontak otomatis dari data reseller" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 text-slate-600"></div>
                                 </div>
-                                <div><label for="order-note" class="block text-[11px] font-semibold text-slate-600 mb-1">Catatan Order (Opsional)</label><textarea id="order-note" rows="2" maxlength="1000" placeholder="Contoh: dikirim melalui reseller, jadwal ambil, instruksi khusus..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></textarea></div>
                             </div>
 
                             <div class="bg-brand-50/60 border border-brand-200/70 rounded-2xl p-4 space-y-3">
@@ -618,6 +616,11 @@
                                         </tr>
                                     </tbody>
                                 </table>
+                            </div>
+
+                            <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
+                                <label for="order-note" class="block text-xs font-semibold text-slate-700">Catatan Order <span class="font-normal text-slate-400">(Opsional)</span></label>
+                                <textarea id="order-note" rows="2" maxlength="1000" placeholder="Tambahkan catatan atau instruksi khusus untuk pesanan..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></textarea>
                             </div>
 
                             <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
@@ -1809,11 +1812,18 @@
 
             document.getElementById('order-no-badge').textContent = order.id;
             document.getElementById('order-date').value = order.date || new Date().toISOString().slice(0, 10);
-            const resellerNameEl = document.getElementById('order-reseller-name');
+            const resellerSelect = document.getElementById('order-reseller-select');
+            const resellerName = order.resellerName || order.orderByName || '';
             const resellerContactEl = document.getElementById('order-reseller-contact');
             const orderNoteEl = document.getElementById('order-note');
-            if (resellerNameEl) resellerNameEl.value = order.resellerName || order.orderByName || '';
-            if (resellerContactEl) resellerContactEl.value = order.resellerContact || order.orderByContact || '';
+            if (resellerSelect) {
+                if (resellerName && !(appState.resellers || []).some(r => r.name === resellerName)) {
+                    resellerSelect.add(new Option(`${resellerName} (data lama)`, resellerName));
+                }
+                resellerSelect.value = resellerName;
+                onSelectOrderReseller();
+                if (resellerContactEl && !resellerContactEl.value) resellerContactEl.value = order.resellerContact || order.orderByContact || '';
+            }
             if (orderNoteEl) orderNoteEl.value = order.orderNote || order.notes || '';
 
             const fulfillmentMode = document.getElementById('order-fulfillment-mode');
@@ -1853,6 +1863,12 @@
             const product = document.getElementById('order-product-select');
             if (customer) customer.value = '';
             if (product) product.value = '';
+            const resellerSelect = document.getElementById('order-reseller-select');
+            const resellerContact = document.getElementById('order-reseller-contact');
+            const orderNote = document.getElementById('order-note');
+            if (resellerSelect) resellerSelect.value = '';
+            if (resellerContact) resellerContact.value = '';
+            if (orderNote) orderNote.value = '';
             document.getElementById('order-unit-price').value = '';
             document.getElementById('order-qty').value = 1;
             document.getElementById('order-discount-type').value = 'nominal';
@@ -1933,7 +1949,7 @@
             const updatedOrder = {
                 id: invoiceNumber, date: orderDate, ...custData,
                 // Disimpan terpisah dari data pelanggan/penerima.
-                resellerName: document.getElementById('order-reseller-name')?.value.trim() || '',
+                resellerName: document.getElementById('order-reseller-select')?.value || '',
                 resellerContact: document.getElementById('order-reseller-contact')?.value.trim() || '',
                 orderNote: document.getElementById('order-note')?.value.trim() || '',
                 fulfillmentMode: preorderMode ? 'preorder' : 'regular',
@@ -3017,8 +3033,21 @@
         }
 
         function refreshResellerOrderOptions() {
-            const list = document.getElementById('reseller-options');
-            if (list) list.innerHTML = (appState.resellers || []).map(r => `<option value="${escapeHTML(r.name)}"></option>`).join('');
+            const select = document.getElementById('order-reseller-select');
+            if (!select) return;
+            const previous = select.value;
+            select.innerHTML = '<option value="">-- Tanpa Reseller --</option>' +
+                (appState.resellers || []).map(r => `<option value="${escapeHTML(r.name)}">${escapeHTML(r.name)}</option>`).join('');
+            if ([...(appState.resellers || [])].some(r => r.name === previous)) select.value = previous;
+            onSelectOrderReseller();
+        }
+
+        function onSelectOrderReseller() {
+            const select = document.getElementById('order-reseller-select');
+            const contact = document.getElementById('order-reseller-contact');
+            if (!select || !contact) return;
+            const reseller = (appState.resellers || []).find(r => r.name === select.value);
+            contact.value = reseller ? (reseller.contact || '') : '';
         }
 
         function renderResellersTable() {
