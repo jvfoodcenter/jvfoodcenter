@@ -185,6 +185,102 @@
         </div>
     </div>
 
+        <!-- ==================== MODAL LUPA PASSWORD (KIRIM KE EMAIL) ==================== -->
+    <div id="forgot-password-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-envelope-circle-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Lupa Password Admin</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Tautan reset password akan dikirim ke email terdaftar.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeForgotPasswordModal()" aria-label="Tutup modal lupa password" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="forgot-password-form" class="space-y-4">
+                <div>
+                    <label for="forgot-email-input" class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Email Admin</label>
+                    <div class="login-input-wrap">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center"><i class="fa-solid fa-at"></i></span>
+                        <input type="email" id="forgot-email-input" required autocomplete="email" placeholder="contoh: admin@perusahaan.com" class="login-field">
+                    </div>
+                </div>
+
+                <div id="forgot-password-feedback" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
+
+                <div class="flex justify-end gap-2.5 pt-1">
+                    <button type="button" onclick="closeForgotPasswordModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 transition">
+                        Batal
+                    </button>
+                    <button type="submit" id="forgot-submit-btn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> Kirim Link ke Email
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL RESET PASSWORD BARU ==================== -->
+    <div id="reset-password-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Reset Password Baru</h3>
+                        <p id="reset-target-email" class="text-xs text-slate-500 mt-0.5">Masukkan password baru untuk akun admin Anda.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeResetPasswordModal()" aria-label="Tutup modal reset password" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="reset-password-form" class="space-y-4">
+                <div>
+                    <label for="reset-new-password" class="block text-xs font-bold text-slate-700 mb-1.5">Password Baru (minimal 6 karakter)</label>
+                    <div class="login-input-wrap">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" id="reset-new-password" required minlength="6" autocomplete="new-password" placeholder="Masukkan password baru" class="login-field pr-12">
+                        <button type="button" onclick="toggleResetPasswordVisibility('reset-new-password', 'reset-eye-1')" aria-label="Tampilkan password baru" class="absolute inset-y-0 right-0 px-4 flex items-center text-slate-400 hover:text-emerald-700">
+                            <i id="reset-eye-1" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="reset-confirm-password" class="block text-xs font-bold text-slate-700 mb-1.5">Konfirmasi Password Baru</label>
+                    <div class="login-input-wrap">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center"><i class="fa-solid fa-shield-check"></i></span>
+                        <input type="password" id="reset-confirm-password" required minlength="6" autocomplete="new-password" placeholder="Ulangi password baru" class="login-field pr-12">
+                        <button type="button" onclick="toggleResetPasswordVisibility('reset-confirm-password', 'reset-eye-2')" aria-label="Tampilkan konfirmasi password" class="absolute inset-y-0 right-0 px-4 flex items-center text-slate-400 hover:text-emerald-700">
+                            <i id="reset-eye-2" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="reset-password-feedback" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
+
+                <div class="flex justify-end gap-2.5 pt-1">
+                    <button type="button" onclick="closeResetPasswordModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 transition">
+                        Batal
+                    </button>
+                    <button type="submit" id="reset-submit-btn" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-check"></i> Simpan Password Baru
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ==================== 1. HALAMAN LOGIN ADMIN ==================== -->
     <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
         <div class="login-shell">
@@ -223,7 +319,12 @@
                         </div>
                     </div>
                     <div>
-                        <div class="flex items-center justify-between mb-2"><label for="login-password" class="block text-xs font-bold text-slate-700">Password</label></div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="login-password" class="block text-xs font-bold text-slate-700">Password</label>
+                            <button type="button" onclick="openForgotPasswordModal()" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline transition">
+                                Lupa Password?
+                            </button>
+                        </div>
                         <div class="login-input-wrap">
                             <span class="absolute inset-y-0 left-0 pl-4 flex items-center"><i class="fa-solid fa-lock"></i></span>
                             <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password" class="login-field pr-12">
@@ -1449,8 +1550,13 @@
                     (appState.customers || []).map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`).join('');
                 if ((appState.customers || []).some(c => c.id === old)) filterCustomer.value = old;
             }
-            onSelectOrderProduct();
+            const priceInput = document.getElementById('order-unit-price');
+            const selectedProd = (appState.products || []).find(p => p.id === (productSelect ? productSelect.value : ''));
+            if (selectedProd && priceInput && priceInput.value === '') {
+                priceInput.value = Number(selectedProd.price) || 0;
+            }
             updateProductStockHint();
+            calcLinePreview();
         }
 
         function onSelectOrderCustomer() {
@@ -1784,23 +1890,17 @@
         }
 
         // Handler login utama ditangani oleh Supabase Auth adapter di bawah;
-        // fallback lokal hanya dipakai jika Supabase SDK tidak tersedia sama sekali.
-        document.getElementById('login-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            if (window.supabase && typeof window.supabase.createClient === 'function') {
-                return;
-            }
-            const u = document.getElementById('login-username').value.trim();
-            const p = document.getElementById('login-password').value.trim();
+        // fallback lokal hanya dipakai jika Supabase SDK tidak tersedia sama sekali (mis. CDN offline).
+        window.__localFallbackLogin = function(u, p) {
             const stored = readStoredAdminAuth(appState.admin);
             if (u === stored.username && p === stored.password) {
                 sessionStorage.setItem('jv_admin_logged_in', 'true');
                 enterDashboard();
-                showToast(`Selamat datang kembali, Admin ${appState.company.name}!`, 'success');
-            } else {
-                showToast('Username atau Password Admin salah!', 'error');
+                showToast(`Masuk dalam Mode Offline / Local Fallback (${appState.company.name}).`, 'warning');
+                return true;
             }
-        });
+            return false;
+        };
 
         function enterDashboard() {
             document.getElementById('login-screen').classList.add('hidden');
@@ -1902,11 +2002,10 @@
             const directorEl = document.getElementById('header-director-name');
             if (directorEl) directorEl.textContent = `${roleTitle}: ${c.director || ''}`;
 
-            const logoHtml = c.logo
-                ? `<img src="${c.logo}" alt="Logo" onerror="this.style.display='none'" class="w-full h-full object-contain">`
-                : `<i class="fa-solid fa-utensils"></i>`;
-
             const safeLogo = isSafeImageSrc(c.logo) ? c.logo.trim() : '';
+            const logoHtml = safeLogo
+                ? `<img src="${escapeHTML(safeLogo)}" alt="Logo ${escapeHTML(companyName)}" onerror="this.style.display='none'" class="w-full h-full object-contain">`
+                : `<i class="fa-solid fa-utensils"></i>`;
             const loginLogo = document.getElementById('login-logo-wrapper');
             loginLogo.innerHTML = safeLogo
                 ? `<img src="${escapeHTML(safeLogo)}" alt="Logo ${escapeHTML(companyName)}" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:contain;padding:10px;border-radius:50%;display:block" />`
@@ -1977,13 +2076,13 @@
                         </div>
                     </div>
                     <div class="pt-2 border-t border-slate-200/70 flex justify-end gap-2">
-                        <button onclick="editOrder('${safeIdJS}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition flex items-center gap-1">
+                        <button type="button" onclick="editOrder('${safeIdJS}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition flex items-center gap-1">
                             <i class="fa-solid fa-pen"></i> Edit Nota
                         </button>
-                        <button onclick="deleteOrder('${safeIdJS}')" class="px-2.5 py-1.5 rounded-lg text-red-600 hover:bg-red-50 text-xs font-semibold transition">
+                        <button type="button" onclick="deleteOrder('${safeIdJS}')" class="px-2.5 py-1.5 rounded-lg text-red-600 hover:bg-red-50 text-xs font-semibold transition">
                             <i class="fa-solid fa-trash"></i>
                         </button>
-                        <button onclick="openInvoicePrintModal('${safeIdJS}')" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                        <button type="button" onclick="openInvoicePrintModal('${safeIdJS}')" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
                             <i class="fa-solid fa-qrcode"></i> Cetak Nota & QR
                         </button>
                     </div>
@@ -2207,10 +2306,10 @@
                         <td class="py-3 px-4 text-right text-xs text-red-600">${formatRupiah(ord.discountAmount)}</td>
                         <td class="py-3 px-4 text-right text-xs font-extrabold text-slate-900">${formatRupiah(ord.grandTotal)}</td>
                         <td class="py-3 px-4 text-center whitespace-nowrap">
-                            <button onclick="editOrder('${safeIdJS}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition mr-1" title="Edit Nota">
+                            <button type="button" onclick="editOrder('${safeIdJS}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition mr-1" title="Edit Nota">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button onclick="openInvoicePrintModal('${safeIdJS}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-600 hover:text-white text-slate-700 text-xs font-semibold transition">
+                            <button type="button" onclick="openInvoicePrintModal('${safeIdJS}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-600 hover:text-white text-slate-700 text-xs font-semibold transition">
                                 Nota
                             </button>
                         </td>
@@ -2368,18 +2467,20 @@
                 };
             });
 
-            appState.orders.forEach(ord => {
-                const orderSubtotal = Number(ord.subtotal) || 0;
-                const orderDiscount = Number(ord.discountAmount) || 0;
+            (appState.orders || []).forEach(ord => {
+                const items = Array.isArray(ord.items) ? ord.items : [];
+                const orderSubtotal = items.reduce((s, it) => s + (Number(it.total) || 0), 0) || (Number(ord.subtotal) || 0);
+                const orderDiscount = Math.min(orderSubtotal, Math.max(0, Number(ord.discountAmount) || 0));
+                let allocatedSoFar = 0;
 
-                ord.items.forEach(item => {
+                items.forEach((item, idx) => {
                     if (!map[item.productId]) {
                         map[item.productId] = {
                             id: item.productId,
                             name: item.productName,
                             stockAvailable: 0,
-                            cost: item.costPrice || 0,
-                            price: item.unitPrice || 0,
+                            cost: Number(item.costPrice) || 0,
+                            price: Number(item.unitPrice) || 0,
                             qtySold: 0,
                             grossRevenue: 0,
                             totalCostSold: 0,
@@ -2388,10 +2489,18 @@
                     }
                     const rec = map[item.productId];
                     const itemRev = Number(item.total) || 0;
-                    const itemCost = (item.costPrice ?? rec.cost) * (Number(item.qty) || 0);
-                    const itemDiscShare = orderSubtotal > 0 ? (itemRev / orderSubtotal) * orderDiscount : 0;
+                    const itemCost = (Number(item.costPrice ?? rec.cost) || 0) * (Number(item.qty) || 0);
+                    let itemDiscShare = 0;
+                    if (orderSubtotal > 0 && orderDiscount > 0) {
+                        if (idx === items.length - 1) {
+                            itemDiscShare = Math.max(0, orderDiscount - allocatedSoFar);
+                        } else {
+                            itemDiscShare = (itemRev / orderSubtotal) * orderDiscount;
+                            allocatedSoFar += itemDiscShare;
+                        }
+                    }
 
-                    rec.qtySold += item.qty;
+                    rec.qtySold += Number(item.qty) || 0;
                     rec.grossRevenue += itemRev;
                     rec.totalCostSold += itemCost;
                     rec.allocatedDiscount += itemDiscShare;
@@ -2614,12 +2723,9 @@
 
         function saveCloudConfig() {
             appState.cloud.domain = document.getElementById('set-cloud-domain').value.trim();
-            appState.cloud.endpoint = document.getElementById('set-cloud-endpoint').value.trim();
-            appState.cloud.apiKey = document.getElementById('set-cloud-apikey').value.trim();
             appState.cloud.autoFallback = document.getElementById('set-cloud-autofallback').checked;
             saveState(false);
-            showToast('Konfigurasi Domain & Server Cloud tersimpan!', 'success');
-            if (appState.cloud.endpoint) syncWithCloud(true);
+            showToast('Konfigurasi Domain & Mode Fallback tersimpan!', 'success');
         }
 
         function updateAdminCredentials() {
@@ -2708,10 +2814,10 @@
                     <td class="py-3.5 px-4 text-xs text-brand-700 font-semibold">${escapeHTML(c.contact)}</td>
                     <td class="py-3.5 px-4 text-xs text-slate-600">${escapeHTML(c.address)}</td>
                     <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                        <button onclick="editCustomer('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 text-xs font-semibold mr-1">
+                        <button type="button" onclick="editCustomer('${escapeJS(c.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 text-xs font-semibold mr-1">
                             <i class="fa-solid fa-pen"></i>
                         </button>
-                        <button onclick="deleteCustomer('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold">
+                        <button type="button" onclick="deleteCustomer('${escapeJS(c.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </td>
@@ -2795,10 +2901,10 @@
                         <td class="py-3.5 px-4 text-right text-xs font-bold text-slate-800">${formatRupiah(p.price)}</td>
                         <td class="py-3.5 px-4 text-right text-xs font-semibold text-emerald-600">+${formatRupiah(margin)}</td>
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                            <button onclick="editProduct('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 text-xs font-semibold mr-1">
+                            <button type="button" onclick="editProduct('${escapeJS(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 text-xs font-semibold mr-1">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold">
+                            <button type="button" onclick="deleteProduct('${escapeJS(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </td>
@@ -2811,9 +2917,18 @@
             e.preventDefault();
             const id = document.getElementById('product-id').value;
             const name = document.getElementById('product-name').value.trim();
-            const stock = Number(document.getElementById('product-stock').value) || 0;
-            const cost = Number(document.getElementById('product-cost').value) || 0;
-            const price = Number(document.getElementById('product-price').value) || 0;
+            const rawStock = Number(document.getElementById('product-stock').value);
+            const rawCost = Number(document.getElementById('product-cost').value);
+            const rawPrice = Number(document.getElementById('product-price').value);
+            if (!Number.isFinite(rawStock) || rawStock < 0 || !Number.isInteger(rawStock)) {
+                return showToast('Jumlah stok harus bilangan bulat 0 atau lebih.', 'warning');
+            }
+            if (!Number.isFinite(rawCost) || rawCost < 0 || !Number.isFinite(rawPrice) || rawPrice < 0) {
+                return showToast('Harga modal dan harga jual tidak boleh negatif.', 'warning');
+            }
+            const stock = rawStock;
+            const cost = rawCost;
+            const price = rawPrice;
 
             if (price < cost) {
                 showToast('Perhatian: Harga jual lebih rendah dari harga modal (margin negatif).', 'warning');
@@ -2889,12 +3004,13 @@
     </script>
 
 <script>
-/* JV FOOD CENTER — Supabase Online Database Adapter */
+/* JV FOOD CENTER — Supabase Online Database Adapter + Forgot & Reset Password */
 (() => {
   const CFG_KEY = 'jv_food_center_supabase_config_v1';
   const CENTRAL_SUPABASE_URL = 'https://lokregjqsmohzsxkkcoj.supabase.co';
   const CENTRAL_SUPABASE_KEY = 'sb_publishable_uxfE0h1fZ20GbkQzdqd9Rg_qorPVvAd';
   let sb = null, activeUser = null, realtimeChannel = null, saveTimer = null;
+  let recoveryModeActive = false;
   window.__getActiveSupabaseUser = () => activeUser;
   let applyingRemote = false, lastRemoteUpdatedAt = null, saveInFlight = Promise.resolve();
   let hasDeferredRemoteUpdate = false;
@@ -2926,6 +3042,123 @@
     });
     return sb;
   }
+
+  function setFeedbackBox(el, message, tone = 'info') {
+    if (!el) return;
+    if (!message) {
+      el.className = 'hidden rounded-xl p-3 text-xs leading-relaxed';
+      el.textContent = '';
+      return;
+    }
+    const styles = {
+      info: 'rounded-xl p-3 text-xs leading-relaxed bg-sky-50 text-sky-800 border border-sky-200',
+      success: 'rounded-xl p-3 text-xs leading-relaxed bg-emerald-50 text-emerald-800 border border-emerald-200',
+      error: 'rounded-xl p-3 text-xs leading-relaxed bg-red-50 text-red-700 border border-red-200'
+    };
+    el.className = styles[tone] || styles.info;
+    el.textContent = message;
+  }
+
+  function hasRecoveryParamsInUrl() {
+    const hash = window.location.hash || '';
+    const search = window.location.search || '';
+    const hashParams = new URLSearchParams(hash.replace(/^#/, ''));
+    const queryParams = new URLSearchParams(search);
+    return (
+      hashParams.get('type') === 'recovery' ||
+      queryParams.get('type') === 'recovery' ||
+      Boolean(hashParams.get('access_token')) ||
+      Boolean(queryParams.get('code'))
+    );
+  }
+
+  function cleanRecoveryUrl() {
+    try {
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+    } catch (e) {}
+  }
+
+  function getResetRedirectUrl() {
+    const origin = window.location.origin;
+    const pathname = window.location.pathname || '/';
+    if (origin && origin !== 'null' && !origin.startsWith('file:')) {
+      return origin + pathname;
+    }
+    const configuredDomain = (appState.cloud?.domain || '').trim();
+    if (/^https?:\/\//i.test(configuredDomain)) {
+      return configuredDomain.split('#')[0].split('?')[0];
+    }
+    return window.location.href.split('#')[0].split('?')[0];
+  }
+
+  window.openForgotPasswordModal = function() {
+    const modal = $('forgot-password-modal');
+    const emailInput = $('forgot-email-input');
+    const loginEmail = ($('login-username')?.value || '').trim();
+    if (emailInput) {
+      emailInput.value = loginEmail || appState.admin?.username || '';
+    }
+    setFeedbackBox($('forgot-password-feedback'), '');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => emailInput?.focus(), 50);
+    }
+  };
+
+  window.closeForgotPasswordModal = function() {
+    const modal = $('forgot-password-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  };
+
+  window.openResetPasswordModal = function(emailText = '') {
+    recoveryModeActive = true;
+    const modal = $('reset-password-modal');
+    const targetEl = $('reset-target-email');
+    const passInput = $('reset-new-password');
+    const confirmInput = $('reset-confirm-password');
+
+    if (passInput) passInput.value = '';
+    if (confirmInput) confirmInput.value = '';
+    if (targetEl) {
+      targetEl.textContent = emailText
+        ? `Atur password baru untuk akun: ${emailText}`
+        : 'Masukkan password baru untuk akun admin Anda.';
+    }
+    setFeedbackBox($('reset-password-feedback'), '');
+
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => passInput?.focus(), 50);
+    }
+  };
+
+  window.closeResetPasswordModal = function() {
+    recoveryModeActive = false;
+    const modal = $('reset-password-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  };
+
+  window.toggleResetPasswordVisibility = function(inputId, iconId) {
+    const input = $(inputId);
+    const icon = $(iconId);
+    if (!input || !icon) return;
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.className = 'fa-solid fa-eye-slash';
+    } else {
+      input.type = 'password';
+      icon.className = 'fa-solid fa-eye';
+    }
+  };
 
   function setStatus(state, message) {
     appState.cloud.connectionState = state;
@@ -2978,10 +3211,20 @@
       renderSalesRecapTable();
       renderStockRecapTable();
       loadCompanyFormValues();
+      if (editingOrderId) {
+        const stillExists = (appState.orders || []).some(o => o.id === editingOrderId);
+        if (!stillExists) {
+          resetOrderForm();
+          showToast('Nota yang sedang diedit telah dihapus dari perangkat lain.', 'warning');
+        } else {
+          showToast(`Data cloud diperbarui saat Anda mengedit nota ${editingOrderId}.`, 'info');
+        }
+      }
     } catch (e) {}
   }
 
   async function pullData(showToastMessage = false, knownUser = null) {
+    if (recoveryModeActive) return;
     const api = client();
     let user = knownUser;
     if (!user) {
@@ -3198,11 +3441,121 @@
     showConfirm('Keluar Aplikasi', 'Apakah Anda yakin ingin keluar dari akun admin?', async () => {
       try { if (realtimeChannel) await client().removeChannel(realtimeChannel); await client().auth.signOut(); } catch (e) {}
       activeUser = null;
+      recoveryModeActive = false;
       sessionStorage.removeItem('jv_admin_logged_in');
       $('main-app').classList.add('hidden');
       $('login-screen').classList.remove('hidden');
     });
   };
+
+  $('forgot-password-form')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const email = ($('forgot-email-input')?.value || '').trim();
+    const feedbackEl = $('forgot-password-feedback');
+    const submitBtn = $('forgot-submit-btn');
+    const origHTML = submitBtn ? submitBtn.innerHTML : '';
+
+    if (!email) {
+      setFeedbackBox(feedbackEl, 'Masukkan alamat email admin terlebih dahulu.', 'error');
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Mengirim...';
+    }
+    setFeedbackBox(feedbackEl, '');
+
+    try {
+      const api = client();
+      const redirectTo = getResetRedirectUrl();
+      const { error } = await api.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw error;
+
+      if ($('login-username')) $('login-username').value = email;
+      setFeedbackBox(
+        feedbackEl,
+        `Tautan reset password telah dikirim ke ${email}. Buka email Anda lalu klik tautan tersebut untuk mengatur password baru.`,
+        'success'
+      );
+      showToast('Email reset password berhasil dikirim.', 'success');
+    } catch (err) {
+      setFeedbackBox(
+        feedbackEl,
+        'Gagal mengirim email reset password: ' + (err.message || 'Periksa alamat email dan koneksi internet.'),
+        'error'
+      );
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origHTML;
+      }
+    }
+  });
+
+  $('reset-password-form')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const newPassword = $('reset-new-password')?.value || '';
+    const confirmPassword = $('reset-confirm-password')?.value || '';
+    const feedbackEl = $('reset-password-feedback');
+    const submitBtn = $('reset-submit-btn');
+    const origHTML = submitBtn ? submitBtn.innerHTML : '';
+
+    if (newPassword.length < 6) {
+      setFeedbackBox(feedbackEl, 'Password baru minimal 6 karakter.', 'error');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setFeedbackBox(feedbackEl, 'Konfirmasi password baru tidak sama.', 'error');
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Menyimpan...';
+    }
+    setFeedbackBox(feedbackEl, '');
+
+    try {
+      const api = client();
+      const { data: { session }, error: sessErr } = await api.auth.getSession();
+      if (sessErr || !session || !session.user) {
+        throw new Error('Sesi pemulihan tidak ditemukan atau sudah kedaluwarsa. Silakan minta ulang link reset password dari email.');
+      }
+
+      const { data, error } = await api.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+
+      const userEmail = (data?.user?.email || session.user.email || '').trim();
+      activeUser = data?.user || session.user;
+      recoveryModeActive = false;
+      cleanRecoveryUrl();
+
+      if (userEmail) {
+        appState.admin = { username: userEmail, password: '', updatedAt: new Date().toISOString(), customized: true };
+        persistAdminCredentials(appState.admin);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        if ($('login-username')) $('login-username').value = userEmail;
+      }
+
+      closeResetPasswordModal();
+      sessionStorage.setItem('jv_admin_logged_in', 'true');
+      enterDashboard();
+      pullData(false, activeUser).then(() => subscribeRealtime()).catch(() => {});
+      showToast('Password baru berhasil disimpan! Anda telah masuk ke dashboard.', 'success');
+    } catch (err) {
+      setFeedbackBox(
+        feedbackEl,
+        'Gagal mereset password: ' + (err.message || 'Terjadi kesalahan saat menyimpan password baru.'),
+        'error'
+      );
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origHTML;
+      }
+    }
+  });
 
   $('login-form').addEventListener('submit', async function(e) {
     e.preventDefault(); e.stopImmediatePropagation();
@@ -3227,6 +3580,11 @@
         setStatus('offline_fallback', 'Login berhasil, tetapi data cloud belum termuat. ' + (err.message || ''));
       });
     } catch (err) {
+      const sdkMissing = !window.supabase || typeof window.supabase.createClient !== 'function';
+      if (sdkMissing && typeof window.__localFallbackLogin === 'function' && window.__localFallbackLogin(email, password)) {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalButtonHTML; }
+        return;
+      }
       showToast('Login gagal: ' + (err.message || 'Periksa email, password, dan koneksi internet.'), 'error');
       if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalButtonHTML; }
     }
@@ -3236,10 +3594,26 @@
     const cfg = getConfig();
     if (cfg.url) appState.cloud.endpoint = cfg.url;
     if (cfg.key) appState.cloud.apiKey = cfg.key;
+    const recoveryExpected = hasRecoveryParamsInUrl();
+
     try {
       const api = client();
+      api.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          activeUser = session?.user || null;
+          openResetPasswordModal(session?.user?.email || '');
+        }
+      });
+
       const { data: { session }, error } = await api.auth.getSession();
       if (error) throw error;
+
+      if (recoveryExpected && session && session.user) {
+        activeUser = session.user;
+        openResetPasswordModal(session.user.email || '');
+        return;
+      }
+
       if (session && session.user) {
         activeUser = session.user;
         sessionStorage.setItem('jv_admin_logged_in', 'true');
@@ -3249,13 +3623,35 @@
         sessionStorage.removeItem('jv_admin_logged_in');
         $('main-app').classList.add('hidden');
         $('login-screen').classList.remove('hidden');
+        if (recoveryExpected) {
+          openResetPasswordModal('');
+          setFeedbackBox(
+            $('reset-password-feedback'),
+            'Tautan pemulihan tidak valid atau sudah kedaluwarsa. Silakan minta tautan baru lewat Lupa Password.',
+            'error'
+          );
+        }
       }
     } catch (e) {
       setStatus('offline_fallback', 'Belum login / database belum dikonfigurasi: ' + e.message);
+      if (recoveryExpected) {
+        openResetPasswordModal('');
+        setFeedbackBox(
+          $('reset-password-feedback'),
+          'Gagal memproses tautan reset password: ' + (e.message || 'periksa koneksi internet.'),
+          'error'
+        );
+      }
     }
   });
 
-  window.addEventListener('online', () => { if (activeUser) syncWithCloud(false); });
+  window.addEventListener('online', () => {
+    if (activeUser && !recoveryModeActive) {
+      syncWithCloud(false);
+    } else {
+      updateCloudStatusUI();
+    }
+  });
   window.addEventListener('offline', () => setStatus('offline_fallback', 'Internet terputus. Perubahan disimpan lokal.'));
 })();
 </script>
