@@ -166,6 +166,46 @@
             }
         }
 
+        /* Samakan lebar visual input tanggal dengan select dan kolom filter lain di iPad. */
+        @media screen and (min-width: 640px) and (max-width: 1366px) {
+            #order-date,
+            #order-fulfillment-mode,
+            #shipping-recap-start,
+            #shipping-recap-end,
+            #shipping-recap-status,
+            #shipping-recap-search,
+            #shipping-recap-customer,
+            #shipping-recap-reseller,
+            #filter-date-start,
+            #filter-date-end,
+            #filter-month,
+            #filter-customer,
+            #filter-reseller {
+                display: block !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+                justify-self: stretch !important;
+            }
+            #order-date,
+            #shipping-recap-start,
+            #shipping-recap-end,
+            #filter-date-start,
+            #filter-date-end {
+                -webkit-appearance: none !important;
+                appearance: none !important;
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+            }
+            .order-date-type-grid > div,
+            .shipping-filter-grid > div,
+            .recap-filter-grid > div {
+                min-width: 0 !important;
+                width: 100% !important;
+            }
+        }
+
         @media print {
             body * {
                 visibility: hidden;
