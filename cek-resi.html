@@ -10,11 +10,12 @@
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f3f6fa}
 *{box-sizing:border-box}body{margin:0;padding:24px 14px}.wrap{max-width:560px;margin:28px auto}
 .card{background:#fff;border:1px solid #e4e9f0;border-radius:20px;padding:24px;box-shadow:0 12px 36px rgba(15,23,42,.06)}
-.brand-head{display:flex;align-items:center;gap:13px;margin-bottom:16px}
-.brand-logo{width:58px;height:58px;border-radius:14px;object-fit:contain;background:#f8fafc;border:1px solid #e2e8f0;padding:5px;display:none}
-.brand-name{font-size:18px;font-weight:850;letter-spacing:.02em;color:#0f766e;overflow-wrap:anywhere}
+.brand-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.brand-logo{width:64px;height:64px;flex:0 0 64px;border-radius:14px;object-fit:contain;background:#f8fafc;border:1px solid #e2e8f0;padding:5px;display:none}
+.brand-info{min-width:0;flex:1}
+.brand-name{font-size:13px;font-weight:800;letter-spacing:.04em;color:#0f766e;overflow-wrap:anywhere}
 .brand-contact,.brand-address{font-size:12px;color:#64748b;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
-h1{font-size:25px;margin:10px 0 8px}.muted{color:#64748b;font-size:14px;line-height:1.6}
+h1{font-size:23px;line-height:1.25;margin:4px 0 0}.muted{color:#64748b;font-size:14px;line-height:1.6}
 label{display:block;font-size:13px;font-weight:700;margin:22px 0 7px}
 input{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;outline:none}
 input:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.12)}
@@ -22,9 +23,8 @@ button{width:100%;padding:14px;margin-top:12px;background:#0f766e;color:white;bo
 button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid #e2e8f0;border-radius:14px;padding:16px;display:none}
 .status{display:inline-block;padding:7px 11px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:12px;font-weight:800;margin:6px 0 12px}
 .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
-.row:last-child{border:0}.row span:first-child{color:#64748b}.row strong{text-align:right;overflow-wrap:anywhere;min-width:0}.row{min-width:0;flex-wrap:wrap}.brand-head{min-width:0;flex-wrap:wrap}
-.msg{margin-top:14px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.error{color:#b91c1c}.foot{font-size:11px;color:#94a3b8;text-align:center;margin:16px 4px;overflow-wrap:anywhere}
-@media(max-width:480px){body{padding:12px 10px}.wrap{margin:8px auto}.card{padding:18px 15px}h1{font-size:22px}.row{gap:6px}.row span:first-child,.row strong{flex:1 1 100%;text-align:left}}
+.row:last-child{border:0}.row span:first-child{color:#64748b}.row strong{text-align:right;overflow-wrap:anywhere}
+.msg{margin-top:14px;font-size:13px;line-height:1.5}.error{color:#b91c1c}.foot{font-size:11px;color:#94a3b8;text-align:center;margin:16px 4px}
 </style>
 </head>
 <body>
@@ -32,14 +32,14 @@ button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid
 <section class="card">
 <header class="brand-head">
 <img id="company-logo" class="brand-logo" alt="Logo perusahaan">
-<div>
+<div class="brand-info">
 <div id="company-name" class="brand-name">JV FOOD CENTER</div>
+<h1 id="page-heading">Cek Resi Pengiriman</h1>
 <div id="company-contact" class="brand-contact"></div>
 <div id="company-address" class="brand-address"></div>
 </div>
 </header>
-<h1 id="page-heading">Cek Resi Pengiriman</h1>
-<p class="muted">Masukkan nomor resi untuk melihat status pengiriman pesanan Anda.</p>
+<p class="muted">Masukkan nomor resi untuk melihat informasi dan perkembangan status pengiriman pesanan Anda.</p>
 <form id="track-form">
 <label for="resi">Nomor Resi</label>
 <input id="resi" name="resi" maxlength="64" autocomplete="off" placeholder="Contoh: RESI-20261204-12345" required>
@@ -57,7 +57,7 @@ button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid
 <div class="row"><span>Diterima</span><strong id="out-delivered">-</strong></div>
 </section>
 </section>
-<p class="foot">Informasi status diperbarui oleh admin JV FOOD CENTER. Halaman ini bukan pelacakan GPS kurir.</p>
+<p class="foot">Status pengiriman ditampilkan berdasarkan pembaruan terbaru yang tercatat pada sistem JV FOOD CENTER. Informasi akan menyesuaikan setiap kali terdapat pembaruan status pengiriman.</p>
 </main>
 <script>
 (() => {
