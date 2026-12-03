@@ -3002,6 +3002,74 @@
             }
         });
 
+  
+  window.addEventListener('online', () => {
+            appState.cloud.lastLog = 'Jaringan internet terdeteksi kembali.';
+            updateCloudStatusUI();
+            if ((appState.cloud.endpoint || '').trim() && appState.cloud.autoFallback !== false) syncWithCloud(false);
+        });
+
+        window.addEventListener('offline', () => {
+            appState.cloud.connectionState = 'offline_fallback';
+            appState.cloud.lastLog = 'Koneksi terputus. Mode Offline / Local Fallback aktif otomatis.';
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            updateCloudStatusUI();
+        });
+    </script>
+
+<script>
+/* JV FOOD CENTER — Supabase Online Database Adapter + Forgot & Reset Password */
+(() => {
+  const CFG_KEY = 'jv_food_center_supabase_config_v1';
+  const CENTRAL_SUPABASE_URL = 'https://lokregjqsmohzsxkkcoj.supabase.co';
+  const CENTRAL_SUPABASE_KEY = 'sb_publishable_uxfE0h1fZ20GbkQzdqd9Rg_qorPVvAd';
+  let sb = null, activeUser = null, realtimeChannel = null, saveTimer = null;
+  let recoveryModeActive = false;
+  window.__getActiveSupabaseUser = () => activeUser;
+  window.__supabaseSignOut = async () => {
+    if (!sb) { activeUser = null; return; }
+    const { error } = await sb.auth.signOut();
+    if (error) throw error;
+    activeUser = null;
+    recoveryModeActive = false;
+    if (realtimeChannel) {
+      await sb.removeChannel(realtimeChannel);
+      realtimeChannel = null;
+    }
+  };
+  let applyingRemote = false, lastRemoteUpdatedAt = null, saveInFlight = Promise.resolve();
+  let hasDeferredRemoteUpdate = false;
+  const $ = (id) => document.getElementById(id);
+
+  try {
+    appState.cloud.endpoint = CENTRAL_SUPABASE_URL;
+    appState.cloud.apiKey = CENTRAL_SUPABASE_KEY;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch {}
+
+  const getConfig = () => ({ url: CENTRAL_SUPABASE_URL, key: CENTRAL_SUPABASE_KEY });
+  function setConfig() {
+    localStorage.setItem(CFG_KEY, JSON.stringify({ url: CENTRAL_SUPABASE_URL, key: CENTRAL_SUPABASE_KEY }));
+    appState.cloud.endpoint = CENTRAL_SUPABASE_URL;
+    appState.cloud.apiKey = CENTRAL_SUPABASE_KEY;
+    appState.cloud.lastLog = 'Koneksi database pusat JV FOOD CENTER digunakan.';
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    sb = null;
+  }
+
+  function client() {
+    if (sb) return sb;
+    const c = getConfig();
+    if (!c.url || !c.key) throw new Error('Konfigurasi Supabase belum diisi.');
+    if (!window.supabase || !window.supabase.createClient) throw new Error('Library Supabase belum termuat.');
+    sb = window.supabase.createClient(c.url, c.key, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    return sb;
+  }
+  // Bridge agar script utama dapat mengakses client Supabase dalam scope ini.
+  window.__getSupabaseClient = client;
+
       
   function setStatus(mode, logText) {
     appState.cloud.connectionState = mode || 'offline_fallback';
@@ -3182,72 +3250,6 @@
     } catch (e) {}
   };
 
-  window.addEventListener('online', () => {
-            appState.cloud.lastLog = 'Jaringan internet terdeteksi kembali.';
-            updateCloudStatusUI();
-            if ((appState.cloud.endpoint || '').trim() && appState.cloud.autoFallback !== false) syncWithCloud(false);
-        });
-
-        window.addEventListener('offline', () => {
-            appState.cloud.connectionState = 'offline_fallback';
-            appState.cloud.lastLog = 'Koneksi terputus. Mode Offline / Local Fallback aktif otomatis.';
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            updateCloudStatusUI();
-        });
-    </script>
-
-<script>
-/* JV FOOD CENTER — Supabase Online Database Adapter + Forgot & Reset Password */
-(() => {
-  const CFG_KEY = 'jv_food_center_supabase_config_v1';
-  const CENTRAL_SUPABASE_URL = 'https://lokregjqsmohzsxkkcoj.supabase.co';
-  const CENTRAL_SUPABASE_KEY = 'sb_publishable_uxfE0h1fZ20GbkQzdqd9Rg_qorPVvAd';
-  let sb = null, activeUser = null, realtimeChannel = null, saveTimer = null;
-  let recoveryModeActive = false;
-  window.__getActiveSupabaseUser = () => activeUser;
-  window.__supabaseSignOut = async () => {
-    if (!sb) { activeUser = null; return; }
-    const { error } = await sb.auth.signOut();
-    if (error) throw error;
-    activeUser = null;
-    recoveryModeActive = false;
-    if (realtimeChannel) {
-      await sb.removeChannel(realtimeChannel);
-      realtimeChannel = null;
-    }
-  };
-  let applyingRemote = false, lastRemoteUpdatedAt = null, saveInFlight = Promise.resolve();
-  let hasDeferredRemoteUpdate = false;
-  const $ = (id) => document.getElementById(id);
-
-  try {
-    appState.cloud.endpoint = CENTRAL_SUPABASE_URL;
-    appState.cloud.apiKey = CENTRAL_SUPABASE_KEY;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-  } catch {}
-
-  const getConfig = () => ({ url: CENTRAL_SUPABASE_URL, key: CENTRAL_SUPABASE_KEY });
-  function setConfig() {
-    localStorage.setItem(CFG_KEY, JSON.stringify({ url: CENTRAL_SUPABASE_URL, key: CENTRAL_SUPABASE_KEY }));
-    appState.cloud.endpoint = CENTRAL_SUPABASE_URL;
-    appState.cloud.apiKey = CENTRAL_SUPABASE_KEY;
-    appState.cloud.lastLog = 'Koneksi database pusat JV FOOD CENTER digunakan.';
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-    sb = null;
-  }
-
-  function client() {
-    if (sb) return sb;
-    const c = getConfig();
-    if (!c.url || !c.key) throw new Error('Konfigurasi Supabase belum diisi.');
-    if (!window.supabase || !window.supabase.createClient) throw new Error('Library Supabase belum termuat.');
-    sb = window.supabase.createClient(c.url, c.key, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
-    return sb;
-  }
-  // Bridge agar script utama dapat mengakses client Supabase dalam scope ini.
-  window.__getSupabaseClient = client;
 
   function setFeedbackBox(el, message, tone = 'info') {
     if (!el) return;
