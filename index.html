@@ -67,11 +67,13 @@
             border-radius: 10px;
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
         }
-        .qr-scannable-frame img,
         .qr-scannable-frame canvas {
+            display: none !important;
+        }
+        .qr-scannable-frame img {
             display: block !important;
-            width: 112px !important;
-            height: 112px !important;
+            width: 120px !important;
+            height: 120px !important;
             image-rendering: pixelated;
             image-rendering: crisp-edges;
         }
@@ -83,13 +85,23 @@
             #print-area, #print-area * {
                 visibility: visible;
             }
+            #print-modal {
+                position: static !important;
+                overflow: visible !important;
+                max-height: none !important;
+            }
+            #print-modal > div {
+                max-height: none !important;
+                overflow: visible !important;
+                box-shadow: none !important;
+            }
             #print-area {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                margin: 0;
-                padding: 15px;
+                position: static !important;
+                width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+                margin: 0 !important;
+                padding: 15px !important;
                 background: white !important;
                 color: black !important;
                 box-shadow: none !important;
@@ -681,7 +693,12 @@
                                     <i class="fa-solid fa-utensils text-2xl text-brand-700"></i>
                                 </div>
                                 <div class="space-y-1.5 flex-1">
-                                    <label class="block text-xs font-bold text-slate-700">Upload Logo Perusahaan</label>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label class="block text-xs font-bold text-slate-700">Upload Logo Perusahaan</label>
+                                        <button type="button" onclick="resetCompanyLogo()" class="text-[11px] font-semibold text-red-600 hover:underline">
+                                            <i class="fa-solid fa-trash-can mr-1"></i>Reset Logo
+                                        </button>
+                                    </div>
                                     <input type="file" id="company-logo-input" accept="image/*" onchange="handleLogoUpload(event)"
                                         class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer">
                                     <p class="text-[11px] text-slate-400">Format PNG/JPG/SVG. Otomatis tersimpan & tercetak pada Nota & Rekapan.</p>
@@ -1279,10 +1296,29 @@
             return 'Rp ' + val.toLocaleString('id-ID');
         }
 
+        function isSafeImageSrc(srcVal) {
+            if (!srcVal || typeof srcVal !== 'string') return false;
+            const trimmed = srcVal.trim();
+            if (/^data:image\/(png|jpeg|jpg|gif|webp|svg\+xml);base64,[a-zA-Z0-9+/=\r\n]+$/i.test(trimmed)) return true;
+            if (/^https?:\/\/[^\s<>"']+$/i.test(trimmed)) return true;
+            return false;
+        }
+
         function formatDateID(dateStr) {
             if (!dateStr) return '-';
+            const raw = String(dateStr).trim();
+            const parsed = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(raw + 'T00:00:00') : new Date(raw);
+            if (Number.isNaN(parsed.getTime())) return escapeHTML(raw);
             const options = { day: '2-digit', month: 'long', year: 'numeric' };
-            return new Date(dateStr + 'T00:00:00').toLocaleDateString('id-ID', options);
+            return parsed.toLocaleDateString('id-ID', options);
+        }
+
+        function resetCompanyLogo() {
+            appState.company.logo = '';
+            appState.company.logoCleared = true;
+            applyCompanyBranding();
+            saveState(true);
+            showToast('Logo perusahaan dikembalikan ke ikon bawaan.', 'info');
         }
 
         function escapeHTML(value) {
@@ -1305,8 +1341,8 @@
 
         function renderCompanyLogoBadge(sizeClass = 'w-14 h-14', iconClass = 'text-xl') {
             const c = appState.company || {};
-            if (c.logo) {
-                return `<img src="${c.logo}" alt="Logo ${escapeHTML(c.name || 'Perusahaan')}" class="${sizeClass} object-contain rounded-lg border border-slate-200 bg-white p-1 shrink-0">`;
+            if (isSafeImageSrc(c.logo)) {
+                return `<img src="${escapeHTML(c.logo.trim())}" alt="Logo ${escapeHTML(c.name || 'Perusahaan')}" onerror="this.style.display='none'" class="${sizeClass} object-contain rounded-lg border border-slate-200 bg-white p-1 shrink-0">`;
             }
             return `<div class="${sizeClass} rounded-xl bg-brand-800 text-white flex items-center justify-center ${iconClass} font-bold shrink-0"><i class="fa-solid fa-utensils"></i></div>`;
         }
@@ -1317,14 +1353,27 @@
             if (!box) return;
             box.innerHTML = '';
             const cleanText = String(payloadText || '').replace(/\s+/g, ' ').trim();
+            if (typeof QRCode === 'undefined') {
+                box.innerHTML = `<div class="w-[120px] h-[120px] flex flex-col items-center justify-center text-center p-2 border border-dashed border-slate-400 text-[10px] text-slate-600 font-semibold">QR Library Offline<span class="font-mono text-[8px] mt-1 break-all">${escapeHTML(cleanText.slice(0, 48))}</span></div>`;
+                return;
+            }
             new QRCode(box, {
                 text: cleanText,
-                width: 112,
-                height: 112,
+                width: 120,
+                height: 120,
                 colorDark: '#000000',
                 colorLight: '#ffffff',
                 correctLevel: QRCode.CorrectLevel.L
             });
+            // QRCode.js membuat <canvas> sekaligus <img> di dalam box; sembunyikan <canvas> agar hanya tampil 1 QR (<img>) yang konsisten di layar & cetak
+            const canvas = box.querySelector('canvas');
+            if (canvas) canvas.style.display = 'none';
+            const img = box.querySelector('img');
+            if (img) {
+                img.style.display = 'block';
+                img.style.width = '120px';
+                img.style.height = '120px';
+            }
         }
 
         // Nomor invoice berurutan & jika order sebelumnya dihapus nomor bisa dipakai kembali (tidak loncat)
@@ -1442,7 +1491,11 @@
         function addOrderItem() {
             const id = document.getElementById('order-product-select').value;
             const product = (appState.products || []).find(p => p.id === id);
-            const qty = Math.floor(Number(document.getElementById('order-qty').value) || 0);
+            const rawQty = Number(document.getElementById('order-qty').value);
+            if (!Number.isInteger(rawQty) || rawQty < 1) {
+                return showToast('Kuantitas harus berupa bilangan bulat minimal 1.', 'warning');
+            }
+            const qty = rawQty;
             const price = Math.max(0, Number(document.getElementById('order-unit-price').value) || 0);
             if (!product) return showToast('Pilih produk terlebih dahulu.', 'warning');
             if (qty < 1 || price < 0) return showToast('Kuantitas atau harga tidak valid.', 'warning');
@@ -1494,15 +1547,20 @@
         }
 
         function recalculateOrderTotals() {
-            const subtotal = currentCart.reduce((sum, item) => sum + item.total, 0);
+            const subtotal = currentCart.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
             const type = document.getElementById('order-discount-type')?.value || 'nominal';
-            const input = Math.max(0, Number(document.getElementById('order-discount-value')?.value) || 0);
-            const discount = Math.min(subtotal, type === 'percent' ? subtotal * Math.min(input, 100) / 100 : input);
+            const discInputEl = document.getElementById('order-discount-value');
+            let input = Math.max(0, Number(discInputEl?.value) || 0);
+            if (type === 'percent' && input > 100) {
+                input = 100;
+                if (discInputEl) discInputEl.value = 100;
+            }
+            const discount = Math.min(subtotal, type === 'percent' ? subtotal * input / 100 : input);
             const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
             set('order-subtotal-display', formatRupiah(subtotal));
             set('order-discount-amount-display', '- ' + formatRupiah(discount));
-            set('order-grandtotal-display', formatRupiah(subtotal - discount));
-            return { subtotal, discount, grandTotal: subtotal - discount };
+            set('order-grandtotal-display', formatRupiah(Math.max(0, subtotal - discount)));
+            return { subtotal, discount, grandTotal: Math.max(0, subtotal - discount) };
         }
 
         function updateOrderEditModeUI() {
@@ -1594,11 +1652,20 @@
             if (!customer && !existingOrder) return showToast('Pilih pelanggan terlebih dahulu.', 'warning');
             if (!currentCart.length) return showToast('Tambahkan minimal satu produk.', 'warning');
 
+            const qtyByProduct = new Map();
             for (const item of currentCart) {
                 const p = appState.products.find(x => x.id === item.productId);
                 if (!p) return showToast(`Produk ${item.productName} tidak ditemukan.`, 'error');
+                const itemQty = Number(item.qty) || 0;
+                if (!Number.isInteger(itemQty) || itemQty < 1) {
+                    return showToast(`Kuantitas ${item.productName} tidak valid.`, 'warning');
+                }
+                const nextQty = (qtyByProduct.get(item.productId) || 0) + itemQty;
                 const maxAllowed = getEffectiveAvailableStock(item.productId);
-                if (item.qty > maxAllowed) return showToast(`Stok ${item.productName} tidak mencukupi (tersedia ${maxAllowed}).`, 'error');
+                if (nextQty > maxAllowed) {
+                    return showToast(`Stok ${item.productName} tidak mencukupi (tersedia ${maxAllowed}).`, 'error');
+                }
+                qtyByProduct.set(item.productId, nextQty);
             }
 
             const totals = recalculateOrderTotals();
@@ -1687,10 +1754,20 @@
 
             const okBtn = document.getElementById('confirm-ok-btn');
             const cancelBtn = document.getElementById('confirm-cancel-btn');
-            const cleanup = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+            const onKeyDown = (ev) => {
+                if (ev.key === 'Escape') cleanup();
+            };
+            const cleanup = () => {
+                document.removeEventListener('keydown', onKeyDown);
+                modal.onclick = null;
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
 
             okBtn.onclick = () => { cleanup(); onConfirm(); };
             cancelBtn.onclick = cleanup;
+            modal.onclick = (ev) => { if (ev.target === modal) cleanup(); };
+            document.addEventListener('keydown', onKeyDown);
         }
 
         // ==================== 1. LOGIN & AUTHENTICATION ====================
@@ -1706,12 +1783,17 @@
             }
         }
 
+        // Handler login utama ditangani oleh Supabase Auth adapter di bawah;
+        // fallback lokal hanya dipakai jika Supabase SDK tidak tersedia sama sekali.
         document.getElementById('login-form').addEventListener('submit', function(e) {
             e.preventDefault();
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+                return;
+            }
             const u = document.getElementById('login-username').value.trim();
             const p = document.getElementById('login-password').value.trim();
-
-            if (u === appState.admin.username && p === appState.admin.password) {
+            const stored = readStoredAdminAuth(appState.admin);
+            if (u === stored.username && p === stored.password) {
                 sessionStorage.setItem('jv_admin_logged_in', 'true');
                 enterDashboard();
                 showToast(`Selamat datang kembali, Admin ${appState.company.name}!`, 'success');
@@ -1821,17 +1903,18 @@
             if (directorEl) directorEl.textContent = `${roleTitle}: ${c.director || ''}`;
 
             const logoHtml = c.logo
-                ? `<img src="${c.logo}" alt="Logo" class="w-full h-full object-contain">`
+                ? `<img src="${c.logo}" alt="Logo" onerror="this.style.display='none'" class="w-full h-full object-contain">`
                 : `<i class="fa-solid fa-utensils"></i>`;
 
+            const safeLogo = isSafeImageSrc(c.logo) ? c.logo.trim() : '';
             const loginLogo = document.getElementById('login-logo-wrapper');
-            loginLogo.innerHTML = c.logo
-                ? `<img src="${c.logo}" alt="Logo ${escapeHTML(companyName)}" style="width:100%;height:100%;object-fit:contain;padding:10px;border-radius:50%;display:block" />`
+            loginLogo.innerHTML = safeLogo
+                ? `<img src="${escapeHTML(safeLogo)}" alt="Logo ${escapeHTML(companyName)}" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:contain;padding:10px;border-radius:50%;display:block" />`
                 : `<i class="fa-solid fa-bowl-food"></i>`;
 
             document.getElementById('sidebar-logo-box').innerHTML = logoHtml;
-            document.getElementById('setting-logo-preview').innerHTML = c.logo
-                ? `<img src="${c.logo}" alt="Logo" class="w-full h-full object-contain">`
+            document.getElementById('setting-logo-preview').innerHTML = safeLogo
+                ? `<img src="${escapeHTML(safeLogo)}" alt="Logo" onerror="this.style.display='none'" class="w-full h-full object-contain">`
                 : `<i class="fa-solid fa-utensils text-2xl text-brand-700"></i>`;
 
             const recapLogoHtml = renderCompanyLogoBadge('w-12 h-12', 'text-lg');
@@ -2732,6 +2815,9 @@
             const cost = Number(document.getElementById('product-cost').value) || 0;
             const price = Number(document.getElementById('product-price').value) || 0;
 
+            if (price < cost) {
+                showToast('Perhatian: Harga jual lebih rendah dari harga modal (margin negatif).', 'warning');
+            }
             if (id) {
                 const idx = appState.products.findIndex(p => p.id === id);
                 if (idx > -1) {
@@ -2781,8 +2867,10 @@
         window.addEventListener('DOMContentLoaded', () => {
             applyCompanyBranding();
             updateCloudStatusUI();
-            if (sessionStorage.getItem('jv_admin_logged_in') === 'true') {
-                enterDashboard();
+            if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+                if (sessionStorage.getItem('jv_admin_logged_in') === 'true') {
+                    enterDashboard();
+                }
             }
         });
 
@@ -2863,7 +2951,17 @@
   function applyPayload(payload) {
     if (!payload || typeof payload !== 'object') return;
     applyingRemote = true;
-    if (payload.company && typeof payload.company === 'object') appState.company = { ...appState.company, ...payload.company };
+    if (payload.company && typeof payload.company === 'object') {
+      const prevLogo = appState.company?.logo || '';
+      const explicitlyCleared = Boolean(payload.company.logoCleared);
+      appState.company = { ...appState.company, ...payload.company };
+      if (!appState.company.logo && !explicitlyCleared && prevLogo) {
+        appState.company.logo = prevLogo;
+      }
+      if (explicitlyCleared) {
+        appState.company.logo = '';
+      }
+    }
     if (Array.isArray(payload.customers)) appState.customers = payload.customers;
     if (Array.isArray(payload.products)) appState.products = payload.products;
     if (Array.isArray(payload.orders)) appState.orders = payload.orders;
@@ -2899,8 +2997,7 @@
       lastRemoteUpdatedAt = data.updated_at;
       setStatus('connected', 'Data berhasil dimuat dari database Supabase.');
     } else {
-      await pushData(true);
-      setStatus('connected', 'Database baru dibuat dan data awal aplikasi berhasil disimpan.');
+      setStatus('connected', 'Terhubung ke Supabase. Belum ada data tersimpan di cloud untuk akun ini.');
     }
     if (showToastMessage) showToast('Data terbaru berhasil diambil dari database online.', 'success');
   }
@@ -3004,7 +3101,12 @@
 
   window.syncWithCloud = async function(manualTrigger = false) {
     try {
-      await pushData(!manualTrigger);
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      saveInFlight = saveInFlight.then(() => pushData(!manualTrigger));
+      await saveInFlight;
       if (manualTrigger) showToast('Sinkronisasi database berhasil.', 'success');
       return true;
     } catch (e) {
