@@ -790,6 +790,7 @@
                             <button onclick="printShippingRecapReport()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-print mr-2"></i>Cetak Laporan / Simpan PDF</button>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 ipad-safe-grid">
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cari Nota / Resi / Pelanggan / Reseller</label><input id="shipping-recap-search" oninput="renderShippingRecap()" placeholder="Ketik kata kunci..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm min-w-0 max-w-full box-border"></div>
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Dari Tanggal Nota</label><input type="date" id="shipping-recap-start" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm min-w-0 max-w-full box-border"></div>
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Sampai Tanggal Nota</label><input type="date" id="shipping-recap-end" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm min-w-0 max-w-full box-border"></div>
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Status Pengiriman</label>
@@ -797,7 +798,6 @@
                                     <option value="">Semua Status</option><option value="belum_resi">Belum Ada Resi</option><option value="resi_dibuat">Resi Dibuat</option><option value="sudah_dikirim">Sudah Dikirim</option><option value="sudah_diterima">Sudah Diterima</option>
                                 </select>
                             </div>
-                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cari Nota / Resi / Pelanggan / Reseller</label><input id="shipping-recap-search" oninput="renderShippingRecap()" placeholder="Ketik kata kunci..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Filter Pelanggan</label><select id="shipping-recap-customer" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="">Semua Pelanggan</option></select></div>
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Filter Reseller</label><select id="shipping-recap-reseller" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="">Semua Reseller</option></select></div>
                         </div>
