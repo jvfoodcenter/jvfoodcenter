@@ -161,6 +161,24 @@
             .login-form-panel { padding:28px 25px 25px; }
         }
         @media(max-width:360px) { .login-form-panel { padding:24px 18px; } .login-showcase { padding:22px 18px; } }
+        .shipping-paper { width:80mm; max-width:80mm; margin:0 auto; padding:4mm; color:#000; background:#fff; font:12px/1.35 Arial,sans-serif; }
+        .shipping-paper .center { text-align:center; } .shipping-paper .cut { border-top:1px dashed #111; margin:8px 0; }
+        .shipping-paper .line { display:flex; justify-content:space-between; gap:8px; } .shipping-paper .wrap { overflow-wrap:anywhere; }
+        @media print {
+            body.print-shipping * { visibility:hidden !important; }
+            body.print-shipping #shipping-print-modal, body.print-shipping #shipping-print-modal * { visibility:visible !important; }
+            body.print-shipping #shipping-print-modal { position:absolute !important; inset:0 !important; display:block !important; background:#fff !important; padding:0 !important; overflow:visible !important; }
+            body.print-shipping #shipping-print-modal > div { width:80mm !important; max-width:80mm !important; margin:0 !important; box-shadow:none !important; overflow:visible !important; }
+            body.print-shipping #shipping-print-area { width:80mm !important; max-width:80mm !important; padding:3mm !important; }
+            body.print-shipping .no-print { display:none !important; }
+            @page { size:80mm auto; margin:0; }
+            #shipping-print-area { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+        }
+        /* Safari iPhone/iPad and Android Chrome both use the browser's native print sheet. */
+        @media print and (max-width: 820px) {
+            body.print-shipping #shipping-print-modal { position:fixed !important; inset:0 !important; }
+            body.print-shipping #shipping-print-modal > div { width:80mm !important; max-width:80mm !important; }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
@@ -416,6 +434,11 @@
                     <button onclick="switchTab('orderan')" id="nav-orderan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-brand-600 text-white shadow-lg shadow-brand-600/20">
                         <i class="fa-solid fa-cart-plus w-5 text-center"></i>
                         <span>Menu Orderan</span>
+                    </button>
+
+                    <button onclick="switchTab('resi-pengiriman')" id="nav-resi-pengiriman" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-truck-fast w-5 text-center"></i>
+                        <span>Menu Resi Pengiriman</span>
                     </button>
 
                     <button onclick="switchTab('rekapan-penjualan')" id="nav-rekapan-penjualan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
@@ -677,6 +700,40 @@
 
                                 <div id="recent-orders-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
                             </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== MENU RESI PENGIRIMAN ==================== -->
+                <section id="tab-resi-pengiriman" class="tab-section hidden space-y-6">
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                        <div class="xl:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                            <div class="border-b border-slate-100 pb-3">
+                                <h2 class="font-bold text-slate-800"><i class="fa-solid fa-file-circle-plus text-brand-600 mr-2"></i>Buat Resi dari Nota Tersimpan</h2>
+                                <p class="text-xs text-slate-500 mt-1">Pilih order/nota. Data pelanggan, reseller, dan produk diambil otomatis.</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Order / Nomor Nota</label>
+                                <select id="shipping-order-select" onchange="previewShippingOrder()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                                    <option value="">-- Pilih nota tersimpan --</option>
+                                </select>
+                            </div>
+                            <div id="shipping-order-preview" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1"></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama Penerima</label><input id="shipping-recipient" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Nama penerima"></div>
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">No. HP Penerima</label><input id="shipping-phone" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Nomor HP penerima"></div>
+                            </div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Pengiriman</label><textarea id="shipping-address" rows="3" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Alamat lengkap pengiriman"></textarea></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Khusus Pengiriman</label><textarea id="shipping-note" rows="2" maxlength="1000" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Contoh: jangan dibanting, hubungi sebelum tiba..."></textarea></div>
+                            <button type="button" onclick="createShippingReceipt()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm"><i class="fa-solid fa-barcode mr-2"></i>Buat & Simpan Resi</button>
+                            <p class="text-[11px] text-slate-400">Nomor resi dibuat otomatis dan tidak berubah saat cetak ulang. Satu nota hanya memiliki satu resi.</p>
+                        </div>
+                        <div class="xl:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                                <div><h2 class="font-bold text-slate-800">Riwayat Resi Pengiriman</h2><p class="text-xs text-slate-500">Cetak ulang kapan saja melalui dialog cetak Android.</p></div>
+                                <span id="shipping-count" class="px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">0 Resi</span>
+                            </div>
+                            <div id="shipping-history" class="space-y-3"></div>
                         </div>
                     </div>
                 </section>
@@ -1232,6 +1289,22 @@
         </div>
     </div>
 
+    <div id="shipping-print-modal" class="fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-2 overflow-y-auto">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm my-auto overflow-hidden">
+            <div class="no-print bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+                <strong class="text-sm">Preview Resi Thermal 80 mm</strong>
+                <div class="flex gap-2">
+                    <button onclick="printShippingReceipt()" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Resi (Android / iOS)</button>
+                    <button onclick="closeShippingPrint()" class="px-3 py-2 rounded-lg bg-slate-700 text-xs">Tutup</button>
+                </div>
+            </div>
+            <div id="shipping-print-area" class="shipping-paper"></div>
+            <div class="no-print px-4 py-3 bg-slate-50 border-t border-slate-200 text-[11px] leading-relaxed text-slate-600">
+                <strong>Android:</strong> pilih printer dari layanan cetak Android atau simpan sebagai PDF. <strong>iPhone/iPad:</strong> gunakan menu Print lalu pilih printer AirPrint. Printer Bluetooth thermal di iOS biasanya memerlukan aplikasi/driver resmi dari merek printer; tidak semua printer Bluetooth didukung langsung oleh Safari.
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
@@ -1280,6 +1353,7 @@
                 { id: 'PROD-4', name: 'Bumbu Dasar Merah & Kuning (250gr)', stock: 60, cost: 14000, price: 22000 },
                 { id: 'PROD-5', name: 'Bebek Goreng Sambal Ijo Frozen', stock: 35, cost: 42000, price: 58000 }
             ],
+            shippingReceipts: [],
             orders: [
                 {
                     id: 'INV-20261201-001',
@@ -1389,7 +1463,8 @@
                     customers: Array.isArray(parsed.customers) ? parsed.customers : defaultState.customers,
                     resellers: Array.isArray(parsed.resellers) ? parsed.resellers : defaultState.resellers,
                     products: Array.isArray(parsed.products) ? parsed.products : defaultState.products,
-                    orders: Array.isArray(parsed.orders) ? parsed.orders : defaultState.orders
+                    orders: Array.isArray(parsed.orders) ? parsed.orders : defaultState.orders,
+                    shippingReceipts: Array.isArray(parsed.shippingReceipts) ? parsed.shippingReceipts : []
                 };
             } catch (e) {
                 const fallbackState = { ...JSON.parse(JSON.stringify(defaultState)), admin: persistedAuth };
@@ -1978,6 +2053,117 @@
             if (printAfterSave) openInvoicePrintModal(updatedOrder.id);
         }
 
+        function populateShippingOrderSelect() {
+            const select = document.getElementById('shipping-order-select');
+            if (!select) return;
+            const old = select.value;
+            const available = (appState.orders || []).filter(o => !(appState.shippingReceipts || []).some(r => r.orderId === o.id));
+            select.innerHTML = '<option value="">-- Pilih nota tersimpan --</option>' +
+                available.map(o => `<option value="${escapeHTML(o.id)}">${escapeHTML(o.id)} · ${escapeHTML(o.customerName || '-')} · ${formatDateID(o.date)}</option>`).join('');
+            if (available.some(o => o.id === old)) select.value = old;
+        }
+
+        function previewShippingOrder() {
+            const order = (appState.orders || []).find(o => o.id === document.getElementById('shipping-order-select').value);
+            const preview = document.getElementById('shipping-order-preview');
+            if (!order) { preview.classList.add('hidden'); return; }
+            document.getElementById('shipping-recipient').value = order.customerName || '';
+            document.getElementById('shipping-phone').value = order.customerContact || '';
+            document.getElementById('shipping-address').value = order.customerAddress || '';
+            preview.innerHTML = `<strong>${escapeHTML(order.id)}</strong><br>Pelanggan: ${escapeHTML(order.customerName || '-')}<br>Reseller: ${escapeHTML(order.resellerName || '-')} · ${escapeHTML(order.resellerContact || '-')}<br>Produk: ${(order.items || []).length} jenis`;
+            preview.classList.remove('hidden');
+        }
+
+        function generateShippingNumber() {
+            const date = new Date();
+            const ymd = date.getFullYear() + String(date.getMonth()+1).padStart(2,'0') + String(date.getDate()).padStart(2,'0');
+            let number;
+            do {
+                const seq = String(Math.floor(Math.random() * 90000) + 10000);
+                number = `RESI-${ymd}-${seq}`;
+            } while ((appState.shippingReceipts || []).some(r => r.number === number));
+            return number;
+        }
+
+        function createShippingReceipt() {
+            const orderId = document.getElementById('shipping-order-select').value;
+            const order = (appState.orders || []).find(o => o.id === orderId);
+            if (!order) return showToast('Pilih nota tersimpan terlebih dahulu.', 'warning');
+            if ((appState.shippingReceipts || []).some(r => r.orderId === orderId)) return showToast('Nota ini sudah memiliki resi.', 'warning');
+            const recipient = document.getElementById('shipping-recipient').value.trim();
+            const phone = document.getElementById('shipping-phone').value.trim();
+            const address = document.getElementById('shipping-address').value.trim();
+            if (!recipient || !phone || !address) return showToast('Nama, nomor HP, dan alamat penerima wajib diisi.', 'warning');
+            const receipt = {
+                number: generateShippingNumber(), orderId, createdAt: new Date().toISOString(),
+                recipient, phone, address,
+                resellerName: order.resellerName || '', resellerContact: order.resellerContact || '',
+                customerName: order.customerName || '', items: (order.items || []).map(i => ({ productName:i.productName, qty:Number(i.qty)||0 })),
+                note: document.getElementById('shipping-note').value.trim()
+            };
+            appState.shippingReceipts = appState.shippingReceipts || [];
+            appState.shippingReceipts.unshift(receipt);
+            saveState();
+            showToast(`Resi ${receipt.number} berhasil dibuat.`, 'success');
+            document.getElementById('shipping-note').value = '';
+            populateShippingOrderSelect();
+            renderShippingHistory();
+            openShippingPrint(receipt.number);
+        }
+
+        function renderShippingHistory() {
+            const box = document.getElementById('shipping-history');
+            const list = appState.shippingReceipts || [];
+            document.getElementById('shipping-count').textContent = `${list.length} Resi`;
+            if (!list.length) { box.innerHTML = '<div class="text-center py-10 text-slate-400 text-xs">Belum ada resi pengiriman.</div>'; return; }
+            box.innerHTML = list.map(r => `<div class="border border-slate-200 rounded-xl p-3 space-y-2">
+                <div class="flex justify-between gap-2"><strong class="font-mono text-xs text-brand-700">${escapeHTML(r.number)}</strong><span class="text-[11px] text-slate-500">${formatDateID((r.createdAt||'').slice(0,10))}</span></div>
+                <div class="text-xs"><strong>${escapeHTML(r.recipient)}</strong><div class="text-slate-500">${escapeHTML(r.orderId)} · ${escapeHTML(r.phone)}</div><div class="text-slate-500">${escapeHTML(r.address)}</div></div>
+                <div class="flex justify-end"><button onclick="openShippingPrint('${escapeJS(r.number)}')" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Ulang</button></div>
+            </div>`).join('');
+        }
+
+        function openShippingPrint(number) {
+            const r = (appState.shippingReceipts || []).find(x => x.number === number);
+            if (!r) return showToast('Data resi tidak ditemukan.', 'error');
+            const area = document.getElementById('shipping-print-area');
+            const company = appState.company || {};
+            area.innerHTML = `<div class="center"><strong style="font-size:16px">${escapeHTML(company.name || 'JV FOOD CENTER')}</strong><div>${escapeHTML(company.address || '')}</div><div>${escapeHTML(company.contact || '')}</div></div>
+                <div class="cut"></div><div class="center"><strong style="font-size:15px">RESI PENGIRIMAN</strong><div style="font-size:14px;font-weight:bold">${escapeHTML(r.number)}</div></div>
+                <div class="cut"></div><div><strong>PENERIMA</strong><div>${escapeHTML(r.recipient)}</div><div>${escapeHTML(r.phone)}</div><div class="wrap">${escapeHTML(r.address)}</div></div>
+                <div class="cut"></div><div><strong>NO. NOTA:</strong> ${escapeHTML(r.orderId)}<br><strong>PELANGGAN:</strong> ${escapeHTML(r.customerName || '-')}</div>
+                ${r.resellerName ? `<div><strong>RESELLER:</strong> ${escapeHTML(r.resellerName)}<br><strong>KONTAK:</strong> ${escapeHTML(r.resellerContact || '-')}</div>` : ''}
+                <div class="cut"></div><strong>RINCIAN BARANG</strong>${(r.items||[]).map(i=>`<div class="line"><span class="wrap">${escapeHTML(i.productName)}</span><strong> x ${Number(i.qty)||0}</strong></div>`).join('')}
+                ${r.note ? `<div class="cut"></div><strong>CATATAN PENGIRIMAN</strong><div class="wrap">${escapeHTML(r.note)}</div>` : ''}
+                <div class="cut"></div><div class="center">Terima kasih<br>Mohon periksa paket saat diterima</div><div class="center" style="font-size:10px;margin-top:8px">${new Date(r.createdAt).toLocaleString('id-ID')}</div>`;
+            document.getElementById('shipping-print-modal').classList.remove('hidden');
+            document.getElementById('shipping-print-modal').classList.add('flex');
+        }
+
+        function closeShippingPrint() {
+            const modal = document.getElementById('shipping-print-modal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+
+        let shippingPrintCleanupTimer = null;
+        function cleanupShippingPrint() {
+            document.body.classList.remove('print-shipping');
+            if (shippingPrintCleanupTimer) { clearTimeout(shippingPrintCleanupTimer); shippingPrintCleanupTimer = null; }
+        }
+        window.addEventListener('afterprint', cleanupShippingPrint);
+        function printShippingReceipt() {
+            if (!document.getElementById('shipping-print-area')?.innerHTML.trim()) {
+                return showToast('Buka preview resi terlebih dahulu.', 'warning');
+            }
+            document.body.classList.add('print-shipping');
+            // Keep the print class until the native Android/iOS print sheet closes.
+            requestAnimationFrame(() => {
+                try { window.print(); }
+                catch (err) { cleanupShippingPrint(); showToast('Fitur cetak tidak tersedia di browser ini. Coba buka aplikasi melalui Safari atau Chrome.', 'error'); }
+            });
+            shippingPrintCleanupTimer = setTimeout(cleanupShippingPrint, 120000);
+        }
+
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const colors = {
@@ -2077,7 +2263,7 @@
 
         const tabMetadata = {
             'orderan': { title: 'Menu Orderan & Cetak Nota', subtitle: 'Buat atau edit transaksi penjualan, terapkan diskon, dan cetak nota dengan TTD QR' },
-            'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
+            'resi-pengiriman': { title: 'Menu Resi Pengiriman', subtitle: 'Buat resi dari nota tersimpan, kelola riwayat, dan cetak thermal 80 mm' },\n            'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
             'rekapan-stok': { title: 'Menu Rekapan Stok & Keuntungan', subtitle: 'Pantau sisa stok, kuantitas terjual, modal, keuntungan kotor, dan keuntungan setelah diskon' },
             'setting-perusahaan': { title: 'Setting - Data Perusahaan & Server Cloud', subtitle: 'Kelola profil perusahaan, logo, jabatan, catatan nota, tanda tangan QR, dan API cloud' },
             'setting-pelanggan': { title: 'Setting - Data Pelanggan', subtitle: 'Kelola database pelanggan yang terhubung langsung dengan form orderan' },
@@ -2113,7 +2299,7 @@
                 if (!editingOrderId) {
                     document.getElementById('order-no-badge').textContent = generateInvoiceNumber(document.getElementById('order-date').value);
                 }
-            } else if (tabId === 'rekapan-penjualan') {
+            } else if (tabId === 'resi-pengiriman') {\n                populateShippingOrderSelect();\n                renderShippingHistory();\n            } else if (tabId === 'rekapan-penjualan') {
                 populateSalesCustomerFilter();
                 if (!selectedRecapOrderIds.size && appState.orders.length) {
                     selectedRecapOrderIds = new Set(appState.orders.map(o => o.id));
