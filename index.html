@@ -2313,7 +2313,8 @@
             showToast(`Status ${receipt.number}: ${SHIPPING_STATUS_LABELS[nextStatus]}.`, 'success');
         }
 
-        function printShippingRecapReport() {
+        async function printShippingRecapReport() {
+            await refreshLatestCloudBeforePrint();
             const rows = getFilteredShippingRecapRows();
             if (!rows.length) {
                 showToast('Tidak ada data untuk dicetak.', 'warning');
@@ -2338,7 +2339,7 @@
             document.getElementById('print-area').innerHTML = `
                 <div style="font-family:Arial,sans-serif;color:#111">
                     <div style="display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:14px">
-                        <div><h1 style="font-size:20px;font-weight:bold;margin:0">${escapeHTML(company.name || 'JV FOOD CENTER')}</h1><p style="font-size:11px;margin:4px 0">${escapeHTML(company.address || '')}</p><p style="font-size:11px;margin:0">${escapeHTML(company.contact || '')}</p></div>
+                        <div><h1 style="font-size:20px;font-weight:bold;margin:0">${escapeHTML(company.name || 'JV FOOD CENTER')}</h1><p style="font-size:11px;margin:4px 0">${escapeHTML(company.address || '')}</p><p style="font-size:11px;margin:0">${escapeHTML(company.contact || '')}</p><p style="font-size:11px;margin:4px 0 0">${escapeHTML(company.directorTitle || 'Direktur / Admin Utama')}: <b>${escapeHTML(company.director || '')}</b></p></div>
                         <div style="text-align:right"><h2 style="font-size:14px;margin:0">REKAP NOTA & PENGIRIMAN</h2><p style="font-size:11px;margin:5px 0">Periode nota: ${escapeHTML(period)}</p><p style="font-size:10px;margin:0">Dicetak: ${new Date().toLocaleString('id-ID')}</p></div>
                     </div>
                     <p style="font-size:11px;margin:0 0 10px">Filter status: <b>${escapeHTML(statusFilter ? SHIPPING_STATUS_LABELS[statusFilter] : 'Semua Status')}</b> · Pelanggan: <b>${escapeHTML(customerFilter || 'Semua')}</b> · Reseller: <b>${escapeHTML(resellerFilter || 'Semua')}</b> · Pencarian: <b>${escapeHTML(search || '—')}</b></p>
@@ -2391,12 +2392,13 @@
             }
         }
 
-        function openShippingPrint(number) {
+        async function openShippingPrint(number) {
+            await refreshLatestCloudBeforePrint();
             const r = (appState.shippingReceipts || []).find(x => x.number === number);
             if (!r) return showToast('Data resi tidak ditemukan.', 'error');
             const area = document.getElementById('shipping-print-area');
             const company = appState.company || {};
-            area.innerHTML = `<div class="center"><strong style="font-size:16px">${escapeHTML(company.name || 'JV FOOD CENTER')}</strong><div>${escapeHTML(company.address || '')}</div><div>${escapeHTML(company.contact || '')}</div></div>
+            area.innerHTML = `<div class="center"><strong style="font-size:16px">${escapeHTML(company.name || 'JV FOOD CENTER')}</strong><div>${escapeHTML(company.address || '')}</div><div>${escapeHTML(company.contact || '')}</div><div>${escapeHTML(company.directorTitle || 'Direktur / Admin Utama')}: ${escapeHTML(company.director || '')}</div></div>
                 <div class="cut"></div><div class="center"><strong style="font-size:15px">RESI PENGIRIMAN</strong><div style="font-size:14px;font-weight:bold">${escapeHTML(r.number)}</div></div>
                 <div class="cut"></div><div><strong>PENERIMA</strong><div>${escapeHTML(r.recipient)}</div><div>${escapeHTML(r.phone)}</div><div class="wrap">${escapeHTML(r.address)}</div></div>
                 <div class="cut"></div><div><strong>NO. NOTA:</strong> ${escapeHTML(r.orderId)}<br><strong>PELANGGAN:</strong> ${escapeHTML(r.customerName || '-')}</div>
@@ -2735,8 +2737,19 @@
             });
         }
 
+        async function refreshLatestCloudBeforePrint() {
+            try {
+                if (typeof window.__refreshLatestCloudForPrint === 'function') {
+                    await window.__refreshLatestCloudForPrint();
+                }
+            } catch (err) {
+                showToast('Tidak dapat mengambil data cloud terbaru sebelum mencetak. Periksa status sinkronisasi.', 'warning');
+            }
+        }
+
         // ==================== PRINT NOTA DENGAN TTD QR CODE ====================
-        function openInvoicePrintModal(orderId) {
+        async function openInvoicePrintModal(orderId) {
+            await refreshLatestCloudBeforePrint();
             const order = appState.orders.find(o => o.id === orderId);
             if (!order) return;
 
@@ -2982,7 +2995,8 @@
             document.getElementById('recap-kpi-total').textContent = formatRupiah(sumTotal);
         }
 
-        function openSalesRecapPrintModal() {
+        async function openSalesRecapPrintModal() {
+            await refreshLatestCloudBeforePrint();
             const filtered = getFilteredSalesOrders();
             const checkedOrders = filtered.filter(o => selectedRecapOrderIds.has(o.id));
 
@@ -3032,6 +3046,7 @@
                                 <h1 class="text-lg font-extrabold uppercase">${escapeHTML(c.name)}</h1>
                                 <p class="text-xs text-slate-600">${escapeHTML(c.address)}</p>
                                 <p class="text-xs text-slate-600">${escapeHTML(c.contact)}</p>
+                                <p class="text-xs text-slate-700 font-semibold">${escapeHTML(roleTitle)}: ${escapeHTML(c.director || '')}</p>
                             </div>
                         </div>
                         <div class="text-right">
@@ -3221,7 +3236,8 @@
                 '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Belum ada produk yang perlu dibeli atau dibuat.</td></tr>';
         }
 
-        function printStockReport() {
+        async function printStockReport() {
+            await refreshLatestCloudBeforePrint();
             const analytics = calculateStockAnalytics();
             const c = appState.company;
             const roleTitle = getDirectorTitleLabel();
@@ -3251,6 +3267,7 @@
                             <div>
                                 <h1 class="text-lg font-extrabold uppercase">${escapeHTML(c.name)}</h1>
                                 <p class="text-xs text-slate-600">${escapeHTML(c.address)} • ${escapeHTML(c.contact)}</p>
+                                <p class="text-xs text-slate-700 font-semibold">${escapeHTML(roleTitle)}: ${escapeHTML(c.director || '')}</p>
                             </div>
                         </div>
                         <div class="text-right">
@@ -3389,6 +3406,16 @@
             appState.company.address = document.getElementById('set-company-address').value.trim();
             appState.company.buyerNote = document.getElementById('set-buyer-note').value.trim();
             appState.company.paymentNote = document.getElementById('set-payment-note').value.trim();
+
+            // Tandai semua kolom profil sebagai perubahan eksplisit dari formulir.
+            // Ini mencegah nilai lama dari cloud menang saat metadata lokal belum ada.
+            if (!appState._syncMeta || typeof appState._syncMeta !== 'object') appState._syncMeta = { fields: {} };
+            if (!appState._syncMeta.fields || typeof appState._syncMeta.fields !== 'object') appState._syncMeta.fields = {};
+            const companyStamp = new Date().toISOString();
+            for (const field of Object.keys(appState.company || {})) {
+                appState._syncMeta.fields['company.' + field] = companyStamp;
+            }
+            if (typeof window.__preferLocalCompanyOnNextPush === 'function') window.__preferLocalCompanyOnNextPush();
 
             applyCompanyBranding();
             saveState(false);
@@ -3810,7 +3837,7 @@
       realtimeChannel = null;
     }
   };
-  let applyingRemote = false, lastRemoteUpdatedAt = null, saveInFlight = Promise.resolve();
+  let applyingRemote = false, lastRemoteUpdatedAt = null, saveInFlight = Promise.resolve(), forceLocalCompanyOnNextPush = false;
   let hasDeferredRemoteUpdate = false;
   const $ = (id) => document.getElementById(id);
 
@@ -3842,6 +3869,7 @@
   }
   // Bridge agar script utama dapat mengakses client Supabase dalam scope ini.
   window.__getSupabaseClient = client;
+  window.__preferLocalCompanyOnNextPush = () => { forceLocalCompanyOnNextPush = true; };
 
       
   function setStatus(mode, logText) {
@@ -3953,8 +3981,10 @@
         for (const field of new Set([...Object.keys(lv), ...Object.keys(rv)])) {
           const k = section + '.' + field;
           const lt = String(localMeta.fields?.[k] || ''), rt = String(remoteMeta.fields?.[k] || '');
-          if ((lt > rt || (preferLocalCompany && section === 'company' && !lt && !rt)) && Object.prototype.hasOwnProperty.call(lv, field)) out[field] = lv[field];
-          if (lt > rt) fields[k] = lt;
+          // Saat formulir profil disimpan, nilai lokal adalah perubahan eksplisit
+          // yang harus dikirim ke cloud, sekalipun jam perangkat berbeda.
+          if (((preferLocalCompany && section === 'company') || lt > rt) && Object.prototype.hasOwnProperty.call(lv, field)) out[field] = lv[field];
+          if (lt > rt || (preferLocalCompany && section === 'company' && lt)) fields[k] = lt || new Date().toISOString();
         }
         merged[section] = out;
       } else {
@@ -4098,7 +4128,7 @@
       const { data: latestRow, error: readError } = await api
         .from('jv_food_state').select('payload, updated_at').eq('id', 'default').maybeSingle();
       if (readError) throw readError;
-      cleanState = mergePayloadKeepingRecords(appState, latestRow?.payload || {}, false);
+      cleanState = mergePayloadKeepingRecords(appState, latestRow?.payload || {}, forceLocalCompanyOnNextPush);
       if (cleanState.admin) cleanState.admin.password = '';
       committedAt = new Date().toISOString();
       const rowToWrite = {
@@ -4126,6 +4156,7 @@
       }
     }
     if (!committed) throw new Error('Data cloud terus berubah dari perangkat lain. Coba sinkronkan kembali.');
+    forceLocalCompanyOnNextPush = false;
 
     appState = { ...cleanState, cloud: { ...(appState.cloud || {}), lastSync: committedAt, pendingQueueCount: 0, connectionState: 'connected' }, admin: appState.admin };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -4157,6 +4188,16 @@
         .subscribe();
     } catch (e) {}
   }
+
+  window.__refreshLatestCloudForPrint = async function() {
+    if (!activeUser) {
+      const api = window.__getSupabaseClient();
+      const { data: { session } } = await api.auth.getSession();
+      if (session?.user) activeUser = session.user;
+    }
+    if (activeUser) await pullData(false, activeUser);
+    return Boolean(activeUser);
+  };
 
   window.__supabasePushState = pushState;
   window.__updateSupabaseAdminAccount = async function(newEmail, newPassword) {
