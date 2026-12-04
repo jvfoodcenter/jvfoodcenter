@@ -254,11 +254,13 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
       $('out-created').textContent = dateText(data.createdAt);
       $('out-shipped').textContent = dateText(data.shippedAt);
       $('out-delivered').textContent = dateText(data.deliveredAt);
-      const isPickup = data.deliveryMethod === 'pickup';
+      const methodRaw = String(data.deliveryMethod || data.delivery_method || '').trim().toLowerCase();
+      const isPickup = ['pickup','self_pickup','self-pickup','ambil_sendiri','diambil_sendiri','self pickup','diambil sendiri'].includes(methodRaw);
       $('pickup-row').hidden = !isPickup;
-      $('courier-name-row').hidden = isPickup || !data.courierName;
-      $('courier-service-row').hidden = isPickup || !data.courierService;
-      const courierDigits = String(data.courierPhone || '').replace(/\D/g,'').replace(/^0/,'62');
+      if (isPickup) { $('out-courier-name').textContent='-'; $('out-courier-service').textContent='-'; $('out-courier-wa').removeAttribute('href'); }
+      $('courier-name-row').hidden = isPickup || !String(data.courierName || '').trim();
+      $('courier-service-row').hidden = isPickup || !String(data.courierService || '').trim();
+      const courierDigits = isPickup ? '' : String(data.courierPhone || '').replace(/\D/g,'').replace(/^0/,'62');
       const waDigits = courierDigits.startsWith('8') ? '62' + courierDigits : courierDigits;
       $('courier-contact-row').hidden = isPickup || !/^\d{10,15}$/.test(waDigits);
       $('out-courier-name').textContent = data.courierName || '-';
