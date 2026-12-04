@@ -1718,7 +1718,7 @@
 
         async function saveState(autoCloudSync = true) {
             try {
-                if (!applyingRemote && typeof stampLocalChanges === 'function') stampLocalChanges();
+                if (!window.__applyingRemote && typeof window.__stampLocalChanges === 'function') window.__stampLocalChanges();
                 const saved = await persistStateLocal();
                 if (!saved) throw new Error(lastLocalPersistError || 'Penyimpanan lokal tidak berhasil.');
                 if (autoCloudSync && appState.cloud.endpoint) syncWithCloud(false);
@@ -3950,7 +3950,8 @@
       realtimeChannel = null;
     }
   };
-  let applyingRemote = false, lastRemoteUpdatedAt = null, saveInFlight = Promise.resolve(), forceLocalCompanyOnNextPush = false;
+  window.__applyingRemote = false;
+  let lastRemoteUpdatedAt = null, saveInFlight = Promise.resolve(), forceLocalCompanyOnNextPush = false;
   let hasDeferredRemoteUpdate = false;
   const $ = (id) => document.getElementById(id);
 
@@ -4090,6 +4091,8 @@
     }
   }
 
+  window.__stampLocalChanges = stampLocalChanges;
+
   function recordTime(row) { return String(row?.updatedAt || row?.updated_at || row?.createdAt || ''); }
   function mergeRecords(localRows, remoteRows, deletedKeys = new Set()) {
     const a = Array.isArray(localRows) ? localRows : [];
@@ -4160,7 +4163,7 @@
     if (!payload || typeof payload !== 'object') return;
     archiveLocalSnapshot('before-cloud-pull');
     const safePayload = mergePayloadKeepingRecords(forceReplace ? {} : appState, payload);
-    applyingRemote = true;
+    window.__applyingRemote = true;
     try {
       const existingAuth = readStoredAdminAuth(appState.admin);
       const resolvedAuth = existingAuth.customized
@@ -4211,7 +4214,7 @@
       if (document.getElementById('shipping-history')) renderShippingHistory();
       updateCloudStatusUI();
     } finally {
-      applyingRemote = false;
+      window.__applyingRemote = false;
     }
   }
 
@@ -4254,7 +4257,7 @@
     // Serialisasi semua penulisan agar dua perubahan berurutan tidak saling
     // menimpa karena request jaringan selesai dalam urutan yang berbeda.
     const runPush = async () => {
-    if (applyingRemote) return;
+    if (window.__applyingRemote) return;
     const api = window.__getSupabaseClient();
     const { data: { session } } = await api.auth.getSession();
     if (!session || !session.user) {
