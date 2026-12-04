@@ -1482,6 +1482,7 @@
         let localDbPromise = null;
         let lastPersistedState = null;
         let localStorageFallback = false;
+        let lastLocalPersistError = '';
         function openLocalDatabase() {
             if (localDbPromise) return localDbPromise;
             localDbPromise = new Promise((resolve, reject) => {
@@ -1560,20 +1561,26 @@
             }
         }
         const localStorageReady = initializeLocalDatabase();
-        function persistStateLocal() {
-            const snapshot = JSON.parse(JSON.stringify(appState));
-            lastPersistedState = snapshot;
-            // Jangan pernah menyalin seluruh appState ke localStorage: kuotanya kecil
-            // (sekitar 5 MB) dan menyebabkan pesan penyimpanan penuh di Chrome/Safari.
-            if (localStorageFallback) {
-                console.error('IndexedDB tidak tersedia; perubahan hanya tersimpan sementara di memori perangkat ini.');
-                return Promise.resolve(false);
-            }
-            return writeLocalRecord('appState', snapshot).catch(err => {
-                console.error('Gagal menyimpan ke IndexedDB. Tidak dialihkan ke localStorage agar tidak memenuhi kuota:', err);
+        async function persistStateLocal() {
+            try {
+                // Tunggu migrasi/inisialisasi selesai agar penulisan awal tidak menimpa perubahan pengguna.
+                const initialized = await localStorageReady;
+                if (!initialized || localStorageFallback) throw new Error('Database lokal belum siap. Muat ulang aplikasi saat perangkat online.');
+                let snapshot;
+                try { snapshot = JSON.parse(JSON.stringify(appState)); }
+                catch (err) { throw new Error('Data tidak dapat diproses untuk disimpan: ' + (err?.message || err)); }
+                // Jangan pernah menyalin seluruh appState ke localStorage karena kuotanya kecil.
+                await writeLocalRecord('appState', snapshot);
+                lastPersistedState = snapshot;
+                lastLocalPersistError = '';
+                return true;
+            } catch (err) {
+                lastLocalPersistError = err?.message || String(err);
+                console.error('Gagal menyimpan ke IndexedDB:', err);
                 return false;
-            });
+            }
         }
+
 
         let appState = loadState();
         let currentCart = [];
@@ -1709,13 +1716,17 @@
             finally { clearTimeout(timer); }
         }
 
-        function saveState(autoCloudSync = true) {
+        async function saveState(autoCloudSync = true) {
             try {
                 if (!applyingRemote && typeof stampLocalChanges === 'function') stampLocalChanges();
-                persistStateLocal();
+                const saved = await persistStateLocal();
+                if (!saved) throw new Error(lastLocalPersistError || 'Penyimpanan lokal tidak berhasil.');
                 if (autoCloudSync && appState.cloud.endpoint) syncWithCloud(false);
+                return true;
             } catch (e) {
-                showToast('Gagal menyimpan data lokal. Periksa ruang penyimpanan perangkat.', 'error');
+                console.error('Gagal menyimpan perubahan aplikasi:', e);
+                showToast('Gagal menyimpan data lokal: ' + (e?.message || 'periksa penyimpanan perangkat'), 'error');
+                return false;
             }
         }
 
