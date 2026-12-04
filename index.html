@@ -63,16 +63,22 @@
             align-items: center;
             justify-content: center;
             background: #ffffff !important;
-            padding: 12px !important;
-            border: 2px solid #0f172a !important;
-            border-radius: 10px;
+            padding: 8px !important;
+            border: 1px solid #0f172a !important;
+            border-radius: 4px;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
         }
         .qr-scannable-frame canvas {
-            display: none !important;
+            display: block !important;
+            width: 144px !important;
+            height: 144px !important;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
         }
         .qr-scannable-frame img {
-            display: block !important;
+            display: none !important;
             width: 120px !important;
             height: 120px !important;
             image-rendering: pixelated;
@@ -146,8 +152,8 @@
             }
             .qr-scannable-frame {
                 background: #ffffff !important;
-                padding: 12px !important;
-                border: 2px solid #000000 !important;
+                padding: 8px !important;
+                border: 1px solid #000000 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -1043,7 +1049,7 @@
                                 <p class="text-xs text-slate-500 mt-1">Daftar otomatis berdasarkan kebutuhan preorder dan batas minimum persediaan.</p>
                             </div>
                             <button type="button" onclick="printProcurementList()" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm">
-                                <i class="fa-solid fa-print mr-2"></i>Cetak Laporan
+                                <i class="fa-solid fa-print mr-2"></i>Cetak Kebutuhan
                             </button>
                         </div>
                         <div class="overflow-x-auto">
@@ -1405,7 +1411,7 @@
                     <span id="print-modal-title" class="font-bold text-sm">Preview Dokumen Siap Cetak / PDF</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                    <button onclick="printDocumentWithReadyQR()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
                         <i class="fa-solid fa-print"></i> Print / Simpan PDF
                     </button>
                     <button onclick="closePrintModal()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition">
@@ -1877,33 +1883,44 @@
             return `<div class="${sizeClass} rounded-xl bg-brand-800 text-white flex items-center justify-center ${iconClass} font-bold shrink-0"><i class="fa-solid fa-utensils"></i></div>`;
         }
 
-        // Render QR Code high-contrast (Level L, modul besar, quiet zone putih tegas) agar sangat mudah & anti-gagal scan
+        // QR cetak: payload ringkas, hitam-putih, koreksi error tinggi, quiet-zone lebar.
         function renderHighContrastQRCode(containerId, payloadText) {
             const box = document.getElementById(containerId);
-            if (!box) return;
+            if (!box) return false;
             box.innerHTML = '';
+            box.style.cssText = 'width:168px;height:168px;box-sizing:border-box;padding:8px;background:#fff;border:1px solid #111;display:flex;align-items:center;justify-content:center;margin:0 auto;overflow:hidden';
             const cleanText = String(payloadText || '').replace(/\s+/g, ' ').trim();
             if (typeof QRCode === 'undefined') {
-                box.innerHTML = `<div class="w-[120px] h-[120px] flex flex-col items-center justify-center text-center p-2 border border-dashed border-slate-400 text-[10px] text-slate-600 font-semibold">QR tidak tersedia saat offline<span class="font-mono text-[8px] mt-1 break-all">${escapeHTML(cleanText.slice(0, 48))}</span></div>`;
-                return;
+                box.innerHTML = '<div style="font:10px Arial;text-align:center;color:#991b1b">QR tidak dapat dibuat. Periksa koneksi lalu muat ulang.</div>';
+                return false;
             }
-            new QRCode(box, {
-                text: cleanText,
-                width: 120,
-                height: 120,
-                colorDark: '#000000',
-                colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.L
-            });
-            // QRCode.js membuat <canvas> sekaligus <img> di dalam box; sembunyikan <canvas> agar hanya tampil 1 QR (<img>) yang konsisten di layar & cetak
-            const canvas = box.querySelector('canvas');
-            if (canvas) canvas.style.display = 'none';
-            const img = box.querySelector('img');
-            if (img) {
-                img.style.display = 'block';
-                img.style.width = '120px';
-                img.style.height = '120px';
+            try {
+                new QRCode(box, { text: cleanText, width: 144, height: 144, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+                const canvas = box.querySelector('canvas');
+                const img = box.querySelector('img');
+                // Jangan sembunyikan canvas sebelum image selesai dibuat: canvas adalah sumber QR sinkron yang aman untuk dicetak.
+                if (canvas) { canvas.style.display = 'block'; canvas.style.width = '144px'; canvas.style.height = '144px'; }
+                if (img) { img.style.width = '144px'; img.style.height = '144px'; img.style.maxWidth = 'none'; }
+                return !!(canvas || img);
+            } catch (err) { console.error('QR generation failed:', err); box.textContent = 'QR gagal dibuat'; return false; }
+        }
+
+        async function printDocumentWithReadyQR() {
+            const area = document.getElementById('print-area');
+            const qr = area?.querySelector('.qr-scannable-frame');
+            if (qr) {
+                const canvas = qr.querySelector('canvas');
+                const img = qr.querySelector('img');
+                if ((!canvas || !canvas.width || !canvas.height) && (!img || !img.src)) {
+                    showToast('QR belum berhasil dibuat. Periksa koneksi internet lalu buka ulang preview cetak.', 'error');
+                    return;
+                }
+                if (img?.src) {
+                    try { if (img.decode) await img.decode(); else if (!img.complete) await new Promise(resolve => { img.onload = resolve; img.onerror = resolve; setTimeout(resolve, 1800); }); } catch (_) {}
+                }
             }
+            await new Promise(resolve => { const raf = window.requestAnimationFrame || (fn => setTimeout(fn, 16)); raf(() => raf(resolve)); });
+            window.print();
         }
 
         // Nomor invoice berurutan & jika order sebelumnya dihapus nomor bisa dipakai kembali (tidak loncat)
@@ -3802,8 +3819,7 @@
                     </div>
                     <div style="border-top:1px solid #cbd5e1;margin-top:18px;padding-top:6px;text-align:center;font-size:8px;color:#64748b">${escapeHTML(company.name || 'JV FOOD CENTER')} • Dokumen operasional internal • ${reportCode}</div>
                 </div>`;
-            renderHighContrastQRCode('procurement-report-qrcode',
-                `LAPORAN KEBUTUHAN STOK | ${company.name || 'JV FOOD CENTER'} | Dokumen ${reportCode} | Tanggal ${reportDate} | ${rows.length} produk | Total ${totalNeeded} unit | Penanggung jawab ${company.director || '-'} | Ringkasan dibuat otomatis oleh aplikasi`);
+            renderHighContrastQRCode('procurement-report-qrcode', `JVFC|KBT|${reportCode}|${rows.length}ITEM|${totalNeeded}UNIT`);
             const modal = document.getElementById('print-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');

@@ -226,6 +226,13 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
     $('message').className = 'msg';
     $('message').textContent = '';
     $('result').style.display = 'none';
+    $('pickup-row').hidden = true;
+    $('courier-name-row').hidden = true;
+    $('courier-service-row').hidden = true;
+    $('courier-contact-row').hidden = true;
+    $('out-courier-name').textContent = '-';
+    $('out-courier-service').textContent = '-';
+    $('out-courier-wa').removeAttribute('href');
     if (!client) {
       $('message').className = 'msg error';
       $('message').textContent = 'Layanan pelacakan belum termuat. Periksa koneksi internet lalu coba kembali.';
@@ -234,13 +241,19 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
     $('submit').disabled = true;
     $('submit').textContent = 'Sedang mencari...';
     try {
-      let {data,error} = await client.rpc('public_track_shipping_receipt_v2',{p_resi:value});
-      // Tetap kompatibel dengan endpoint lama bila migrasi v2 belum dijalankan.
-      if (error && ['PGRST202','42883'].includes(String(error.code || ''))) {
-        const legacy = await client.rpc('public_track_shipping_receipt',{p_resi:value});
-        data = legacy.data; error = legacy.error;
+      // Endpoint v2 wajib digunakan karena hanya endpoint ini yang mengirim metode penyerahan.
+      // Jangan fallback ke RPC lama: data lama tidak memiliki deliveryMethod dan bisa salah tampil sebagai delivery.
+      const rpcResult = await Promise.race([
+        client.rpc('public_track_shipping_receipt_v2',{p_resi:value}),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Permintaan melewati batas waktu 12 detik. Periksa koneksi internet lalu coba kembali.')), 12000))
+      ]);
+      const {data,error} = rpcResult;
+      if (error) {
+        if (['PGRST202','42883'].includes(String(error.code || ''))) {
+          throw new Error('Endpoint pelacakan belum diperbarui. Admin perlu menjalankan SQL migrasi tracking terbaru.');
+        }
+        throw error;
       }
-      if (error) throw error;
       if (!data || typeof data !== 'object' || !data.number) {
         $('message').className = 'msg error';
         $('message').textContent = 'Nomor resi tidak ditemukan. Periksa kembali angka pada nomor resi Anda.';
@@ -272,7 +285,9 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
     } catch (err) {
       console.error('Tracking lookup failed:',err);
       $('message').className = 'msg error';
-      $('message').textContent = 'Pengecekan belum dapat dilakukan. Silakan coba kembali beberapa saat lagi atau hubungi admin.';
+      $('message').textContent = err?.message?.includes('batas waktu')
+        ? 'Koneksi terlalu lambat. Periksa internet lalu tekan Lacak kembali.'
+        : (err?.message?.includes('migrasi tracking') ? err.message : 'Pengecekan belum dapat dilakukan. Silakan coba kembali beberapa saat lagi atau hubungi admin.');
     } finally {
       $('submit').disabled = false;
       $('submit').innerHTML = 'Lacak Pengiriman <span aria-hidden="true">→</span>';
