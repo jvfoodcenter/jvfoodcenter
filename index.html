@@ -1475,6 +1475,106 @@
             ]
         };
 
+        // Penyimpanan utama lokal memakai IndexedDB (lebih lega daripada localStorage).
+        // localStorage hanya dipakai untuk konfigurasi kecil, sesi, dan ID perangkat.
+        const LOCAL_DB_NAME = 'jv_food_center_local_v2';
+        const LOCAL_DB_STORE = 'records';
+        let localDbPromise = null;
+        let lastPersistedState = null;
+        let localStorageFallback = false;
+        function openLocalDatabase() {
+            if (localDbPromise) return localDbPromise;
+            localDbPromise = new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) return reject(new Error('IndexedDB tidak tersedia di browser ini.'));
+                const request = indexedDB.open(LOCAL_DB_NAME, 1);
+                request.onupgradeneeded = () => {
+                    const db = request.result;
+                    if (!db.objectStoreNames.contains(LOCAL_DB_STORE)) db.createObjectStore(LOCAL_DB_STORE);
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error || new Error('Gagal membuka IndexedDB.'));
+            });
+            return localDbPromise;
+        }
+        async function readLocalRecord(key) {
+            const db = await openLocalDatabase();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(LOCAL_DB_STORE, 'readonly');
+                const req = tx.objectStore(LOCAL_DB_STORE).get(key);
+                req.onsuccess = () => resolve(req.result ?? null);
+                req.onerror = () => reject(req.error || new Error('Gagal membaca IndexedDB.'));
+            });
+        }
+        async function writeLocalRecord(key, value) {
+            const db = await openLocalDatabase();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(LOCAL_DB_STORE, 'readwrite');
+                tx.objectStore(LOCAL_DB_STORE).put(value, key);
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => reject(tx.error || new Error('Gagal menyimpan IndexedDB.'));
+                tx.onabort = () => reject(tx.error || new Error('Penyimpanan IndexedDB dibatalkan.'));
+            });
+        }
+        function normalizeLoadedState(parsed, persistedAuth) {
+            return {
+                ...JSON.parse(JSON.stringify(defaultState)),
+                ...(parsed || {}),
+                admin: normalizeAdminCredentials(parsed?.admin, persistedAuth),
+                company: { ...defaultState.company, ...(parsed?.company || {}) },
+                cloud: { ...defaultState.cloud, ...(parsed?.cloud || {}) },
+                customers: Array.isArray(parsed?.customers) ? parsed.customers : defaultState.customers,
+                resellers: Array.isArray(parsed?.resellers) ? parsed.resellers : defaultState.resellers,
+                products: Array.isArray(parsed?.products) ? parsed.products : defaultState.products,
+                orders: Array.isArray(parsed?.orders) ? parsed.orders : defaultState.orders,
+                shippingReceipts: Array.isArray(parsed?.shippingReceipts) ? parsed.shippingReceipts : []
+            };
+        }
+        async function initializeLocalDatabase() {
+            try {
+                const stored = await readLocalRecord('appState');
+                if (stored && typeof stored === 'object') {
+                    appState = normalizeLoadedState(stored, readStoredAdminAuth(stored.admin));
+                } else {
+                    // Migrasi otomatis dari localStorage lama; data lama baru dihapus setelah IDB berhasil ditulis.
+                    let legacy = null;
+                    try { legacy = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (_) {}
+                    appState = normalizeLoadedState(legacy || appState, readStoredAdminAuth(legacy?.admin || appState.admin));
+                    await writeLocalRecord('appState', appState);
+                    try {
+                        localStorage.removeItem(STORAGE_KEY);
+                        localStorage.removeItem('jv_food_center_pre_sync_backup_v1');
+                    } catch (_) {}
+                }
+                lastPersistedState = JSON.parse(JSON.stringify(appState));
+                // Hapus salinan lama/arsip berulang setelah data utama dipastikan aman di IndexedDB.
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                    localStorage.removeItem('jv_food_center_pre_sync_backup_v1');
+                } catch (_) {}
+                return true;
+            } catch (err) {
+                localStorageFallback = true;
+                console.warn('IndexedDB tidak dapat digunakan; memakai penyimpanan lokal lama:', err);
+                lastPersistedState = JSON.parse(JSON.stringify(appState));
+                return false;
+            }
+        }
+        const localStorageReady = initializeLocalDatabase();
+        function persistStateLocal() {
+            const snapshot = JSON.parse(JSON.stringify(appState));
+            lastPersistedState = snapshot;
+            if (localStorageFallback) {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); }
+                catch (e) { console.error('Penyimpanan lokal penuh:', e); }
+                return Promise.resolve(false);
+            }
+            return writeLocalRecord('appState', snapshot).catch(err => {
+                console.error('Gagal menyimpan ke IndexedDB:', err);
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch (_) {}
+                return false;
+            });
+        }
+
         let appState = loadState();
         let currentCart = [];
         let editingOrderId = null;
@@ -1613,10 +1713,10 @@
         function saveState(autoCloudSync = true) {
             try {
                 if (!applyingRemote && typeof stampLocalChanges === 'function') stampLocalChanges();
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                persistStateLocal();
                 if (autoCloudSync && appState.cloud.endpoint) syncWithCloud(false);
             } catch (e) {
-                showToast('Gagal menyimpan data lokal (penyimpanan penuh).', 'error');
+                showToast('Gagal menyimpan data lokal. Periksa ruang penyimpanan perangkat.', 'error');
             }
         }
 
@@ -1631,14 +1731,14 @@
                 }
                 appState.cloud.connectionState = 'offline_fallback';
                 appState.cloud.lastLog = 'Data tersimpan di penyimpanan lokal (Local Fallback).';
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                persistStateLocal();
                 updateCloudStatusUI();
                 if (manualTrigger) showToast('Data tersimpan di LocalStorage.', 'info');
             } catch (err) {
                 appState.cloud.connectionState = 'sync_failed';
                 appState.cloud.pendingQueueCount = (Number(appState.cloud.pendingQueueCount) || 0) + 1;
                 appState.cloud.lastLog = 'Sinkronisasi cloud gagal: ' + (err.message || 'periksa koneksi/tabel database') + '. Disimpan di Local Fallback.';
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                persistStateLocal();
                 updateCloudStatusUI();
                 if (manualTrigger) showToast('Sinkronisasi cloud gagal. Data tetap aman di penyimpanan lokal.', 'warning');
             } finally {
@@ -3516,7 +3616,7 @@
                         products: Array.isArray(imported.products) ? imported.products : appState.products,
                         orders: Array.isArray(imported.orders) ? imported.orders : appState.orders
                     };
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    persistStateLocal();
                     applyCompanyBranding();
                     loadCompanyFormValues();
                     refreshOrderDropdowns();
@@ -3792,7 +3892,8 @@
             });
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
+            await localStorageReady;
             applyCompanyBranding();
             updateCloudStatusUI();
             if (!window.supabase || typeof window.supabase.createClient !== 'function') {
@@ -3812,7 +3913,7 @@
         window.addEventListener('offline', () => {
             appState.cloud.connectionState = 'offline_fallback';
             appState.cloud.lastLog = 'Koneksi terputus. Mode Offline / Local Fallback aktif otomatis.';
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            persistStateLocal();
             updateCloudStatusUI();
         });
     </script>
@@ -3843,11 +3944,12 @@
   let hasDeferredRemoteUpdate = false;
   const $ = (id) => document.getElementById(id);
 
-  try {
+  // Terapkan konfigurasi pusat setelah migrasi/hidrasi IndexedDB selesai agar tidak tertimpa data lama.
+  localStorageReady.then(() => {
     appState.cloud.endpoint = CENTRAL_SUPABASE_URL;
     appState.cloud.apiKey = CENTRAL_SUPABASE_KEY;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-  } catch {}
+    persistStateLocal();
+  }).catch(() => {});
 
   const getConfig = () => ({ url: CENTRAL_SUPABASE_URL, key: CENTRAL_SUPABASE_KEY });
   function setConfig() {
@@ -3855,7 +3957,7 @@
     appState.cloud.endpoint = CENTRAL_SUPABASE_URL;
     appState.cloud.apiKey = CENTRAL_SUPABASE_KEY;
     appState.cloud.lastLog = 'Koneksi database pusat JV FOOD CENTER digunakan.';
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    persistStateLocal();
     sb = null;
   }
 
@@ -3877,7 +3979,7 @@
   function setStatus(mode, logText) {
     appState.cloud.connectionState = mode || 'offline_fallback';
     if (logText) appState.cloud.lastLog = logText;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    try { persistStateLocal(); } catch (e) {}
     updateCloudStatusUI();
   }
 
@@ -3887,14 +3989,10 @@
   // lewat alur terkontrol tersendiri (bukan dengan mengirim array kosong).
   const BACKUP_KEY = 'jv_food_center_pre_sync_backup_v1';
   function archiveLocalSnapshot(reason) {
+    // Simpan maksimal satu snapshot di IndexedDB; jangan gandakan 5 payload besar di localStorage.
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const item = { savedAt: new Date().toISOString(), reason, payload: JSON.parse(raw) };
-        const history = JSON.parse(localStorage.getItem(BACKUP_KEY) || '[]');
-        history.unshift(item);
-        localStorage.setItem(BACKUP_KEY, JSON.stringify(history.slice(0, 5)));
-      }
+      const item = { savedAt: new Date().toISOString(), reason, payload: JSON.parse(JSON.stringify(appState)) };
+      writeLocalRecord('latestSnapshot', item).catch(e => console.warn('Snapshot lokal tidak dapat diarsipkan:', e));
     } catch (e) { console.warn('Snapshot lokal tidak dapat diarsipkan:', e); }
   }
   const SYNC_COLLECTIONS = ['customers','resellers','products','orders','shippingReceipts'];
@@ -3933,7 +4031,7 @@
     if (error) throw new Error('Data sudah diterima, tetapi konfirmasi perangkat gagal: ' + error.message);
   }
   function safeParseStoredState() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+    try { return JSON.parse(JSON.stringify(lastPersistedState || appState || {})); } catch { return {}; }
   }
   function stableRecordValue(row) {
     const copy = { ...(row || {}) };
@@ -4090,7 +4188,7 @@
         shippingReceipts: Array.isArray(safePayload.shippingReceipts) ? safePayload.shippingReceipts : (appState.shippingReceipts || [])
       };
       if (updatedAt) lastRemoteUpdatedAt = updatedAt;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      persistStateLocal();
       applyCompanyBranding();
       refreshOrderDropdowns();
       renderRecentOrders();
@@ -4202,7 +4300,7 @@
     forceLocalCompanyOnNextPush = false;
 
     appState = { ...cleanState, cloud: { ...(appState.cloud || {}), lastSync: committedAt, pendingQueueCount: 0, connectionState: 'connected' }, admin: appState.admin };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    persistStateLocal();
     lastRemoteUpdatedAt = committedAt;
     appState.cloud.pendingQueueCount = 0;
     await acknowledgeCurrentDevice(api, committedAt);
@@ -4523,7 +4621,7 @@
 
       if (redirectTo) {
         appState.cloud.domain = redirectTo;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (err) {}
+        try { persistStateLocal(); } catch (err) {}
       }
       if ($('login-username')) $('login-username').value = email;
       if ($('reset-email-input')) $('reset-email-input').value = email;
@@ -4589,7 +4687,7 @@
       if (userEmail) {
         appState.admin = { username: userEmail, password: '', updatedAt: new Date().toISOString(), customized: true };
         persistAdminCredentials(appState.admin);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        persistStateLocal();
         if ($('login-username')) $('login-username').value = userEmail;
       }
 
@@ -4651,6 +4749,9 @@
   }, true);
 
   document.addEventListener('DOMContentLoaded', async () => {
+    await localStorageReady;
+    applyCompanyBranding();
+    updateCloudStatusUI();
     const cfg = getConfig();
     if (cfg.url) appState.cloud.endpoint = cfg.url;
     if (cfg.key) appState.cloud.apiKey = cfg.key;
