@@ -3831,6 +3831,8 @@
     const { error } = await sb.auth.signOut();
     if (error) throw error;
     activeUser = null;
+    registeredDeviceUserId = null;
+    deviceRegistrationPromise = null;
     recoveryModeActive = false;
     if (realtimeChannel) {
       await sb.removeChannel(realtimeChannel);
@@ -3896,6 +3898,40 @@
     } catch (e) { console.warn('Snapshot lokal tidak dapat diarsipkan:', e); }
   }
   const SYNC_COLLECTIONS = ['customers','resellers','products','orders','shippingReceipts'];
+  // Identitas perangkat stabil: satu ID per browser/perangkat, tidak berubah saat refresh.
+  const DEVICE_ID_KEY = 'jv_food_center_device_id_v1';
+  let registeredDeviceUserId = null;
+  let deviceRegistrationPromise = null;
+  function getDeviceId() {
+    let id = localStorage.getItem(DEVICE_ID_KEY);
+    if (!id) {
+      id = (window.crypto && typeof window.crypto.randomUUID === 'function')
+        ? window.crypto.randomUUID()
+        : 'jv-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+  }
+  async function registerCurrentDevice(api, user) {
+    if (!user?.id) throw new Error('Akun belum terverifikasi untuk mendaftarkan perangkat.');
+    if (deviceRegistrationPromise) return deviceRegistrationPromise;
+    deviceRegistrationPromise = (async () => {
+      const { data, error } = await api.rpc('jv_food_register_device', { p_device_id: getDeviceId() });
+      if (error) throw new Error('Gagal mendaftarkan perangkat: ' + error.message);
+      registeredDeviceUserId = user.id;
+      return data === true;
+    })();
+    try { return await deviceRegistrationPromise; }
+    finally { deviceRegistrationPromise = null; }
+  }
+  async function acknowledgeCurrentDevice(api, cloudUpdatedAt) {
+    if (!activeUser || !cloudUpdatedAt) return;
+    const { error } = await api.rpc('jv_food_ack_and_prune', {
+      p_device_id: getDeviceId(),
+      p_ack_updated_at: cloudUpdatedAt
+    });
+    if (error) throw new Error('Data sudah diterima, tetapi konfirmasi perangkat gagal: ' + error.message);
+  }
   function safeParseStoredState() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
   }
@@ -4012,10 +4048,10 @@
     return merged;
   }
 
-  function applyRemotePayload(payload, updatedAt = null) {
+  function applyRemotePayload(payload, updatedAt = null, forceReplace = false) {
     if (!payload || typeof payload !== 'object') return;
     archiveLocalSnapshot('before-cloud-pull');
-    const safePayload = mergePayloadKeepingRecords(appState, payload);
+    const safePayload = mergePayloadKeepingRecords(forceReplace ? {} : appState, payload);
     applyingRemote = true;
     try {
       const existingAuth = readStoredAdminAuth(appState.admin);
@@ -4071,7 +4107,7 @@
     }
   }
 
-  async function pullData(manualTrigger = false, userObj = null) {
+  async function pullData(manualTrigger = false, userObj = null, forceCloudRefreshOverride = false) {
     const user = userObj || activeUser;
     const api = window.__getSupabaseClient();
     if (!user) {
@@ -4083,6 +4119,7 @@
       activeUser = session.user;
     }
 
+    const forceCloudRefresh = (await registerCurrentDevice(api, activeUser)) || forceCloudRefreshOverride;
     const { data, error } = await api
       .from('jv_food_state')
       .select('payload, updated_at')
@@ -4096,7 +4133,8 @@
     }
 
     if (data && data.payload) {
-      applyRemotePayload(data.payload, data.updated_at);
+      applyRemotePayload(data.payload, data.updated_at, forceCloudRefresh);
+      await acknowledgeCurrentDevice(api, data.updated_at);
       if (manualTrigger) showToast('Data terbaru berhasil ditarik dari Supabase!', 'success');
     } else {
       setStatus('connected', 'Terhubung ke Supabase (belum ada dokumen tersimpan di cloud).');
@@ -4117,6 +4155,11 @@
       return;
     }
     activeUser = session.user;
+    const forceCloudRefresh = await registerCurrentDevice(api, activeUser);
+    if (forceCloudRefresh) {
+      // Perangkat baru/kedaluwarsa wajib memuat snapshot cloud sebelum boleh mengirim data.
+      await pullData(false, activeUser, true);
+    }
 
     archiveLocalSnapshot('before-cloud-push');
     // Optimistic concurrency: hanya tulis jika versi cloud belum berubah sejak dibaca.
@@ -4162,6 +4205,7 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
     lastRemoteUpdatedAt = committedAt;
     appState.cloud.pendingQueueCount = 0;
+    await acknowledgeCurrentDevice(api, committedAt);
     setStatus('connected', 'Sinkronisasi ke database berhasil.');
     if (manualTrigger) showToast('Sinkronisasi ke server cloud berhasil!', 'success');
     };
