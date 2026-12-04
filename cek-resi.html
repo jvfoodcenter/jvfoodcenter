@@ -2,63 +2,159 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
+<meta name="description" content="Lacak status pengiriman pesanan JV FOOD CENTER dengan nomor resi.">
 <title>Cek Resi Pengiriman</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f3f6fa}
-*{box-sizing:border-box}body{margin:0;padding:24px 14px}.wrap{max-width:560px;margin:28px auto}
-.card{background:#fff;border:1px solid #e4e9f0;border-radius:20px;padding:24px;box-shadow:0 12px 36px rgba(15,23,42,.06)}
-.brand-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-.brand-logo{width:64px;height:64px;flex:0 0 64px;border-radius:14px;object-fit:contain;background:#f8fafc;border:1px solid #e2e8f0;padding:5px;display:none}
+:root{
+  color-scheme:light;
+  --brand:#0f766e;--brand-dark:#115e59;--ink:#172033;--muted:#64748b;
+  --line:#e5eaf0;--soft:#f4f8f8;--surface:#fff;--success:#047857;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:#edf3f5}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;padding:clamp(12px,3vw,28px);
+  padding-top:max(clamp(12px,3vw,28px),env(safe-area-inset-top));
+  padding-bottom:max(clamp(16px,4vw,32px),env(safe-area-inset-bottom));
+  color:var(--ink);background:radial-gradient(ellipse at top,#e1f2ef 0,transparent 48%),#edf3f5;
+}
+.wrap{width:100%;max-width:540px;margin:clamp(8px,5vh,48px) auto 0}
+.card{
+  overflow:hidden;background:var(--surface);border:1px solid rgba(226,232,240,.9);
+  border-radius:24px;padding:clamp(18px,5vw,30px);
+  box-shadow:0 18px 55px rgba(15,23,42,.08);
+}
+.brand-head{display:flex;align-items:center;gap:14px;min-width:0;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand-logo{
+  width:64px;height:64px;flex:0 0 64px;border-radius:17px;object-fit:contain;
+  background:#f8fafc;border:1px solid var(--line);padding:5px;display:none
+}
 .brand-info{min-width:0;flex:1}
-.brand-name{font-size:13px;font-weight:800;letter-spacing:.04em;color:#0f766e;overflow-wrap:anywhere}
-.brand-contact,.brand-address{font-size:12px;color:#64748b;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
-h1{font-size:23px;line-height:1.25;margin:4px 0 0}.muted{color:#64748b;font-size:14px;line-height:1.6}
-label{display:block;font-size:13px;font-weight:700;margin:22px 0 7px}
-input{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;outline:none}
-input:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.12)}
-button{width:100%;padding:14px;margin-top:12px;background:#0f766e;color:white;border:0;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid #e2e8f0;border-radius:14px;padding:16px;display:none}
-.status{display:inline-block;padding:7px 11px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:12px;font-weight:800;margin:6px 0 12px}
-.row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
-.row:last-child{border:0}.row span:first-child{color:#64748b}.row strong{text-align:right;overflow-wrap:anywhere}
-.msg{margin-top:14px;font-size:13px;line-height:1.5}.error{color:#b91c1c}.foot{font-size:11px;color:#94a3b8;text-align:center;margin:16px 4px}
+.brand-name{font-size:12px;font-weight:850;letter-spacing:.07em;color:var(--brand);overflow-wrap:anywhere}
+h1{font-size:clamp(21px,5vw,26px);line-height:1.2;letter-spacing:-.035em;margin:5px 0 0}
+.brand-contact,.brand-address{font-size:12px;color:var(--muted);line-height:1.5;margin-top:4px;overflow-wrap:anywhere}
+.intro{margin:20px 0 0}
+.eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);font-weight:850}
+.muted{color:var(--muted);font-size:14px;line-height:1.65}
+.intro .muted{margin:6px 0 0}
+label{display:block;font-size:13px;font-weight:800;margin:22px 0 8px}
+.resi-control{
+  display:flex;align-items:stretch;min-width:0;min-height:58px;overflow:hidden;
+  border:1.5px solid #cbd5e1;border-radius:15px;background:#fff;transition:border-color .15s,box-shadow .15s;
+}
+.resi-control:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px rgba(15,118,110,.12)}
+.resi-prefix{
+  display:flex;align-items:center;padding:0 13px;background:#edf7f5;color:var(--brand-dark);
+  font-size:16px;font-weight:900;letter-spacing:.015em;border-right:1px solid #d8e9e6;white-space:nowrap
+}
+input{
+  display:block;width:100%;min-width:0;padding:15px 12px;border:0;border-radius:0;
+  outline:none;background:transparent;color:var(--ink);font-size:16px;font-weight:750;
+  font-variant-numeric:tabular-nums;letter-spacing:.035em;
+}
+input::placeholder{color:#a0acb9;font-weight:500;letter-spacing:0}
+.hint{font-size:11px;color:#8491a1;margin:7px 2px 0;line-height:1.5}
+button{
+  width:100%;min-height:54px;padding:15px 18px;margin-top:15px;background:linear-gradient(135deg,var(--brand),var(--brand-dark));
+  color:#fff;border:0;border-radius:15px;font-size:14px;font-weight:850;letter-spacing:.01em;
+  cursor:pointer;box-shadow:0 8px 18px rgba(15,118,110,.18);touch-action:manipulation;
+}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.62;cursor:wait;box-shadow:none}
+.msg{margin-top:14px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.error{color:#b91c1c;background:#fef2f2;border:1px solid #fee2e2;padding:11px 12px;border-radius:12px}
+.result{
+  margin-top:22px;border:1px solid var(--line);border-radius:18px;padding:17px;
+  background:linear-gradient(180deg,#fff,#fbfdfd);display:none;
+}
+.result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.result-title{font-size:14px;font-weight:850}
+.status{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:999px;
+  background:#ecfdf5;color:var(--success);font-size:11px;font-weight:850;white-space:normal;
+}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 7px}
+.rows{margin-top:10px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:12px 0;border-bottom:1px solid #eef2f6;font-size:13px}
+.row:last-child{border:0;padding-bottom:2px}
+.row span{color:var(--muted);flex:0 0 42%;line-height:1.45}
+.row strong{text-align:right;overflow-wrap:anywhere;word-break:break-word;line-height:1.45;font-weight:750}
+.foot{font-size:11px;color:#8491a1;text-align:center;line-height:1.6;margin:16px 10px 0}
+@media(max-width:390px){
+  body{padding-left:10px;padding-right:10px}
+  .card{border-radius:20px;padding:18px 15px}
+  .brand-logo{width:54px;height:54px;flex-basis:54px}
+  .brand-head{gap:11px}
+  .row{gap:9px;font-size:12px}
+  .row span{flex-basis:39%}
+  .resi-prefix{padding:0 10px;font-size:15px}
+  input{padding:14px 9px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main class="wrap">
 <section class="card">
-<header class="brand-head">
-<img id="company-logo" class="brand-logo" alt="Logo perusahaan">
-<div class="brand-info">
-<div id="company-name" class="brand-name">Memuat informasi perusahaan...</div>
-<h1 id="page-heading">Cek Resi Pengiriman</h1>
-<div id="company-contact" class="brand-contact"></div>
-<div id="company-address" class="brand-address"></div>
-</div>
-</header>
-<p class="muted">Masukkan nomor resi untuk melihat informasi dan perkembangan status pengiriman pesanan Anda.</p>
-<form id="track-form">
-<label for="resi">Nomor Resi</label>
-<input id="resi" name="resi" maxlength="64" autocomplete="off" placeholder="Contoh: RESI-20261204-12345" required>
-<button id="submit" type="submit">Cek Status Pengiriman</button>
-</form>
-<div id="message" class="msg" role="status" aria-live="polite"></div>
-<section id="result" class="result" aria-live="polite">
-<div class="muted">Status terakhir pengiriman</div>
-<div id="status" class="status"></div>
-<div class="row"><span>Nomor Resi</span><strong id="out-number">-</strong></div>
-<div class="row"><span>Penerima</span><strong id="out-recipient">-</strong></div>
-<div class="row"><span>Pengirim / Reseller</span><strong id="out-reseller">-</strong></div>
-<div class="row"><span>Resi dibuat</span><strong id="out-created">-</strong></div>
-<div class="row"><span>Dikirim</span><strong id="out-shipped">-</strong></div>
-<div class="row"><span>Diterima</span><strong id="out-delivered">-</strong></div>
+  <header class="brand-head">
+    <img id="company-logo" class="brand-logo" alt="Logo perusahaan">
+    <div class="brand-info">
+      <div id="company-name" class="brand-name">JV FOOD CENTER</div>
+      <h1 id="page-heading">Cek Resi Pengiriman</h1>
+      <div id="company-contact" class="brand-contact"></div>
+      <div id="company-address" class="brand-address"></div>
+    </div>
+  </header>
+
+  <div class="intro">
+    <div class="eyebrow">Pelacakan Pesanan</div>
+    <p class="muted">Masukkan nomor resi untuk melihat informasi dan perkembangan status pengiriman pesanan Anda.</p>
+  </div>
+
+  <form id="track-form" novalidate>
+    <label for="resi-suffix">Nomor Resi</label>
+    <div class="resi-control">
+      <span class="resi-prefix" aria-hidden="true">RESI-</span>
+      <input id="resi-suffix" name="resi" type="text" inputmode="numeric" autocomplete="off"
+        autocapitalize="characters" spellcheck="false" maxlength="17"
+        placeholder="YYYYMMDD-12345678" aria-label="Tanggal dan kode unik nomor resi"
+        aria-describedby="resi-hint" required>
+    </div>
+    <div id="resi-hint" class="hint">Awalan RESI- sudah tersedia. Masukkan 8 digit tanggal dan 8 digit kode resi.</div>
+    <button id="submit" type="submit">Lacak Pengiriman <span aria-hidden="true">→</span></button>
+  </form>
+
+  <div id="message" class="msg" role="status" aria-live="polite"></div>
+
+  <section id="result" class="result" aria-live="polite">
+    <div class="result-head">
+      <div>
+        <div class="eyebrow">Hasil Pelacakan</div>
+        <div class="result-title">Informasi Pengiriman</div>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+    <div class="rows">
+      <div class="row"><span>Nomor Resi</span><strong id="out-number">-</strong></div>
+      <div class="row"><span>Penerima</span><strong id="out-recipient">-</strong></div>
+      <div class="row"><span>Pengirim / Reseller</span><strong id="out-reseller">-</strong></div>
+      <div class="row"><span>Resi Dibuat</span><strong id="out-created">-</strong></div>
+      <div class="row"><span>Tanggal Dikirim</span><strong id="out-shipped">-</strong></div>
+      <div class="row"><span>Tanggal Diterima</span><strong id="out-delivered">-</strong></div>
+      <div id="courier-name-row" class="row" hidden><span>Kurir</span><strong id="out-courier-name">-</strong></div>
+      <div id="courier-service-row" class="row" hidden><span>Layanan</span><strong id="out-courier-service">-</strong></div>
+      <div id="courier-contact-row" class="row" hidden><span>Kontak Kurir</span><strong><a id="out-courier-wa" href="#" target="_blank" rel="noopener noreferrer" style="color:#0f766e;text-decoration:underline;font-weight:850">Hubungi via WhatsApp</a></strong></div>
+      <div id="pickup-row" class="row" hidden><span>Metode</span><strong>Diambil sendiri oleh pelanggan</strong></div>
+    </div>
+  </section>
 </section>
-</section>
-<p class="foot">Status pengiriman ditampilkan berdasarkan pembaruan terbaru yang tercatat pada sistem JV FOOD CENTER. Informasi akan menyesuaikan setiap kali terdapat pembaruan status pengiriman.</p>
+<p class="foot">Informasi status pengiriman bersumber dari pembaruan terbaru yang tercatat pada sistem JV FOOD CENTER.</p>
 </main>
+
 <script>
 (() => {
   const SUPABASE_URL = 'https://lokregjqsmohzsxkkcoj.supabase.co';
@@ -66,6 +162,7 @@ button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid
   const statusLabels = {resi_dibuat:'Resi Dibuat',sudah_dikirim:'Sudah Dikirim',sudah_diterima:'Sudah Diterima'};
   const $ = id => document.getElementById(id);
   const client = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
+
   const safeCompanyLogo = value => {
     if (typeof value !== 'string') return '';
     const v = value.trim();
@@ -73,6 +170,27 @@ button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid
     if (/^https:\/\//i.test(v)) return v;
     return '';
   };
+
+  // Tampilan input hanya menampilkan bagian setelah awalan RESI-.
+  // Format resmi admin: RESI-YYYYMMDD-12345678.
+  function formatResiSuffix(raw) {
+    let value = String(raw || '').trim().toUpperCase();
+    value = value.replace(/^RESI[-\s]*/i, '').replace(/[^0-9]/g, '').slice(0,16);
+    if (value.length <= 8) return value;
+    return value.slice(0,8) + '-' + value.slice(8);
+  }
+
+  function fullReceiptNumber(raw) {
+    const suffix = formatResiSuffix(raw);
+    if (!/^\d{8}-\d{8}$/.test(suffix)) return '';
+    return 'RESI-' + suffix;
+  }
+
+  function setSuffixFromFullNumber(number) {
+    const clean = String(number || '').trim().toUpperCase().replace(/^RESI[-\s]*/,'');
+    $('resi-suffix').value = formatResiSuffix(clean);
+  }
+
   async function loadCompanyProfile() {
     if (!client) return;
     try {
@@ -82,7 +200,6 @@ button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid
       const name = typeof data.name === 'string' && data.name.trim() ? data.name.trim() : 'JV FOOD CENTER';
       document.title = `Cek Resi Pengiriman - ${name}`;
       $('company-name').textContent = name;
-      $('page-heading').textContent = 'Cek Resi Pengiriman';
       $('company-contact').textContent = typeof data.contact === 'string' ? data.contact : '';
       $('company-address').textContent = typeof data.address === 'string' ? data.address : '';
       const logo = safeCompanyLogo(data.logo);
@@ -98,28 +215,35 @@ button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid
       console.warn('Company profile could not be loaded:',err);
     }
   }
+
   const dateText = value => {
     if (!value) return 'Belum ada';
     const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString('id-ID');
+    return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
   };
+
   async function lookup(value) {
     $('message').className = 'msg';
     $('message').textContent = '';
     $('result').style.display = 'none';
     if (!client) {
       $('message').className = 'msg error';
-      $('message').textContent = 'Layanan database belum termuat. Periksa koneksi internet lalu coba kembali.';
+      $('message').textContent = 'Layanan pelacakan belum termuat. Periksa koneksi internet lalu coba kembali.';
       return;
     }
     $('submit').disabled = true;
     $('submit').textContent = 'Sedang mencari...';
     try {
-      const {data,error} = await client.rpc('public_track_shipping_receipt',{p_resi:value.trim()});
+      let {data,error} = await client.rpc('public_track_shipping_receipt_v2',{p_resi:value});
+      // Tetap kompatibel dengan endpoint lama bila migrasi v2 belum dijalankan.
+      if (error && ['PGRST202','42883'].includes(String(error.code || ''))) {
+        const legacy = await client.rpc('public_track_shipping_receipt',{p_resi:value});
+        data = legacy.data; error = legacy.error;
+      }
       if (error) throw error;
       if (!data || typeof data !== 'object' || !data.number) {
         $('message').className = 'msg error';
-        $('message').textContent = 'Nomor resi tidak ditemukan. Periksa kembali nomor yang Anda masukkan.';
+        $('message').textContent = 'Nomor resi tidak ditemukan. Periksa kembali angka pada nomor resi Anda.';
         return;
       }
       const statusKey = statusLabels[data.deliveryStatus] ? data.deliveryStatus : 'resi_dibuat';
@@ -130,24 +254,62 @@ button:disabled{opacity:.55;cursor:wait}.result{margin-top:20px;border:1px solid
       $('out-created').textContent = dateText(data.createdAt);
       $('out-shipped').textContent = dateText(data.shippedAt);
       $('out-delivered').textContent = dateText(data.deliveredAt);
+      const isPickup = data.deliveryMethod === 'pickup';
+      $('pickup-row').hidden = !isPickup;
+      $('courier-name-row').hidden = isPickup || !data.courierName;
+      $('courier-service-row').hidden = isPickup || !data.courierService;
+      const courierDigits = String(data.courierPhone || '').replace(/\D/g,'').replace(/^0/,'62');
+      const waDigits = courierDigits.startsWith('8') ? '62' + courierDigits : courierDigits;
+      $('courier-contact-row').hidden = isPickup || !/^\d{10,15}$/.test(waDigits);
+      $('out-courier-name').textContent = data.courierName || '-';
+      $('out-courier-service').textContent = data.courierService || '-';
+      if (waDigits) $('out-courier-wa').href = 'https://wa.me/' + waDigits;
+      else $('out-courier-wa').removeAttribute('href');
       $('result').style.display = 'block';
+      $('result').scrollIntoView({behavior:'smooth',block:'nearest'});
     } catch (err) {
       console.error('Tracking lookup failed:',err);
       $('message').className = 'msg error';
-      $('message').textContent = 'Pengecekan belum dapat dilakukan. Pastikan fungsi cek resi Supabase sudah dipasang. Jika masalah berlanjut, hubungi admin.';
+      $('message').textContent = 'Pengecekan belum dapat dilakukan. Silakan coba kembali beberapa saat lagi atau hubungi admin.';
     } finally {
       $('submit').disabled = false;
-      $('submit').textContent = 'Cek Status Pengiriman';
+      $('submit').innerHTML = 'Lacak Pengiriman <span aria-hidden="true">→</span>';
     }
   }
-  loadCompanyProfile();
+
+  $('resi-suffix').addEventListener('input',event => {
+    const input = event.currentTarget;
+    const before = input.value;
+    const start = input.selectionStart || 0;
+    const formatted = formatResiSuffix(before);
+    input.value = formatted;
+    const digitsBeforeCursor = before.slice(0,start).replace(/\D/g,'').length;
+    let newCursor = digitsBeforeCursor + (digitsBeforeCursor > 8 ? 1 : 0);
+    newCursor = Math.min(newCursor,formatted.length);
+    input.setSelectionRange(newCursor,newCursor);
+    $('message').textContent = '';
+    $('message').className = 'msg';
+  });
+
   $('track-form').addEventListener('submit',event => {
     event.preventDefault();
-    const value = $('resi').value.trim();
-    if (value) lookup(value);
+    const fullNumber = fullReceiptNumber($('resi-suffix').value);
+    if (!fullNumber) {
+      $('message').className = 'msg error';
+      $('message').textContent = 'Nomor resi belum lengkap. Pastikan terdiri dari 8 digit tanggal dan 8 digit kode setelah RESI-.';
+      $('resi-suffix').focus();
+      return;
+    }
+    lookup(fullNumber);
   });
+
+  loadCompanyProfile();
   const initial = new URLSearchParams(location.search).get('no');
-  if (initial) { $('resi').value = initial; lookup(initial); }
+  if (initial) {
+    setSuffixFromFullNumber(initial);
+    const fullNumber = fullReceiptNumber($('resi-suffix').value);
+    if (fullNumber) lookup(fullNumber);
+  }
 })();
 </script>
 </body>
