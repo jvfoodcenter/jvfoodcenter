@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="description" content="Lacak status pengiriman pesanan JV FOOD CENTER dengan nomor resi.">
 <title>Cek Resi Pengiriman</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -149,7 +152,6 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
       <div id="courier-name-row" class="row" hidden><span>Kurir</span><strong id="out-courier-name">-</strong></div>
       <div id="courier-service-row" class="row" hidden><span>Layanan</span><strong id="out-courier-service">-</strong></div>
       <div id="courier-contact-row" class="row" hidden><span>Kontak Kurir</span><strong><a id="out-courier-wa" href="#" target="_blank" rel="noopener noreferrer" style="color:#0f766e;text-decoration:underline;font-weight:850">Hubungi via WhatsApp</a></strong></div>
-      <div id="pickup-row" class="row" hidden><span>Metode</span><strong>Diambil sendiri oleh pelanggan</strong></div>
     </div>
   </section>
 </section>
@@ -227,7 +229,6 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
     $('message').className = 'msg';
     $('message').textContent = '';
     $('result').style.display = 'none';
-    $('pickup-row').hidden = true;
     $('out-delivery-method').textContent = '-';
     $('courier-name-row').hidden = true;
     $('courier-service-row').hidden = true;
@@ -242,17 +243,18 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
     }
     $('submit').disabled = true;
     $('submit').textContent = 'Sedang mencari...';
+    let timeoutId;
     try {
-      // Endpoint v2 wajib digunakan karena hanya endpoint ini yang mengirim metode penyerahan.
-      // Jangan fallback ke RPC lama: data lama tidak memiliki deliveryMethod dan bisa salah tampil sebagai delivery.
+      // Gunakan endpoint v3 agar metode pickup/delivery dibaca dengan aturan terbaru.
+      // Tidak ada fallback ke endpoint lama agar metode tidak salah ditampilkan.
       const rpcResult = await Promise.race([
-        client.rpc('public_track_shipping_receipt_v2',{p_resi:value}),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Permintaan melewati batas waktu 12 detik. Periksa koneksi internet lalu coba kembali.')), 12000))
+        client.rpc('public_track_shipping_receipt_v3',{p_resi:value}),
+        new Promise((_, reject) => { timeoutId = setTimeout(() => reject(new Error('Permintaan melewati batas waktu 12 detik. Periksa koneksi internet lalu coba kembali.')), 12000); })
       ]);
       const {data,error} = rpcResult;
       if (error) {
         if (['PGRST202','42883'].includes(String(error.code || ''))) {
-          throw new Error('Endpoint pelacakan belum diperbarui. Admin perlu menjalankan SQL migrasi tracking terbaru.');
+          throw new Error('Endpoint pelacakan v3 belum aktif. Jalankan SQL tracking v3 terbaru di Supabase, lalu muat ulang halaman Cek Resi.');
         }
         throw error;
       }
@@ -270,11 +272,10 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
       $('out-shipped').textContent = dateText(data.shippedAt);
       $('out-delivered').textContent = dateText(data.deliveredAt);
       const methodRaw = String(data.deliveryMethod ?? data.delivery_method ?? data.method ?? '').trim().toLowerCase().replace(/[\s-]+/g,'_');
-      const isPickup = ['pickup','self_pickup','ambil_sendiri','diambil_sendiri'].includes(methodRaw);
-      const isDelivery = ['delivery','dikirim','pengiriman','ship'].includes(methodRaw);
+      const isPickup = ['pickup','self_pickup','ambil_sendiri','diambil_sendiri','selfpickup'].includes(methodRaw);
+      const isDelivery = ['delivery','dikirim','pengiriman','ship','kirim'].includes(methodRaw);
       if (!isPickup && !isDelivery) throw new Error('Metode penyerahan belum tersedia pada data resi. Admin perlu menyimpan ulang resi dan memperbarui SQL tracking.');
       $('out-delivery-method').textContent = isPickup ? 'Diambil sendiri oleh pelanggan' : 'Dikirim ke pelanggan';
-      $('pickup-row').hidden = true;
       if (isPickup) { $('out-courier-name').textContent='-'; $('out-courier-service').textContent='-'; $('out-courier-wa').removeAttribute('href'); }
       $('courier-name-row').hidden = isPickup || !String(data.courierName || '').trim();
       $('courier-service-row').hidden = isPickup || !String(data.courierService || '').trim();
@@ -292,8 +293,9 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
       $('message').className = 'msg error';
       $('message').textContent = err?.message?.includes('batas waktu')
         ? 'Koneksi terlalu lambat. Periksa internet lalu tekan Lacak kembali.'
-        : (err?.message?.includes('migrasi tracking') ? err.message : 'Pengecekan belum dapat dilakukan. Silakan coba kembali beberapa saat lagi atau hubungi admin.');
+        : ((err?.message?.includes('migrasi tracking') || err?.message?.includes('Endpoint pelacakan v3')) ? err.message : 'Pengecekan belum dapat dilakukan. Silakan coba kembali beberapa saat lagi atau hubungi admin.');
     } finally {
+      if (timeoutId) clearTimeout(timeoutId);
       $('submit').disabled = false;
       $('submit').innerHTML = 'Lacak Pengiriman <span aria-hidden="true">→</span>';
     }
