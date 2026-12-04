@@ -1612,6 +1612,7 @@
 
         function saveState(autoCloudSync = true) {
             try {
+                if (!applyingRemote && typeof stampLocalChanges === 'function') stampLocalChanges();
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                 if (autoCloudSync && appState.cloud.endpoint) syncWithCloud(false);
             } catch (e) {
@@ -3866,21 +3867,118 @@
       }
     } catch (e) { console.warn('Snapshot lokal tidak dapat diarsipkan:', e); }
   }
-  function mergeRecords(localRows, remoteRows) {
+  const SYNC_COLLECTIONS = ['customers','resellers','products','orders','shippingReceipts'];
+  function safeParseStoredState() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+  }
+  function stableRecordValue(row) {
+    const copy = { ...(row || {}) };
+    delete copy.updatedAt; delete copy.updated_at;
+    return JSON.stringify(copy);
+  }
+  function stampLocalChanges() {
+    const previous = safeParseStoredState();
+    const now = new Date().toISOString();
+    if (!appState._syncMeta || typeof appState._syncMeta !== 'object') appState._syncMeta = { fields: {} };
+    if (!appState._syncMeta.fields || typeof appState._syncMeta.fields !== 'object') appState._syncMeta.fields = {};
+    if (!Array.isArray(appState.deletedRecords)) appState.deletedRecords = [];
+
+    // Cap waktu per kolom profil/pengaturan: perubahan pada satu kolom tidak menimpa kolom lain.
+    for (const section of Object.keys(appState)) {
+      if (section === 'cloud' || section === 'admin' || section === '_syncMeta' || section === 'deletedRecords' || SYNC_COLLECTIONS.includes(section)) continue;
+      const currentValue = appState[section];
+      const oldValue = previous[section];
+      if (currentValue && typeof currentValue === 'object' && !Array.isArray(currentValue)) {
+        for (const field of new Set([...Object.keys(currentValue), ...Object.keys(oldValue || {})])) {
+          if (JSON.stringify(currentValue[field]) !== JSON.stringify(oldValue?.[field])) appState._syncMeta.fields[section + '.' + field] = now;
+        }
+      } else if (JSON.stringify(currentValue) !== JSON.stringify(oldValue)) {
+        appState._syncMeta.fields[section] = now;
+      }
+    }
+
+    // Cap waktu tiap record dan catat penghapusan agar perangkat lain ikut menghapus record yang sama.
+    for (const collection of SYNC_COLLECTIONS) {
+      const currentRows = Array.isArray(appState[collection]) ? appState[collection] : [];
+      const oldRows = Array.isArray(previous[collection]) ? previous[collection] : [];
+      const oldMap = new Map(oldRows.filter(x => x && x.id != null).map(x => [String(x.id), x]));
+      const currentMap = new Map(currentRows.filter(x => x && x.id != null).map(x => [String(x.id), x]));
+      for (const row of currentRows) {
+        if (!row || row.id == null) continue;
+        const old = oldMap.get(String(row.id));
+        if (!old || stableRecordValue(row) !== stableRecordValue(old)) row.updatedAt = now;
+      }
+      for (const [id, old] of oldMap) {
+        if (!currentMap.has(id)) {
+          const tombstone = { collection, id, deletedAt: now };
+          appState.deletedRecords = appState.deletedRecords.filter(x => !(x.collection === collection && String(x.id) === id));
+          appState.deletedRecords.push(tombstone);
+        }
+      }
+    }
+  }
+
+  function recordTime(row) { return String(row?.updatedAt || row?.updated_at || row?.createdAt || ''); }
+  function mergeRecords(localRows, remoteRows, deletedKeys = new Set()) {
     const a = Array.isArray(localRows) ? localRows : [];
     const b = Array.isArray(remoteRows) ? remoteRows : [];
     const map = new Map();
     const keyOf = row => row && (row.id ?? row.number ?? row.invoiceNumber ?? null);
     for (const row of a) { const key = keyOf(row); if (key != null) map.set(String(key), row); }
-    for (const row of b) { const key = keyOf(row); if (key != null) map.set(String(key), { ...(map.get(String(key)) || {}), ...row }); }
+    for (const row of b) {
+      const key = keyOf(row); if (key == null) continue;
+      const localRow = map.get(String(key));
+      if (!localRow || recordTime(row) >= recordTime(localRow)) map.set(String(key), row);
+    }
+    for (const key of deletedKeys) {
+      const row = map.get(String(key));
+      const tombstone = (window.__activeMergeTombstones || []).find(x => String(x.id) === String(key));
+      if (!row || !tombstone || !recordTime(row) || recordTime(row) <= String(tombstone.deletedAt || '')) map.delete(String(key));
+    }
     const noId = [...a.filter(x => keyOf(x) == null), ...b.filter(x => keyOf(x) == null)];
     return [...map.values(), ...noId];
   }
-  function mergePayloadKeepingRecords(localPayload, remotePayload) {
-    const merged = { ...(remotePayload || {}) };
-    for (const key of ['customers','resellers','products','orders','shippingReceipts']) {
-      merged[key] = mergeRecords(localPayload?.[key], remotePayload?.[key]);
+  function mergePayloadKeepingRecords(localPayload, remotePayload, preferLocalCompany = false) {
+    const local = localPayload || {}, remote = remotePayload || {};
+    const localMeta = local._syncMeta || {}, remoteMeta = remote._syncMeta || {};
+    const fields = { ...(remoteMeta.fields || {}) };
+    const merged = { ...remote, _syncMeta: { ...remoteMeta, fields } };
+
+    // Merge each ordinary setting/company field by its last modification timestamp.
+    for (const section of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+      if (section === 'cloud' || section === 'admin' || section === '_syncMeta' || section === 'deletedRecords' || SYNC_COLLECTIONS.includes(section)) continue;
+      const lv = local[section], rv = remote[section];
+      if (lv && typeof lv === 'object' && !Array.isArray(lv) && rv && typeof rv === 'object' && !Array.isArray(rv)) {
+        const out = { ...rv };
+        for (const field of new Set([...Object.keys(lv), ...Object.keys(rv)])) {
+          const k = section + '.' + field;
+          const lt = String(localMeta.fields?.[k] || ''), rt = String(remoteMeta.fields?.[k] || '');
+          if ((lt > rt || (preferLocalCompany && section === 'company' && !lt && !rt)) && Object.prototype.hasOwnProperty.call(lv, field)) out[field] = lv[field];
+          if (lt > rt) fields[k] = lt;
+        }
+        merged[section] = out;
+      } else {
+        const lt = String(localMeta.fields?.[section] || ''), rt = String(remoteMeta.fields?.[section] || '');
+        if (lt > rt && Object.prototype.hasOwnProperty.call(local, section)) merged[section] = lv;
+        if (lt > rt) fields[section] = lt;
+      }
     }
+
+    const tombstoneMap = new Map();
+    for (const item of [...(Array.isArray(local.deletedRecords) ? local.deletedRecords : []), ...(Array.isArray(remote.deletedRecords) ? remote.deletedRecords : [])]) {
+      if (!item?.collection || item.id == null) continue;
+      const key = item.collection + ':' + String(item.id), prev = tombstoneMap.get(key);
+      if (!prev || String(item.deletedAt || '') > String(prev.deletedAt || '')) tombstoneMap.set(key, item);
+    }
+    const tombstones = [...tombstoneMap.values()];
+    merged.deletedRecords = tombstones;
+    for (const collection of SYNC_COLLECTIONS) {
+      const deleted = tombstones.filter(x => x.collection === collection);
+      window.__activeMergeTombstones = deleted;
+      const deletedKeys = new Set(deleted.map(x => String(x.id)));
+      merged[collection] = mergeRecords(local[collection], remote[collection], deletedKeys);
+    }
+    window.__activeMergeTombstones = null;
     return merged;
   }
 
@@ -3897,7 +3995,7 @@
       const persistedAuth = persistAdminCredentials(resolvedAuth);
 
       const prevLogo = appState.company?.logo || '';
-      const logoCleared = Boolean(appState.company?.logoCleared);
+      const logoCleared = Boolean(safePayload.company?.logoCleared);
 
       appState = {
         ...JSON.parse(JSON.stringify(defaultState)),
@@ -3905,8 +4003,8 @@
         admin: persistedAuth,
         company: {
           ...defaultState.company,
-          ...(payload.company || {}),
-          logo: logoCleared ? '' : ((payload.company && payload.company.logo) || prevLogo || ''),
+          ...(safePayload.company || {}),
+          logo: logoCleared ? '' : ((safePayload.company && safePayload.company.logo) || prevLogo || ''),
           logoCleared
         },
         cloud: {
@@ -3991,30 +4089,49 @@
     activeUser = session.user;
 
     archiveLocalSnapshot('before-cloud-push');
-    // Baca versi cloud terbaru sebelum menulis. Ini mengurangi risiko satu perangkat
-    // mengirim paket lama yang menghapus daftar reseller/nota dari perangkat lain.
-    const { data: latestRow, error: readError } = await api
-      .from('jv_food_state').select('payload, updated_at').eq('id', 'default').maybeSingle();
-    if (readError) throw readError;
-    const cleanState = mergePayloadKeepingRecords(appState, latestRow?.payload || {});
-    if (cleanState.admin) cleanState.admin.password = '';
-
-    const { error } = await api
-      .from('jv_food_state')
-      .upsert({
-        id: 'default',
+    // Optimistic concurrency: hanya tulis jika versi cloud belum berubah sejak dibaca.
+    // Jika perangkat lain menulis lebih dahulu, baca ulang lalu gabungkan dan coba lagi.
+    let cleanState = null;
+    let committedAt = null;
+    let committed = false;
+    for (let attempt = 0; attempt < 6 && !committed; attempt++) {
+      const { data: latestRow, error: readError } = await api
+        .from('jv_food_state').select('payload, updated_at').eq('id', 'default').maybeSingle();
+      if (readError) throw readError;
+      cleanState = mergePayloadKeepingRecords(appState, latestRow?.payload || {}, false);
+      if (cleanState.admin) cleanState.admin.password = '';
+      committedAt = new Date().toISOString();
+      const rowToWrite = {
         owner_id: session.user.id,
         payload: cleanState,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'id' });
-
-    if (error) {
-      throw error;
+        updated_at: committedAt
+      };
+      let writeResult;
+      if (latestRow?.updated_at) {
+        writeResult = await api.from('jv_food_state').update(rowToWrite)
+          .eq('id', 'default').eq('updated_at', latestRow.updated_at)
+          .select('updated_at').maybeSingle();
+      } else {
+        writeResult = await api.from('jv_food_state').insert({ id: 'default', ...rowToWrite })
+          .select('updated_at').maybeSingle();
+      }
+      if (writeResult.error) {
+        // Duplicate insert berarti perangkat lain baru saja membuat baris; baca ulang.
+        if (writeResult.error.code === '23505' && attempt < 5) continue;
+        throw writeResult.error;
+      }
+      if (writeResult.data?.updated_at) {
+        committedAt = writeResult.data.updated_at;
+        committed = true;
+      }
     }
+    if (!committed) throw new Error('Data cloud terus berubah dari perangkat lain. Coba sinkronkan kembali.');
 
-    appState.cloud.lastSync = new Date().toISOString();
+    appState = { ...cleanState, cloud: { ...(appState.cloud || {}), lastSync: committedAt, pendingQueueCount: 0, connectionState: 'connected' }, admin: appState.admin };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    lastRemoteUpdatedAt = committedAt;
     appState.cloud.pendingQueueCount = 0;
-    setStatus('connected', 'Sinkronisasi ke database Supabase berhasil.');
+    setStatus('connected', 'Sinkronisasi ke database berhasil.');
     if (manualTrigger) showToast('Sinkronisasi ke server cloud berhasil!', 'success');
     };
     const queuedPush = saveInFlight.then(runPush, runPush);
