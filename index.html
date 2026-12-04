@@ -1563,14 +1563,14 @@
         function persistStateLocal() {
             const snapshot = JSON.parse(JSON.stringify(appState));
             lastPersistedState = snapshot;
+            // Jangan pernah menyalin seluruh appState ke localStorage: kuotanya kecil
+            // (sekitar 5 MB) dan menyebabkan pesan penyimpanan penuh di Chrome/Safari.
             if (localStorageFallback) {
-                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); }
-                catch (e) { console.error('Penyimpanan lokal penuh:', e); }
+                console.error('IndexedDB tidak tersedia; perubahan hanya tersimpan sementara di memori perangkat ini.');
                 return Promise.resolve(false);
             }
             return writeLocalRecord('appState', snapshot).catch(err => {
-                console.error('Gagal menyimpan ke IndexedDB:', err);
-                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch (_) {}
+                console.error('Gagal menyimpan ke IndexedDB. Tidak dialihkan ke localStorage agar tidak memenuhi kuota:', err);
                 return false;
             });
         }
@@ -1630,7 +1630,6 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) {
                     const initial = { ...JSON.parse(JSON.stringify(defaultState)), admin: persistedAuth };
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
                     persistAdminCredentials(persistedAuth);
                     return initial;
                 }
