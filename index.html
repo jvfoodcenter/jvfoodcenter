@@ -3771,15 +3771,16 @@
             const reportDate = printedAt.toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
             const reportCode = 'KBT-' + printedAt.getFullYear() + String(printedAt.getMonth()+1).padStart(2,'0') + String(printedAt.getDate()).padStart(2,'0') + '-' + String(printedAt.getHours()).padStart(2,'0') + String(printedAt.getMinutes()).padStart(2,'0');
             const totalNeeded = rows.reduce((sum, row) => sum + row.needed, 0);
-            const rowsHtml = rows.map((row, index) => `<tr>
-                <td style="text-align:center">${index + 1}</td>
-                <td>${escapeHTML(row.name)}</td>
-                <td style="text-align:center">${escapeHTML(row.method)}</td>
-                <td style="text-align:center">${row.pendingPreorder}</td>
-                <td style="text-align:center">${row.stock}</td>
-                <td style="text-align:center">${row.minStock}</td>
-                <td style="text-align:center;font-weight:800">${row.needed}</td>
-                <td>${escapeHTML(row.note)}</td>
+            const cellStyle = 'border:1px solid #64748b;padding:7px 6px;vertical-align:middle;';
+            const rowsHtml = rows.map((row, index) => `<tr style="page-break-inside:avoid">
+                <td style="${cellStyle}text-align:center">${index + 1}</td>
+                <td style="${cellStyle}">${escapeHTML(row.name)}</td>
+                <td style="${cellStyle}text-align:center">${escapeHTML(row.method)}</td>
+                <td style="${cellStyle}text-align:center">${row.pendingPreorder}</td>
+                <td style="${cellStyle}text-align:center">${row.stock}</td>
+                <td style="${cellStyle}text-align:center">${row.minStock}</td>
+                <td style="${cellStyle}text-align:center;font-weight:800">${row.needed}</td>
+                <td style="${cellStyle}">${escapeHTML(row.note)}</td>
             </tr>`).join('');
             document.getElementById('print-modal-title').textContent = 'Cetak Kebutuhan Pembelian & Produksi';
             document.getElementById('print-area').innerHTML = `
@@ -3800,8 +3801,8 @@
                         <div style="flex:1;border:1px solid #cbd5e1;border-radius:7px;padding:9px"><div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700">Jumlah produk</div><b style="font-size:12px">${rows.length} item</b></div>
                         <div style="flex:1;border:1px solid #cbd5e1;border-radius:7px;padding:9px"><div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700">Total unit disiapkan</div><b style="font-size:12px">${totalNeeded} unit</b></div>
                     </div>
-                    <table style="width:100%;border-collapse:collapse;font-size:10px">
-                        <thead><tr style="background:#e2e8f0">
+                    <table style="width:100%;border-collapse:collapse;border:1.5px solid #334155;table-layout:fixed;font-size:10px">
+                        <thead><tr style="background:#e2e8f0;border:1px solid #64748b">
                             <th style="border:1px solid #94a3b8;padding:7px">No.</th><th style="border:1px solid #94a3b8;padding:7px;text-align:left">Nama Produk</th>
                             <th style="border:1px solid #94a3b8;padding:7px">Tindakan</th><th style="border:1px solid #94a3b8;padding:7px">Kebutuhan Preorder</th>
                             <th style="border:1px solid #94a3b8;padding:7px">Stok Saat Ini</th><th style="border:1px solid #94a3b8;padding:7px">Minimum Stok</th>
@@ -3815,7 +3816,7 @@
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:24px;page-break-inside:avoid">
                         <div style="width:42%;font-size:9px;color:#475569;align-self:flex-end"><b>Dokumen:</b> ${reportCode}<br><b>Catatan:</b> Periksa kembali jumlah aktual sebelum pembelian atau produksi dilakukan.</div>
-                        <div style="width:48%;text-align:center;font-size:10px"><div style="margin-bottom:10px">${reportDate}<br><b>${escapeHTML(company.directorTitle || 'Penanggung Jawab')}</b></div><div id="procurement-report-qrcode" class="qr-scannable-frame" style="width:116px;height:116px;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;padding:7px;border:1px solid #111;background:#fff"></div><div style="font-size:9px;color:#64748b;margin-bottom:28px">QR Verifikasi Dokumen</div><div style="border-bottom:1px solid #111;width:82%;margin:0 auto 5px"></div><b>${escapeHTML(company.director || '________________________')}</b><div style="font-size:9px;color:#64748b">Pengesahan / Persetujuan</div></div>
+                        <div style="width:48%;text-align:center;font-size:10px"><div style="margin-bottom:10px">${reportDate}<br><b>${escapeHTML(company.directorTitle || 'Penanggung Jawab')}</b></div><div id="procurement-report-qrcode" class="qr-scannable-frame" style="width:184px;height:184px;box-sizing:border-box;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;padding:8px;border:1px solid #111;background:#fff"></div><div style="font-size:9px;color:#64748b;margin-bottom:28px">QR Verifikasi Dokumen</div><div style="border-bottom:1px solid #111;width:82%;margin:0 auto 5px"></div><b>${escapeHTML(company.director || '________________________')}</b><div style="font-size:9px;color:#64748b">Pengesahan / Persetujuan</div></div>
                     </div>
                     <div style="border-top:1px solid #cbd5e1;margin-top:18px;padding-top:6px;text-align:center;font-size:8px;color:#64748b">${escapeHTML(company.name || 'JV FOOD CENTER')} • Dokumen operasional internal • ${reportCode}</div>
                 </div>`;

@@ -145,6 +145,7 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
       <div class="row"><span>Resi Dibuat</span><strong id="out-created">-</strong></div>
       <div class="row"><span>Tanggal Dikirim</span><strong id="out-shipped">-</strong></div>
       <div class="row"><span>Tanggal Diterima</span><strong id="out-delivered">-</strong></div>
+      <div id="delivery-method-row" class="row"><span>Metode Penyerahan</span><strong id="out-delivery-method">-</strong></div>
       <div id="courier-name-row" class="row" hidden><span>Kurir</span><strong id="out-courier-name">-</strong></div>
       <div id="courier-service-row" class="row" hidden><span>Layanan</span><strong id="out-courier-service">-</strong></div>
       <div id="courier-contact-row" class="row" hidden><span>Kontak Kurir</span><strong><a id="out-courier-wa" href="#" target="_blank" rel="noopener noreferrer" style="color:#0f766e;text-decoration:underline;font-weight:850">Hubungi via WhatsApp</a></strong></div>
@@ -227,6 +228,7 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
     $('message').textContent = '';
     $('result').style.display = 'none';
     $('pickup-row').hidden = true;
+    $('out-delivery-method').textContent = '-';
     $('courier-name-row').hidden = true;
     $('courier-service-row').hidden = true;
     $('courier-contact-row').hidden = true;
@@ -267,9 +269,12 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
       $('out-created').textContent = dateText(data.createdAt);
       $('out-shipped').textContent = dateText(data.shippedAt);
       $('out-delivered').textContent = dateText(data.deliveredAt);
-      const methodRaw = String(data.deliveryMethod || data.delivery_method || '').trim().toLowerCase();
-      const isPickup = ['pickup','self_pickup','self-pickup','ambil_sendiri','diambil_sendiri','self pickup','diambil sendiri'].includes(methodRaw);
-      $('pickup-row').hidden = !isPickup;
+      const methodRaw = String(data.deliveryMethod ?? data.delivery_method ?? data.method ?? '').trim().toLowerCase().replace(/[\s-]+/g,'_');
+      const isPickup = ['pickup','self_pickup','ambil_sendiri','diambil_sendiri'].includes(methodRaw);
+      const isDelivery = ['delivery','dikirim','pengiriman','ship'].includes(methodRaw);
+      if (!isPickup && !isDelivery) throw new Error('Metode penyerahan belum tersedia pada data resi. Admin perlu menyimpan ulang resi dan memperbarui SQL tracking.');
+      $('out-delivery-method').textContent = isPickup ? 'Diambil sendiri oleh pelanggan' : 'Dikirim ke pelanggan';
+      $('pickup-row').hidden = true;
       if (isPickup) { $('out-courier-name').textContent='-'; $('out-courier-service').textContent='-'; $('out-courier-wa').removeAttribute('href'); }
       $('courier-name-row').hidden = isPickup || !String(data.courierName || '').trim();
       $('courier-service-row').hidden = isPickup || !String(data.courierService || '').trim();
