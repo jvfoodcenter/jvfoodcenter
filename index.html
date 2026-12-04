@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- QRCode.js for Dynamic Director Signature QR -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -197,20 +198,43 @@
             .login-form-panel { padding:28px 25px 25px; }
         }
         @media(max-width:360px) { .login-form-panel { padding:24px 18px; } .login-showcase { padding:22px 18px; } }
-        .shipping-paper { width:80mm; max-width:80mm; margin:0 auto; padding:4mm; color:#000; background:#fff; font:12px/1.35 Arial,sans-serif; }
-        .shipping-paper .center { text-align:center; } .shipping-paper .cut { border-top:1px dashed #111; margin:8px 0; }
-        .shipping-paper .line { display:flex; justify-content:space-between; gap:8px; } .shipping-paper .wrap { overflow-wrap:anywhere; }
+        .shipping-paper { box-sizing:border-box; width:80mm; max-width:80mm; min-height:100mm; margin:0 auto; padding:2.2mm 2.6mm; color:#000; background:#fff; font:8.1px/1.18 Arial,sans-serif; overflow-wrap:anywhere; }
+        .shipping-paper * { box-sizing:border-box; }
+        .shipping-paper .st-head { display:flex; align-items:center; gap:2.5mm; min-height:12mm; }
+        .shipping-paper .st-logo { width:12mm; height:12mm; flex:0 0 12mm; object-fit:contain; }
+        .shipping-paper .st-brand { flex:1; min-width:0; text-align:left; font-size:7.2px; line-height:1.15; }
+        .shipping-paper .st-company { font-size:11px; line-height:1.05; font-weight:900; letter-spacing:.1px; margin-bottom:1px; overflow-wrap:anywhere; }
+        .shipping-paper .st-tag { text-align:center; font-size:9px; font-weight:900; margin:2mm 0 1mm; }
+        .shipping-paper .st-barcode { display:block; width:100%; max-width:67mm; height:26px; margin:0 auto; }
+        .shipping-paper .st-barcode-fallback { text-align:center; font-size:7px; height:26px; padding-top:8px; }
+        .shipping-paper .st-number { text-align:center; font-size:13px; font-weight:900; letter-spacing:.35px; line-height:1.12; overflow-wrap:anywhere; margin:0 0 1mm; }
+        .shipping-paper .st-date { text-align:center; font-size:7.3px; }
+        .shipping-paper .st-rule { border-top:1px dashed #111; margin:1.5mm 0; }
+        .shipping-paper .st-section-title { font-weight:900; font-size:8px; margin-bottom:1px; }
+        .shipping-paper .st-recipient { font-size:9px; font-weight:900; }
+        .shipping-paper .st-address,.shipping-paper .st-note { white-space:pre-wrap; overflow-wrap:anywhere; }
+        .shipping-paper .st-meta { display:flex; justify-content:space-between; gap:3px; margin:1px 0; font-size:7.3px; line-height:1.15; }
+        .shipping-paper .st-meta span { flex:0 0 31%; }
+        .shipping-paper .st-meta b { flex:1; text-align:right; overflow-wrap:anywhere; }
+        .shipping-paper .st-item { display:flex; justify-content:space-between; gap:4px; padding:1px 0; border-bottom:1px dotted #bbb; line-height:1.15; }
+        .shipping-paper .st-item span { flex:1; overflow-wrap:anywhere; }
+        .shipping-paper .st-item b { white-space:nowrap; }
+        .shipping-paper .st-bottom { display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-top:1.5mm; }
+        .shipping-paper .st-qr { width:13mm; height:13mm; flex:0 0 13mm; display:flex; align-items:center; justify-content:center; }
+        .shipping-paper .st-qr img { width:13mm !important; height:13mm !important; image-rendering:pixelated; }
+        .shipping-paper .st-qr canvas { width:13mm !important; height:13mm !important; }
+        .shipping-paper .st-footer { flex:1; text-align:center; font-size:7px; font-weight:700; line-height:1.2; }
         @media print {
+            html, body { margin:0 !important; padding:0 !important; }
             body.print-shipping * { visibility:hidden !important; }
             body.print-shipping #shipping-print-modal, body.print-shipping #shipping-print-modal * { visibility:visible !important; }
-            body.print-shipping #shipping-print-modal { position:absolute !important; inset:0 !important; display:block !important; background:#fff !important; padding:0 !important; overflow:visible !important; }
-            body.print-shipping #shipping-print-modal > div { width:80mm !important; max-width:80mm !important; margin:0 !important; box-shadow:none !important; overflow:visible !important; }
-            body.print-shipping #shipping-print-area { width:80mm !important; max-width:80mm !important; padding:3mm !important; }
+            body.print-shipping #shipping-print-modal { position:absolute !important; left:0 !important; top:0 !important; width:80mm !important; display:block !important; background:#fff !important; padding:0 !important; margin:0 !important; overflow:visible !important; }
+            body.print-shipping #shipping-print-modal > div { width:80mm !important; max-width:80mm !important; margin:0 !important; padding:0 !important; box-shadow:none !important; border:0 !important; overflow:visible !important; }
+            body.print-shipping #shipping-print-area { width:80mm !important; max-width:80mm !important; min-height:100mm !important; height:auto !important; padding:2.2mm 2.6mm !important; margin:0 !important; overflow:visible !important; }
             body.print-shipping .no-print { display:none !important; }
-            @page { size:80mm auto; margin:0; }
+            @page { size:80mm 100mm; margin:0; }
             #shipping-print-area { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
         }
-        /* Safari iPhone/iPad and Android Chrome both use the browser's native print sheet. */
         @media print and (max-width: 820px) {
             body.print-shipping #shipping-print-modal { position:fixed !important; inset:0 !important; }
             body.print-shipping #shipping-print-modal > div { width:80mm !important; max-width:80mm !important; }
@@ -2503,22 +2527,128 @@
         }
 
         async function openShippingPrint(number) {
-            await refreshLatestCloudBeforePrint();
-            const r = (appState.shippingReceipts || []).find(x => x.number === number);
-            if (!r) return showToast('Data resi tidak ditemukan.', 'error');
-            const area = document.getElementById('shipping-print-area');
+            const cloudFresh = await refreshLatestCloudBeforePrint();
+            if (!cloudFresh) {
+                const proceed = window.confirm('Sinkronisasi cloud belum berhasil diverifikasi. Resi akan memakai data lokal yang mungkin belum terbaru. Tetap buka preview?');
+                if (!proceed) return;
+            }
+
+            const receipt = (appState.shippingReceipts || []).find(x => String(x.number) === String(number));
+            if (!receipt) return showToast('Data resi tidak ditemukan. Muat ulang data lalu coba lagi.', 'error');
+
+            const order = (appState.orders || []).find(x => String(x.id) === String(receipt.orderId)) || {};
             const company = appState.company || {};
-            area.innerHTML = `<div class="center"><strong style="font-size:16px">${escapeHTML(company.name || 'JV FOOD CENTER')}</strong><div>${escapeHTML(company.address || '')}</div><div>${escapeHTML(company.contact || '')}</div><div>${escapeHTML(company.directorTitle || 'Direktur / Admin Utama')}: ${escapeHTML(company.director || '')}</div></div>
-                <div class="cut"></div><div class="center"><strong style="font-size:15px">RESI PENGIRIMAN</strong><div style="font-size:14px;font-weight:bold">${escapeHTML(r.number)}</div></div>
-                <div class="cut"></div><div><strong>PENERIMA</strong><div>${escapeHTML(r.recipient)}</div><div>${escapeHTML(r.phone)}</div><div class="wrap">${escapeHTML(r.address)}</div></div>
-                <div class="cut"></div><div><strong>NO. NOTA:</strong> ${escapeHTML(r.orderId)}<br><strong>PELANGGAN:</strong> ${escapeHTML(r.customerName || '-')}</div>
-                ${r.resellerName ? `<div><strong>RESELLER:</strong> ${escapeHTML(r.resellerName)}<br><strong>KONTAK:</strong> ${escapeHTML(r.resellerContact || '-')}</div>` : ''}
-                <div class="cut"></div><strong>RINCIAN BARANG</strong>${(r.items||[]).map(i=>`<div class="line"><span class="wrap">${escapeHTML(i.productName)}</span><strong> x ${Number(i.qty)||0}</strong></div>`).join('')}
-                ${r.orderNote ? `<div class="cut"></div><strong>CATATAN NOTA</strong><div class="wrap">${escapeHTML(r.orderNote)}</div>` : ''}
-                ${r.note ? `<div class="cut"></div><strong>CATATAN PENGIRIMAN</strong><div class="wrap">${escapeHTML(r.note)}</div>` : ''}
-                <div class="cut"></div><div class="center">CEK STATUS PENGIRIMAN</div><div class="center" style="font-size:10px;word-break:break-all">${escapeHTML(new URL('cek-resi.html', window.location.href).toString())}?no=${encodeURIComponent(r.number)}</div><div class="cut"></div><div class="center">Terima kasih<br>Mohon periksa paket saat diterima</div><div class="center" style="font-size:10px;margin-top:8px">${new Date(r.createdAt).toLocaleString('id-ID')}</div>`;
-            document.getElementById('shipping-print-modal').classList.remove('hidden');
-            document.getElementById('shipping-print-modal').classList.add('flex');
+            const reseller = (appState.resellers || []).find(x =>
+                String(x.id) === String(order.resellerId || order.resellerID || '')
+            ) || {};
+            const items = Array.isArray(order.items) && order.items.length ? order.items : (Array.isArray(receipt.items) ? receipt.items : []);
+            const recipient = String(receipt.recipient || receipt.customerName || order.customerName || '').trim();
+            const phone = String(receipt.phone || order.customerContact || '').trim();
+            const address = String(receipt.address || order.customerAddress || '').trim();
+            if (!recipient || !phone || !address) {
+                showToast('Resi belum lengkap: nama, telepon, dan alamat penerima wajib tersedia.', 'error');
+                return;
+            }
+            if (!items.length) {
+                showToast('Daftar barang pada nota/resi kosong. Periksa nota induk sebelum mencetak.', 'error');
+                return;
+            }
+            if (!String(receipt.number || '').trim()) {
+                showToast('Nomor resi kosong. Resi tidak dapat dicetak.', 'error');
+                return;
+            }
+
+            const resellerName = order.resellerName || order.orderByName || receipt.resellerName || reseller.name || '';
+            const resellerPhone = order.resellerContact || order.orderByContact || receipt.resellerContact || reseller.contact || reseller.phone || '';
+            const mode = String(order.fulfillmentMode || order.orderType || '').toLowerCase();
+            const orderType = mode.includes('pre') ? 'PRE-ORDER' : (mode ? 'STOK TERSEDIA' : 'PESANAN');
+            const trackingUrl = new URL('cek-resi.html', window.location.href);
+            trackingUrl.searchParams.set('no', receipt.number);
+            const logo = isSafeImageSrc(company.logo)
+                ? `<img class="st-logo" src="${escapeHTML(company.logo)}" alt="Logo perusahaan">`
+                : '';
+            const itemRows = items.map(i => {
+                const name = i.productName || i.name || 'Barang';
+                const qty = Number(i.qty);
+                return `<div class="st-item"><span>${escapeHTML(name)}</span><b>× ${Number.isFinite(qty) && qty > 0 ? qty : 0}</b></div>`;
+            }).join('');
+            const dateValue = receipt.shippedAt || receipt.createdAt || order.date || new Date().toISOString();
+            const orderNote = order.orderNote || order.notes || receipt.orderNote || '';
+            const shippingNote = receipt.note || receipt.shippingNote || '';
+            const qrPayload = JSON.stringify({resi:receipt.number, nota:receipt.orderId || order.id || '', url:trackingUrl.toString()});
+
+            const area = document.getElementById('shipping-print-area');
+            if (!area) return showToast('Area cetak resi tidak ditemukan. Muat ulang halaman.', 'error');
+            area.innerHTML = `
+                <div class="st-head">
+                    ${logo}
+                    <div class="st-brand">
+                        <div class="st-company">${escapeHTML(company.name || 'JV FOOD CENTER')}</div>
+                        <div>${escapeHTML(company.address || '')}</div>
+                        <div>${escapeHTML(company.contact || company.phone || '')}</div>
+                    </div>
+                </div>
+                <div class="st-tag">RESI PENGIRIMAN</div>
+                <div class="st-number">${escapeHTML(receipt.number)}</div>
+                <svg id="shipping-barcode" class="st-barcode" role="img" aria-label="Barcode nomor resi"></svg>
+                <div class="st-date">TANGGAL KIRIM: <b>${escapeHTML(formatDateID(String(dateValue).slice(0,10)))}</b></div>
+                <div class="st-rule"></div>
+                <div class="st-section-title">PENERIMA</div>
+                <div class="st-recipient">${escapeHTML(recipient)}</div>
+                <div>${escapeHTML(phone)}</div>
+                <div class="st-address">${escapeHTML(address)}</div>
+                <div class="st-rule"></div>
+                <div class="st-meta"><span>NO. NOTA</span><b>${escapeHTML(receipt.orderId || order.id || '-')}</b></div>
+                <div class="st-meta"><span>JENIS PESANAN</span><b>${escapeHTML(orderType)}</b></div>
+                ${resellerName ? `<div class="st-meta"><span>RESELLER</span><b>${escapeHTML(resellerName)}</b></div>` : ''}
+                ${resellerPhone ? `<div class="st-meta"><span>TELEPON RESELLER</span><b>${escapeHTML(resellerPhone)}</b></div>` : ''}
+                <div class="st-rule"></div>
+                <div class="st-section-title">DAFTAR BARANG</div>
+                ${itemRows}
+                ${orderNote ? `<div class="st-rule"></div><div class="st-section-title">CATATAN NOTA</div><div class="st-note">${escapeHTML(orderNote)}</div>` : ''}
+                ${shippingNote ? `<div class="st-rule"></div><div class="st-section-title">CATATAN PENGIRIMAN</div><div class="st-note">${escapeHTML(shippingNote)}</div>` : ''}
+                <div class="st-rule"></div>
+                <div class="st-bottom">
+                    <div class="st-footer">Terima kasih telah berbelanja<br>Mohon periksa paket saat diterima</div>
+                    <div id="shipping-detail-qr" class="st-qr" aria-label="QR detail resi"></div>
+                </div>
+            `;
+
+            const qrBox = document.getElementById('shipping-detail-qr');
+            if (typeof QRCode !== 'undefined') {
+                try {
+                    new QRCode(qrBox, {text:qrPayload, width:96, height:96, colorDark:'#000000', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M});
+                    const qrImg = qrBox.querySelector('img');
+                    if (qrImg) { qrImg.style.width='13mm'; qrImg.style.height='13mm'; qrImg.style.display='block'; }
+                    const qrCanvas = qrBox.querySelector('canvas');
+                    if (qrCanvas) qrCanvas.style.display='none';
+                } catch (err) { qrBox.textContent = 'QR tidak tersedia'; }
+            } else {
+                qrBox.textContent = 'QR tidak tersedia';
+            }
+
+            const barcode = document.getElementById('shipping-barcode');
+            if (typeof JsBarcode !== 'undefined') {
+                try { JsBarcode(barcode, String(receipt.number), {format:'CODE128', displayValue:false, height:26, margin:0, width:1.25}); }
+                catch (err) { barcode.outerHTML = '<div class="st-barcode-fallback">Barcode tidak tersedia</div>'; }
+            } else {
+                barcode.outerHTML = '<div class="st-barcode-fallback">Barcode tidak tersedia</div>';
+            }
+
+            // Pastikan logo benar-benar selesai dimuat sebelum preview/cetak.
+            const logoImg = area.querySelector('.st-logo');
+            if (logoImg && !logoImg.complete) {
+                await new Promise(resolve => {
+                    logoImg.addEventListener('load', resolve, {once:true});
+                    logoImg.addEventListener('error', resolve, {once:true});
+                    setTimeout(resolve, 2500);
+                });
+            }
+            if (logoImg && logoImg.complete && logoImg.naturalWidth === 0) logoImg.remove();
+
+            const modal = document.getElementById('shipping-print-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         function closeShippingPrint() {
@@ -2532,17 +2662,41 @@
             if (shippingPrintCleanupTimer) { clearTimeout(shippingPrintCleanupTimer); shippingPrintCleanupTimer = null; }
         }
         window.addEventListener('afterprint', cleanupShippingPrint);
-        function printShippingReceipt() {
-            if (!document.getElementById('shipping-print-area')?.innerHTML.trim()) {
-                return showToast('Buka preview resi terlebih dahulu.', 'warning');
+        async function printShippingReceipt() {
+            const area = document.getElementById('shipping-print-area');
+            if (!area || !area.innerHTML.trim()) return showToast('Buka preview resi terlebih dahulu.', 'warning');
+            const printButton = document.querySelector('#shipping-print-modal button[onclick="printShippingReceipt()"]');
+            if (printButton) { printButton.disabled = true; printButton.textContent = 'Menyiapkan cetakan…'; }
+            try {
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                const images = Array.from(area.querySelectorAll('img'));
+                await Promise.all(images.map(img => {
+                    if (img.complete) return Promise.resolve();
+                    return new Promise(resolve => {
+                        img.addEventListener('load', resolve, {once:true});
+                        img.addEventListener('error', resolve, {once:true});
+                        setTimeout(resolve, 2500);
+                    });
+                }));
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const heightMm = area.getBoundingClientRect().height / (96 / 25.4);
+                if (heightMm > 100.5) {
+                    const proceed = window.confirm(`Isi resi membutuhkan sekitar ${Math.ceil(heightMm)} mm, lebih panjang dari label 100 mm. Untuk menjaga semua informasi tetap utuh, hasil cetak mungkin memanjang atau terbagi tergantung printer. Tetap lanjutkan?`);
+                    if (!proceed) return;
+                }
+                document.body.classList.add('print-shipping');
+                requestAnimationFrame(() => {
+                    try { window.print(); }
+                    catch (err) { cleanupShippingPrint(); showToast('Fitur cetak tidak tersedia. Coba Chrome atau aplikasi cetak resmi printer.', 'error'); }
+                });
+                shippingPrintCleanupTimer = setTimeout(cleanupShippingPrint, 120000);
+            } catch (err) {
+                cleanupShippingPrint();
+                console.error('Persiapan cetak resi gagal:', err);
+                showToast('Gagal menyiapkan resi untuk dicetak. Tutup preview lalu coba kembali.', 'error');
+            } finally {
+                if (printButton) { printButton.disabled = false; printButton.innerHTML = '<i class="fa-solid fa-print mr-1"></i>Cetak Resi (Android / iOS)'; }
             }
-            document.body.classList.add('print-shipping');
-            // Keep the print class until the native Android/iOS print sheet closes.
-            requestAnimationFrame(() => {
-                try { window.print(); }
-                catch (err) { cleanupShippingPrint(); showToast('Fitur cetak tidak tersedia di browser ini. Coba buka aplikasi melalui Safari atau Chrome.', 'error'); }
-            });
-            shippingPrintCleanupTimer = setTimeout(cleanupShippingPrint, 120000);
         }
 
         function showToast(message, type = 'success') {
@@ -2849,11 +3003,12 @@
 
         async function refreshLatestCloudBeforePrint() {
             try {
-                if (typeof window.__refreshLatestCloudForPrint === 'function') {
-                    await window.__refreshLatestCloudForPrint();
-                }
+                if (typeof window.__refreshLatestCloudForPrint !== 'function') return false;
+                return (await window.__refreshLatestCloudForPrint()) === true;
             } catch (err) {
-                showToast('Tidak dapat mengambil data cloud terbaru sebelum mencetak. Periksa status sinkronisasi.', 'warning');
+                console.error('Refresh cloud sebelum cetak gagal:', err);
+                showToast('Sinkronisasi cloud gagal. Periksa koneksi dan status akun.', 'warning');
+                return false;
             }
         }
 
