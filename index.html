@@ -285,6 +285,10 @@
             @page { size:A4 portrait; margin:12mm; }
         }
     </style>
+<style>
+#jvfc-packing-shell{position:fixed;inset:0;z-index:99990;overflow:auto;background:#f4f8f6;color:#15231e;font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding:18px 14px 40px}
+#jvfc-packing-shell *{box-sizing:border-box}#jvfc-packing-shell .pk-wrap{max-width:720px;margin:auto}#jvfc-packing-shell .pk-card{background:#fff;border:1px solid #dce6e1;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 5px 18px #183c2a0a}#jvfc-packing-shell .pk-muted{color:#66756f;font-size:13px;line-height:1.5}#jvfc-packing-shell .pk-btn{border:0;border-radius:12px;padding:13px 16px;font-weight:750;background:#087f5b;color:#fff;width:100%;cursor:pointer}#jvfc-packing-shell .pk-btn.secondary{background:#e8f3ee;color:#0b6b50}#jvfc-packing-shell .pk-btn:disabled{opacity:.5}#jvfc-packing-shell .pk-input{width:100%;padding:13px 14px;border:1px solid #dce6e1;border-radius:12px;background:#fff}#jvfc-packing-shell .pk-row{display:flex;gap:9px}#jvfc-packing-shell .pk-row>*{flex:1;min-width:0}#jvfc-packing-shell .pk-head{display:flex;justify-content:space-between;align-items:center;gap:10px}#jvfc-packing-shell .pk-status{display:inline-flex;border-radius:99px;padding:6px 10px;background:#edf4f0;color:#456157;font-size:12px;font-weight:800}#jvfc-packing-shell .pk-status.shipped{background:#e3f5eb;color:#087443}#jvfc-packing-shell .pk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#jvfc-packing-shell .pk-kv small{display:block;color:#66756f;font-size:11px}#jvfc-packing-shell .pk-kv strong{display:block;margin-top:3px;overflow-wrap:anywhere}#jvfc-packing-shell .pk-items{width:100%;border-collapse:collapse;margin-top:10px}#jvfc-packing-shell .pk-items td,#jvfc-packing-shell .pk-items th{text-align:left;padding:10px 5px;border-bottom:1px solid #dce6e1;font-size:13px}#jvfc-packing-shell .pk-camera{width:100%;border-radius:14px;background:#101a16;max-height:310px;object-fit:cover}#jvfc-packing-shell .pk-alert{padding:12px;border-radius:12px;background:#fff7e6;color:#8a5700;font-size:13px}#jvfc-packing-shell .pk-success{background:#e8f7ef;color:#176b43}#jvfc-packing-shell .pk-error{background:#fff0ee;color:#a22a20}#jvfc-packing-shell .pk-logout{border:1px solid #dce6e1;background:#fff;padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -567,6 +571,13 @@
                     </button>
 
                     <div class="pt-4 pb-1">
+                        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Admin</p>
+                    </div>
+                    <button onclick="switchTab('admin-packing-users')" id="nav-admin-packing-users" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-user-shield w-5 text-center"></i><span>Manajemen Admin Packing</span>
+                    </button>
+
+                    <div class="pt-4 pb-1">
                         <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Konfigurasi & Master</p>
                     </div>
 
@@ -595,6 +606,11 @@
                             <button onclick="switchTab('setting-produk')" id="nav-setting-produk" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition">
                                 <i class="fa-solid fa-bowl-food w-4 text-center"></i>
                                 <span>Data Produk & Modal</span>
+                            </button>
+
+                            <button onclick="switchTab('setting-kurir')" id="nav-setting-kurir" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition">
+                                <i class="fa-solid fa-motorcycle w-4 text-center"></i>
+                                <span>Master Data Kurir</span>
                             </button>
                         </div>
                     </div>
@@ -842,24 +858,6 @@
 
                 <!-- ==================== MENU RESI PENGIRIMAN ==================== -->
                 <section id="tab-resi-pengiriman" class="tab-section hidden space-y-6">
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
-                            <div><h2 class="font-bold text-slate-800"><i class="fa-solid fa-motorcycle text-brand-600 mr-2"></i>Master Data Kurir</h2><p class="text-xs text-slate-500 mt-1">Simpan data kurir satu kali, lalu gunakan kembali untuk setiap pengiriman.</p></div>
-                            <span class="text-[11px] text-slate-500">Tersimpan dan tersinkron bersama data aplikasi</span>
-                        </div>
-                        <input id="courier-edit-id" type="hidden" value="">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="courier-name-input">Nama Kurir / Ekspedisi</label><input id="courier-name-input" maxlength="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Nama kurir atau ekspedisi"></div>
-                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="courier-phone-input">WhatsApp Kurir</label><input id="courier-phone-input" maxlength="24" inputmode="tel" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="08xxxxxxxxxx"></div>
-                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="courier-service-input">Jenis / Layanan</label><input id="courier-service-input" maxlength="80" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Kurir internal, JNE, Grab, dll."></div>
-                        </div>
-                        <div class="flex flex-wrap gap-2"><button type="button" onclick="saveCourierMaster()" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i>Simpan Data Kurir</button><button type="button" onclick="resetCourierForm()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold">Kosongkan Form</button></div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1" for="courier-master-search">Cari Kurir Tersimpan</label>
-                            <input id="courier-master-search" type="search" oninput="renderCourierMaster()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Ketik nama, layanan, atau nomor WhatsApp kurir..." autocomplete="off">
-                        </div>
-                        <div id="courier-master-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
-                    </div>
                     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
                         <div class="xl:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
                             <div class="border-b border-slate-100 pb-3">
@@ -1138,6 +1136,28 @@
                                 <tbody id="procurement-tbody" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
+                    </div>
+                </section>
+
+                <!-- ==================== SETTING - MASTER DATA KURIR ==================== -->
+                <section id="tab-setting-kurir" class="tab-section hidden space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div><h2 class="font-bold text-slate-800"><i class="fa-solid fa-motorcycle text-brand-600 mr-2"></i>Master Data Kurir</h2><p class="text-xs text-slate-500 mt-1">Simpan data kurir satu kali, lalu gunakan kembali untuk setiap pengiriman.</p></div>
+                            <span class="text-[11px] text-slate-500">Tersimpan dan tersinkron bersama data aplikasi</span>
+                        </div>
+                        <input id="courier-edit-id" type="hidden" value="">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="courier-name-input">Nama Kurir / Ekspedisi</label><input id="courier-name-input" maxlength="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Nama kurir atau ekspedisi"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="courier-phone-input">WhatsApp Kurir</label><input id="courier-phone-input" maxlength="24" inputmode="tel" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="08xxxxxxxxxx"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="courier-service-input">Jenis / Layanan</label><input id="courier-service-input" maxlength="80" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Kurir internal, JNE, Grab, dll."></div>
+                        </div>
+                        <div class="flex flex-wrap gap-2"><button type="button" onclick="saveCourierMaster()" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i>Simpan Data Kurir</button><button type="button" onclick="resetCourierForm()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold">Kosongkan Form</button></div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1" for="courier-master-search">Cari Kurir Tersimpan</label>
+                            <input id="courier-master-search" type="search" oninput="renderCourierMaster()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Ketik nama, layanan, atau nomor WhatsApp kurir..." autocomplete="off">
+                        </div>
+                        <div id="courier-master-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
                     </div>
                 </section>
 
@@ -1468,6 +1488,28 @@
                     </div>
                 </section>
 
+
+                <!-- ==================== ADMIN - MANAJEMEN ADMIN PACKING ==================== -->
+                <section id="tab-admin-packing-users" class="tab-section hidden space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-user-shield"></i></div>
+                            <div><h2 class="font-bold text-slate-800">Manajemen Admin Packing</h2><p class="text-xs text-slate-500 mt-1">Buat dan kelola akun petugas dari Admin Utama. Petugas tidak mengelola akunnya sendiri.</p></div>
+                        </div>
+                        <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Pengelolaan akun memakai Supabase Auth melalui backend aman. Fungsi backend <b>jvfc-admin-packing-users</b> harus dipasang terlebih dahulu. Kunci rahasia tidak disimpan di browser.</div>
+                        <form id="packing-admin-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="hidden" id="packing-admin-user-id">
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="packing-admin-name">Nama petugas</label><input id="packing-admin-name" required maxlength="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Nama admin packing"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="packing-admin-email">Email login</label><input id="packing-admin-email" type="email" required maxlength="254" autocomplete="off" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="petugas@contoh.com"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="packing-admin-password">Password awal / password baru</label><input id="packing-admin-password" type="password" minlength="8" autocomplete="new-password" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Minimal 8 karakter"><p class="text-[10px] text-slate-400 mt-1">Wajib saat membuat akun; kosongkan saat edit jika tidak ingin mengganti password.</p></div>
+                            <div class="flex items-end gap-2"><button type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i>Simpan Akun</button><button type="button" onclick="resetPackingAdminForm()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold">Batal</button></div>
+                        </form>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-slate-800 text-sm">Daftar Admin Packing</h3><button type="button" onclick="loadPackingAdmins()" class="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600"><i class="fa-solid fa-rotate mr-1"></i>Muat Ulang</button></div>
+                        <div id="packing-admin-list" class="space-y-2"><p class="text-xs text-slate-400">Buka menu ini untuk memuat daftar akun.</p></div>
+                    </div>
+                </section>
             </main>
         </div>
     </div>
@@ -3205,9 +3247,11 @@
             'tagihan-piutang': { title: 'Tagihan & Piutang', subtitle: 'Kelola tagihan reseller, pelanggan langsung, dan riwayat pembayaran.' },
             'rekapan-stok': { title: 'Laporan Stok & Laba', subtitle: 'Pantau sisa stok, kuantitas terjual, modal, keuntungan kotor, dan keuntungan setelah diskon' },
             'setting-perusahaan': { title: 'Setting - Data Perusahaan & Server Cloud', subtitle: 'Kelola profil perusahaan, logo, jabatan, catatan nota, tanda tangan QR, dan API cloud' },
+            'admin-packing-users': { title: 'Manajemen Admin Packing', subtitle: 'Kelola akun petugas packing melalui Admin Utama' },
             'setting-pelanggan': { title: 'Setting - Data Pelanggan', subtitle: 'Kelola database pelanggan yang terhubung langsung dengan form orderan' },
             'setting-reseller': { title: 'Setting - Data Reseller', subtitle: 'Kelola master reseller dan data pemesan untuk transaksi serta rekapan penjualan' },
-            'setting-produk': { title: 'Setting - Data Produk & Harga Modal', subtitle: 'Input nama produk, jumlah stok awal/tambah, harga modal, dan harga jual' }
+            'setting-produk': { title: 'Setting - Data Produk & Harga Modal', subtitle: 'Input nama produk, jumlah stok awal/tambah, harga modal, dan harga jual' },
+            'setting-kurir': { title: 'Setting - Master Data Kurir', subtitle: 'Kelola data kurir dan ekspedisi untuk digunakan pada pembuatan resi' }
         };
 
         function switchTab(tabId) {
@@ -3240,10 +3284,11 @@
                 }
             } else if (tabId === 'resi-pengiriman') {
                 populateShippingOrderSelect();
-                renderCourierMaster();
                 populateShippingCourierSelect();
                 toggleShippingDeliveryFields();
                 renderShippingHistory();
+            } else if (tabId === 'setting-kurir') {
+                renderCourierMaster();
             } else if (tabId === 'rekap-nota-pengiriman') {
                 renderShippingRecap();
             } else if (tabId === 'tagihan-piutang') {
@@ -5569,10 +5614,12 @@
       }
 
       closeResetPasswordModal();
-      sessionStorage.setItem('jv_admin_logged_in', 'true');
-      enterDashboard();
-      pullData(false, activeUser).then(() => subscribeRealtime()).catch(() => {});
-      showToast('Password baru berhasil disimpan! Anda telah masuk ke dashboard.', 'success');
+      const roleResult = await api.functions.invoke('jvfc-admin-packing-users', { body: { action: 'my_role' } });
+      if (roleResult.error || roleResult.data?.error) throw new Error(roleResult.data?.error || roleResult.error?.message || 'Gagal memeriksa hak akses.');
+      if (roleResult.data.role === 'admin_packing') { sessionStorage.removeItem('jv_admin_logged_in'); await window.__jvfcShowPacking(activeUser); }
+      else if (roleResult.data.role === 'super_admin') { sessionStorage.setItem('jv_admin_logged_in', 'true'); enterDashboard(); pullData(false, activeUser).then(() => subscribeRealtime()).catch(() => {}); }
+      else throw new Error('Akun tidak memiliki hak akses aplikasi.');
+      showToast('Password baru berhasil disimpan.', 'success');
     } catch (err) {
       setFeedbackBox(
         feedbackEl,
@@ -5609,16 +5656,18 @@
       const { data, error } = result;
       if (error) throw error;
       activeUser = data.user;
-      sessionStorage.setItem('jv_admin_logged_in', 'true');
-      setStatus('offline_fallback', 'Login berhasil. Sedang memuat data terbaru dari database...');
-      enterDashboard();
+      const roleResult = await api.functions.invoke('jvfc-admin-packing-users', { body: { action: 'my_role' } });
+      if (roleResult.error || roleResult.data?.error) throw new Error(roleResult.data?.error || roleResult.error?.message || 'Gagal memeriksa hak akses.');
+      if (roleResult.data.role === 'admin_packing') {
+        sessionStorage.removeItem('jv_admin_logged_in');
+        await window.__jvfcShowPacking(data.user);
+      } else if (roleResult.data.role === 'super_admin') {
+        sessionStorage.setItem('jv_admin_logged_in', 'true');
+        setStatus('offline_fallback', 'Login berhasil. Sedang memuat data terbaru dari database...');
+        enterDashboard();
+        pullData(false, data.user).then(() => { subscribeRealtime(); showToast('Data aplikasi berhasil dimuat.', 'success'); }).catch(err => setStatus('offline_fallback', 'Login berhasil, tetapi data cloud belum termuat. ' + (err.message || '')));
+      } else throw new Error('Akun tidak memiliki hak akses aplikasi JV FOOD CENTER. Hubungi Admin Utama.');
       if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalButtonHTML; }
-      pullData(false, data.user).then(() => {
-        subscribeRealtime();
-        showToast('Data aplikasi berhasil dimuat.', 'success');
-      }).catch(err => {
-        setStatus('offline_fallback', 'Login berhasil, tetapi data cloud belum termuat. ' + (err.message || ''));
-      });
     } catch (err) {
       showToast('Gagal masuk: ' + (err.message || 'Periksa email, kata sandi, koneksi internet, dan konfigurasi server.'), 'error');
       if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalButtonHTML; }
@@ -5654,9 +5703,15 @@
 
       if (session && session.user) {
         activeUser = session.user;
-        sessionStorage.setItem('jv_admin_logged_in', 'true');
-        enterDashboard();
-        pullData(false, session.user).then(() => subscribeRealtime()).catch(() => {});
+        const roleResult = await api.functions.invoke('jvfc-admin-packing-users', { body: { action: 'my_role' } });
+        if (roleResult.error || roleResult.data?.error) throw new Error(roleResult.data?.error || roleResult.error?.message || 'Gagal memeriksa hak akses.');
+        if (roleResult.data.role === 'admin_packing') {
+          sessionStorage.removeItem('jv_admin_logged_in');
+          await window.__jvfcShowPacking(session.user);
+        } else if (roleResult.data.role === 'super_admin') {
+          sessionStorage.setItem('jv_admin_logged_in', 'true'); enterDashboard();
+          pullData(false, session.user).then(() => subscribeRealtime()).catch(() => {});
+        } else { await api.auth.signOut(); throw new Error('Akun tidak memiliki hak akses aplikasi JV FOOD CENTER.'); }
       } else {
         sessionStorage.removeItem('jv_admin_logged_in');
         $('main-app').classList.add('hidden');
@@ -5691,6 +5746,67 @@
     }
   });
   window.addEventListener('offline', () => setStatus('offline_fallback', 'Internet terputus. Perubahan disimpan lokal.'));
+})();
+</script>
+
+
+<script>
+/* Admin Packing user management UI. All privileged Auth operations stay in Edge Function. */
+(() => {
+  const $p = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function invoke(action, payload={}) {
+    const api = window.__getSupabaseClient?.();
+    if (!api) throw new Error('Koneksi Supabase belum siap.');
+    const { data: { session }, error: sessionError } = await api.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session?.access_token) throw new Error('Sesi Admin Utama tidak ditemukan. Silakan login ulang.');
+    const { data, error } = await api.functions.invoke('jvfc-admin-packing-users', { body: { action, ...payload } });
+    if (error) throw new Error(error.message || 'Permintaan pengelolaan akun gagal.');
+    if (data?.error) throw new Error(data.error);
+    return data;
+  }
+  window.resetPackingAdminForm = function() { $p('packing-admin-form')?.reset(); $p('packing-admin-user-id').value=''; };
+  window.loadPackingAdmins = async function() {
+    const box=$p('packing-admin-list'); if(!box) return; box.innerHTML='<p class="text-xs text-slate-400">Memuat akun...</p>';
+    try { const data=await invoke('list'); const users=Array.isArray(data.users)?data.users:[];
+      box.innerHTML=users.length?users.map(u=>`<div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3"><div class="min-w-0"><div class="font-semibold text-sm text-slate-800">${esc(u.display_name||'Admin Packing')}</div><div class="text-xs text-slate-500">${esc(u.email||'')}</div><div class="text-[11px] mt-1 ${u.active?'text-emerald-700':'text-amber-700'}">${u.active?'Aktif':'Nonaktif'}</div></div><div class="flex gap-2"><button type="button" class="px-3 py-2 border rounded-lg text-xs" onclick="editPackingAdmin('${esc(u.id)}','${esc(u.display_name||'')}','${esc(u.email||'')}')">Edit</button><button type="button" class="px-3 py-2 border rounded-lg text-xs" onclick="togglePackingAdmin('${esc(u.id)}',${!u.active})">${u.active?'Nonaktifkan':'Aktifkan'}</button><button type="button" class="px-3 py-2 border border-red-200 text-red-600 rounded-lg text-xs" onclick="deletePackingAdmin('${esc(u.id)}')">Hapus</button></div></div>`).join(''):'<p class="text-xs text-slate-400">Belum ada akun Admin Packing.</p>';
+    } catch(e) { box.innerHTML=`<p class="text-xs text-red-600">${esc(e.message)}. Pastikan Edge Function sudah dipasang dan hak Admin Utama sudah dikonfigurasi.</p>`; }
+  };
+  window.editPackingAdmin=(id,name,email)=>{ $p('packing-admin-user-id').value=id; $p('packing-admin-name').value=decodeURIComponent(name); $p('packing-admin-email').value=decodeURIComponent(email); $p('packing-admin-password').value=''; $p('packing-admin-name').focus(); };
+  window.togglePackingAdmin=async(id,active)=>{ if(!confirm(active?'Aktifkan akun ini?':'Nonaktifkan akun ini?'))return; try{await invoke('set_active',{user_id:id,active}); await loadPackingAdmins(); alert('Status akun berhasil diperbarui.');}catch(e){alert(e.message);} };
+  window.deletePackingAdmin=async(id)=>{ if(!confirm('Hapus akun Admin Packing ini? Tindakan ini tidak dapat dibatalkan.'))return; try{await invoke('delete',{user_id:id}); await loadPackingAdmins(); alert('Akun berhasil dihapus.');}catch(e){alert(e.message);} };
+  document.addEventListener('DOMContentLoaded',()=>{
+    $p('packing-admin-form')?.addEventListener('submit',async e=>{e.preventDefault(); const user_id=$p('packing-admin-user-id').value; const display_name=$p('packing-admin-name').value.trim(); const email=$p('packing-admin-email').value.trim(); const password=$p('packing-admin-password').value; const btn=e.currentTarget.querySelector('button[type=submit]'); btn.disabled=true;
+      try { if(!user_id && password.length<8) throw new Error('Password awal minimal 8 karakter.'); const action=user_id?'update':'create'; await invoke(action,{user_id,display_name,email,...(password?{password}:{})}); resetPackingAdminForm(); await loadPackingAdmins(); alert('Akun Admin Packing berhasil disimpan.'); } catch(err){alert(err.message);} finally{btn.disabled=false;}
+    });
+  });
+})();
+</script>
+
+
+<section id="jvfc-packing-shell" class="hidden" aria-label="Aplikasi Admin Packing"><div class="pk-wrap">
+<header style="display:flex;align-items:center;gap:12px;margin:8px 0 20px"><div style="width:46px;height:46px;border-radius:14px;background:#087f5b;color:white;display:grid;place-items:center;font-size:22px">📦</div><div><h1 style="font-size:19px;margin:0">JV FOOD CENTER</h1><p style="margin:3px 0 0;color:#66756f;font-size:12px">APLIKASI ADMIN PACKING</p></div></header>
+<div class="pk-card"><div class="pk-head"><div><strong id="pk-welcome">Admin Packing</strong><div class="pk-muted" id="pk-email"></div></div><button class="pk-logout" id="pk-logout">Keluar</button></div></div>
+<div class="pk-card"><h2 style="margin:0 0 4px">Scan resi</h2><p class="pk-muted">Scan barcode pada resi. Periksa detail pesanan sebelum mengubah status.</p><button class="pk-btn secondary" id="pk-camera">📷 Buka Kamera untuk Scan</button><video id="pk-video" class="pk-camera hidden" playsinline muted style="margin-top:12px"></video><div class="pk-row" style="margin-top:12px"><input id="pk-input" class="pk-input" placeholder="Atau ketik nomor resi" autocomplete="off"><button class="pk-btn" id="pk-search" style="max-width:112px">Cari Resi</button></div><p id="pk-message" class="pk-muted" role="status"></p></div>
+<div id="pk-result" class="pk-card hidden"><div class="pk-head"><div><div class="pk-muted">NOMOR RESI</div><h2 id="pk-number" style="margin:3px 0 0;overflow-wrap:anywhere"></h2></div><span id="pk-status" class="pk-status"></span></div><hr style="border:0;border-top:1px solid #dce6e1;margin:16px 0"><div class="pk-grid"><div class="pk-kv"><small>No. Nota</small><strong id="pk-order"></strong></div><div class="pk-kv"><small>Nama Pelanggan</small><strong id="pk-customer"></strong></div><div class="pk-kv"><small>Penerima</small><strong id="pk-recipient"></strong></div><div class="pk-kv"><small>No. HP</small><strong id="pk-phone"></strong></div><div class="pk-kv"><small>Kurir</small><strong id="pk-courier"></strong></div><div class="pk-kv"><small>Tanggal Resi</small><strong id="pk-date"></strong></div></div><div class="pk-kv" style="margin-top:14px"><small>Alamat Pengiriman</small><strong id="pk-address"></strong></div><h3 style="font-size:15px;margin:18px 0 0">Rincian Barang</h3><table class="pk-items"><thead><tr><th>Produk</th><th style="text-align:right">Jumlah</th></tr></thead><tbody id="pk-items"></tbody></table><div id="pk-note" class="pk-muted" style="margin-top:12px"></div><div id="pk-notice" class="pk-alert" style="margin-top:16px">Pastikan barang sudah selesai dipacking dan siap diserahkan kepada kurir.</div><button class="pk-btn" id="pk-ship" style="margin-top:12px">KONFIRMASI · UBAH STATUS MENJADI DIKIRIM</button></div>
+<div class="pk-muted" style="text-align:center;margin:24px 0">JV FOOD CENTER · Admin Packing</div></div></section>
+<script>
+/* Unified Admin Packing route: shares the authenticated Supabase client with Admin Utama. */
+(()=>{
+ const $=id=>document.getElementById(id); let current=null,stream=null,timer=null,busy=false;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const message=(t,k='')=>{const e=$('pk-message');e.textContent=t;e.className=k?'pk-alert pk-'+k:'pk-muted'};
+ const date=v=>{if(!v)return '-';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})};
+ window.__jvfcShowPacking=async(user)=>{await stopCamera();$('login-screen').classList.add('hidden');$('main-app').classList.add('hidden');$('jvfc-packing-shell').classList.remove('hidden');$('pk-email').textContent=user?.email||'';$('pk-welcome').textContent='Halo, Admin Packing';$('pk-result').classList.add('hidden');$('pk-input').value='';message('Login berhasil. Silakan scan nomor resi.','success')};
+ window.__jvfcHidePacking=()=>{$('jvfc-packing-shell').classList.add('hidden')};
+ async function stopCamera(){if(timer){clearInterval(timer);timer=null}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if($('pk-video')){$('pk-video').srcObject=null;$('pk-video').classList.add('hidden')}if($('pk-camera'))$('pk-camera').textContent='📷 Buka Kamera untuk Scan'}
+ function render(d){$('pk-number').textContent=d.number||'-';$('pk-order').textContent=d.order_id||'-';$('pk-customer').textContent=d.customer_name||'-';$('pk-recipient').textContent=d.recipient||'-';$('pk-phone').textContent=d.phone||'-';$('pk-courier').textContent=[d.courier_name,d.courier_service].filter(Boolean).join(' · ')||'Ambil sendiri / tidak ada';$('pk-date').textContent=date(d.created_at);$('pk-address').textContent=d.address||'Tidak ada alamat pengiriman';const st=d.delivery_status_label||d.delivery_status||'Belum diketahui';$('pk-status').textContent=st;$('pk-status').className='pk-status'+(d.delivery_status==='sudah_dikirim'?' shipped':'');const rows=Array.isArray(d.items)?d.items:[];$('pk-items').innerHTML=rows.length?rows.map(i=>`<tr><td>${esc(i.product_name||i.productName||'-')}</td><td style="text-align:right">${esc(i.qty??0)}</td></tr>`).join(''):'<tr><td colspan="2">Rincian barang tidak tersedia</td></tr>';$('pk-note').textContent=d.note?'Catatan: '+d.note:'';const done=['sudah_dikirim','sudah_diterima'].includes(d.delivery_status),pickup=d.delivery_method==='pickup';$('pk-ship').disabled=done||pickup;$('pk-ship').textContent=done?'STATUS SUDAH DIKIRIM':pickup?'Tidak perlu status pengiriman':'KONFIRMASI · UBAH STATUS MENJADI DIKIRIM';$('pk-notice').textContent=done?'Status resi sudah diperbarui menjadi '+st+'.':pickup?'Pesanan ini menggunakan metode ambil sendiri.':'Pastikan barang sudah selesai dipacking dan siap diserahkan kepada kurir.'}
+ async function lookup(n){n=String(n||'').trim();if(!n)return message('Masukkan atau scan nomor resi terlebih dahulu.','error');if(busy)return;busy=true;$('pk-search').disabled=true;$('pk-ship').disabled=true;message('Mencari data resi…');$('pk-result').classList.add('hidden');try{const api=window.__getSupabaseClient();const {data,error}=await api.rpc('packing_get_receipt',{p_receipt_number:n});if(error)throw error;if(!data||data.found===false)throw new Error('Nomor resi tidak ditemukan.');current=data;render(data);$('pk-result').classList.remove('hidden');message('Resi ditemukan. Periksa seluruh detail sebelum konfirmasi.','success');$('pk-result').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){current=null;message(e.message||'Gagal mengambil data resi.','error')}finally{busy=false;$('pk-search').disabled=false;if(current)render(current);else $('pk-ship').disabled=false}}
+ $('pk-search').onclick=()=>lookup($('pk-input').value);$('pk-input').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookup($('pk-input').value)}});
+ $('pk-ship').onclick=async()=>{if(!current||busy||$('pk-ship').disabled)return;if(!confirm('Pastikan pesanan sudah selesai dipacking dan siap diserahkan ke kurir. Ubah status resi menjadi DIKIRIM?'))return;busy=true;$('pk-ship').disabled=true;$('pk-ship').textContent='Menyimpan…';try{const api=window.__getSupabaseClient();const {data,error}=await api.rpc('packing_mark_shipped',{p_receipt_number:current.number});if(error)throw error;if(!data?.success)throw new Error(data?.message||'Status belum berhasil diperbarui.');const n=current.number;await lookup(n);message('Berhasil. Status resi telah diubah menjadi DIKIRIM.','success')}catch(e){message(e.message||'Gagal memperbarui status.','error')}finally{busy=false;if(current)render(current)}};
+ $('pk-camera').onclick=async()=>{if(stream){await stopCamera();return}if(!navigator.mediaDevices?.getUserMedia)return message('Browser tidak mendukung kamera. Gunakan kolom nomor resi.','error');if(!('BarcodeDetector'in window))return message('Scan barcode belum didukung browser ini. Gunakan Chrome Android terbaru atau ketik nomor resi.','error');try{const detector=new BarcodeDetector({formats:['code_128','code_39','ean_13','ean_8','qr_code','itf','upc_a','upc_e']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('pk-video').srcObject=stream;$('pk-video').classList.remove('hidden');$('pk-camera').textContent='Tutup Kamera';await $('pk-video').play();timer=setInterval(async()=>{if(!stream||busy)return;try{const codes=await detector.detect($('pk-video'));if(codes.length&&codes[0].rawValue){$('pk-input').value=codes[0].rawValue;await stopCamera();lookup(codes[0].rawValue)}}catch(e){}},450)}catch(e){await stopCamera();message('Kamera tidak dapat dibuka: '+e.message,'error')}};
+ $('pk-logout').onclick=async()=>{await stopCamera();try{await window.__getSupabaseClient().auth.signOut()}catch(e){}window.__jvfcHidePacking();$('login-screen').classList.remove('hidden');message('')};document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCamera()});
 })();
 </script>
 
