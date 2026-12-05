@@ -211,9 +211,9 @@
         .shipping-paper .st-brand { flex:1; min-width:0; text-align:left; font-size:7.2px; line-height:1.15; }
         .shipping-paper .st-company { font-size:11px; line-height:1.05; font-weight:900; letter-spacing:.1px; margin-bottom:1px; overflow-wrap:anywhere; }
         .shipping-paper .st-tag { text-align:center; font-size:9px; font-weight:900; margin:2mm 0 1mm; }
-        .shipping-paper .st-barcode { display:block; width:100%; max-width:72mm; height:20mm; margin:1mm auto 0; }
-        .shipping-paper .st-barcode-fallback { text-align:center; font-size:8px; height:20mm; padding-top:8mm; }
-        .shipping-paper .st-number { text-align:center; font-size:18pt; font-weight:900; letter-spacing:.2px; line-height:1.15; overflow-wrap:anywhere; margin:0 0 1mm; }
+        .shipping-paper .st-barcode { display:block; width:100%; max-width:74mm; height:12mm; margin:1mm auto 0; }
+        .shipping-paper .st-barcode-fallback { text-align:center; font-size:8px; height:12mm; padding-top:4mm; }
+        .shipping-paper .st-number { text-align:center; font-size:13px; font-weight:900; letter-spacing:.2px; line-height:1.15; overflow-wrap:anywhere; margin:0 0 1mm; }
         .shipping-paper .st-date { text-align:center; font-size:7.3px; }
         .shipping-paper .st-rule { border-top:1px dashed #111; margin:1.5mm 0; }
         .shipping-paper .st-section-title { font-weight:900; font-size:8px; margin-bottom:1px; }
@@ -3080,7 +3080,7 @@
 
             const barcode = document.getElementById('shipping-barcode');
             if (typeof JsBarcode !== 'undefined') {
-                try { JsBarcode(barcode, String(receipt.number), {format:'CODE128', displayValue:false, height:75, margin:0, width:1.15, lineColor:'#000000', background:'#ffffff'}); }
+                try { JsBarcode(barcode, String(receipt.number), {format:'CODE128', displayValue:false, height:42, margin:0, width:1.45, lineColor:'#000000', background:'#ffffff'}); }
                 catch (err) { barcode.outerHTML = '<div class="st-barcode-fallback">Barcode tidak tersedia</div>'; }
             } else {
                 barcode.outerHTML = '<div class="st-barcode-fallback">Barcode tidak tersedia</div>';
