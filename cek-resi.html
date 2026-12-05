@@ -121,13 +121,13 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
   <form id="track-form" novalidate>
     <label for="resi-suffix">Nomor Resi</label>
     <div class="resi-control">
-      <span class="resi-prefix" aria-hidden="true">RESI-</span>
+      <span class="resi-prefix" aria-hidden="true">JV</span>
       <input id="resi-suffix" name="resi" type="text" inputmode="numeric" autocomplete="off"
-        autocapitalize="characters" spellcheck="false" maxlength="17"
-        placeholder="YYYYMMDD-12345678" aria-label="Tanggal dan kode unik nomor resi"
+        spellcheck="false" maxlength="12" pattern="[0-9]{12}"
+        placeholder="261205123456" aria-label="12 digit nomor resi setelah JV"
         aria-describedby="resi-hint" required>
     </div>
-    <div id="resi-hint" class="hint">Awalan RESI- sudah tersedia. Masukkan 8 digit tanggal dan 8 digit kode resi.</div>
+    <div id="resi-hint" class="hint">Kode JV sudah tetap. Masukkan 12 angka setelah JV (YYMMDD + 6 digit unik).</div>
     <button id="submit" type="submit">Lacak Pengiriman <span aria-hidden="true">→</span></button>
   </form>
 
@@ -174,24 +174,17 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
     return '';
   };
 
-  // Tampilan input hanya menampilkan bagian setelah awalan RESI-.
-  // Format resmi admin: RESI-YYYYMMDD-12345678.
-  function formatResiSuffix(raw) {
-    let value = String(raw || '').trim().toUpperCase();
-    value = value.replace(/^RESI[-\s]*/i, '').replace(/[^0-9]/g, '').slice(0,16);
-    if (value.length <= 8) return value;
-    return value.slice(0,8) + '-' + value.slice(8);
-  }
-
+  // Format nomor resi aktif: JV + YYMMDD + 6 digit unik.
   function fullReceiptNumber(raw) {
-    const suffix = formatResiSuffix(raw);
-    if (!/^\d{8}-\d{8}$/.test(suffix)) return '';
-    return 'RESI-' + suffix;
+    const value = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+    // Prefix JV dikunci pada tampilan; izinkan QR/paste nomor lengkap JV + 12 digit.
+    const digits = value.startsWith('JV') ? value.slice(2) : value;
+    return /^\d{12}$/.test(digits) ? 'JV' + digits : '';
   }
 
   function setSuffixFromFullNumber(number) {
-    const clean = String(number || '').trim().toUpperCase().replace(/^RESI[-\s]*/,'');
-    $('resi-suffix').value = formatResiSuffix(clean);
+    const value = String(number || '').trim().toUpperCase().replace(/\s+/g, '');
+    $('resi-suffix').value = value.startsWith('JV') ? value.slice(2) : value;
   }
 
   async function loadCompanyProfile() {
@@ -303,14 +296,12 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
 
   $('resi-suffix').addEventListener('input',event => {
     const input = event.currentTarget;
-    const before = input.value;
     const start = input.selectionStart || 0;
-    const formatted = formatResiSuffix(before);
-    input.value = formatted;
-    const digitsBeforeCursor = before.slice(0,start).replace(/\D/g,'').length;
-    let newCursor = digitsBeforeCursor + (digitsBeforeCursor > 8 ? 1 : 0);
-    newCursor = Math.min(newCursor,formatted.length);
-    input.setSelectionRange(newCursor,newCursor);
+    // Hanya angka yang dapat diketik setelah prefix JV yang permanen.
+    let digits = input.value.toUpperCase().replace(/\s+/g, '');
+    if (digits.startsWith('JV')) digits = digits.slice(2);
+    input.value = digits.replace(/\D/g, '').slice(0,12);
+    input.setSelectionRange(Math.min(start,input.value.length),Math.min(start,input.value.length));
     $('message').textContent = '';
     $('message').className = 'msg';
   });
@@ -320,7 +311,7 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
     const fullNumber = fullReceiptNumber($('resi-suffix').value);
     if (!fullNumber) {
       $('message').className = 'msg error';
-      $('message').textContent = 'Nomor resi belum lengkap. Pastikan terdiri dari 8 digit tanggal dan 8 digit kode setelah RESI-.';
+      $('message').textContent = 'Nomor resi harus berisi 12 angka setelah kode JV. Contoh lengkap: JV261205123456.';
       $('resi-suffix').focus();
       return;
     }
