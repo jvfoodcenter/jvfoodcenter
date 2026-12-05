@@ -232,11 +232,16 @@
         .shipping-paper .st-footer { flex:1; text-align:center; font-size:7px; font-weight:700; line-height:1.2; }
         @media print {
             html, body { margin:0 !important; padding:0 !important; }
+            /* Sembunyikan elemen lain dari layout cetak, bukan hanya visibility.
+               visibility:hidden masih menyisakan tinggi halaman dan dapat membuat
+               Chrome mengeluarkan lembar thermal kedua yang kosong. */
+            body.print-shipping > *:not(#shipping-print-modal) { display:none !important; }
             body.print-shipping * { visibility:hidden !important; }
-            body.print-shipping #shipping-print-modal, body.print-shipping #shipping-print-modal * { visibility:visible !important; }
+            body.print-shipping #shipping-print-modal,
+            body.print-shipping #shipping-print-modal * { visibility:visible !important; }
             body.print-shipping #shipping-print-modal { position:absolute !important; left:0 !important; top:0 !important; width:80mm !important; display:block !important; background:#fff !important; padding:0 !important; margin:0 !important; overflow:visible !important; }
             body.print-shipping #shipping-print-modal > div { width:80mm !important; max-width:80mm !important; margin:0 !important; padding:0 !important; box-shadow:none !important; border:0 !important; overflow:visible !important; }
-            body.print-shipping #shipping-print-area { width:80mm !important; max-width:80mm !important; min-height:100mm !important; height:auto !important; padding:0 !important; margin:0 !important; overflow:visible !important; }
+            body.print-shipping #shipping-print-area { width:80mm !important; max-width:80mm !important; min-height:0 !important; height:auto !important; padding:0 !important; margin:0 !important; overflow:visible !important; }
             body.print-shipping .shipping-bulk-label { width:80mm !important; min-height:100mm !important; height:auto !important; box-sizing:border-box !important; padding:2.2mm 2.6mm !important; overflow:visible !important; break-after:page !important; page-break-after:always !important; }
             body.print-shipping .shipping-bulk-label:last-child { break-after:auto !important; page-break-after:auto !important; }
             body.print-shipping .shipping-bulk-label .shipping-paper { width:100% !important; }
