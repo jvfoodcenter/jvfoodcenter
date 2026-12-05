@@ -226,9 +226,9 @@
         .shipping-paper .st-item span { flex:1; overflow-wrap:anywhere; }
         .shipping-paper .st-item b { white-space:nowrap; }
         .shipping-paper .st-bottom { display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-top:3mm; padding:1.5mm 0 2mm; }
-        .shipping-paper .st-qr { width:18mm; height:18mm; padding:1.5mm; flex:0 0 18mm; display:flex; align-items:center; justify-content:center; background:#fff; }
-        .shipping-paper .st-qr img { width:15mm !important; height:15mm !important; image-rendering:pixelated; }
-        .shipping-paper .st-qr canvas { width:15mm !important; height:15mm !important; }
+        .shipping-paper .st-qr { width:18mm; height:18mm; min-width:18mm; min-height:18mm; max-width:18mm; max-height:18mm; box-sizing:border-box; padding:1.5mm; flex:0 0 18mm; display:flex; align-items:center; justify-content:center; background:#fff; aspect-ratio:1 / 1; overflow:hidden; transform:none !important; }
+        .shipping-paper .st-qr img { display:block !important; width:15mm !important; height:15mm !important; min-width:15mm !important; min-height:15mm !important; max-width:15mm !important; max-height:15mm !important; aspect-ratio:1 / 1 !important; object-fit:fill !important; flex:0 0 15mm !important; image-rendering:pixelated; transform:none !important; }
+        .shipping-paper .st-qr canvas { display:none !important; width:15mm !important; height:15mm !important; aspect-ratio:1 / 1 !important; }
         .shipping-paper .st-footer { flex:1; text-align:center; font-size:7px; font-weight:700; line-height:1.2; }
         @media print {
             html, body { margin:0 !important; padding:0 !important; }
@@ -241,10 +241,7 @@
             body.print-shipping #shipping-print-modal * { visibility:visible !important; }
             body.print-shipping #shipping-print-modal { position:absolute !important; left:0 !important; top:0 !important; width:80mm !important; display:block !important; background:#fff !important; padding:0 !important; margin:0 !important; overflow:visible !important; }
             body.print-shipping #shipping-print-modal > div { width:80mm !important; max-width:80mm !important; height:100mm !important; max-height:100mm !important; margin:0 !important; padding:0 !important; box-shadow:none !important; border:0 !important; overflow:hidden !important; }
-            body.print-shipping #shipping-print-area { width:80mm !important; max-width:80mm !important; min-height:100mm !important; height:100mm !important; max-height:100mm !important; padding:0 !important; margin:0 !important; overflow:hidden !important; break-after:avoid !important; page-break-after:avoid !important; transform:scaleY(var(--shipping-fit-scale, 1)) !important; transform-origin:top left !important; }
-            /* Skala vertikal halaman untuk muat 100 mm tidak boleh mengubah QR menjadi persegi panjang.
-               Batalkan hanya skala-Y pada kotak QR, dengan titik bawah tetap agar QR tetap di area footer. */
-            body.print-shipping .st-qr { transform:scaleY(var(--shipping-qr-counter-scale, 1)) !important; transform-origin:bottom right !important; }
+            body.print-shipping #shipping-print-area { width:80mm !important; max-width:80mm !important; min-height:100mm !important; height:100mm !important; max-height:100mm !important; padding:0 !important; margin:0 !important; overflow:hidden !important; break-after:avoid !important; page-break-after:avoid !important; }
             body.print-shipping .shipping-bulk-label { width:80mm !important; min-height:100mm !important; height:auto !important; box-sizing:border-box !important; padding:2.2mm 2.6mm !important; overflow:visible !important; break-after:page !important; page-break-after:always !important; }
             body.print-shipping .shipping-bulk-label:last-child { break-after:auto !important; page-break-after:auto !important; }
             body.print-shipping .shipping-bulk-label .shipping-paper { width:100% !important; }
@@ -3175,7 +3172,7 @@
         function cleanupShippingPrint() {
             document.body.classList.remove('print-shipping');
             const singlePrintArea = document.getElementById('shipping-print-area');
-            if (singlePrintArea) { singlePrintArea.style.removeProperty('--shipping-fit-scale'); singlePrintArea.style.removeProperty('--shipping-qr-counter-scale'); }
+            
             if (shippingBulkOriginalHTML !== null) { const area=document.getElementById('shipping-print-area'); if(area) area.innerHTML=shippingBulkOriginalHTML; shippingBulkOriginalHTML=null; }
             if (shippingPrintCleanupTimer) { clearTimeout(shippingPrintCleanupTimer); shippingPrintCleanupTimer = null; }
         }
@@ -3197,17 +3194,7 @@
                     });
                 }));
                 await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-                // Ukur tinggi konten sebenarnya, lalu padatkan hanya sumbu vertikal
-                // agar seluruh resi muat pada satu label 80 x 100 mm tanpa mengubah lebar kolom.
-                const pxPerMm = 96 / 25.4;
-                const contentHeightPx = Math.max(area.scrollHeight, area.getBoundingClientRect().height);
-                const contentHeightMm = contentHeightPx / pxPerMm;
-                const usableHeightMm = 98.5; // sisakan toleransi untuk area non-cetak printer
-                const fitScale = contentHeightMm > usableHeightMm ? usableHeightMm / contentHeightMm : 1;
-                const safeFitScale = Math.min(1, Math.max(0.35, fitScale));
-                area.style.setProperty('--shipping-fit-scale', String(safeFitScale));
-                // QR tetap berbentuk persegi walaupun area resi perlu dipadatkan pada sumbu vertikal.
-                area.style.setProperty('--shipping-qr-counter-scale', String(1 / safeFitScale));
+                // Cetak tanpa transformasi skala agar ukuran fisik QR tetap persegi.
                 document.body.classList.add('print-shipping');
                 requestAnimationFrame(() => {
                     try { window.print(); }
