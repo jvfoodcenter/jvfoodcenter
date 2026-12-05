@@ -240,8 +240,8 @@
             body.print-shipping #shipping-print-modal,
             body.print-shipping #shipping-print-modal * { visibility:visible !important; }
             body.print-shipping #shipping-print-modal { position:absolute !important; left:0 !important; top:0 !important; width:80mm !important; display:block !important; background:#fff !important; padding:0 !important; margin:0 !important; overflow:visible !important; }
-            body.print-shipping #shipping-print-modal > div { width:80mm !important; max-width:80mm !important; margin:0 !important; padding:0 !important; box-shadow:none !important; border:0 !important; overflow:visible !important; }
-            body.print-shipping #shipping-print-area { width:80mm !important; max-width:80mm !important; min-height:0 !important; height:auto !important; padding:0 !important; margin:0 !important; overflow:visible !important; }
+            body.print-shipping #shipping-print-modal > div { width:80mm !important; max-width:80mm !important; height:100mm !important; max-height:100mm !important; margin:0 !important; padding:0 !important; box-shadow:none !important; border:0 !important; overflow:hidden !important; }
+            body.print-shipping #shipping-print-area { width:80mm !important; max-width:80mm !important; min-height:100mm !important; height:100mm !important; max-height:100mm !important; padding:0 !important; margin:0 !important; overflow:hidden !important; break-after:avoid !important; page-break-after:avoid !important; transform:scaleY(var(--shipping-fit-scale, 1)) !important; transform-origin:top left !important; }
             body.print-shipping .shipping-bulk-label { width:80mm !important; min-height:100mm !important; height:auto !important; box-sizing:border-box !important; padding:2.2mm 2.6mm !important; overflow:visible !important; break-after:page !important; page-break-after:always !important; }
             body.print-shipping .shipping-bulk-label:last-child { break-after:auto !important; page-break-after:auto !important; }
             body.print-shipping .shipping-bulk-label .shipping-paper { width:100% !important; }
@@ -3116,6 +3116,8 @@
         let shippingPrintCleanupTimer = null;
         function cleanupShippingPrint() {
             document.body.classList.remove('print-shipping');
+            const singlePrintArea = document.getElementById('shipping-print-area');
+            if (singlePrintArea) singlePrintArea.style.removeProperty('--shipping-fit-scale');
             if (shippingBulkOriginalHTML !== null) { const area=document.getElementById('shipping-print-area'); if(area) area.innerHTML=shippingBulkOriginalHTML; shippingBulkOriginalHTML=null; }
             if (shippingPrintCleanupTimer) { clearTimeout(shippingPrintCleanupTimer); shippingPrintCleanupTimer = null; }
         }
@@ -3137,11 +3139,14 @@
                     });
                 }));
                 await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-                const heightMm = area.getBoundingClientRect().height / (96 / 25.4);
-                if (heightMm > 100.5) {
-                    const proceed = window.confirm(`Isi resi membutuhkan sekitar ${Math.ceil(heightMm)} mm, lebih panjang dari label 100 mm. Untuk menjaga semua informasi tetap utuh, hasil cetak mungkin memanjang atau terbagi tergantung printer. Tetap lanjutkan?`);
-                    if (!proceed) return;
-                }
+                // Ukur tinggi konten sebenarnya, lalu padatkan hanya sumbu vertikal
+                // agar seluruh resi muat pada satu label 80 x 100 mm tanpa mengubah lebar kolom.
+                const pxPerMm = 96 / 25.4;
+                const contentHeightPx = Math.max(area.scrollHeight, area.getBoundingClientRect().height);
+                const contentHeightMm = contentHeightPx / pxPerMm;
+                const usableHeightMm = 98.5; // sisakan toleransi untuk area non-cetak printer
+                const fitScale = contentHeightMm > usableHeightMm ? usableHeightMm / contentHeightMm : 1;
+                area.style.setProperty('--shipping-fit-scale', String(Math.min(1, Math.max(0.35, fitScale))));
                 document.body.classList.add('print-shipping');
                 requestAnimationFrame(() => {
                     try { window.print(); }
