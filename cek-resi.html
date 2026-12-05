@@ -82,17 +82,13 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
 }
 .status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 7px}
 .rows{margin-top:10px}
-.items-panel{margin-top:16px;padding:15px;border:1px solid #cfe5e2;border-radius:15px;background:linear-gradient(180deg,#f4fbfa,#fff)}
-.items-heading{display:flex;align-items:center;gap:9px;margin-bottom:10px}
-.items-icon{width:32px;height:32px;display:grid;place-items:center;flex:0 0 32px;border-radius:10px;background:#dff3ef;color:#0f766e;font-size:16px}
-.items-title{font-size:13px;font-weight:850;color:var(--ink);line-height:1.3}
-.items-subtitle{font-size:11px;color:var(--muted);margin-top:2px}
-.item-line{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px dashed #d5e3e1;font-size:12px;line-height:1.45}
-.item-line:last-child{border-bottom:0}
-.item-line span{min-width:0;overflow-wrap:anywhere;color:#334155}
-.item-line strong{white-space:nowrap;font-weight:850;color:#0f766e;background:#e5f5f1;border-radius:8px;padding:3px 8px}
-.items-total{display:flex;justify-content:space-between;gap:12px;margin-top:9px;padding-top:10px;border-top:1px solid #d5e3e1;font-size:12px;font-weight:850;color:var(--ink)}
-.items-total strong{color:#0f766e}
+.items-panel{margin-top:14px;padding:13px;border:1px solid var(--line);border-radius:13px;background:#f8fbfb}
+.items-title{font-size:12px;font-weight:850;margin-bottom:7px;color:var(--ink)}
+.item-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #dbe3e8;font-size:12px;line-height:1.4}
+.item-line:last-child{border-bottom:0;padding-bottom:0}
+.item-line span{min-width:0;overflow-wrap:anywhere}
+.item-line strong{white-space:nowrap;font-weight:800}
+.items-empty{font-size:12px;color:var(--muted)}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:12px 0;border-bottom:1px solid #eef2f6;font-size:13px}
 .row:last-child{border:0;padding-bottom:2px}
 .row span{color:var(--muted);flex:0 0 42%;line-height:1.45}
@@ -155,7 +151,7 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
     <div class="rows">
       <div class="row"><span>Nomor Resi</span><strong id="out-number">-</strong></div>
       <div class="row"><span>Penerima</span><strong id="out-recipient">-</strong></div>
-      <div class="row"><span>Pengirim / Reseller</span><strong id="out-reseller">-</strong></div>
+      <div class="row"><span>Reseller</span><strong id="out-reseller">-</strong></div>
       <div class="row"><span>Resi Dibuat</span><strong id="out-created">-</strong></div>
       <div class="row"><span>Tanggal Dikirim</span><strong id="out-shipped">-</strong></div>
       <div class="row"><span>Tanggal Diterima</span><strong id="out-delivered">-</strong></div>
@@ -165,15 +161,8 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
       <div id="courier-contact-row" class="row" hidden><span>Kontak Kurir</span><strong><a id="out-courier-wa" href="#" target="_blank" rel="noopener noreferrer" style="color:#0f766e;text-decoration:underline;font-weight:850">Hubungi via WhatsApp</a></strong></div>
     </div>
     <div id="out-items-panel" class="items-panel" hidden>
-      <div class="items-heading">
-        <div class="items-icon" aria-hidden="true">▤</div>
-        <div>
-          <div class="items-title">Detail Barang dalam Pengiriman</div>
-          <div class="items-subtitle">Nama barang dan jumlah yang tercatat pada pesanan</div>
-        </div>
-      </div>
+      <div class="items-title">Nama Barang & Jumlah</div>
       <div id="out-items-list"></div>
-      <div class="items-total"><span>Total jumlah barang</span><strong id="out-items-total">0</strong></div>
     </div>
   </section>
 </section>
@@ -289,30 +278,20 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
       $('out-shipped').textContent = dateText(data.shippedAt);
       $('out-delivered').textContent = dateText(data.deliveredAt);
       // Item tetap diambil dari record resi melalui RPC; payload QR tidak ditambah agar tetap ringkas.
-      // Detail barang berasal dari field items pada record resi di Supabase.
-      // QR tetap hanya membawa nomor/tautan resi; tidak ada perubahan payload QR.
-      const receiptItems = Array.isArray(data.items)
-        ? data.items
-        : (Array.isArray(data.orderItems) ? data.orderItems : []);
-      const validItems = receiptItems.filter(item => item && typeof item === 'object');
-      if (validItems.length) {
+      const receiptItems = Array.isArray(data.items) ? data.items : (Array.isArray(data.orderItems) ? data.orderItems : []);
+      if (receiptItems.length) {
         const list = $('out-items-list');
-        let totalQty = 0;
-        validItems.forEach(item => {
+        receiptItems.forEach(item => {
           const line = document.createElement('div');
           line.className = 'item-line';
           const name = document.createElement('span');
           name.textContent = item.productName || item.product_name || item.name || item.product || 'Barang';
           const qty = document.createElement('strong');
-          const rawAmount = item.qty ?? item.quantity ?? item.jumlah ?? 0;
-          const amount = Number(rawAmount);
-          const safeAmount = Number.isFinite(amount) ? amount : 0;
-          totalQty += safeAmount;
-          qty.textContent = '× ' + safeAmount.toLocaleString('id-ID');
+          const amount = Number(item.qty ?? item.quantity ?? item.jumlah ?? 0);
+          qty.textContent = '× ' + (Number.isFinite(amount) ? amount : 0);
           line.append(name, qty);
           list.appendChild(line);
         });
-        $('out-items-total').textContent = totalQty.toLocaleString('id-ID');
         $('out-items-panel').hidden = false;
       }
       const methodRaw = String(data.deliveryMethod ?? data.delivery_method ?? data.method ?? '').trim().toLowerCase().replace(/[\s-]+/g,'_');
