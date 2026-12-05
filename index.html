@@ -3244,11 +3244,11 @@
             'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
             'tagihan-piutang': { title: 'Tagihan & Piutang', subtitle: 'Kelola tagihan reseller, pelanggan langsung, dan riwayat pembayaran.' },
             'rekapan-stok': { title: 'Laporan Stok & Laba', subtitle: 'Pantau sisa stok, kuantitas terjual, modal, keuntungan kotor, dan keuntungan setelah diskon' },
-            'setting-perusahaan': { title: 'Data Perusahaan & Cloud', subtitle: 'Kelola profil perusahaan, logo, jabatan, catatan nota, tanda tangan QR, dan API cloud' },
+            'setting-perusahaan': { title: 'Data Perusahaan', subtitle: 'Kelola identitas, logo, alamat, kontak, dan informasi perusahaan' },
             'admin-packing-users': { title: 'Manajemen Admin Packing', subtitle: 'Kelola akun petugas packing melalui Admin Utama' },
             'setting-pelanggan': { title: 'Data Pelanggan', subtitle: 'Kelola database pelanggan yang terhubung langsung dengan form orderan' },
             'setting-reseller': { title: 'Data Reseller', subtitle: 'Kelola master reseller dan data pemesan untuk transaksi serta rekapan penjualan' },
-            'setting-produk': { title: 'Data Produk & Harga Modal', subtitle: 'Input nama produk, jumlah stok awal/tambah, harga modal, dan harga jual' },
+            'setting-produk': { title: 'Data Produk', subtitle: 'Input nama produk, jumlah stok awal/tambah, harga modal, dan harga jual' },
             'setting-kurir': { title: 'Data Kurir', subtitle: 'Kelola daftar kurir dan layanan ekspedisi untuk pembuatan resi' },
             'setting-admin': { title: 'Akun Admin Utama', subtitle: 'Kelola email login dan keamanan akun administrator utama' }
         };
@@ -4314,7 +4314,7 @@
             modal.classList.add('flex');
         }
 
-        // ==================== 5A. SETTING - DATA PERUSAHAAN & CLOUD ====================
+        // ==================== 5A. SETTING - DATA PERUSAHAAN ====================
         function loadCompanyFormValues() {
             const c = appState.company;
             document.getElementById('set-company-name').value = c.name || '';
