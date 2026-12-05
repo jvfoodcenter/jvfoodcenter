@@ -204,6 +204,10 @@
             .login-form-panel { padding:28px 25px 25px; }
         }
         @media(max-width:360px) { .login-form-panel { padding:24px 18px; } .login-showcase { padding:22px 18px; } }
+        /* Selaraskan seluruh tombol navigasi: ikon satu kolom tetap, teks rata kiri. */
+        #sidebar .nav-btn { display:flex !important; align-items:center !important; justify-content:flex-start !important; width:100%; min-height:40px; gap:12px !important; padding:10px 14px !important; text-align:left !important; }
+        #sidebar .nav-btn > i { display:inline-flex; align-items:center; justify-content:center; width:20px !important; min-width:20px !important; flex:0 0 20px !important; margin:0 !important; text-align:center !important; }
+        #sidebar .nav-btn > span { display:block; flex:1 1 auto; min-width:0; text-align:left !important; line-height:1.25; }
         .shipping-paper { box-sizing:border-box; width:80mm; max-width:80mm; min-height:100mm; margin:0 auto; padding:2mm 2.6mm; color:#000; background:#fff; font:8.1px/1.10 Arial,sans-serif; overflow-wrap:anywhere; }
         .shipping-paper * { box-sizing:border-box; }
         .shipping-paper .st-head { display:flex; align-items:center; gap:2.5mm; min-height:12mm; }
@@ -225,7 +229,11 @@
         .shipping-paper .st-item { display:flex; justify-content:space-between; gap:4px; padding:.55px 0; border-bottom:1px dotted #bbb; line-height:1.08; }
         .shipping-paper .st-item span { flex:1; overflow-wrap:anywhere; }
         .shipping-paper .st-item b { white-space:nowrap; }
-        .shipping-paper .st-bottom { display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-top:1.5mm; padding:1mm 0 1mm; border-top:1px dashed #111; break-inside:avoid; page-break-inside:avoid; }\n        .shipping-paper .st-bottom-copy { flex:1; min-width:0; text-align:left; font-size:7px; line-height:1.12; overflow-wrap:anywhere; }\n        .shipping-paper .st-bottom-copy .st-note-line { margin:0 0 1mm; }\n        .shipping-paper .st-bottom-copy .st-note-title { font-size:7px; font-weight:900; margin-bottom:.4mm; }\n        .shipping-paper .st-bottom-copy .st-footer { text-align:left; margin-top:1mm; font-size:6.8px; line-height:1.12; }
+        .shipping-paper .st-bottom { display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-top:1.5mm; padding:1mm 0 1mm; border-top:1px dashed #111; break-inside:avoid; page-break-inside:avoid; }
+        .shipping-paper .st-bottom-copy { flex:1; min-width:0; text-align:left; font-size:7px; line-height:1.12; overflow-wrap:anywhere; }
+        .shipping-paper .st-bottom-copy .st-note-line { margin:0 0 1mm; }
+        .shipping-paper .st-bottom-copy .st-note-title { font-size:7px; font-weight:900; margin-bottom:.4mm; }
+        .shipping-paper .st-bottom-copy .st-footer { text-align:left; margin-top:1mm; font-size:6.8px; line-height:1.12; }
         .shipping-paper .st-qr { position:relative; display:block !important; width:18mm !important; height:18mm !important; min-width:18mm !important; min-height:18mm !important; max-width:18mm !important; max-height:18mm !important; box-sizing:border-box; padding:1.5mm; flex:0 0 18mm !important; background:#fff; aspect-ratio:1 / 1 !important; overflow:hidden; transform:none !important; }
         /* PNG raster persegi dibuat dari canvas QR; hanya PNG ini yang dikirim ke proses cetak. */
         .shipping-paper .st-qr img { display:block !important; position:absolute !important; left:1.5mm !important; top:1.5mm !important; width:15mm !important; height:15mm !important; min-width:15mm !important; min-height:15mm !important; max-width:15mm !important; max-height:15mm !important; aspect-ratio:1 / 1 !important; object-fit:fill !important; image-rendering:pixelated; transform:none !important; }
@@ -3090,7 +3098,8 @@
             const dateValue = receipt.shippedAt || receipt.createdAt || order.date || new Date().toISOString();
             const orderNote = order.orderNote || order.notes || receipt.orderNote || '';
             const shippingNote = receipt.note || receipt.shippingNote || '';
-            // QR berisi URL pelacakan langsung agar pola lebih sederhana dan mudah dipindai tanpa memperbesar QR atau mempersempit kolom lain.
+            // QR tetap memakai struktur URL pelacakan lama (cek-resi.html?no=...).
+            // Nama barang dan jumlah ditampilkan dari data resi setelah nomor dicari, bukan ditambahkan ke payload QR agar pola tetap sederhana.
             const qrPayload = trackingUrl.toString();
 
             const area = document.getElementById('shipping-print-area');
