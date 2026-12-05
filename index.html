@@ -272,6 +272,9 @@
         .bill-sign-qr canvas,.bill-sign-qr img { width:30mm !important;height:30mm !important;image-rendering:pixelated; }
         .bill-sign-name { font-weight:800;text-decoration:underline;margin-top:2mm; }
         #reseller-bill-print-area { display:none; }
+        body.bill-preview-open #reseller-bill-print-area { display:block; }
+        #bill-preview-modal { display:none; }
+        body.bill-preview-open #bill-preview-modal { display:flex; }
         @media print {
             body.print-reseller-bills * { visibility:hidden !important; }
             body.print-reseller-bills #reseller-bill-print-area,
@@ -1512,7 +1515,19 @@
         </div>
     </div>
     <div id="receivables-modal" class="fixed inset-0 bg-slate-900/70 z-[70] hidden items-center justify-center p-3"><div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5"><div class="flex justify-between items-center mb-3"><h3 class="font-bold">Rekap Piutang Pelanggan & Reseller</h3><button onclick="closeReceivablesSummary()">✕</button></div><div id="receivables-content" class="max-h-[65vh] overflow-y-auto"></div><button onclick="closeReceivablesSummary()" class="mt-4 w-full py-2 rounded-xl bg-slate-800 text-white">Tutup</button></div></div>
-    <div id="reseller-bill-print-area" aria-hidden="true"></div>
+    <div id="bill-preview-modal" class="fixed inset-0 z-[90] bg-slate-900/75 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl my-auto overflow-hidden">
+            <div class="bg-slate-800 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2"><i class="fa-solid fa-file-pdf text-amber-400"></i><strong class="text-sm" id="bill-preview-title">Pratinjau Tagihan</strong></div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="printPreparedBills()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i> Cetak / Simpan PDF</button>
+                    <button type="button" onclick="closeBillPreview()" class="px-3 py-2 rounded-xl bg-slate-700 text-white text-xs font-semibold">Tutup</button>
+                </div>
+            </div>
+            <div class="px-3 py-2 bg-amber-50 text-amber-900 text-xs no-print">Periksa dokumen terlebih dahulu. Pilih “Cetak / Simpan PDF”, lalu pilih printer atau “Save as PDF” pada dialog perangkat.</div>
+            <div id="reseller-bill-print-area" class="p-4 sm:p-8 bg-white text-slate-900 max-h-[78vh] overflow-y-auto"></div>
+        </div>
+    </div>
 
     <div id="shipping-print-modal" class="fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-2 overflow-y-auto">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm my-auto overflow-hidden">
@@ -3370,7 +3385,7 @@
             const allBtn=groups.length?`<button type="button" onclick="${printAll}" class="px-3 py-2 rounded-lg ${view==='reseller'?'bg-indigo-700':'bg-emerald-700'} text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Semua Tagihan ${view==='reseller'?'Reseller':'Pelanggan'}</button>`:'';
             body.innerHTML=`<div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-bold text-slate-800">${view==='reseller'?'Tagihan Reseller':'Tagihan Pelanggan Langsung'}</h3><p class="text-xs text-slate-500">${groups.length} ${typeLabel} memiliki sisa tagihan</p></div>${allBtn}</div>`+(groups.length?groups.map(g=>`<div class="border border-slate-200 rounded-xl p-3"><div class="flex flex-col sm:flex-row sm:justify-between gap-1"><b class="text-sm">${escapeHTML(g.name)}</b><b class="text-sm ${view==='reseller'?'text-indigo-700':'text-emerald-700'}">${formatRupiah(g.total)}</b></div><div class="mt-2 space-y-1">${g.orders.map(o=>`<div class="flex justify-between gap-2 text-xs text-slate-600"><span>${escapeHTML(o.id)} · ${escapeHTML(formatDateID(o.date))}</span><span>Sisa ${formatRupiah(getOrderBalance(o))}</span></div>`).join('')}</div><button type="button" onclick="${view==='reseller'?'printResellerBill':'printCustomerBill'}('${escapeJS(g.name)}')" class="mt-3 px-3 py-2 rounded-lg ${view==='reseller'?'bg-indigo-50 text-indigo-700':'bg-emerald-50 text-emerald-700'} text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Tagihan ${view==='reseller'?'Reseller':'Pelanggan'}</button></div>`).join(''):`<div class="border border-dashed border-slate-300 rounded-xl p-6 text-center text-sm text-slate-500">Tidak ada tagihan ${typeLabel} yang tersisa.</div>`);
         }
-        function buildResellerBillPage(group) {
+        function buildResellerBillPage(group, index = 0) {
             const c = appState.company || {};
             const now = new Date();
             const title = group.kind === 'customer' ? 'TAGIHAN PELANGGAN' : 'TAGIHAN RESELLER';
@@ -3384,36 +3399,50 @@
             const firstOrder=group.orders[0] || {};
             const contact = group.kind === 'customer' ? (firstOrder.customerContact || firstOrder.customerPhone || firstOrder.phone || firstOrder.customerWhatsapp || '') : '';
             const companyLogo = isSafeImageSrc(c.logo) ? `<img class="bill-company-logo" src="${escapeHTML(c.logo.trim())}" alt="Logo ${escapeHTML(c.name||'Perusahaan')}">` : '';
-            return `<section class="reseller-bill-page"><header class="bill-header"><div class="bill-company">${companyLogo}<div class="bill-company-info"><h1>${escapeHTML(c.name||'JV FOOD CENTER')}</h1><div>${escapeHTML(c.address||'')}</div><div>${escapeHTML(c.contact||'')}</div></div></div><div class="bill-doc-title"><b>${title}</b><small>Tanggal cetak: ${now.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'})}</small></div></header><hr><h2>Ditujukan kepada: ${escapeHTML(group.name)}</h2>${contact?`<p class="bill-muted">Kontak: ${escapeHTML(contact)}</p>`:''}<p class="bill-muted">Berikut rincian nota yang masih memiliki sisa tagihan.</p><table class="bill-table"><thead><tr><th>No. Nota</th><th>Tanggal</th><th>Total Nota</th><th>Sudah Dibayar</th><th>Sisa Tagihan</th></tr></thead><tbody>${invoiceRows}</tbody></table><div class="bill-summary"><div>Total nilai nota: <b>${formatRupiah(totalBilled)}</b></div><div>Total pembayaran diterima: <b>${formatRupiah(totalPaid)}</b></div><div class="bill-outstanding">TOTAL SISA TAGIHAN: ${formatRupiah(group.total)}</div></div><div class="bill-footer"><div>Mohon melakukan pembayaran sesuai sisa tagihan tersebut. Terima kasih atas kerja sama Anda.</div><div class="bill-sign"><div>${escapeHTML(now.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}))}</div><b>${escapeHTML(c.directorTitle || 'Penanggung Jawab')}</b><div id="bill-director-qr-${escapeHTML(String(group.name).replace(/[^a-zA-Z0-9_-]/g,'-'))}" class="bill-sign-qr" aria-label="QR verifikasi tagihan"></div><div style="font-size:8px;color:#555">QR Verifikasi Dokumen</div><div class="bill-sign-name">${escapeHTML(c.director || '________________________')}</div><div style="font-size:9px">${escapeHTML(c.name||'JV FOOD CENTER')}</div></div></div></section>`;
+            return `<section class="reseller-bill-page"><header class="bill-header"><div class="bill-company">${companyLogo}<div class="bill-company-info"><h1>${escapeHTML(c.name||'JV FOOD CENTER')}</h1><div>${escapeHTML(c.address||'')}</div><div>${escapeHTML(c.contact||'')}</div></div></div><div class="bill-doc-title"><b>${title}</b><small>Tanggal cetak: ${now.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'})}</small></div></header><hr><h2>Ditujukan kepada: ${escapeHTML(group.name)}</h2>${contact?`<p class="bill-muted">Kontak: ${escapeHTML(contact)}</p>`:''}<p class="bill-muted">Berikut rincian nota yang masih memiliki sisa tagihan.</p><table class="bill-table"><thead><tr><th>No. Nota</th><th>Tanggal</th><th>Total Nota</th><th>Sudah Dibayar</th><th>Sisa Tagihan</th></tr></thead><tbody>${invoiceRows}</tbody></table><div class="bill-summary"><div>Total nilai nota: <b>${formatRupiah(totalBilled)}</b></div><div>Total pembayaran diterima: <b>${formatRupiah(totalPaid)}</b></div><div class="bill-outstanding">TOTAL SISA TAGIHAN: ${formatRupiah(group.total)}</div></div><div class="bill-footer"><div>Mohon melakukan pembayaran sesuai sisa tagihan tersebut. Terima kasih atas kerja sama Anda.</div><div class="bill-sign"><div>${escapeHTML(now.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}))}</div><b>${escapeHTML(c.directorTitle || 'Penanggung Jawab')}</b><div id="bill-director-qr-${index}" class="bill-sign-qr" aria-label="QR verifikasi tagihan"></div><div style="font-size:8px;color:#555">QR Verifikasi Dokumen</div><div class="bill-sign-name">${escapeHTML(c.director || '________________________')}</div></div></div></section>`;
         }
         async function printResellerBills(groups) {
             const target=document.getElementById('reseller-bill-print-area');
-            if(!target) return showToast('Area cetak tagihan tidak ditemukan.','error');
-            if(!groups || !groups.length) return showToast('Tidak ada tagihan yang tersisa untuk dicetak.','info');
-            const printButton=null;
-            if(printButton){printButton.disabled=true;printButton.dataset.oldText=printButton.textContent;printButton.textContent='Menyiapkan tagihan…';}
-            const cleanup=()=>{document.body.classList.remove('print-reseller-bills');if(printButton){printButton.disabled=false;printButton.textContent=printButton.dataset.oldText||'Cetak Tagihan';}};
+            if(!target) return showToast('Area pratinjau tagihan tidak ditemukan.','error');
+            if(!groups || !groups.length) return showToast('Tidak ada tagihan yang tersisa untuk ditampilkan.','info');
             try {
-                target.innerHTML=groups.map(buildResellerBillPage).join('');
-                groups.forEach((group)=>{
-                    const id='bill-director-qr-'+String(group.name).replace(/[^a-zA-Z0-9_-]/g,'-');
+                target.innerHTML=groups.map((group,index)=>buildResellerBillPage(group,index)).join('');
+                groups.forEach((group,index)=>{
+                    const id='bill-director-qr-'+index;
                     const payload=`JVFC|TAGIHAN|${group.kind==='customer'?'PELANGGAN':'RESELLER'}|${group.name}|${group.orders.map(o=>o.id).join(',')}|SISA:${group.total}|PENANGGUNG:${appState.company?.director||''}`;
-                    if(!renderHighContrastQRCode(id,payload)) throw new Error('QR verifikasi tidak berhasil dibuat.');
+                    if(!renderHighContrastQRCode(id,payload)) throw new Error('QR verifikasi tidak berhasil dibuat. Tagihan belum dapat ditampilkan.');
+                    const qrBox=document.getElementById(id);
+                    if(qrBox) qrBox.style.cssText='width:34mm;height:34mm;box-sizing:border-box;padding:1mm;background:#fff;border:0;display:flex;align-items:center;justify-content:center;margin:0 auto 3mm;overflow:hidden';
                 });
                 if(document.fonts?.ready) await document.fonts.ready;
                 const imgs=[...target.querySelectorAll('img')];
                 await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=img.onerror=resolve;setTimeout(resolve,5000);} )));
                 const missing=[...target.querySelectorAll('.bill-sign-qr')].some(q=>!q.querySelector('canvas, img'));
-                if(missing) throw new Error('QR belum siap dicetak.');
-                document.body.classList.add('print-reseller-bills');
-                window.addEventListener('afterprint',cleanup,{once:true});
-                await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-                window.print();
-                setTimeout(cleanup,120000);
+                if(missing) throw new Error('QR belum siap. Tagihan belum dapat ditampilkan.');
+                const title=groups.length>1?'Pratinjau Semua Tagihan':'Pratinjau Tagihan';
+                const titleEl=document.getElementById('bill-preview-title');
+                if(titleEl) titleEl.textContent=title;
+                document.body.classList.add('bill-preview-open');
             } catch(err) {
-                cleanup();
-                showToast(err?.message||'Gagal menyiapkan cetakan tagihan. Silakan coba kembali.','error');
+                target.innerHTML='';
+                showToast(err?.message||'Gagal menyiapkan pratinjau tagihan. Silakan coba kembali.','error');
             }
+        }
+        function closeBillPreview(){
+            document.body.classList.remove('bill-preview-open','print-reseller-bills');
+            const target=document.getElementById('reseller-bill-print-area');
+            if(target) target.innerHTML='';
+        }
+        async function printPreparedBills(){
+            const target=document.getElementById('reseller-bill-print-area');
+            if(!target?.querySelector('.reseller-bill-page')) return showToast('Pratinjau tagihan belum tersedia.','warning');
+            const missing=[...target.querySelectorAll('.bill-sign-qr')].some(q=>!q.querySelector('canvas, img'));
+            if(missing) return showToast('QR verifikasi belum siap. Tutup lalu buka kembali pratinjau tagihan.','error');
+            document.body.classList.add('print-reseller-bills');
+            window.addEventListener('afterprint',()=>document.body.classList.remove('print-reseller-bills'),{once:true});
+            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+            window.print();
+            setTimeout(()=>document.body.classList.remove('print-reseller-bills'),120000);
         }
         function printResellerBill(resellerName) {
             const group=getResellerReceivableGroups().find(g=>g.name===resellerName);
