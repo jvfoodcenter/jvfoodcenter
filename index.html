@@ -679,9 +679,11 @@
                                         <label class="block text-xs font-semibold text-slate-600">Pilih Data Pelanggan</label>
                                         <button type="button" onclick="switchTab('setting-pelanggan')" class="text-[11px] text-brand-600 hover:underline font-semibold">+ Pelanggan Baru</button>
                                     </div>
-                                    <input type="search" id="order-customer-search" oninput="filterOrderSelect('order-customer-select','order-customer-search')" placeholder="Cari nama / nomor WhatsApp pelanggan..." autocomplete="off" class="w-full mb-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                    <label for="order-customer-search" class="block text-[11px] font-semibold text-slate-500 mb-1">1. Cari pelanggan</label>
+                                    <input type="search" id="order-customer-search" oninput="filterOrderSelect('order-customer-select','order-customer-search')" placeholder="Ketik nama atau nomor WhatsApp..." autocomplete="off" class="w-full mb-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                    <p class="text-[10px] text-slate-400 mb-2">2. Setelah mengetik, pilih nama pelanggan pada daftar di bawah.</p>
                                     <select id="order-customer-select" onchange="onSelectOrderCustomer()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                                        <option value="">-- Pilih Pelanggan --</option>
+                                        <option value="">-- Pilih hasil pencarian pelanggan --</option>
                                     </select>
                                 </div>
                             </div>
@@ -700,7 +702,7 @@
                                     <button type="button" onclick="switchTab('setting-reseller')" class="text-[11px] font-semibold text-indigo-600 hover:underline">+ Reseller Baru</button>
                                 </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div><label for="order-reseller-search" class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Reseller</label><input type="search" id="order-reseller-search" oninput="filterOrderSelect('order-reseller-select','order-reseller-search')" placeholder="Cari nama / nomor WhatsApp reseller..." autocomplete="off" class="w-full mb-2 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><select id="order-reseller-select" onchange="onSelectOrderReseller()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="">-- Tanpa Reseller --</option></select></div>
+                                    <div><label for="order-reseller-search" class="block text-[11px] font-semibold text-slate-600 mb-1">1. Cari reseller (jika ada)</label><input type="search" id="order-reseller-search" oninput="filterOrderSelect('order-reseller-select','order-reseller-search')" placeholder="Ketik nama atau nomor WhatsApp reseller..." autocomplete="off" class="w-full mb-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><p class="text-[10px] text-slate-400 mb-2">2. Pilih reseller pada daftar. Jika transaksi pelanggan langsung, biarkan tanpa reseller.</p><select id="order-reseller-select" onchange="onSelectOrderReseller()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="">-- Tanpa Reseller (Pelanggan Langsung) --</option></select></div>
                                     <div><label for="order-reseller-contact" class="block text-[11px] font-semibold text-slate-600 mb-1">Kontak Reseller</label><input type="text" id="order-reseller-contact" readonly placeholder="Kontak otomatis dari data reseller" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 text-slate-600"></div>
                                 </div>
                             </div>
@@ -713,10 +715,11 @@
 
                                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                                     <div class="sm:col-span-5">
-                                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Produk</label>
-                                        <input type="search" id="order-product-search" oninput="filterOrderSelect('order-product-select','order-product-search')" placeholder="Cari nama / kode produk..." autocomplete="off" class="w-full mb-2 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                        <label for="order-product-search" class="block text-[11px] font-semibold text-slate-600 mb-1">1. Cari produk</label>
+                                        <input type="search" id="order-product-search" oninput="filterOrderSelect('order-product-select','order-product-search')" placeholder="Ketik nama atau kode produk..." autocomplete="off" class="w-full mb-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                        <p class="text-[10px] text-slate-400 mb-2">2. Pilih produk yang sesuai pada daftar di bawah.</p>
                                         <select id="order-product-select" onchange="onSelectOrderProduct()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                                            <option value="">-- Pilih Produk --</option>
+                                            <option value="">-- Pilih hasil pencarian produk --</option>
                                         </select>
                                     </div>
                                     <div class="sm:col-span-3">
@@ -2069,6 +2072,7 @@
             return baseStock + oldAllocatedInEditedOrder;
         }
 
+        // Pencarian hanya menyaring pilihan pada daftar; pengguna tetap memilih hasilnya di dropdown di bawah.
         function filterOrderSelect(selectId, searchId) {
             const select = document.getElementById(selectId);
             const search = document.getElementById(searchId);
