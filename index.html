@@ -568,21 +568,14 @@
                     </button>
 
                     <div class="pt-4 pb-1">
-                        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Admin</p>
-                    </div>
-                    <button onclick="switchTab('admin-packing-users')" id="nav-admin-packing-users" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-                        <i class="fa-solid fa-user-shield w-5 text-center"></i><span>Manajemen Admin Packing</span>
-                    </button>
-
-                    <div class="pt-4 pb-1">
-                        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Konfigurasi & Master</p>
+                        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Pengaturan & Data Master</p>
                     </div>
 
                     <div class="space-y-1">
                         <button onclick="toggleSettingSubmenu()" id="nav-setting-parent" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
                             <div class="flex items-center gap-3">
                                 <i class="fa-solid fa-gear w-5 text-center"></i>
-                                <span>Menu Setting</span>
+                                <span>Pengaturan</span>
                             </div>
                             <i id="setting-chevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200 rotate-180"></i>
                         </button>
@@ -607,10 +600,20 @@
 
                             <button onclick="switchTab('setting-kurir')" id="nav-setting-kurir" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition">
                                 <i class="fa-solid fa-motorcycle w-4 text-center"></i>
-                                <span>Master Data Kurir</span>
+                                <span>Data Kurir</span>
                             </button>
                         </div>
                     </div>
+
+                    <div class="pt-4 pb-1">
+                        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Akun & Hak Akses</p>
+                    </div>
+                    <button onclick="switchTab('setting-admin')" id="nav-setting-admin" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-user-lock w-5 text-center"></i><span>Akun Admin Utama</span>
+                    </button>
+                    <button onclick="switchTab('admin-packing-users')" id="nav-admin-packing-users" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-user-shield w-5 text-center"></i><span>Manajemen Admin Packing</span>
+                    </button>
                 </nav>
             </div>
 
@@ -1140,7 +1143,7 @@
                 <section id="tab-setting-kurir" class="tab-section hidden space-y-6">
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
-                            <div><h2 class="font-bold text-slate-800"><i class="fa-solid fa-motorcycle text-brand-600 mr-2"></i>Master Data Kurir</h2><p class="text-xs text-slate-500 mt-1">Simpan data kurir satu kali, lalu gunakan kembali untuk setiap pengiriman.</p></div>
+                            <div><h2 class="font-bold text-slate-800"><i class="fa-solid fa-motorcycle text-brand-600 mr-2"></i>Data Kurir</h2><p class="text-xs text-slate-500 mt-1">Simpan data kurir satu kali, lalu gunakan kembali untuk setiap pengiriman.</p></div>
                             <span class="text-[11px] text-slate-500">Tersimpan dan tersinkron bersama data aplikasi</span>
                         </div>
                         <input id="courier-edit-id" type="hidden" value="">
@@ -1302,7 +1305,21 @@
                                 </div>
                             </div>
 
-                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                            
+                        </div>
+                    </div>
+                </section>
+
+
+
+                <!-- TAB AKUN ADMIN UTAMA -->
+                <section id="tab-setting-admin" class="tab-section hidden space-y-6">
+                    <div class="max-w-3xl bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div><h2 class="font-bold text-slate-800">Keamanan Akun Admin Utama</h2><p class="text-xs text-slate-500">Perubahan email login dan kata sandi administrator utama.</p></div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
                                 <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
                                     <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
                                         <i class="fa-solid fa-key"></i>
@@ -1330,7 +1347,6 @@
                                     Update Akun Admin
                                 </button>
                             </div>
-                        </div>
                     </div>
                 </section>
 
@@ -2632,7 +2648,7 @@
             if (!recipient || !phone) return showToast('Nama dan nomor HP penerima wajib diisi.', 'warning');
             if (method === 'delivery' && !address) return showToast('Alamat pengiriman wajib diisi untuk pesanan yang dikirim.', 'warning');
             const courier = method === 'delivery' ? (appState.couriers||[]).find(c=>String(c.id)===String(document.getElementById('shipping-courier-select').value) && c.active!==false) : null;
-            if (method === 'delivery' && !courier) return showToast('Pilih kurir/ekspedisi aktif. Jika belum tersedia, tambahkan pada Master Data Kurir.', 'warning');
+            if (method === 'delivery' && !courier) return showToast('Pilih kurir/ekspedisi aktif. Jika belum tersedia, tambahkan pada Data Kurir.', 'warning');
             const now = new Date().toISOString();
             const receipt = {
                 number: generateShippingNumber(), orderId, createdAt: now, deliveryMethod: method,
@@ -3243,12 +3259,13 @@
             'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
             'tagihan-piutang': { title: 'Tagihan & Piutang', subtitle: 'Kelola tagihan reseller, pelanggan langsung, dan riwayat pembayaran.' },
             'rekapan-stok': { title: 'Laporan Stok & Laba', subtitle: 'Pantau sisa stok, kuantitas terjual, modal, keuntungan kotor, dan keuntungan setelah diskon' },
-            'setting-perusahaan': { title: 'Setting - Data Perusahaan & Server Cloud', subtitle: 'Kelola profil perusahaan, logo, jabatan, catatan nota, tanda tangan QR, dan API cloud' },
+            'setting-perusahaan': { title: 'Data Perusahaan & Cloud', subtitle: 'Kelola profil perusahaan, logo, jabatan, catatan nota, tanda tangan QR, dan API cloud' },
             'admin-packing-users': { title: 'Manajemen Admin Packing', subtitle: 'Kelola akun petugas packing melalui Admin Utama' },
-            'setting-pelanggan': { title: 'Setting - Data Pelanggan', subtitle: 'Kelola database pelanggan yang terhubung langsung dengan form orderan' },
-            'setting-reseller': { title: 'Setting - Data Reseller', subtitle: 'Kelola master reseller dan data pemesan untuk transaksi serta rekapan penjualan' },
-            'setting-produk': { title: 'Setting - Data Produk & Harga Modal', subtitle: 'Input nama produk, jumlah stok awal/tambah, harga modal, dan harga jual' },
-            'setting-kurir': { title: 'Setting - Master Data Kurir', subtitle: 'Kelola data kurir dan ekspedisi untuk digunakan pada pembuatan resi' }
+            'setting-pelanggan': { title: 'Data Pelanggan', subtitle: 'Kelola database pelanggan yang terhubung langsung dengan form orderan' },
+            'setting-reseller': { title: 'Data Reseller', subtitle: 'Kelola master reseller dan data pemesan untuk transaksi serta rekapan penjualan' },
+            'setting-produk': { title: 'Data Produk & Harga Modal', subtitle: 'Input nama produk, jumlah stok awal/tambah, harga modal, dan harga jual' },
+            'setting-kurir': { title: 'Data Kurir', subtitle: 'Kelola daftar kurir dan layanan ekspedisi untuk pembuatan resi' },
+            'setting-admin': { title: 'Akun Admin Utama', subtitle: 'Kelola email login dan keamanan akun administrator utama' }
         };
 
         function switchTab(tabId) {
