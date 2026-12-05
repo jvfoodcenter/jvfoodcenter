@@ -31,14 +31,14 @@ body{
   border-radius:24px;padding:clamp(18px,5vw,30px);
   box-shadow:0 18px 55px rgba(15,23,42,.08);
 }
-.brand-head{display:flex;align-items:center;gap:14px;min-width:0;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand-head{display:flex;align-items:center;gap:14px;min-width:0;padding-bottom:14px}
+.page-title{font-size:clamp(21px,5vw,26px);line-height:1.2;letter-spacing:-.035em;margin:14px 0 0;padding-top:13px;border-top:1px solid var(--line)}
 .brand-logo{
   width:64px;height:64px;flex:0 0 64px;border-radius:17px;object-fit:contain;
   background:#f8fafc;border:1px solid var(--line);padding:5px;display:none
 }
 .brand-info{min-width:0;flex:1}
 .brand-name{font-size:12px;font-weight:850;letter-spacing:.07em;color:var(--brand);overflow-wrap:anywhere}
-h1{font-size:clamp(21px,5vw,26px);line-height:1.2;letter-spacing:-.035em;margin:5px 0 0}
 .brand-contact,.brand-address{font-size:12px;color:var(--muted);line-height:1.5;margin-top:4px;overflow-wrap:anywhere}
 .intro{margin:20px 0 0}
 .eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);font-weight:850}
@@ -82,6 +82,17 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
 }
 .status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 7px}
 .rows{margin-top:10px}
+.items-panel{margin-top:16px;padding:15px;border:1px solid #cfe5e2;border-radius:15px;background:linear-gradient(180deg,#f4fbfa,#fff)}
+.items-heading{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.items-icon{width:32px;height:32px;display:grid;place-items:center;flex:0 0 32px;border-radius:10px;background:#dff3ef;color:#0f766e;font-size:16px}
+.items-title{font-size:13px;font-weight:850;color:var(--ink);line-height:1.3}
+.items-subtitle{font-size:11px;color:var(--muted);margin-top:2px}
+.item-line{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px dashed #d5e3e1;font-size:12px;line-height:1.45}
+.item-line:last-child{border-bottom:0}
+.item-line span{min-width:0;overflow-wrap:anywhere;color:#334155}
+.item-line strong{white-space:nowrap;font-weight:850;color:#0f766e;background:#e5f5f1;border-radius:8px;padding:3px 8px}
+.items-total{display:flex;justify-content:space-between;gap:12px;margin-top:9px;padding-top:10px;border-top:1px solid #d5e3e1;font-size:12px;font-weight:850;color:var(--ink)}
+.items-total strong{color:#0f766e}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:12px 0;border-bottom:1px solid #eef2f6;font-size:13px}
 .row:last-child{border:0;padding-bottom:2px}
 .row span{color:var(--muted);flex:0 0 42%;line-height:1.45}
@@ -107,11 +118,11 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
     <img id="company-logo" class="brand-logo" alt="Logo perusahaan">
     <div class="brand-info">
       <div id="company-name" class="brand-name">JV FOOD CENTER</div>
-      <h1 id="page-heading">Cek Resi Pengiriman</h1>
       <div id="company-contact" class="brand-contact"></div>
       <div id="company-address" class="brand-address"></div>
     </div>
   </header>
+  <h1 id="page-heading" class="page-title">Cek Resi Pengiriman</h1>
 
   <div class="intro">
     <div class="eyebrow">Pelacakan Pesanan</div>
@@ -152,6 +163,17 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
       <div id="courier-name-row" class="row" hidden><span>Kurir</span><strong id="out-courier-name">-</strong></div>
       <div id="courier-service-row" class="row" hidden><span>Layanan</span><strong id="out-courier-service">-</strong></div>
       <div id="courier-contact-row" class="row" hidden><span>Kontak Kurir</span><strong><a id="out-courier-wa" href="#" target="_blank" rel="noopener noreferrer" style="color:#0f766e;text-decoration:underline;font-weight:850">Hubungi via WhatsApp</a></strong></div>
+    </div>
+    <div id="out-items-panel" class="items-panel" hidden>
+      <div class="items-heading">
+        <div class="items-icon" aria-hidden="true">▤</div>
+        <div>
+          <div class="items-title">Detail Barang dalam Pengiriman</div>
+          <div class="items-subtitle">Nama barang dan jumlah yang tercatat pada pesanan</div>
+        </div>
+      </div>
+      <div id="out-items-list"></div>
+      <div class="items-total"><span>Total jumlah barang</span><strong id="out-items-total">0</strong></div>
     </div>
   </section>
 </section>
@@ -229,6 +251,8 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
     $('out-courier-name').textContent = '-';
     $('out-courier-service').textContent = '-';
     $('out-courier-wa').removeAttribute('href');
+    $('out-items-panel').hidden = true;
+    $('out-items-list').textContent = '';
     if (!client) {
       $('message').className = 'msg error';
       $('message').textContent = 'Layanan pelacakan belum termuat. Periksa koneksi internet lalu coba kembali.';
@@ -264,6 +288,33 @@ button:disabled{opacity:.62;cursor:wait;box-shadow:none}
       $('out-created').textContent = dateText(data.createdAt);
       $('out-shipped').textContent = dateText(data.shippedAt);
       $('out-delivered').textContent = dateText(data.deliveredAt);
+      // Item tetap diambil dari record resi melalui RPC; payload QR tidak ditambah agar tetap ringkas.
+      // Detail barang berasal dari field items pada record resi di Supabase.
+      // QR tetap hanya membawa nomor/tautan resi; tidak ada perubahan payload QR.
+      const receiptItems = Array.isArray(data.items)
+        ? data.items
+        : (Array.isArray(data.orderItems) ? data.orderItems : []);
+      const validItems = receiptItems.filter(item => item && typeof item === 'object');
+      if (validItems.length) {
+        const list = $('out-items-list');
+        let totalQty = 0;
+        validItems.forEach(item => {
+          const line = document.createElement('div');
+          line.className = 'item-line';
+          const name = document.createElement('span');
+          name.textContent = item.productName || item.product_name || item.name || item.product || 'Barang';
+          const qty = document.createElement('strong');
+          const rawAmount = item.qty ?? item.quantity ?? item.jumlah ?? 0;
+          const amount = Number(rawAmount);
+          const safeAmount = Number.isFinite(amount) ? amount : 0;
+          totalQty += safeAmount;
+          qty.textContent = '× ' + safeAmount.toLocaleString('id-ID');
+          line.append(name, qty);
+          list.appendChild(line);
+        });
+        $('out-items-total').textContent = totalQty.toLocaleString('id-ID');
+        $('out-items-panel').hidden = false;
+      }
       const methodRaw = String(data.deliveryMethod ?? data.delivery_method ?? data.method ?? '').trim().toLowerCase().replace(/[\s-]+/g,'_');
       const isPickup = ['pickup','self_pickup','ambil_sendiri','diambil_sendiri','selfpickup'].includes(methodRaw);
       const isDelivery = ['delivery','dikirim','pengiriman','ship','kirim'].includes(methodRaw);
