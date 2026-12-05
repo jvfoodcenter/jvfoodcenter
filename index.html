@@ -226,9 +226,10 @@
         .shipping-paper .st-item span { flex:1; overflow-wrap:anywhere; }
         .shipping-paper .st-item b { white-space:nowrap; }
         .shipping-paper .st-bottom { display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-top:3mm; padding:1.5mm 0 2mm; }
-        .shipping-paper .st-qr { width:18mm; height:18mm; min-width:18mm; min-height:18mm; max-width:18mm; max-height:18mm; box-sizing:border-box; padding:1.5mm; flex:0 0 18mm; display:flex; align-items:center; justify-content:center; background:#fff; aspect-ratio:1 / 1; overflow:hidden; transform:none !important; }
-        .shipping-paper .st-qr img { display:block !important; width:15mm !important; height:15mm !important; min-width:15mm !important; min-height:15mm !important; max-width:15mm !important; max-height:15mm !important; aspect-ratio:1 / 1 !important; object-fit:fill !important; flex:0 0 15mm !important; image-rendering:pixelated; transform:none !important; }
-        .shipping-paper .st-qr canvas { display:none !important; width:15mm !important; height:15mm !important; aspect-ratio:1 / 1 !important; }
+        .shipping-paper .st-qr { position:relative; display:block !important; width:18mm !important; height:18mm !important; min-width:18mm !important; min-height:18mm !important; max-width:18mm !important; max-height:18mm !important; box-sizing:border-box; padding:1.5mm; flex:0 0 18mm !important; background:#fff; aspect-ratio:1 / 1 !important; overflow:hidden; transform:none !important; }
+        /* Gunakan canvas QR asli yang intrinsiknya persegi; jangan cetak elemen IMG hasil konversi QRCode.js. */
+        .shipping-paper .st-qr img { display:none !important; }
+        .shipping-paper .st-qr canvas { display:block !important; position:absolute !important; left:1.5mm !important; top:1.5mm !important; width:15mm !important; height:15mm !important; min-width:15mm !important; min-height:15mm !important; max-width:15mm !important; max-height:15mm !important; aspect-ratio:1 / 1 !important; object-fit:fill !important; image-rendering:pixelated; transform:none !important; }
         .shipping-paper .st-footer { flex:1; text-align:center; font-size:7px; font-weight:700; line-height:1.2; }
         @media print {
             html, body { margin:0 !important; padding:0 !important; }
@@ -3131,9 +3132,13 @@
                 try {
                     new QRCode(qrBox, {text:qrPayload, width:96, height:96, colorDark:'#000000', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M});
                     const qrImg = qrBox.querySelector('img');
-                    if (qrImg) { qrImg.style.width='15mm'; qrImg.style.height='15mm'; qrImg.style.display='block'; }
+                    if (qrImg) qrImg.style.display='none';
                     const qrCanvas = qrBox.querySelector('canvas');
-                    if (qrCanvas) qrCanvas.style.display='none';
+                    if (qrCanvas) {
+                        qrCanvas.style.display = 'block';
+                        qrCanvas.style.width = '15mm';
+                        qrCanvas.style.height = '15mm';
+                    }
                 } catch (err) { qrBox.textContent = 'QR tidak tersedia'; }
             } else {
                 qrBox.textContent = 'QR tidak tersedia';
