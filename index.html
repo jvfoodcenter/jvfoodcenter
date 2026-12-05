@@ -204,7 +204,7 @@
             .login-form-panel { padding:28px 25px 25px; }
         }
         @media(max-width:360px) { .login-form-panel { padding:24px 18px; } .login-showcase { padding:22px 18px; } }
-        .shipping-paper { box-sizing:border-box; width:80mm; max-width:80mm; min-height:100mm; margin:0 auto; padding:2.2mm 2.6mm; color:#000; background:#fff; font:8.1px/1.18 Arial,sans-serif; overflow-wrap:anywhere; }
+        .shipping-paper { box-sizing:border-box; width:80mm; max-width:80mm; min-height:100mm; margin:0 auto; padding:2mm 2.6mm; color:#000; background:#fff; font:8.1px/1.10 Arial,sans-serif; overflow-wrap:anywhere; }
         .shipping-paper * { box-sizing:border-box; }
         .shipping-paper .st-head { display:flex; align-items:center; gap:2.5mm; min-height:12mm; }
         .shipping-paper .st-logo { width:12mm; height:12mm; flex:0 0 12mm; object-fit:contain; }
@@ -215,17 +215,17 @@
         .shipping-paper .st-barcode-fallback { text-align:center; font-size:8px; height:12mm; padding-top:4mm; }
         .shipping-paper .st-number { text-align:center; font-size:13px; font-weight:900; letter-spacing:.2px; line-height:1.15; overflow-wrap:anywhere; margin:0 0 1mm; }
         .shipping-paper .st-date { text-align:center; font-size:7.3px; }
-        .shipping-paper .st-rule { border-top:1px dashed #111; margin:1.5mm 0; }
+        .shipping-paper .st-rule { border-top:1px dashed #111; margin:1mm 0; }
         .shipping-paper .st-section-title { font-weight:900; font-size:8px; margin-bottom:1px; }
         .shipping-paper .st-recipient { font-size:9px; font-weight:900; }
         .shipping-paper .st-address,.shipping-paper .st-note { white-space:pre-wrap; overflow-wrap:anywhere; }
         .shipping-paper .st-meta { display:flex; justify-content:space-between; gap:3px; margin:1px 0; font-size:7.3px; line-height:1.15; }
         .shipping-paper .st-meta span { flex:0 0 31%; }
         .shipping-paper .st-meta b { flex:1; text-align:right; overflow-wrap:anywhere; }
-        .shipping-paper .st-item { display:flex; justify-content:space-between; gap:4px; padding:1px 0; border-bottom:1px dotted #bbb; line-height:1.15; }
+        .shipping-paper .st-item { display:flex; justify-content:space-between; gap:4px; padding:.55px 0; border-bottom:1px dotted #bbb; line-height:1.08; }
         .shipping-paper .st-item span { flex:1; overflow-wrap:anywhere; }
         .shipping-paper .st-item b { white-space:nowrap; }
-        .shipping-paper .st-bottom { display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-top:3mm; padding:1.5mm 0 2mm; }
+        .shipping-paper .st-bottom { display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-top:1.5mm; padding:1mm 0 1mm; border-top:1px dashed #111; break-inside:avoid; page-break-inside:avoid; }\n        .shipping-paper .st-bottom-copy { flex:1; min-width:0; text-align:left; font-size:7px; line-height:1.12; overflow-wrap:anywhere; }\n        .shipping-paper .st-bottom-copy .st-note-line { margin:0 0 1mm; }\n        .shipping-paper .st-bottom-copy .st-note-title { font-size:7px; font-weight:900; margin-bottom:.4mm; }\n        .shipping-paper .st-bottom-copy .st-footer { text-align:left; margin-top:1mm; font-size:6.8px; line-height:1.12; }
         .shipping-paper .st-qr { position:relative; display:block !important; width:18mm !important; height:18mm !important; min-width:18mm !important; min-height:18mm !important; max-width:18mm !important; max-height:18mm !important; box-sizing:border-box; padding:1.5mm; flex:0 0 18mm !important; background:#fff; aspect-ratio:1 / 1 !important; overflow:hidden; transform:none !important; }
         /* PNG raster persegi dibuat dari canvas QR; hanya PNG ini yang dikirim ke proses cetak. */
         .shipping-paper .st-qr img { display:block !important; position:absolute !important; left:1.5mm !important; top:1.5mm !important; width:15mm !important; height:15mm !important; min-width:15mm !important; min-height:15mm !important; max-width:15mm !important; max-height:15mm !important; aspect-ratio:1 / 1 !important; object-fit:fill !important; image-rendering:pixelated; transform:none !important; }
@@ -3109,8 +3109,7 @@
                 <svg id="shipping-barcode" class="st-barcode" role="img" aria-label="Barcode nomor resi"></svg>
                 <div class="st-date">TANGGAL KIRIM: <b>${escapeHTML(formatDateID(String(dateValue).slice(0,10)))}</b></div>
                 <div class="st-rule"></div>
-                <div class="st-section-title">INFORMASI PENERIMA</div>
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:2px 0 5px">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:1px 0 3px">
                     <div style="flex:1;min-width:0"><div style="font-size:7px;color:#64748b;font-weight:700">PENERIMA</div><div class="st-recipient" style="font-weight:900">${escapeHTML(recipient)}</div><div>${escapeHTML(phone)}</div></div>
                     ${resellerName ? `<div style="flex:1;min-width:0;text-align:right"><div style="font-size:7px;color:#64748b;font-weight:700">RESELLER</div><div style="font-weight:900;overflow-wrap:anywhere">${escapeHTML(resellerName)}</div></div>` : ''}
                 </div>
@@ -3118,11 +3117,12 @@
                 <div class="st-rule"></div>
                 <div class="st-section-title">DAFTAR BARANG</div>
                 ${itemRows}
-                ${orderNote ? `<div class="st-rule"></div><div class="st-section-title">CATATAN NOTA</div><div class="st-note">${escapeHTML(orderNote)}</div>` : ''}
-                ${shippingNote ? `<div class="st-rule"></div><div class="st-section-title">CATATAN PENGIRIMAN</div><div class="st-note">${escapeHTML(shippingNote)}</div>` : ''}
-                <div class="st-rule"></div>
                 <div class="st-bottom">
-                    <div class="st-footer">Terima kasih telah berbelanja<br>Mohon periksa paket saat diterima</div>
+                    <div class="st-bottom-copy">
+                        ${orderNote ? `<div class="st-note-line"><div class="st-note-title">CATATAN NOTA</div><div class="st-note">${escapeHTML(orderNote)}</div></div>` : ''}
+                        ${shippingNote ? `<div class="st-note-line"><div class="st-note-title">CATATAN PENGIRIMAN</div><div class="st-note">${escapeHTML(shippingNote)}</div></div>` : ''}
+                        <div class="st-footer">Terima kasih telah berbelanja<br>Mohon periksa paket saat diterima</div>
+                    </div>
                     <div id="shipping-detail-qr" class="st-qr" aria-label="QR detail resi"></div>
                 </div>
             `;
