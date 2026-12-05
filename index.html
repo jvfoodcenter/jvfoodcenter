@@ -854,6 +854,10 @@
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="courier-service-input">Jenis / Layanan</label><input id="courier-service-input" maxlength="80" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Kurir internal, JNE, Grab, dll."></div>
                         </div>
                         <div class="flex flex-wrap gap-2"><button type="button" onclick="saveCourierMaster()" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i>Simpan Data Kurir</button><button type="button" onclick="resetCourierForm()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold">Kosongkan Form</button></div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1" for="courier-master-search">Cari Kurir Tersimpan</label>
+                            <input id="courier-master-search" type="search" oninput="renderCourierMaster()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Ketik nama, layanan, atau nomor WhatsApp kurir..." autocomplete="off">
+                        </div>
                         <div id="courier-master-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
                     </div>
                     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
@@ -870,7 +874,7 @@
                             </div>
                             <div id="shipping-order-preview" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1"></div>
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-delivery-method">Metode Penyerahan Barang</label><select id="shipping-delivery-method" onchange="toggleShippingDeliveryFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="delivery">Dikirim ke pelanggan</option><option value="pickup">Diambil sendiri oleh pelanggan</option></select></div>
-                            <div id="shipping-courier-field"><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-courier-select">Pilih Kurir / Ekspedisi</label><select id="shipping-courier-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="">-- Pilih kurir tersimpan --</option></select><p class="text-[11px] text-slate-400 mt-1">Kurir wajib dipilih untuk metode pengiriman. Tambahkan data kurir pada Master Data Kurir di atas.</p></div>
+                            <div id="shipping-courier-field"><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-courier-search">Cari Kurir / Ekspedisi</label><input id="shipping-courier-search" type="search" oninput="filterShippingCourierOptions()" class="w-full mb-2 px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Ketik nama kurir atau layanan..." autocomplete="off"><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-courier-select">Pilih hasil kurir</label><select id="shipping-courier-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="">-- Pilih kurir tersimpan --</option></select><p class="text-[11px] text-slate-400 mt-1">Ketik nama kurir terlebih dahulu, lalu pilih hasilnya. Kurir wajib dipilih untuk metode pengiriman.</p></div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama Penerima</label><input id="shipping-recipient" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Nama penerima"></div>
                                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">No. HP Penerima</label><input id="shipping-phone" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Nomor HP penerima"></div>
@@ -1000,12 +1004,12 @@
 
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                         <div class="p-5 border-b border-slate-100">
-                            <h3 class="font-bold text-slate-800">Rekapan Penjualan per Reseller</h3>
-                            <p class="text-xs text-slate-500 mt-1">Ringkasan jumlah nota dan nilai penjualan bersih berdasarkan reseller pada filter tanggal/bulan yang dipilih.</p>
+                            <h3 class="font-bold text-slate-800">Rekapan Penjualan Reseller & Pelanggan Langsung</h3>
+                            <p class="text-xs text-slate-500 mt-1">Transaksi dikelompokkan berdasarkan reseller atau pelanggan langsung. Total gabungan tetap ditampilkan di bagian bawah.</p>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-sm">
-                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase"><tr><th class="py-3 px-4">Reseller</th><th class="py-3 px-4 text-center">Jumlah Nota</th><th class="py-3 px-4 text-right">Subtotal</th><th class="py-3 px-4 text-right">Diskon</th><th class="py-3 px-4 text-right">Penjualan Bersih</th></tr></thead>
+                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase"><tr><th class="py-3 px-4">Jenis & Nama Pemesan</th><th class="py-3 px-4 text-center">Jumlah Nota</th><th class="py-3 px-4 text-right">Subtotal</th><th class="py-3 px-4 text-right">Diskon</th><th class="py-3 px-4 text-right">Penjualan Bersih</th></tr></thead>
                                 <tbody id="reseller-sales-summary-body" class="divide-y divide-slate-100"></tbody>
                                 <tfoot id="reseller-sales-summary-foot" class="bg-slate-50 font-bold"></tfoot>
                             </table>
@@ -2491,16 +2495,29 @@
             const select = document.getElementById('shipping-courier-select');
             if (!select) return;
             const active = (appState.couriers || []).filter(c => c.active !== false);
-            select.innerHTML = '<option value="">-- Pilih kurir tersimpan --</option>' + active.map(c => `<option value="${escapeHTML(c.id)}" ${String(c.id)===String(selectedId)?'selected':''}>${escapeHTML(c.name)}${c.service ? ' · '+escapeHTML(c.service) : ''}</option>`).join('');
+            const search = (document.getElementById('shipping-courier-search')?.value || '').trim().toLowerCase();
+            let filtered = search ? active.filter(c => [c.name,c.service,c.phone].join(' ').toLowerCase().includes(search)) : active;
+            const selectedCourier = selectedId ? active.find(c => String(c.id)===String(selectedId)) : null;
+            if (selectedCourier && !filtered.some(c => String(c.id)===String(selectedId))) filtered = [selectedCourier, ...filtered];
+            select.innerHTML = '<option value="">' + (search ? '-- Pilih kurir dari hasil pencarian --' : '-- Pilih kurir tersimpan --') + '</option>' + filtered.map(c => `<option value="${escapeHTML(c.id)}" ${String(c.id)===String(selectedId)?'selected':''}>${escapeHTML(c.name)}${c.service ? ' · '+escapeHTML(c.service) : ''}</option>`).join('');
+            if (selectedId && selectedCourier) select.value = String(selectedId);
+        }
+
+        function filterShippingCourierOptions() {
+            const selected = document.getElementById('shipping-courier-select')?.value || '';
+            populateShippingCourierSelect(selected);
         }
 
         function renderCourierMaster() {
             const box = document.getElementById('courier-master-list');
             if (!box) return;
             const list = appState.couriers || [];
-            if (!list.length) { box.innerHTML = '<div class="text-xs text-slate-400 py-2">Belum ada data kurir. Tambahkan kurir agar dapat dipilih saat membuat resi.</div>'; populateShippingCourierSelect(); return; }
-            box.innerHTML = list.map(c => `<div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-3 ${c.active===false?'opacity-60':''}"><div class="min-w-0 text-xs"><strong class="block text-slate-800">${escapeHTML(c.name)}</strong><span class="text-slate-500">${escapeHTML(c.service || 'Kurir')} · ${escapeHTML(c.phone || 'Tanpa nomor')}</span><div class="mt-1 ${c.active===false?'text-amber-600':'text-emerald-700'}">${c.active===false?'Tidak aktif':'Aktif'}</div></div><div class="flex gap-1 shrink-0"><button type="button" onclick="editCourierMaster('${escapeJS(c.id)}')" class="px-2.5 py-2 rounded-lg border border-slate-200 text-slate-600 text-[11px]">Edit</button><button type="button" onclick="toggleCourierActive('${escapeJS(c.id)}')" class="px-2.5 py-2 rounded-lg border border-slate-200 text-slate-600 text-[11px]">${c.active===false?'Aktifkan':'Nonaktifkan'}</button></div></div>`).join('');
-            populateShippingCourierSelect();
+            const selectedCourierId = document.getElementById('shipping-courier-select')?.value || '';
+            if (!list.length) { box.innerHTML = '<div class="text-xs text-slate-400 py-2">Belum ada data kurir. Tambahkan kurir agar dapat dipilih saat membuat resi.</div>'; populateShippingCourierSelect(selectedCourierId); return; }
+            const search = (document.getElementById('courier-master-search')?.value || '').trim().toLowerCase();
+            const filtered = search ? list.filter(c => [c.name,c.service,c.phone].join(' ').toLowerCase().includes(search)) : list;
+            box.innerHTML = filtered.length ? filtered.map(c => `<div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-3 ${c.active===false?'opacity-60':''}"><div class="min-w-0 text-xs"><strong class="block text-slate-800">${escapeHTML(c.name)}</strong><span class="text-slate-500">${escapeHTML(c.service || 'Kurir')} · ${escapeHTML(c.phone || 'Tanpa nomor')}</span><div class="mt-1 ${c.active===false?'text-amber-600':'text-emerald-700'}">${c.active===false?'Tidak aktif':'Aktif'}</div></div><div class="flex gap-1 shrink-0"><button type="button" onclick="editCourierMaster('${escapeJS(c.id)}')" class="px-2.5 py-2 rounded-lg border border-slate-200 text-slate-600 text-[11px]">Edit</button><button type="button" onclick="toggleCourierActive('${escapeJS(c.id)}')" class="px-2.5 py-2 rounded-lg border border-slate-200 text-slate-600 text-[11px]">${c.active===false?'Aktifkan':'Nonaktifkan'}</button></div></div>`).join('') : '<div class="text-xs text-slate-400 py-3">Kurir tidak ditemukan. Coba kata kunci lain.</div>';
+            populateShippingCourierSelect(selectedCourierId);
         }
 
         async function saveCourierMaster() {
@@ -3864,7 +3881,7 @@
             const monthVal = document.getElementById('filter-month').value;
             const custId = document.getElementById('filter-customer').value;
             const custName = custId ? (appState.customers.find(x => x.id === custId)?.name || 'Semua') : 'Semua Pelanggan';
-            const resellerName = document.getElementById('filter-reseller')?.value || 'Semua Reseller';
+            const resellerName = document.getElementById('filter-reseller')?.value || 'Semua Pemesan';
 
             let periodLabel = 'Semua Periode';
             if (startDate || endDate) periodLabel = `${startDate || 'Awal'} s/d ${endDate || 'Sekarang'}`;
@@ -3881,7 +3898,7 @@
                     <td class="py-2 px-2.5 font-mono font-bold">${escapeHTML(ord.id)}</td>
                     <td class="py-2 px-2.5">${formatDateID(ord.date)}</td>
                     <td class="py-2 px-2.5 font-semibold">${escapeHTML(ord.customerName)}</td>
-                    <td class="py-2 px-2.5">${escapeHTML(ord.resellerName || ord.orderByName || '-')}</td>
+                    <td class="py-2 px-2.5">${escapeHTML(ord.resellerName || ord.orderByName || 'Pelanggan Langsung')}</td>
                     <td class="py-2 px-2.5 text-right">${formatRupiah(ord.subtotal)}</td>
                     <td class="py-2 px-2.5 text-right text-red-600">${formatRupiah(ord.discountAmount)}</td>
                     <td class="py-2 px-2.5 text-right font-bold">${formatRupiah(ord.grandTotal)}</td>
@@ -4532,14 +4549,20 @@
             if (!body || !foot) return;
             const groups = new Map();
             orders.forEach(o => {
-                const name = (o.resellerName || o.orderByName || '').trim() || 'Tanpa Reseller';
-                const g = groups.get(name) || { count: 0, subtotal: 0, discount: 0, total: 0 };
-                g.count++; g.subtotal += Number(o.subtotal) || 0; g.discount += Number(o.discountAmount) || 0; g.total += Number(o.grandTotal) || 0; groups.set(name, g);
+                const reseller = String(o.resellerName || o.orderByName || '').trim();
+                const customer = String(o.customerName || o.customer || 'Pelanggan tanpa nama').trim();
+                const type = reseller ? 'Reseller' : 'Pelanggan Langsung';
+                const name = reseller || customer;
+                const key = `${type}::${name}`;
+                const g = groups.get(key) || { type, name, count: 0, subtotal: 0, discount: 0, total: 0 };
+                g.count++; g.subtotal += Number(o.subtotal) || 0; g.discount += Number(o.discountAmount) || 0; g.total += Number(o.grandTotal) || 0; groups.set(key, g);
             });
-            const list = [...groups.entries()].sort((a,b) => b[1].total - a[1].total);
-            body.innerHTML = list.length ? list.map(([name,g]) => `<tr><td class="py-3 px-4 font-semibold">${escapeHTML(name)}</td><td class="py-3 px-4 text-center">${g.count}</td><td class="py-3 px-4 text-right">${formatRupiah(g.subtotal)}</td><td class="py-3 px-4 text-right text-red-600">${formatRupiah(g.discount)}</td><td class="py-3 px-4 text-right font-bold">${formatRupiah(g.total)}</td></tr>`).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-xs">Belum ada transaksi reseller pada filter ini.</td></tr>`;
-            const total = list.reduce((a,[,g]) => ({count:a.count+g.count,subtotal:a.subtotal+g.subtotal,discount:a.discount+g.discount,total:a.total+g.total}), {count:0,subtotal:0,discount:0,total:0});
-            foot.innerHTML = `<tr><td class="py-3 px-4">TOTAL</td><td class="py-3 px-4 text-center">${total.count}</td><td class="py-3 px-4 text-right">${formatRupiah(total.subtotal)}</td><td class="py-3 px-4 text-right">${formatRupiah(total.discount)}</td><td class="py-3 px-4 text-right">${formatRupiah(total.total)}</td></tr>`;
+            const list = [...groups.values()].sort((a,b) => (a.type===b.type ? b.total-a.total : a.type==='Reseller' ? -1 : 1));
+            body.innerHTML = list.length ? list.map(g => `<tr><td class="py-3 px-4"><span class="block text-[10px] uppercase tracking-wide ${g.type==='Reseller'?'text-indigo-600':'text-emerald-700'}">${g.type}</span><span class="font-semibold">${escapeHTML(g.name)}</span></td><td class="py-3 px-4 text-center">${g.count}</td><td class="py-3 px-4 text-right">${formatRupiah(g.subtotal)}</td><td class="py-3 px-4 text-right text-red-600">${formatRupiah(g.discount)}</td><td class="py-3 px-4 text-right font-bold">${formatRupiah(g.total)}</td></tr>`).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-xs">Belum ada transaksi pada filter ini.</td></tr>`;
+            const total = list.reduce((a,g) => ({count:a.count+g.count,subtotal:a.subtotal+g.subtotal,discount:a.discount+g.discount,total:a.total+g.total}), {count:0,subtotal:0,discount:0,total:0});
+            const resellerTotal = list.filter(g=>g.type==='Reseller').reduce((a,g)=>a+g.total,0);
+            const directTotal = list.filter(g=>g.type==='Pelanggan Langsung').reduce((a,g)=>a+g.total,0);
+            foot.innerHTML = `<tr><td class="py-3 px-4">TOTAL GABUNGAN<br><span class="text-[10px] font-normal text-slate-500">Reseller: ${formatRupiah(resellerTotal)} · Langsung: ${formatRupiah(directTotal)}</span></td><td class="py-3 px-4 text-center">${total.count}</td><td class="py-3 px-4 text-right">${formatRupiah(total.subtotal)}</td><td class="py-3 px-4 text-right">${formatRupiah(total.discount)}</td><td class="py-3 px-4 text-right">${formatRupiah(total.total)}</td></tr>`;
         }
 
         function renderCustomersTable() {
