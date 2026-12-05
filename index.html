@@ -503,7 +503,7 @@
                     </button>
                     <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                         <span class="flex items-center gap-2"><span id="login-cloud-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span><span id="login-cloud-status">Mode Lokal & Cloud Ready</span></span>
-                        <span id="login-footer-company-name" class="font-semibold tracking-wide">JV FOOD CENTER · v2.5 Cloud</span>
+                        <span id="login-footer-company-name" class="font-semibold tracking-wide">JV FOOD CENTER</span>
                     </div>
                 </form>
             </section>
@@ -1494,7 +1494,7 @@
                             <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-user-shield"></i></div>
                             <div><h2 class="font-bold text-slate-800">Manajemen Admin Packing</h2><p class="text-xs text-slate-500 mt-1">Buat dan kelola akun petugas dari Admin Utama. Petugas tidak mengelola akunnya sendiri.</p></div>
                         </div>
-                        <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Pengelolaan akun memakai Supabase Auth melalui backend aman. Fungsi backend <b>jvfc-admin-packing-users</b> harus dipasang terlebih dahulu. Kunci rahasia tidak disimpan di browser.</div>
+                        <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Pengelolaan akun petugas dilakukan secara aman melalui layanan server. Admin Utama dapat membuat, mengubah, menonaktifkan, dan menghapus akun petugas.</div>
                         <form id="packing-admin-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <input type="hidden" id="packing-admin-user-id">
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="packing-admin-name">Nama petugas</label><input id="packing-admin-name" required maxlength="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Nama admin packing"></div>
@@ -3244,11 +3244,11 @@
             'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
             'tagihan-piutang': { title: 'Tagihan & Piutang', subtitle: 'Kelola tagihan reseller, pelanggan langsung, dan riwayat pembayaran.' },
             'rekapan-stok': { title: 'Laporan Stok & Laba', subtitle: 'Pantau sisa stok, kuantitas terjual, modal, keuntungan kotor, dan keuntungan setelah diskon' },
-            'setting-perusahaan': { title: 'Data Perusahaan', subtitle: 'Kelola identitas, logo, alamat, kontak, dan informasi perusahaan' },
+            'setting-perusahaan': { title: 'Data Perusahaan', subtitle: 'Kelola profil perusahaan, logo, jabatan, catatan nota, tanda tangan QR, dan informasi perusahaan' },
             'admin-packing-users': { title: 'Manajemen Admin Packing', subtitle: 'Kelola akun petugas packing melalui Admin Utama' },
             'setting-pelanggan': { title: 'Data Pelanggan', subtitle: 'Kelola database pelanggan yang terhubung langsung dengan form orderan' },
             'setting-reseller': { title: 'Data Reseller', subtitle: 'Kelola master reseller dan data pemesan untuk transaksi serta rekapan penjualan' },
-            'setting-produk': { title: 'Data Produk', subtitle: 'Input nama produk, jumlah stok awal/tambah, harga modal, dan harga jual' },
+            'setting-produk': { title: 'Data Produk & Harga Modal', subtitle: 'Input nama produk, jumlah stok awal/tambah, harga modal, dan harga jual' },
             'setting-kurir': { title: 'Data Kurir', subtitle: 'Kelola daftar kurir dan layanan ekspedisi untuk pembuatan resi' },
             'setting-admin': { title: 'Akun Admin Utama', subtitle: 'Kelola email login dan keamanan akun administrator utama' }
         };
@@ -3328,7 +3328,7 @@
             const loginFooterName = document.getElementById('login-footer-company-name');
             if (loginName) loginName.textContent = companyName;
             if (sidebarName) sidebarName.textContent = companyName;
-            if (loginFooterName) loginFooterName.textContent = `${companyName} · v2.5 Cloud`;
+            if (loginFooterName) loginFooterName.textContent = companyName;
 
             const directorEl = document.getElementById('header-director-name');
             if (directorEl) directorEl.textContent = `${roleTitle}: ${c.director || ''}`;
@@ -4314,7 +4314,7 @@
             modal.classList.add('flex');
         }
 
-        // ==================== 5A. SETTING - DATA PERUSAHAAN ====================
+        // ==================== 5A. SETTING - DATA PERUSAHAAN & CLOUD ====================
         function loadCompanyFormValues() {
             const c = appState.company;
             document.getElementById('set-company-name').value = c.name || '';
@@ -5764,7 +5764,7 @@
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   async function invoke(action, payload={}) {
     const api = window.__getSupabaseClient?.();
-    if (!api) throw new Error('Koneksi Supabase belum siap. Muat ulang halaman lalu coba lagi.');
+    if (!api) throw new Error('Layanan akun belum siap. Muat ulang halaman lalu coba lagi.');
 
     // Baca sesi dari client utama yang sama dengan proses login Admin Utama.
     let session = null;
@@ -5790,7 +5790,7 @@
 
     if (!session?.access_token) {
       const detail = sessionError?.message ? ' (' + sessionError.message + ')' : '';
-      throw new Error('Sesi Supabase Admin Utama tidak tersedia' + detail + '. Silakan keluar lalu login kembali.');
+      throw new Error('Sesi Admin Utama tidak tersedia' + detail + '. Silakan keluar lalu login kembali.');
     }
 
     // Kirim token secara eksplisit agar Edge Function menerima sesi Admin Utama.
@@ -5798,8 +5798,19 @@
       body: { action, ...payload },
       headers: { Authorization: 'Bearer ' + session.access_token }
     });
-    if (error) throw new Error(error.message || 'Permintaan pengelolaan akun gagal.');
-    if (data?.error) throw new Error(data.error);
+    if (error) {
+      // Ambil pesan asli dari respons server agar penyebab kegagalan terlihat di aplikasi.
+      let serverMessage = '';
+      try {
+        const response = error.context;
+        if (response && typeof response.json === 'function') {
+          const body = await response.clone().json();
+          serverMessage = body?.error || body?.message || body?.msg || '';
+        }
+      } catch (_) {}
+      throw new Error(serverMessage || error.message || 'Permintaan pengelolaan akun gagal.');
+    }
+    if (data?.error || data?.success === false) throw new Error(data.error || data.message || 'Permintaan pengelolaan akun gagal.');
     return data;
   }
   window.resetPackingAdminForm = function() { $p('packing-admin-form')?.reset(); $p('packing-admin-user-id').value=''; };
@@ -5807,7 +5818,7 @@
     const box=$p('packing-admin-list'); if(!box) return; box.innerHTML='<p class="text-xs text-slate-400">Memuat akun...</p>';
     try { const data=await invoke('list'); const users=Array.isArray(data.users)?data.users:[];
       box.innerHTML=users.length?users.map(u=>`<div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3"><div class="min-w-0"><div class="font-semibold text-sm text-slate-800">${esc(u.display_name||'Admin Packing')}</div><div class="text-xs text-slate-500">Username: <b>${esc(u.username||'-')}</b></div><div class="text-[11px] mt-1 ${u.active?'text-emerald-700':'text-amber-700'}">${u.active?'Aktif':'Nonaktif'}</div></div><div class="flex gap-2"><button type="button" class="px-3 py-2 border rounded-lg text-xs" onclick="editPackingAdmin('${esc(u.id)}','${esc(u.display_name||'')}','${esc(u.username||'')}')">Edit</button><button type="button" class="px-3 py-2 border rounded-lg text-xs" onclick="togglePackingAdmin('${esc(u.id)}',${!u.active})">${u.active?'Nonaktifkan':'Aktifkan'}</button><button type="button" class="px-3 py-2 border border-red-200 text-red-600 rounded-lg text-xs" onclick="deletePackingAdmin('${esc(u.id)}')">Hapus</button></div></div>`).join(''):'<p class="text-xs text-slate-400">Belum ada akun Admin Packing.</p>';
-    } catch(e) { box.innerHTML=`<p class="text-xs text-red-600">${esc(e.message)}. Pastikan Edge Function sudah dipasang dan hak Admin Utama sudah dikonfigurasi.</p>`; }
+    } catch(e) { box.innerHTML=`<p class="text-xs text-red-600">${esc(e.message)}</p>`; }
   };
   window.editPackingAdmin=(id,name,username)=>{ $p('packing-admin-user-id').value=id; $p('packing-admin-name').value=decodeURIComponent(name); $p('packing-admin-username').value=decodeURIComponent(username); $p('packing-admin-password').value=''; $p('packing-admin-name').focus(); };
   window.togglePackingAdmin=async(id,active)=>{ if(!confirm(active?'Aktifkan akun ini?':'Nonaktifkan akun ini?'))return; try{await invoke('set_active',{user_id:id,active}); await loadPackingAdmins(); alert('Status akun berhasil diperbarui.');}catch(e){alert(e.message);} };
