@@ -225,10 +225,10 @@
         .shipping-paper .st-item { display:flex; justify-content:space-between; gap:4px; padding:1px 0; border-bottom:1px dotted #bbb; line-height:1.15; }
         .shipping-paper .st-item span { flex:1; overflow-wrap:anywhere; }
         .shipping-paper .st-item b { white-space:nowrap; }
-        .shipping-paper .st-bottom { display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-top:1.5mm; }
-        .shipping-paper .st-qr { width:13mm; height:13mm; flex:0 0 13mm; display:flex; align-items:center; justify-content:center; }
-        .shipping-paper .st-qr img { width:13mm !important; height:13mm !important; image-rendering:pixelated; }
-        .shipping-paper .st-qr canvas { width:13mm !important; height:13mm !important; }
+        .shipping-paper .st-bottom { display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-top:3mm; padding:1.5mm 0 2mm; }
+        .shipping-paper .st-qr { width:18mm; height:18mm; padding:1.5mm; flex:0 0 18mm; display:flex; align-items:center; justify-content:center; background:#fff; }
+        .shipping-paper .st-qr img { width:15mm !important; height:15mm !important; image-rendering:pixelated; }
+        .shipping-paper .st-qr canvas { width:15mm !important; height:15mm !important; }
         .shipping-paper .st-footer { flex:1; text-align:center; font-size:7px; font-weight:700; line-height:1.2; }
         @media print {
             html, body { margin:0 !important; padding:0 !important; }
@@ -245,7 +245,7 @@
             #shipping-print-area { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
         }
         @media print and (max-width: 820px) {
-            body.print-shipping #shipping-print-modal { position:fixed !important; inset:0 !important; }
+            body.print-shipping #shipping-print-modal { position:absolute !important; left:0 !important; top:0 !important; right:auto !important; bottom:auto !important; }
             body.print-shipping #shipping-print-modal > div { width:80mm !important; max-width:80mm !important; }
         }
         .reseller-bill-page { font:12px/1.45 Arial,sans-serif; color:#111; }
@@ -3029,7 +3029,8 @@
             const dateValue = receipt.shippedAt || receipt.createdAt || order.date || new Date().toISOString();
             const orderNote = order.orderNote || order.notes || receipt.orderNote || '';
             const shippingNote = receipt.note || receipt.shippingNote || '';
-            const qrPayload = JSON.stringify({resi:receipt.number, nota:receipt.orderId || order.id || '', url:trackingUrl.toString()});
+            // QR berisi URL pelacakan langsung agar pola lebih sederhana dan mudah dipindai tanpa memperbesar QR atau mempersempit kolom lain.
+            const qrPayload = trackingUrl.toString();
 
             const area = document.getElementById('shipping-print-area');
             if (!area) return showToast('Area cetak resi tidak ditemukan. Muat ulang halaman.', 'error');
@@ -3070,7 +3071,7 @@
                 try {
                     new QRCode(qrBox, {text:qrPayload, width:96, height:96, colorDark:'#000000', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M});
                     const qrImg = qrBox.querySelector('img');
-                    if (qrImg) { qrImg.style.width='13mm'; qrImg.style.height='13mm'; qrImg.style.display='block'; }
+                    if (qrImg) { qrImg.style.width='15mm'; qrImg.style.height='15mm'; qrImg.style.display='block'; }
                     const qrCanvas = qrBox.querySelector('canvas');
                     if (qrCanvas) qrCanvas.style.display='none';
                 } catch (err) { qrBox.textContent = 'QR tidak tersedia'; }
