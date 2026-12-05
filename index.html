@@ -548,6 +548,11 @@
                         <span>Rekap Nota & Pengiriman</span>
                     </button>
 
+                    <button onclick="switchTab('tagihan-piutang')" id="nav-tagihan-piutang" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i>
+                        <span>Tagihan & Piutang</span>
+                    </button>
+
                     <button onclick="switchTab('rekapan-penjualan')" id="nav-rekapan-penjualan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i>
                         <span>Rekapan Penjualan</span>
@@ -802,12 +807,28 @@
                                         <h2 class="font-bold text-slate-800">Riwayat Pesanan Terbaru</h2>
                                         <p class="text-xs text-slate-500">Edit nota tanpa mengubah nomor invoice atau cetak ulang PDF</p>
                                     </div>
-                                    <div class="flex items-center gap-2"><button type="button" onclick="showReceivablesSummary()" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold">Rekap Piutang</button><span id="total-orders-pill" class="px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">0 Order</span></div>
+                                    <div class="flex items-center gap-2"><button type="button" onclick="switchTab('tagihan-piutang')" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold">Tagihan & Piutang</button><span id="total-orders-pill" class="px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">0 Order</span></div>
                                 </div>
 
                                 <div id="recent-orders-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
                             </div>
                         </div>
+                    </div>
+                </section>
+
+                <!-- ==================== MENU TAGIHAN & PIUTANG ==================== -->
+                <section id="tab-tagihan-piutang" class="tab-section hidden space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div><h2 class="font-bold text-slate-800"><i class="fa-solid fa-file-invoice-dollar text-brand-600 mr-2"></i>Tagihan & Piutang</h2><p class="text-xs text-slate-500 mt-1">Kelola tagihan reseller dan pelanggan langsung di tempat terpisah dari pesanan.</p></div>
+                            <div id="receivables-total" class="rounded-xl bg-amber-50 border border-amber-100 px-4 py-2"><div class="text-[10px] font-semibold text-amber-700">TOTAL PIUTANG</div><div class="text-lg font-extrabold text-amber-900">Rp 0</div></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <button type="button" id="receivable-tab-reseller" onclick="renderReceivablesMenu('reseller')" class="receivable-menu-tab rounded-xl px-3 py-3 text-sm font-bold border border-indigo-200 bg-indigo-50 text-indigo-800"> <i class="fa-solid fa-store mr-1"></i> Tagihan Reseller</button>
+                            <button type="button" id="receivable-tab-customer" onclick="renderReceivablesMenu('customer')" class="receivable-menu-tab rounded-xl px-3 py-3 text-sm font-bold border border-slate-200 text-slate-600"> <i class="fa-solid fa-user mr-1"></i> Pelanggan Langsung</button>
+                            <button type="button" id="receivable-tab-history" onclick="renderReceivablesMenu('history')" class="receivable-menu-tab rounded-xl px-3 py-3 text-sm font-bold border border-slate-200 text-slate-600"> <i class="fa-solid fa-clock-rotate-left mr-1"></i> Riwayat Pembayaran</button>
+                        </div>
+                        <div id="receivables-menu-content" class="space-y-3"></div>
                     </div>
                 </section>
 
@@ -3124,6 +3145,7 @@
             'resi-pengiriman': { title: 'Menu Resi Pengiriman', subtitle: 'Buat resi dari nota tersimpan, kelola riwayat, dan cetak thermal 80 mm' },
             'rekap-nota-pengiriman': { title: 'Rekap Nota & Pengiriman', subtitle: 'Pantau nota, resi, dan status barang dari dibuat hingga diterima; cetak laporan' },
             'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
+            'tagihan-piutang': { title: 'Tagihan & Piutang', subtitle: 'Kelola tagihan reseller, pelanggan langsung, dan riwayat pembayaran.' },
             'rekapan-stok': { title: 'Laporan Stok & Laba', subtitle: 'Pantau sisa stok, kuantitas terjual, modal, keuntungan kotor, dan keuntungan setelah diskon' },
             'setting-perusahaan': { title: 'Setting - Data Perusahaan & Server Cloud', subtitle: 'Kelola profil perusahaan, logo, jabatan, catatan nota, tanda tangan QR, dan API cloud' },
             'setting-pelanggan': { title: 'Setting - Data Pelanggan', subtitle: 'Kelola database pelanggan yang terhubung langsung dengan form orderan' },
@@ -3167,6 +3189,8 @@
                 renderShippingHistory();
             } else if (tabId === 'rekap-nota-pengiriman') {
                 renderShippingRecap();
+            } else if (tabId === 'tagihan-piutang') {
+                renderReceivablesMenu('reseller');
             } else if (tabId === 'rekapan-penjualan') {
                 populateSalesCustomerFilter();
                 if (!selectedRecapOrderIds.size && appState.orders.length) {
@@ -3325,24 +3349,26 @@
             });
             return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'id'));
         }
-        function showReceivablesSummary() {
-            const groups = new Map();
-            (appState.orders || []).forEach(order => {
-                const reseller = String(order.resellerName || order.orderByName || '').trim();
-                const name = reseller || String(order.customerName || order.customer || '').trim() || 'Pelanggan';
-                const balance = getOrderBalance(order);
-                if (balance <= 0) return;
-                const key = (reseller ? 'Reseller: ' : 'Pelanggan: ') + name;
-                if (!groups.has(key)) groups.set(key,{total:0,items:[],kind:reseller?'reseller':'customer',name});
-                const g=groups.get(key); g.total+=balance; g.items.push({id:order.id,balance});
-            });
-            const total = [...groups.values()].reduce((sum,g)=>sum+g.total,0);
-            const resellerGroups = getResellerReceivableGroups();
-            const customerGroups = getDirectCustomerReceivableGroups();
-            const body = document.getElementById('receivables-content');
-            const allButtons = `${resellerGroups.length ? `<button type="button" onclick="printAllResellerBills()" class="px-3 py-2 rounded-lg bg-indigo-700 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Semua Tagihan Reseller</button>` : ''}${customerGroups.length ? `<button type="button" onclick="printAllCustomerBills()" class="px-3 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Semua Tagihan Pelanggan</button>` : ''}`;
-            body.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div class="font-bold text-slate-800">Total piutang: ${formatRupiah(total)}</div><div class="flex flex-wrap gap-2">${allButtons}</div></div>` + (groups.size ? [...groups].map(([label,g])=>{ const button=g.kind==='reseller'?`<button type="button" onclick="printResellerBill('${escapeJS(g.name)}')" class="mt-2 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Tagihan Reseller</button>`:`<button type="button" onclick="printCustomerBill('${escapeJS(g.name)}')" class="mt-2 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Tagihan Pelanggan</button>`; return `<div class="border-b py-2"><div class="flex justify-between gap-3 text-sm"><b>${escapeHTML(label)}</b><b>${formatRupiah(g.total)}</b></div><div class="pl-2 pt-1 space-y-1">${g.items.map(item=>`<div class="flex justify-between gap-2 text-xs text-slate-600"><span>${escapeHTML(item.id)}</span><span>${formatRupiah(item.balance)}</span></div>`).join('')}</div>${button}</div>`; }).join('') : '<p class="text-sm text-slate-500">Tidak ada piutang tersisa.</p>');
-            document.getElementById('receivables-modal').classList.remove('hidden'); document.getElementById('receivables-modal').classList.add('flex');
+        function showReceivablesSummary() { switchTab('tagihan-piutang'); }
+        function renderReceivablesMenu(view='reseller') {
+            const resellerGroups=getResellerReceivableGroups();
+            const customerGroups=getDirectCustomerReceivableGroups();
+            const allGroups=[...resellerGroups,...customerGroups];
+            const total=allGroups.reduce((sum,g)=>sum+g.total,0);
+            const totalEl=document.getElementById('receivables-total');
+            if(totalEl) totalEl.innerHTML=`<div class="text-[10px] font-semibold text-amber-700">TOTAL PIUTANG</div><div class="text-lg font-extrabold text-amber-900">${formatRupiah(total)}</div>`;
+            ['reseller','customer','history'].forEach(key=>{const b=document.getElementById(`receivable-tab-${key}`);if(!b)return;b.className='receivable-menu-tab rounded-xl px-3 py-3 text-sm font-bold border '+(key===view?(key==='reseller'?'border-indigo-200 bg-indigo-50 text-indigo-800':key==='customer'?'border-emerald-200 bg-emerald-50 text-emerald-800':'border-sky-200 bg-sky-50 text-sky-800'):'border-slate-200 text-slate-600 bg-white');});
+            const body=document.getElementById('receivables-menu-content'); if(!body)return;
+            if(view==='history'){
+                const rows=(appState.orders||[]).flatMap(order=>(Array.isArray(order.paymentHistory)?order.paymentHistory:[]).map(pay=>({order,pay}))).sort((a,b)=>String(b.pay.date||'').localeCompare(String(a.pay.date||'')));
+                body.innerHTML=`<div class="flex justify-between items-center gap-2"><h3 class="font-bold text-slate-800">Riwayat Pembayaran</h3><span class="text-xs text-slate-500">${rows.length} pembayaran</span></div>`+(rows.length?rows.map(({order,pay})=>`<div class="border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><div><div class="font-bold text-sm">${escapeHTML(order.customerName||order.customer||'Pelanggan')}${order.resellerName||order.orderByName?` <span class="text-indigo-600">· ${escapeHTML(order.resellerName||order.orderByName)}</span>`:''}</div><div class="text-xs text-slate-500">${escapeHTML(order.id)} · ${escapeHTML(formatDateID(pay.date))} · ${escapeHTML(pay.method||'Pembayaran')}</div>${pay.note?`<div class="text-xs text-slate-500 mt-1">${escapeHTML(pay.note)}</div>`:''}</div><b class="text-emerald-700">${formatRupiah(pay.amount)}</b></div>`).join(''):'<p class="text-sm text-slate-500 border rounded-xl p-4">Belum ada riwayat pembayaran.</p>');
+                return;
+            }
+            const groups=view==='reseller'?resellerGroups:customerGroups;
+            const typeLabel=view==='reseller'?'reseller':'pelanggan langsung';
+            const printAll=view==='reseller'?'printAllResellerBills()':'printAllCustomerBills()';
+            const allBtn=groups.length?`<button type="button" onclick="${printAll}" class="px-3 py-2 rounded-lg ${view==='reseller'?'bg-indigo-700':'bg-emerald-700'} text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Semua Tagihan ${view==='reseller'?'Reseller':'Pelanggan'}</button>`:'';
+            body.innerHTML=`<div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-bold text-slate-800">${view==='reseller'?'Tagihan Reseller':'Tagihan Pelanggan Langsung'}</h3><p class="text-xs text-slate-500">${groups.length} ${typeLabel} memiliki sisa tagihan</p></div>${allBtn}</div>`+(groups.length?groups.map(g=>`<div class="border border-slate-200 rounded-xl p-3"><div class="flex flex-col sm:flex-row sm:justify-between gap-1"><b class="text-sm">${escapeHTML(g.name)}</b><b class="text-sm ${view==='reseller'?'text-indigo-700':'text-emerald-700'}">${formatRupiah(g.total)}</b></div><div class="mt-2 space-y-1">${g.orders.map(o=>`<div class="flex justify-between gap-2 text-xs text-slate-600"><span>${escapeHTML(o.id)} · ${escapeHTML(formatDateID(o.date))}</span><span>Sisa ${formatRupiah(getOrderBalance(o))}</span></div>`).join('')}</div><button type="button" onclick="${view==='reseller'?'printResellerBill':'printCustomerBill'}('${escapeJS(g.name)}')" class="mt-3 px-3 py-2 rounded-lg ${view==='reseller'?'bg-indigo-50 text-indigo-700':'bg-emerald-50 text-emerald-700'} text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Tagihan ${view==='reseller'?'Reseller':'Pelanggan'}</button></div>`).join(''):`<div class="border border-dashed border-slate-300 rounded-xl p-6 text-center text-sm text-slate-500">Tidak ada tagihan ${typeLabel} yang tersisa.</div>`);
         }
         function buildResellerBillPage(group) {
             const c = appState.company || {};
