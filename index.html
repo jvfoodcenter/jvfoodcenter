@@ -242,6 +242,9 @@
             body.print-shipping #shipping-print-modal { position:absolute !important; left:0 !important; top:0 !important; width:80mm !important; display:block !important; background:#fff !important; padding:0 !important; margin:0 !important; overflow:visible !important; }
             body.print-shipping #shipping-print-modal > div { width:80mm !important; max-width:80mm !important; height:100mm !important; max-height:100mm !important; margin:0 !important; padding:0 !important; box-shadow:none !important; border:0 !important; overflow:hidden !important; }
             body.print-shipping #shipping-print-area { width:80mm !important; max-width:80mm !important; min-height:100mm !important; height:100mm !important; max-height:100mm !important; padding:0 !important; margin:0 !important; overflow:hidden !important; break-after:avoid !important; page-break-after:avoid !important; transform:scaleY(var(--shipping-fit-scale, 1)) !important; transform-origin:top left !important; }
+            /* Skala vertikal halaman untuk muat 100 mm tidak boleh mengubah QR menjadi persegi panjang.
+               Batalkan hanya skala-Y pada kotak QR, dengan titik bawah tetap agar QR tetap di area footer. */
+            body.print-shipping .st-qr { transform:scaleY(var(--shipping-qr-counter-scale, 1)) !important; transform-origin:bottom right !important; }
             body.print-shipping .shipping-bulk-label { width:80mm !important; min-height:100mm !important; height:auto !important; box-sizing:border-box !important; padding:2.2mm 2.6mm !important; overflow:visible !important; break-after:page !important; page-break-after:always !important; }
             body.print-shipping .shipping-bulk-label:last-child { break-after:auto !important; page-break-after:auto !important; }
             body.print-shipping .shipping-bulk-label .shipping-paper { width:100% !important; }
@@ -289,6 +292,61 @@
             body.print-reseller-bills .reseller-bill-page:last-child { break-after:auto; page-break-after:auto; }
             @page { size:A4 portrait; margin:12mm; }
         }
+
+
+        /* Tata letak desktop/laptop: gunakan ruang layar dengan lebih efektif. */
+        @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+            #main-app { min-height: 100vh; }
+            #sidebar { width: 264px; flex: 0 0 264px; }
+            #sidebar > div:first-child {
+                min-height: 0;
+                max-height: calc(100vh - 174px);
+                overflow-y: auto;
+                overscroll-behavior: contain;
+            }
+            #main-app > .flex-1 > main {
+                width: 100%;
+                max-width: 1600px;
+                box-sizing: border-box;
+            }
+            #main-app header { min-height: 76px; }
+            #main-app .tab-section { min-width: 0; }
+            #main-app .tab-section .overflow-x-auto {
+                max-width: 100%;
+                scrollbar-width: thin;
+            }
+            #main-app input,
+            #main-app select,
+            #main-app textarea,
+            #main-app button { min-width: 0; }
+        }
+        /* Pada laptop standar, dua kolom besar sering terlalu sempit karena sidebar.
+           Susun kartu utama vertikal agar form dan tabel tetap lega. */
+        @media (min-width: 1024px) and (max-width: 1439px) and (hover: hover) and (pointer: fine) {
+            #main-app > .flex-1 > main { padding: 1.35rem !important; }
+            #main-app .tab-section > .grid[class~="xl:grid-cols-12"] {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+            #main-app .tab-section > .grid[class~="xl:grid-cols-12"] > [class*="xl:col-span-"] {
+                grid-column: 1 / -1 !important;
+                min-width: 0;
+            }
+            #main-app .tab-section > .grid { min-width: 0; }
+            #main-app .tab-section .rounded-2xl { min-width: 0; }
+        }
+        /* Monitor lebar: tambah ruang kerja, tanpa membesarkan komponen secara berlebihan. */
+        @media (min-width: 1440px) and (hover: hover) and (pointer: fine) {
+            #main-app > .flex-1 > main { padding: 1.75rem 2rem !important; }
+            #main-app .tab-section { gap: 1.5rem; }
+        }
+        /* Laptop dengan tinggi layar pendek: menu samping tetap dapat digulir. */
+        @media (min-width: 1024px) and (max-height: 800px) and (hover: hover) and (pointer: fine) {
+            #sidebar > div:first-child { max-height: calc(100vh - 150px); }
+            #sidebar > div:first-child > div:first-child { padding-top: 1rem; padding-bottom: 1rem; }
+            #sidebar nav { padding-top: .75rem; padding-bottom: .75rem; }
+            #sidebar nav > button { padding-top: .65rem; padding-bottom: .65rem; }
+        }
+
     </style>
 
 </head>
@@ -3117,7 +3175,7 @@
         function cleanupShippingPrint() {
             document.body.classList.remove('print-shipping');
             const singlePrintArea = document.getElementById('shipping-print-area');
-            if (singlePrintArea) singlePrintArea.style.removeProperty('--shipping-fit-scale');
+            if (singlePrintArea) { singlePrintArea.style.removeProperty('--shipping-fit-scale'); singlePrintArea.style.removeProperty('--shipping-qr-counter-scale'); }
             if (shippingBulkOriginalHTML !== null) { const area=document.getElementById('shipping-print-area'); if(area) area.innerHTML=shippingBulkOriginalHTML; shippingBulkOriginalHTML=null; }
             if (shippingPrintCleanupTimer) { clearTimeout(shippingPrintCleanupTimer); shippingPrintCleanupTimer = null; }
         }
@@ -3146,7 +3204,10 @@
                 const contentHeightMm = contentHeightPx / pxPerMm;
                 const usableHeightMm = 98.5; // sisakan toleransi untuk area non-cetak printer
                 const fitScale = contentHeightMm > usableHeightMm ? usableHeightMm / contentHeightMm : 1;
-                area.style.setProperty('--shipping-fit-scale', String(Math.min(1, Math.max(0.35, fitScale))));
+                const safeFitScale = Math.min(1, Math.max(0.35, fitScale));
+                area.style.setProperty('--shipping-fit-scale', String(safeFitScale));
+                // QR tetap berbentuk persegi walaupun area resi perlu dipadatkan pada sumbu vertikal.
+                area.style.setProperty('--shipping-qr-counter-scale', String(1 / safeFitScale));
                 document.body.classList.add('print-shipping');
                 requestAnimationFrame(() => {
                     try { window.print(); }
