@@ -28,7 +28,7 @@
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const msg=(id,text,kind='')=>{const e=$(id);e.textContent=text;e.className=kind?'alert '+kind:'muted';};
  const date=v=>{if(!v)return '-';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});};
- function showSession(session){$('loginView').classList.toggle('hidden',!!session);$('appView').classList.toggle('hidden',!session);if(session){$('sessionEmail').textContent='Username: '+(session.user.user_metadata?.username||'Admin Packing');$('welcome').textContent='Halo, Admin Packing';}}
+ function showSession(session,profile={}){$('loginView').classList.toggle('hidden',!!session);$('appView').classList.toggle('hidden',!session);if(session){const username=String(profile.username||session.user.user_metadata?.username||'Admin Packing').trim();const displayName=String(profile.display_name||'').trim();$('sessionEmail').textContent='Username: '+username;$('welcome').textContent='Halo, '+(displayName||username);}}
  async function verifyPackingSession(session){
    if(!session){showSession(null);return false;}
    const {data,error}=await sb.rpc('packing_is_active_admin');
@@ -37,7 +37,11 @@
      showSession(null);
      throw new Error('Akun ini tidak terdaftar sebagai Admin Packing aktif. Hubungi Admin Utama.');
    }
-   showSession(session); await loadCompanyBranding(); return true;
+   let profile={};
+   const {data:profileData,error:profileError}=await sb.rpc('packing_get_my_profile');
+   if(profileError){console.error('Gagal memuat profil Admin Packing:',profileError);}
+   else if(profileData&&typeof profileData==='object')profile=profileData;
+   showSession(session,profile); await loadCompanyBranding(); return true;
  }
  async function checkSession(){const {data,error}=await sb.auth.getSession();if(error){msg('loginMsg',error.message,'error');return;}try{await verifyPackingSession(data.session);}catch(err){msg('loginMsg',err.message,'error');}}
  $('togglePassword').addEventListener('click',()=>{const visible=$('password').type==='password';$('password').type=visible?'text':'password';$('togglePassword').setAttribute('aria-pressed',String(visible));$('togglePassword').setAttribute('aria-label',visible?'Sembunyikan password':'Tampilkan password');$('togglePassword').title=visible?'Sembunyikan password':'Tampilkan password';$('passwordEyeIcon').innerHTML=visible?'<path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15.8 15.8 0 0 1-3.1 3.9"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"/>':'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';});
