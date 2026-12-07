@@ -3116,6 +3116,7 @@
                 return;
             }
             tbody.innerHTML = rows.map(({order, receipt, key}) => {
+                const resellerName = order.resellerName || order.orderByName || '';
                 const badgeClass = key === 'sudah_diterima' ? 'bg-emerald-100 text-emerald-800' : key === 'sudah_dikirim' ? 'bg-indigo-100 text-indigo-800' : key === 'resi_dibuat' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800';
                 const options = Object.entries(SHIPPING_STATUS_LABELS).filter(([k]) => k !== 'belum_resi' || !receipt)
                     .map(([k,label]) => `<option value="${k}" ${key===k?'selected':''}>${label}</option>`).join('');
