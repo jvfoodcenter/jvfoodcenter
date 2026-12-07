@@ -168,6 +168,110 @@
 
 
         @media print {
+            html, body {
+                width: auto !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            body {
+                position: static !important;
+            }
+            #print-modal {
+                position: absolute !important;
+                inset: 0 auto auto 0 !important;
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                background: #fff !important;
+                transform: none !important;
+            }
+            #print-modal > div {
+                position: static !important;
+                display: block !important;
+                width: 100% !important;
+                max-width: none !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                transform: none !important;
+            }
+            #print-area {
+                position: relative !important;
+                display: block !important;
+                width: 100% !important;
+                max-width: none !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                box-sizing: border-box !important;
+                break-before: auto !important;
+                break-after: auto !important;
+                page-break-before: auto !important;
+                page-break-after: auto !important;
+            }
+            #print-area .invoice-print-document {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 8mm !important;
+                box-sizing: border-box !important;
+                border: 1px solid #334155 !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                overflow: visible !important;
+                color: #111827 !important;
+                background: #fff !important;
+            }
+            #print-area .invoice-header,
+            #print-area .invoice-parties {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            #print-area .invoice-items-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                table-layout: fixed !important;
+                break-inside: auto !important;
+                page-break-inside: auto !important;
+            }
+            #print-area .invoice-items-table thead {
+                display: table-header-group !important;
+            }
+            #print-area .invoice-items-table tfoot {
+                display: table-footer-group !important;
+            }
+            #print-area .invoice-items-table tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            #print-area .invoice-bottom-grid,
+            #print-area .invoice-signatures,
+            #print-area .qr-scannable-frame {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            #print-area .invoice-print-document .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+                margin-top: 10px !important;
+            }
+        }
+
+
+        @media print {
             body.print-invoice-thermal * { visibility:hidden !important; }
             body.print-invoice-thermal #print-area,
             body.print-invoice-thermal #print-area * { visibility:visible !important; }
@@ -3880,8 +3984,8 @@
             const invoiceOrderType = (String(order.fulfillmentMode || order.orderType || '').toLowerCase().includes('pre'))
                 ? 'Preorder' : 'Pesanan Reguler';
             printArea.innerHTML = `
-                <div class="border-2 border-slate-800 p-6 rounded-xl space-y-6">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b-2 border-slate-800 pb-4">
+                <div class="invoice-print-document border-2 border-slate-800 p-6 rounded-xl space-y-6">
+                    <div class="invoice-header flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b-2 border-slate-800 pb-4">
                         <div class="flex items-center gap-4">
                             ${logoHtml}
                             <div>
@@ -3902,22 +4006,22 @@
                         <strong class="text-xs text-emerald-900">${escapeHTML(invoiceOrderType)}</strong>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="invoice-parties grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pelanggan / Penerima Barang</p>
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pelanggan</p>
                             <p class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(order.customerName || '-')}</p>
                             <p class="text-xs text-slate-600">${escapeHTML(order.customerAddress || '-')}</p>
                             <p class="text-xs text-slate-600">Kontak: ${escapeHTML(order.customerContact || '-')}</p>
                         </div>
                         <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-200">
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Reseller / Pihak yang Order</p>
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Reseller</p>
                             <p class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(order.resellerName || order.orderByName || '-')}</p>
                             <p class="text-xs text-slate-600">Kontak: ${escapeHTML(order.resellerContact || order.orderByContact || '-')}</p>
                             <p class="text-[10px] font-semibold text-emerald-700 mt-2">Status: SAH / TERVERIFIKASI SISTEM</p>
                         </div>
                     </div>
 
-                    <table class="w-full border-collapse border border-slate-300">
+                    <table class="invoice-items-table w-full border-collapse border border-slate-300">
                         <thead>
                             <tr class="bg-slate-800 text-white text-xs uppercase">
                                 <th class="py-2.5 px-3 text-center w-10">No</th>
@@ -3930,7 +4034,7 @@
                         <tbody>${itemsRows}</tbody>
                     </table>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+                    <div class="invoice-bottom-grid grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
                         <div class="sm:col-span-7 space-y-3 text-xs">
                             ${order.orderNote || order.notes ? `<div class="p-3 rounded-lg border border-indigo-200 bg-indigo-50/70"><p class="font-bold text-indigo-900 uppercase text-[10px] tracking-wider mb-1">Catatan Order:</p><p class="text-slate-700 whitespace-pre-line">${escapeHTML(order.orderNote || order.notes)}</p></div>` : ''}
                             <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/70">
@@ -3959,9 +4063,9 @@
                         </div>
                     </div>
 
-                    <div class="pt-4 border-t border-slate-200 flex justify-between items-end">
+                    <div class="invoice-signatures pt-4 border-t border-slate-200 flex justify-between items-end">
                         <div class="text-center w-44">
-                            <p class="text-xs text-slate-600 mb-20">Penerima / Pelanggan,</p>
+                            <p class="text-xs text-slate-600 mb-20">Pelanggan,</p>
                             <div class="border-b border-slate-800 pb-1 text-xs font-bold">${escapeHTML(order.customerName)}</div>
                         </div>
 
