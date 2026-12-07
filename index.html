@@ -224,34 +224,18 @@
                 page-break-before: auto !important;
                 page-break-after: auto !important;
             }
-            .invoice-no-single {
-            white-space: nowrap !important;
-            display: inline-block;
-        }
-        #print-area .invoice-print-document {
+            #print-area .invoice-print-document {
                 width: 100% !important;
                 max-width: 100% !important;
-                margin: 0 auto !important;
-                padding: 7mm !important;
+                margin: 0 !important;
+                padding: 8mm !important;
                 box-sizing: border-box !important;
                 border: 1px solid #334155 !important;
-                border-radius: 12px !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
                 overflow: visible !important;
                 color: #111827 !important;
                 background: #fff !important;
-                font-size: 11px !important;
-                line-height: 1.4 !important;
-            }
-            #print-area .invoice-print-document h1 {
-                font-size: 15px !important;
-                line-height: 1.25 !important;
-            }
-            #print-area .invoice-print-document th,
-            #print-area .invoice-print-document td {
-                font-size: 10.5px !important;
-                line-height: 1.35 !important;
-                padding-top: 5px !important;
-                padding-bottom: 5px !important;
             }
             #print-area .invoice-header,
             #print-area .invoice-parties {
@@ -311,40 +295,30 @@
             }
             body.print-invoice-thermal #print-area > div {
                 border:0 !important; border-radius:0 !important; padding:0 !important;
-                box-shadow:none !important; gap:2.5mm !important; font-size:8.5px !important; line-height:1.3 !important;
+                box-shadow:none !important; gap:2mm !important; font-size:8px !important;
             }
-            body.print-invoice-thermal #print-area h1 { font-size:11px !important; line-height:1.2 !important; }
-            body.print-invoice-thermal #print-area h2 { font-size:9.5px !important; }
+            body.print-invoice-thermal #print-area h1 { font-size:12px !important; line-height:1.15 !important; }
+            body.print-invoice-thermal #print-area h2 { font-size:10px !important; }
             body.print-invoice-thermal #print-area p,
             body.print-invoice-thermal #print-area span,
             body.print-invoice-thermal #print-area strong,
             body.print-invoice-thermal #print-area td,
-            body.print-invoice-thermal #print-area th { font-size:8px !important; line-height:1.35 !important; }
-            body.print-invoice-thermal #print-area .invoice-no-single {
-                white-space:nowrap !important;
-                font-size:9px !important;
-            }
-            body.print-invoice-thermal #print-area .invoice-parties p {
-                margin-bottom:1.5px !important;
-            }
-            body.print-invoice-thermal #print-area .text-xl { font-size:11px !important; }
-            body.print-invoice-thermal #print-area .text-sm { font-size:8.5px !important; }
-            body.print-invoice-thermal #print-area .text-xs { font-size:8px !important; }
+            body.print-invoice-thermal #print-area th { font-size:7px !important; line-height:1.2 !important; }
+            body.print-invoice-thermal #print-area .text-xl { font-size:12px !important; }
+            body.print-invoice-thermal #print-area .text-sm { font-size:8px !important; }
+            body.print-invoice-thermal #print-area .text-xs { font-size:7px !important; }
             body.print-invoice-thermal #print-area .p-6 { padding:2mm !important; }
-            body.print-invoice-thermal #print-area .p-5 { padding:2mm !important; }
             body.print-invoice-thermal #print-area .p-4 { padding:1.5mm !important; }
-            body.print-invoice-thermal #print-area .p-3\.5 { padding:1.5mm !important; }
             body.print-invoice-thermal #print-area .p-3 { padding:1mm !important; }
             body.print-invoice-thermal #print-area .px-4 { padding-left:1.5mm !important; padding-right:1.5mm !important; }
             body.print-invoice-thermal #print-area .py-3 { padding-top:1mm !important; padding-bottom:1mm !important; }
             body.print-invoice-thermal #print-area .py-2\.5 { padding-top:1mm !important; padding-bottom:1mm !important; }
             body.print-invoice-thermal #print-area .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top:2mm !important; }
-            body.print-invoice-thermal #print-area .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top:2mm !important; }
             body.print-invoice-thermal #print-area .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top:1mm !important; }
             body.print-invoice-thermal #print-area .gap-6 { gap:2mm !important; }
             body.print-invoice-thermal #print-area .gap-4 { gap:1.5mm !important; }
             body.print-invoice-thermal #print-area .grid { display:block !important; }
-            body.print-invoice-thermal #print-area .grid > div { margin-bottom:2mm !important; }
+            body.print-invoice-thermal #print-area .grid > div { margin-bottom:1.5mm !important; }
             body.print-invoice-thermal #print-area table { width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; }
             body.print-invoice-thermal #print-area th,
             body.print-invoice-thermal #print-area td { padding:1mm .6mm !important; overflow-wrap:anywhere !important; }
@@ -361,7 +335,6 @@
             body.print-invoice-thermal #print-area .qr-scannable-frame { width:22mm !important; height:22mm !important; padding:1mm !important; }
             body.print-invoice-thermal #print-area .qr-scannable-frame canvas { width:19mm !important; height:19mm !important; }
             body.print-invoice-thermal #print-area .qr-scannable-frame img { width:19mm !important; height:19mm !important; }
-            body.print-invoice-thermal #print-area .mb-16,
             body.print-invoice-thermal #print-area .mb-20 { margin-bottom:8mm !important; }
             body.print-invoice-thermal .no-print { display:none !important; }
             @page nota-thermal { size:100mm 150mm; margin:0; }
@@ -2328,20 +2301,7 @@
             } catch (err) { console.error('QR generation failed:', err); box.textContent = 'QR gagal dibuat'; return false; }
         }
 
-        function ensureThermalResellerContactVisible() {
-            const area = document.getElementById('print-area');
-            if (!area) return;
-            const resellerBox = area.querySelectorAll('.invoice-parties > div')[1];
-            if (resellerBox && !resellerBox.textContent.includes('No. Telp/Kontak:')) {
-                const p = document.createElement('p');
-                p.className = 'text-[11px] text-slate-700 font-medium leading-relaxed';
-                p.textContent = 'No. Telp/Kontak: -';
-                resellerBox.appendChild(p);
-            }
-        }
-
         async function printInvoiceThermal() {
-            ensureThermalResellerContactVisible();
             const area = document.getElementById('print-area');
             if (!area || !area.innerHTML.trim()) return showToast('Buka nota terlebih dahulu.', 'warning');
             const qr = area.querySelector('.qr-scannable-frame');
@@ -4000,21 +3960,6 @@
         }
 
         // ==================== PRINT NOTA DENGAN TTD QR CODE ====================
-        function resolveOrderResellerInfo(order) {
-            const name = String(order?.resellerName || order?.orderByName || '').trim();
-            let contact = String(order?.resellerContact || order?.orderByContact || '').trim();
-            if (!contact && name && Array.isArray(appState.resellers)) {
-                const matched = appState.resellers.find(
-                    r => String(r?.name || '').trim().toLowerCase() === name.toLowerCase()
-                );
-                if (matched?.contact) contact = String(matched.contact).trim();
-            }
-            return {
-                name: name || '-',
-                contact: contact || '-'
-            };
-        }
-
         async function openInvoicePrintModal(orderId) {
             await refreshLatestCloudBeforePrint();
             const order = appState.orders.find(o => o.id === orderId);
@@ -4022,115 +3967,113 @@
 
             const c = appState.company;
             const roleTitle = getDirectorTitleLabel();
-            const resellerInfo = resolveOrderResellerInfo(order);
             document.getElementById('print-modal-title').textContent = `Nota Resmi - ${order.id}`;
-            const logoHtml = renderCompanyLogoBadge('w-14 h-14', 'text-xl');
+            const logoHtml = renderCompanyLogoBadge('w-16 h-16', 'text-2xl');
 
             const itemsRows = order.items.map((item, i) => `
                 <tr class="border-b border-slate-200">
-                    <td class="py-2 px-2.5 text-center text-[11px]">${i + 1}</td>
-                    <td class="py-2 px-2.5 text-[11px] font-semibold">${escapeHTML(item.productName)}</td>
-                    <td class="py-2 px-2.5 text-right text-[11px] whitespace-nowrap">${formatRupiah(item.unitPrice)}</td>
-                    <td class="py-2 px-2.5 text-center text-[11px] whitespace-nowrap">${item.qty}</td>
-                    <td class="py-2 px-2.5 text-right text-[11px] font-bold whitespace-nowrap">${formatRupiah(item.total)}</td>
+                    <td class="py-2.5 px-3 text-center text-xs">${i + 1}</td>
+                    <td class="py-2.5 px-3 text-xs font-semibold">${escapeHTML(item.productName)}</td>
+                    <td class="py-2.5 px-3 text-right text-xs">${formatRupiah(item.unitPrice)}</td>
+                    <td class="py-2.5 px-3 text-center text-xs">${item.qty}</td>
+                    <td class="py-2.5 px-3 text-right text-xs font-bold">${formatRupiah(item.total)}</td>
                 </tr>
             `).join('');
 
             const printArea = document.getElementById('print-area');
             const invoiceOrderType = (String(order.fulfillmentMode || order.orderType || '').toLowerCase().includes('pre'))
                 ? 'Preorder' : 'Pesanan Reguler';
-
             printArea.innerHTML = `
-                <div class="invoice-print-document border border-slate-800 p-5 rounded-xl space-y-4 text-[11px] leading-normal">
-                    <div class="invoice-header flex flex-col sm:flex-row justify-between items-start gap-3 border-b-2 border-slate-800 pb-3">
-                        <div class="flex items-center gap-3 min-w-0">
+                <div class="invoice-print-document border-2 border-slate-800 p-6 rounded-xl space-y-6">
+                    <div class="invoice-header flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b-2 border-slate-800 pb-4">
+                        <div class="flex items-center gap-4">
                             ${logoHtml}
-                            <div class="min-w-0">
-                                <h1 class="text-base font-extrabold tracking-tight text-slate-900 uppercase leading-snug">${escapeHTML(c.name)}</h1>
-                                <p class="text-[11px] text-slate-600 leading-snug">${escapeHTML(c.address)}</p>
-                                <p class="text-[11px] text-slate-600 font-medium leading-snug">Telp/Kontak: ${escapeHTML(c.contact)}</p>
+                            <div>
+                                <h1 class="text-xl font-extrabold tracking-tight text-slate-900 uppercase">${escapeHTML(c.name)}</h1>
+                                <p class="text-xs text-slate-600">${escapeHTML(c.address)}</p>
+                                <p class="text-xs text-slate-600 font-medium">Telp/Kontak: ${escapeHTML(c.contact)}</p>
                             </div>
                         </div>
-                        <div class="text-left sm:text-right shrink-0">
-                            <span class="inline-block px-2.5 py-0.5 bg-slate-900 text-white text-[10px] font-extrabold tracking-wider uppercase rounded whitespace-nowrap">NOTA PENJUALAN</span>
-                            <p class="invoice-no-single font-mono text-xs font-bold mt-1 whitespace-nowrap">${escapeHTML(order.id)}</p>
-                            <p class="text-[11px] text-slate-600 whitespace-nowrap">Tanggal: ${formatDateID(order.date)}</p>
+                        <div class="text-left sm:text-right">
+                            <span class="inline-block px-3 py-1 bg-slate-900 text-white text-xs font-extrabold tracking-widest uppercase rounded">NOTA PENJUALAN</span>
+                            <p class="font-mono text-sm font-bold mt-1.5">${escapeHTML(order.id)}</p>
+                            <p class="text-xs text-slate-600">Tanggal: ${formatDateID(order.date)}</p>
                         </div>
                     </div>
 
-                    <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Jenis Pesanan</span>
-                        <strong class="text-[11px] text-emerald-900">${escapeHTML(invoiceOrderType)}</strong>
+                        <strong class="text-xs text-emerald-900">${escapeHTML(invoiceOrderType)}</strong>
                     </div>
 
                     <div class="invoice-parties grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1 leading-snug">
+                        <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
                             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pelanggan</p>
-                            <p class="text-xs font-bold text-slate-900">${escapeHTML(order.customerName || '-')}</p>
-                            <p class="text-[11px] text-slate-600">${escapeHTML(order.customerAddress || '-')}</p>
-                            <p class="text-[11px] text-slate-600">No. Telp/Kontak: ${escapeHTML(order.customerContact || '-')}</p>
+                            <p class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(order.customerName || '-')}</p>
+                            <p class="text-xs text-slate-600">${escapeHTML(order.customerAddress || '-')}</p>
+                            <p class="text-xs text-slate-600">Kontak: ${escapeHTML(order.customerContact || '-')}</p>
                         </div>
-                        <div class="bg-indigo-50 p-3.5 rounded-lg border border-indigo-200 space-y-1 leading-snug">
+                        <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-200">
                             <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Reseller</p>
-                            <p class="text-xs font-bold text-slate-900">${escapeHTML(resellerInfo.name)}</p>
-                            <p class="text-[11px] text-slate-700 font-medium">No. Telp/Kontak: ${escapeHTML(resellerInfo.contact)}</p>
-                            <p class="text-[10px] font-semibold text-emerald-700 pt-1">Status: SAH / TERVERIFIKASI SISTEM</p>
+                            <p class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(order.resellerName || order.orderByName || '-')}</p>
+                            <p class="text-xs text-slate-600">Kontak: ${escapeHTML(order.resellerContact || order.orderByContact || '-')}</p>
+                            <p class="text-[10px] font-semibold text-emerald-700 mt-2">Status: SAH / TERVERIFIKASI SISTEM</p>
                         </div>
                     </div>
 
                     <table class="invoice-items-table w-full border-collapse border border-slate-300">
                         <thead>
-                            <tr class="bg-slate-800 text-white text-[10px] uppercase">
-                                <th class="py-2 px-2.5 text-center w-10">No</th>
-                                <th class="py-2 px-2.5 text-left">Nama Produk</th>
-                                <th class="py-2 px-2.5 text-right">Harga Satuan</th>
-                                <th class="py-2 px-2.5 text-center">Kuantitas</th>
-                                <th class="py-2 px-2.5 text-right">Jumlah Harga</th>
+                            <tr class="bg-slate-800 text-white text-xs uppercase">
+                                <th class="py-2.5 px-3 text-center w-10">No</th>
+                                <th class="py-2.5 px-3 text-left">Nama Produk</th>
+                                <th class="py-2.5 px-3 text-right">Harga Satuan</th>
+                                <th class="py-2.5 px-3 text-center">Kuantitas</th>
+                                <th class="py-2.5 px-3 text-right">Jumlah Harga</th>
                             </tr>
                         </thead>
                         <tbody>${itemsRows}</tbody>
                     </table>
 
-                    <div class="invoice-bottom-grid grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
-                        <div class="sm:col-span-7 space-y-2 text-[11px] leading-snug">
-                            ${order.orderNote || order.notes ? `<div class="p-2.5 rounded-lg border border-indigo-200 bg-indigo-50/70"><p class="font-bold text-indigo-900 uppercase text-[10px] tracking-wider mb-0.5">Catatan Order:</p><p class="text-slate-700 whitespace-pre-line">${escapeHTML(order.orderNote || order.notes)}</p></div>` : ''}
-                            <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/70">
-                                <p class="font-bold text-slate-800 uppercase text-[10px] tracking-wider mb-0.5">Catatan Pembayaran:</p>
+                    <div class="invoice-bottom-grid grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+                        <div class="sm:col-span-7 space-y-3 text-xs">
+                            ${order.orderNote || order.notes ? `<div class="p-3 rounded-lg border border-indigo-200 bg-indigo-50/70"><p class="font-bold text-indigo-900 uppercase text-[10px] tracking-wider mb-1">Catatan Order:</p><p class="text-slate-700 whitespace-pre-line">${escapeHTML(order.orderNote || order.notes)}</p></div>` : ''}
+                            <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/70">
+                                <p class="font-bold text-slate-800 uppercase text-[10px] tracking-wider mb-1">Catatan Pembayaran:</p>
                                 <p class="text-slate-700 whitespace-pre-line">${escapeHTML(c.paymentNote || '-')}</p>
                             </div>
-                            <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/70">
-                                <p class="font-bold text-slate-800 uppercase text-[10px] tracking-wider mb-0.5">Catatan Pembeli:</p>
+                            <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/70">
+                                <p class="font-bold text-slate-800 uppercase text-[10px] tracking-wider mb-1">Catatan Pembeli:</p>
                                 <p class="text-slate-700 whitespace-pre-line">${escapeHTML(c.buyerNote || '-')}</p>
                             </div>
                         </div>
 
-                        <div class="sm:col-span-5 bg-slate-50 p-3.5 rounded-lg border border-slate-300 space-y-1.5 text-[11px]">
-                            <div class="flex justify-between gap-2">
+                        <div class="sm:col-span-5 bg-slate-50 p-4 rounded-lg border border-slate-300 space-y-2 text-xs">
+                            <div class="flex justify-between">
                                 <span class="text-slate-600">Subtotal:</span>
-                                <span class="font-bold whitespace-nowrap">${formatRupiah(order.subtotal)}</span>
+                                <span class="font-bold">${formatRupiah(order.subtotal)}</span>
                             </div>
-                            <div class="flex justify-between gap-2 text-red-600">
+                            <div class="flex justify-between text-red-600">
                                 <span>Diskon Total ${order.discountType === 'percent' ? `(${order.discountInput}%)` : ''}:</span>
-                                <span class="font-bold whitespace-nowrap">- ${formatRupiah(order.discountAmount)}</span>
+                                <span class="font-bold">- ${formatRupiah(order.discountAmount)}</span>
                             </div>
-                            <div class="flex justify-between gap-2 pt-2 border-t-2 border-slate-800 text-xs font-extrabold text-slate-900">
+                            <div class="flex justify-between pt-2 border-t-2 border-slate-800 text-sm font-extrabold text-slate-900">
                                 <span>TOTAL BAYAR:</span>
-                                <span class="whitespace-nowrap">${formatRupiah(order.grandTotal)}</span>
+                                <span>${formatRupiah(order.grandTotal)}</span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="invoice-signatures pt-3 border-t border-slate-200 flex justify-between items-end gap-4">
-                        <div class="text-center w-40">
-                            <p class="text-[11px] text-slate-600 mb-16">Pelanggan,</p>
-                            <div class="border-b border-slate-800 pb-1 text-[11px] font-bold">${escapeHTML(order.customerName)}</div>
+                    <div class="invoice-signatures pt-4 border-t border-slate-200 flex justify-between items-end">
+                        <div class="text-center w-44">
+                            <p class="text-xs text-slate-600 mb-20">Pelanggan,</p>
+                            <div class="border-b border-slate-800 pb-1 text-xs font-bold">${escapeHTML(order.customerName)}</div>
                         </div>
 
                         <div class="text-center flex flex-col items-center">
-                            <p class="text-[11px] font-bold text-slate-700 mb-1.5">${escapeHTML(roleTitle)}</p>
+                            <p class="text-xs font-bold text-slate-700 mb-2">${escapeHTML(roleTitle)}</p>
                             <div id="invoice-director-qrcode" class="qr-scannable-frame"></div>
-                            <p class="text-[9px] text-slate-500 mt-1">Scan QR Verifikasi TTD Digital</p>
-                            <p class="text-[11px] font-extrabold text-slate-900 underline mt-0.5">${escapeHTML(c.director)}</p>
+                            <p class="text-[9px] text-slate-500 mt-1.5">Scan QR Verifikasi TTD Digital</p>
+                            <p class="text-xs font-extrabold text-slate-900 underline mt-1">${escapeHTML(c.director)}</p>
                         </div>
                     </div>
                 </div>
