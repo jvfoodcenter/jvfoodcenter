@@ -918,6 +918,54 @@
                 box-shadow: none !important;
             }
         }
+
+        /* FINAL PRINT OVERRIDES: satu sumber ukuran halaman per jenis dokumen.
+           Hilangkan pergantian page-name pada modal/ancestor yang menimbulkan halaman kosong. */
+        @media print {
+          body.print-reseller-bills #bill-preview-modal,
+          body.print-reseller-bills #bill-preview-modal > div,
+          body.print-reseller-bills #reseller-bill-print-area { page:auto !important; }
+          body.print-payment-recap #bill-preview-modal,
+          body.print-payment-recap #bill-preview-modal > div { page:auto !important; }
+          body.print-payment-receipt #bill-preview-modal,
+          body.print-payment-receipt #bill-preview-modal > div { page:auto !important; }
+
+          body.print-reseller-bills #bill-preview-modal { position:static !important; inset:auto !important; display:block !important; width:100% !important; height:auto !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; }
+          body.print-reseller-bills #bill-preview-modal > div { display:block !important; width:100% !important; max-width:none !important; height:auto !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; transform:none !important; }
+          body.print-reseller-bills #reseller-bill-print-area { display:block !important; position:static !important; width:100% !important; height:auto !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; }
+          body.print-reseller-bills #reseller-bill-print-area > .reseller-bill-page,
+          body.print-payment-recap #reseller-bill-print-area > .payment-recap-page,
+          body.print-payment-receipt #reseller-bill-print-area > .payment-receipt-page { position:static !important; top:auto !important; transform:none !important; float:none !important; }
+
+          /* Tagihan: mulai tepat di margin A4 landscape, halaman berikutnya hanya jika konten berlanjut. */
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) #reseller-bill-print-area { page:bill-final-a4 !important; }
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .reseller-bill-page { page:bill-final-a4 !important; width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; break-before:auto !important; page-break-before:auto !important; break-after:page !important; page-break-after:always !important; }
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .reseller-bill-page:last-child { break-after:auto !important; page-break-after:auto !important; }
+
+          /* Rekap pembayaran: satu halaman mengalir normal, tidak dipaksa ke halaman berikutnya. */
+          body.print-reseller-bills.print-payment-recap #reseller-bill-print-area:has(.payment-recap-page), body.print-reseller-bills.print-payment-recap .payment-recap-page { page:payrecap-final-a4 !important; }
+          body.print-payment-recap .payment-recap-page { page:payrecap-final-a4 !important; display:block !important; position:static !important; width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; height:auto !important; min-height:0 !important; break-before:auto !important; page-break-before:auto !important; break-after:auto !important; page-break-after:auto !important; }
+          body.print-payment-recap .payment-recap-page .standard-doc-header { margin-top:0 !important; }
+          body.print-payment-recap .payment-recap-page table { break-before:avoid !important; page-break-before:avoid !important; }
+
+          /* Kwitansi: A4 portrait, satu lembar, seluruh elemen diringkas tanpa menghilangkan isi. */
+          body.print-reseller-bills.print-payment-receipt #reseller-bill-print-area:has(.payment-receipt-page), body.print-reseller-bills.print-payment-receipt .payment-receipt-page { page:receipt-final-a4 !important; }
+          body.print-payment-receipt .payment-receipt-page { page:receipt-final-a4 !important; display:block !important; width:100% !important; max-width:185mm !important; margin:0 auto !important; padding:0 !important; height:auto !important; min-height:0 !important; break-before:avoid !important; page-break-before:avoid !important; break-after:avoid !important; page-break-after:avoid !important; font:9pt/1.25 Arial,sans-serif !important; }
+          body.print-payment-receipt .payment-receipt-page .standard-doc-header { margin:0 0 4mm !important; padding-bottom:3mm !important; }
+          body.print-payment-receipt .payment-receipt-party { margin:3mm 0 !important; padding:3mm !important; }
+          body.print-payment-receipt .payment-receipt-party h2 { font-size:13pt !important; }
+          body.print-payment-receipt .payment-receipt-amount { margin:3mm 0 !important; padding:3mm 4mm !important; font-size:13pt !important; }
+          body.print-payment-receipt .payment-receipt-amount strong { font-size:17pt !important; }
+          body.print-payment-receipt .payment-receipt-details { margin-top:2mm !important; }
+          body.print-payment-receipt .payment-receipt-details td { padding:1.8mm 1mm !important; }
+          body.print-payment-receipt .payment-receipt-confirmation { margin-top:3mm !important; }
+          body.print-payment-receipt .payment-receipt-sign { margin-top:3mm !important; }
+          body.print-payment-receipt .payment-receipt-signature .standard-doc-qr { width:16mm !important; height:16mm !important; }
+          @page bill-final-a4 { size:A4 landscape; margin:8mm; }
+          @page payrecap-final-a4 { size:A4 landscape; margin:8mm; }
+          @page receipt-final-a4 { size:A4 portrait; margin:10mm; }
+        }
+
 </style>
 
 </head>
@@ -4466,7 +4514,7 @@
                 const qrId='payment-receipt-qr';
                 const area=document.getElementById('reseller-bill-print-area');
                 if(!area) return showToast('Area pratinjau kwitansi tidak ditemukan.','error');
-                area.innerHTML=`<section class="payment-receipt-page">${renderStandardDocumentHeader(company,'KWITANSI PEMBAYARAN',docNo,new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}))}<div class="payment-receipt-party"><div class="payment-receipt-label">Pelanggan</div><h2>${escapeHTML(customer)}</h2>${reseller?`<p><b>Reseller:</b> ${escapeHTML(reseller)}</p>`:''}</div><div class="payment-receipt-amount"><div class="payment-receipt-amount-label">Jumlah diterima</div><strong>${formatRupiah(amount)}</strong><div class="payment-receipt-words"><b>Terbilang:</b> ${escapeHTML(terbilangRupiah(amount))}</div></div><table class="payment-receipt-details"><tr><td>Nomor Nota</td><td><b>${escapeHTML(order.id)}</b></td></tr><tr><td>Tanggal Pembayaran</td><td>${escapeHTML(dateText)}</td></tr><tr><td>Metode Pembayaran</td><td>${escapeHTML(pay.method||'Pembayaran')}</td></tr><tr><td>Catatan Pembayaran</td><td>${escapeHTML(pay.note||'-')}</td></tr></table><p class="payment-receipt-confirmation">Kwitansi ini merupakan bukti pembayaran yang tercatat untuk nota tersebut.</p><div class="payment-receipt-sign">${renderStandardDocumentSignature(company,qrId,{signatureClass:'payment-receipt-signature'})}</div></section>`;
+                area.innerHTML=`<section class="payment-receipt-page">${renderStandardDocumentHeader(company,'KWITANSI PEMBAYARAN',docNo,new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}))}<div class="payment-receipt-party"><div class="payment-receipt-label">Telah Terima Dari</div><h2>${escapeHTML(customer)}</h2>${reseller?`<p><b>Reseller:</b> ${escapeHTML(reseller)}</p>`:''}</div><div class="payment-receipt-amount"><div class="payment-receipt-amount-label">Jumlah diterima</div><strong>${formatRupiah(amount)}</strong><div class="payment-receipt-words"><b>Terbilang:</b> ${escapeHTML(terbilangRupiah(amount))}</div></div><table class="payment-receipt-details"><tr><td>Nomor Nota</td><td><b>${escapeHTML(order.id)}</b></td></tr><tr><td>Tanggal Pembayaran</td><td>${escapeHTML(dateText)}</td></tr><tr><td>Metode Pembayaran</td><td>${escapeHTML(pay.method||'Pembayaran')}</td></tr><tr><td>Catatan Pembayaran</td><td>${escapeHTML(pay.note||'-')}</td></tr></table><p class="payment-receipt-confirmation">Kwitansi ini merupakan bukti pembayaran yang tercatat untuk nota tersebut.</p><div class="payment-receipt-sign">${renderStandardDocumentSignature(company,qrId,{signatureClass:'payment-receipt-signature'})}</div></section>`;
                 const payload=JSON.stringify({v:1,d:docNo,t:'KWITANSI_PEMBAYARAN',o:String(order.id),p:String(pay.id||''),a:Math.round(amount),dt:String(pay.date||'')});
                 if(!renderHighContrastQRCode(qrId,payload)) throw new Error('QR verifikasi kwitansi tidak berhasil dibuat.');
                 const title=document.getElementById('bill-preview-title'); if(title) title.textContent='Pratinjau Kwitansi Pembayaran';
