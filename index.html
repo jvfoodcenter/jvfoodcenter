@@ -4176,11 +4176,20 @@
 
         async function refreshLatestCloudBeforePrint() {
             try {
-                if (typeof window.__refreshLatestCloudForPrint !== 'function') return false;
-                return (await window.__refreshLatestCloudForPrint()) === true;
+                if (typeof window.__refreshLatestCloudForPrint !== 'function') {
+                    showToast('Fitur penyegaran database belum termuat. Muat ulang aplikasi lalu coba lagi.', 'error');
+                    return false;
+                }
+                const refreshed = await window.__refreshLatestCloudForPrint();
+                if (refreshed !== true) {
+                    showToast('Data terbaru belum berhasil dibaca dari database. Cetak dibatalkan agar tidak memakai data lokal yang belum terverifikasi.', 'error');
+                    return false;
+                }
+                return true;
             } catch (err) {
                 console.error('Refresh cloud sebelum cetak gagal:', err);
-                showToast('Sinkronisasi cloud gagal. Periksa koneksi dan status akun.', 'warning');
+                const detail = String(err?.message || err || 'Kesalahan tidak diketahui');
+                showToast('Gagal menyegarkan database: ' + detail, 'error');
                 return false;
             }
         }
@@ -4474,11 +4483,12 @@
             if (resellerName) activeFilters.push(`Reseller: ${resellerName}`);
             const filterLabel = activeFilters.length ? activeFilters.join(' | ') : 'Semua data (tanpa filter tambahan)';
             const now = new Date();
-            const documentNumber = createPrintDocumentNumber('RKP', `${checkedOrders.map(o=>o.id).sort().join('|')}|${filterLabel}|${Math.round(sumTotal)}`);
-            const printDate = now.toLocaleString('id-ID',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+            // Hitung total lebih dahulu sebelum dipakai sebagai bagian nomor dokumen.
             const sumSub = checkedOrders.reduce((s, o) => s + (Number(o.subtotal)||0), 0);
             const sumDisc = checkedOrders.reduce((s, o) => s + (Number(o.discountAmount)||0), 0);
             const sumTotal = checkedOrders.reduce((s, o) => s + (Number(o.grandTotal)||0), 0);
+            const documentNumber = createPrintDocumentNumber('RKP', `${checkedOrders.map(o=>o.id).sort().join('|')}|${filterLabel}|${Math.round(sumTotal)}`);
+            const printDate = now.toLocaleString('id-ID',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
             const logoHtml = renderCompanyLogoBadge('w-14 h-14', 'text-xl');
             const rowsHtml = checkedOrders.map((ord, idx) => {
                 const items = getOrderItemsForDocument(ord).map(it=>`${it.name} × ${it.qty}`).join('; ') || '-';
@@ -5626,10 +5636,11 @@
     const user = userObj || activeUser;
     const api = window.__getSupabaseClient();
     if (!user) {
-      const { data: { session } } = await api.auth.getSession();
+      const { data: { session }, error: sessionError } = await api.auth.getSession();
+      if (sessionError) throw sessionError;
       if (!session || !session.user) {
-        if (manualTrigger) showToast('Silakan login terlebih dahulu untuk menarik data cloud.', 'warning');
-        return;
+        if (manualTrigger) showToast('Sesi login database tidak ditemukan. Silakan keluar lalu login kembali.', 'warning');
+        return false;
       }
       activeUser = session.user;
     }
@@ -5647,13 +5658,15 @@
       throw error;
     }
 
-    if (data && data.payload) {
+    if (data && data.payload && typeof data.payload === 'object') {
       applyRemotePayload(data.payload, data.updated_at, forceCloudRefresh);
       await acknowledgeCurrentDevice(api, data.updated_at);
       if (manualTrigger) showToast('Data terbaru berhasil diperbarui dari server!', 'success');
+      return true;
     } else {
-      setStatus('connected', 'Server terhubung. Belum ada data tersimpan di cloud.');
-      if (manualTrigger) showToast('Server terhubung, tetapi belum ada data di cloud.', 'info');
+      setStatus('sync_failed', 'Database terhubung, tetapi baris data aplikasi (jv_food_state/default) belum ditemukan atau payload kosong.');
+      if (manualTrigger) showToast('Data aplikasi belum ditemukan di database. Periksa tabel jv_food_state.', 'error');
+      return false;
     }
   }
 
@@ -5749,13 +5762,17 @@
   }
 
   window.__refreshLatestCloudForPrint = async function() {
+    const api = window.__getSupabaseClient();
     if (!activeUser) {
-      const api = window.__getSupabaseClient();
-      const { data: { session } } = await api.auth.getSession();
+      const { data: { session }, error } = await api.auth.getSession();
+      if (error) throw error;
       if (session?.user) activeUser = session.user;
     }
-    if (activeUser) await pullData(false, activeUser);
-    return Boolean(activeUser);
+    if (!activeUser) throw new Error('Sesi login database tidak aktif. Silakan login kembali.');
+    // Hanya izinkan cetak setelah pullData benar-benar menerima payload cloud.
+    const refreshed = await pullData(false, activeUser);
+    if (refreshed !== true) throw new Error('Baris jv_food_state/default tidak ditemukan atau payload database kosong.');
+    return true;
   };
 
   window.__supabasePushState = pushState;
