@@ -280,6 +280,10 @@
         .invoice-print-document .invoice-parties > div { min-width:0; }
         .invoice-print-document .invoice-parties p { line-height:1.35; margin-top:3px; }
         .invoice-print-document .invoice-items-table th,.invoice-print-document .invoice-items-table td { line-height:1.3; vertical-align:middle; }
+        .invoice-print-document .invoice-bottom-grid { width:100% !important; max-width:100% !important; margin:0 !important; box-sizing:border-box !important; display:grid !important; grid-template-columns:repeat(12,minmax(0,1fr)) !important; gap:4mm !important; align-items:start !important; }
+        .invoice-print-document .invoice-bottom-grid > div { min-width:0 !important; width:100% !important; max-width:100% !important; box-sizing:border-box !important; margin:0 !important; }
+        .invoice-print-document .invoice-bottom-grid > div:first-child { grid-column:span 7 / span 7 !important; }
+        .invoice-print-document .invoice-bottom-grid > div:last-child { grid-column:span 5 / span 5 !important; }
         @media print {
             #print-area .invoice-print-document { font-family:Arial,sans-serif !important; font-size:10pt !important; line-height:1.32 !important; padding:7mm !important; }
             #print-area .invoice-header { gap:5mm !important; padding-bottom:4mm !important; }
@@ -292,7 +296,7 @@
             #print-area .invoice-parties > div { padding:3.5mm !important; }
             #print-area .invoice-parties p { line-height:1.3 !important; margin-top:1mm !important; }
             #print-area .invoice-items-table th,#print-area .invoice-items-table td { padding:2mm 1.8mm !important; font-size:8.5pt !important; line-height:1.25 !important; }
-            #print-area .invoice-bottom-grid { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) !important; gap:4mm !important; }
+            #print-area .invoice-bottom-grid { width:100% !important; grid-template-columns:repeat(12,minmax(0,1fr)) !important; gap:3mm !important; }
             #print-area .invoice-signatures { gap:8mm !important; padding-top:4mm !important; }
             #print-area .invoice-signatures .mb-20 { margin-bottom:12mm !important; }
         }
@@ -329,7 +333,7 @@
             body.print-invoice-a4 #print-area .invoice-parties p { margin-top:.5mm !important; line-height:1.12 !important; }
             body.print-invoice-a4 #print-area .invoice-items-table th,
             body.print-invoice-a4 #print-area .invoice-items-table td { padding:1mm 1.4mm !important; font-size:8pt !important; line-height:1.1 !important; }
-            body.print-invoice-a4 #print-area .invoice-bottom-grid { gap:2mm !important; }
+            body.print-invoice-a4 #print-area .invoice-bottom-grid { width:100% !important; grid-template-columns:repeat(12,minmax(0,1fr)) !important; gap:2mm !important; }
             body.print-invoice-a4 #print-area .invoice-bottom-grid > div { padding:2mm !important; }
             body.print-invoice-a4 #print-area .invoice-bottom-grid .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top:1.5mm !important; }
             body.print-invoice-a4 #print-area .invoice-bottom-grid p { line-height:1.12 !important; }
@@ -505,14 +509,14 @@
             body.print-shipping * { visibility:hidden !important; }
             body.print-shipping #shipping-print-modal,
             body.print-shipping #shipping-print-modal * { visibility:visible !important; }
-            body.print-shipping #shipping-print-modal { position:absolute !important; left:0 !important; top:0 !important; width:100mm !important; display:block !important; background:#fff !important; padding:0 !important; margin:0 !important; overflow:visible !important; }
+            body.print-shipping #shipping-print-modal { position:absolute !important; left:0 !important; top:0 !important; width:100mm !important; height:150mm !important; display:block !important; background:#fff !important; padding:0 !important; margin:0 !important; overflow:hidden !important; }
             body.print-shipping #shipping-print-modal > div { width:100mm !important; max-width:100mm !important; height:150mm !important; max-height:150mm !important; margin:0 !important; padding:0 !important; box-shadow:none !important; border:0 !important; overflow:hidden !important; }
             body.print-shipping #shipping-print-modal > div { height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important; }
-            body.print-shipping #shipping-print-area { display:block !important; width:100mm !important; max-width:100mm !important; min-height:0 !important; height:auto !important; max-height:none !important; padding:0 !important; margin:0 !important; overflow:visible !important; break-after:auto !important; page-break-after:auto !important; }
-            body.print-shipping .shipping-bulk-label { page:shipping-thermal !important; display:block !important; width:100mm !important; height:150mm !important; min-height:150mm !important; max-height:150mm !important; box-sizing:border-box !important; padding:0 !important; margin:0 !important; overflow:hidden !important; break-inside:avoid !important; page-break-inside:avoid !important; break-after:page !important; page-break-after:always !important; }
-            body.print-shipping .shipping-bulk-label .shipping-paper { width:100mm !important; height:150mm !important; min-height:150mm !important; max-height:150mm !important; padding:4mm !important; margin:0 !important; box-sizing:border-box !important; }
+            body.print-shipping #shipping-print-area { display:block !important; width:100mm !important; max-width:100mm !important; min-width:100mm !important; min-height:150mm !important; height:150mm !important; max-height:150mm !important; padding:4mm !important; margin:0 !important; box-sizing:border-box !important; overflow:hidden !important; break-after:auto !important; page-break-after:auto !important; }
+            body.print-shipping .shipping-bulk-label { page:shipping-thermal !important; display:block !important; width:100mm !important; height:150mm !important; min-width:100mm !important; min-height:150mm !important; max-width:100mm !important; max-height:150mm !important; box-sizing:border-box !important; padding:0 !important; margin:0 !important; overflow:hidden !important; break-inside:avoid !important; page-break-inside:avoid !important; break-after:page !important; page-break-after:always !important; }
+            body.print-shipping .shipping-bulk-label .shipping-paper { display:flex !important; width:100mm !important; min-width:100mm !important; max-width:100mm !important; height:150mm !important; min-height:150mm !important; max-height:150mm !important; padding:4mm !important; margin:0 !important; box-sizing:border-box !important; overflow:hidden !important; }
             body.print-shipping .shipping-bulk-label:last-child { break-after:auto !important; page-break-after:auto !important; }
-            body.print-shipping .shipping-bulk-label .shipping-paper { width:100% !important; }
+            body.print-shipping .shipping-bulk-label .shipping-paper { width:100mm !important; }
             body.print-shipping .no-print { display:none !important; }
             @page shipping-thermal { size:100mm 150mm; margin:0; }
             body.print-shipping #shipping-print-area,
@@ -574,6 +578,12 @@
         body.sales-recap-preview-open .sales-recap-document td { border:1px solid #64748b; padding:6px 5px; font-size:9pt; line-height:1.25; overflow-wrap:anywhere; }
         body.sales-recap-preview-open #print-invoice-thermal-btn { display:none !important; }
 
+        .payment-receipt-page { width:100%; max-width:132mm; margin:0 auto; box-sizing:border-box; color:#172033; font:10pt/1.4 Arial,sans-serif; }
+        .payment-receipt-page .payment-receipt-amount { margin:8mm 0; padding:6mm; border:1.5px solid #334155; background:#f8fafc; text-align:center; font-size:17pt; font-weight:800; }
+        .payment-receipt-page .payment-receipt-details { width:100%; border-collapse:collapse; margin-top:5mm; }
+        .payment-receipt-page .payment-receipt-details td { border-bottom:1px solid #cbd5e1; padding:3mm 1mm; vertical-align:top; }
+        .payment-receipt-page .payment-receipt-details td:first-child { width:38%; color:#475569; }
+        .payment-receipt-page .payment-receipt-sign { display:flex; justify-content:flex-end; margin-top:10mm; }
         .payment-recap-page { width:100%; max-width:277mm; margin:0 auto; color:#172033; font:9pt/1.35 Arial,sans-serif; }
         .payment-recap-page .standard-doc-header { margin-bottom:4mm; }
         .payment-recap-meta { margin:2mm 0 3mm; padding:2.5mm; background:#f1f5f9; border:1px solid #cbd5e1; font-size:8pt; }
@@ -581,11 +591,16 @@
         .payment-recap-page th,.payment-recap-page td { border:1px solid #64748b; padding:5px 4px; vertical-align:top; overflow-wrap:anywhere; }
         .payment-recap-page thead th { background:#26364b; color:#fff; text-align:center; }
         .payment-recap-page tbody tr:nth-child(even) { background:#f1f5f9; }
-        .payment-recap-page tfoot th { background:#e2e8f0; font-weight:800; }
+        .payment-recap-total { display:flex; justify-content:space-between; gap:8mm; padding:3mm 4mm; margin-top:0; border:1px solid #64748b; border-top:0; background:#e2e8f0; font-weight:800; break-inside:avoid; page-break-inside:avoid; }
         .payment-recap-page .payment-num { text-align:right; }
         .payment-recap-footer { display:flex; justify-content:space-between; align-items:flex-end; gap:10mm; margin-top:5mm; break-inside:avoid; page-break-inside:avoid; font-size:8pt; }
         .payment-recap-sign { width:45mm; max-width:45mm; text-align:center; }
         @media print {
+            body.print-reseller-bills .payment-receipt-page { page:payment-receipt-a5 !important; display:block !important; width:132mm !important; max-width:132mm !important; margin:0 auto !important; font:9pt/1.35 Arial,sans-serif !important; }
+            @page payment-receipt-a5 { size:A5 portrait; margin:8mm; }
+            body.print-reseller-bills .payment-receipt-page .standard-doc-header { margin-bottom:7mm !important; }
+            body.print-reseller-bills .payment-receipt-page .payment-receipt-amount { margin:8mm 0 !important; padding:6mm !important; }
+            body.print-reseller-bills .payment-receipt-page .standard-doc-footer { margin-top:10mm !important; }
             body.print-reseller-bills .payment-recap-page { display:block !important; width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; font:8pt/1.25 Arial,sans-serif !important; }
             body.print-reseller-bills .payment-recap-page table { font-size:7.5pt !important; }
             body.print-reseller-bills .payment-recap-page th, body.print-reseller-bills .payment-recap-page td { padding:4px 3px !important; }
@@ -594,15 +609,23 @@
             @page payment-recap-a4 { size:A4 landscape; margin:7mm; }
             body.print-reseller-bills #reseller-bill-print-area:has(.payment-recap-page),
             body.print-reseller-bills .payment-recap-page { page:payment-recap-a4 !important; }
+            body.print-reseller-bills #reseller-bill-print-area:has(.payment-receipt-page),
+            body.print-reseller-bills .payment-receipt-page { page:payment-receipt-a5 !important; }
         }
 
         @media print {
             body.print-reseller-bills * { visibility:hidden !important; }
             body.print-reseller-bills #reseller-bill-print-area,
             body.print-reseller-bills #reseller-bill-print-area * { visibility:visible !important; }
-            body.print-reseller-bills #reseller-bill-print-area { display:block !important; position:absolute !important; inset:0 auto auto 0 !important; width:100% !important; color:#111 !important; background:#fff !important; }
-            body.print-reseller-bills .reseller-bill-page { display:block !important; width:100% !important; max-width:277mm !important; padding:0 !important; margin:0 auto !important; break-after:page; page-break-after:always; font:9px/1.3 Arial,sans-serif !important; }
-            body.print-reseller-bills .reseller-bill-page:last-child { break-after:auto; page-break-after:auto; }
+            body.print-reseller-bills #bill-preview-modal { display:block !important; position:static !important; inset:auto !important; width:100% !important; height:auto !important; min-height:0 !important; padding:0 !important; margin:0 !important; overflow:visible !important; background:#fff !important; }
+            body.print-reseller-bills #bill-preview-modal > div { display:block !important; width:100% !important; max-width:none !important; height:auto !important; min-height:0 !important; margin:0 !important; padding:0 !important; overflow:visible !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+            body.print-reseller-bills #bill-preview-modal > div > div:not(#reseller-bill-print-area) { display:none !important; }
+            body.print-reseller-bills #reseller-bill-print-area { display:block !important; position:static !important; inset:auto !important; width:100% !important; max-width:none !important; height:auto !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; color:#111 !important; background:#fff !important; }
+            body.print-reseller-bills .reseller-bill-page { display:block !important; width:100% !important; max-width:283mm !important; min-height:0 !important; height:auto !important; padding:0 !important; margin:0 auto !important; overflow:visible !important; break-inside:auto !important; page-break-inside:auto !important; break-after:page; page-break-after:always; font:9px/1.3 Arial,sans-serif !important; }
+            body.print-reseller-bills .reseller-bill-page:last-child { break-after:auto !important; page-break-after:auto !important; }
+            body.print-reseller-bills .bill-table { width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; }
+            body.print-reseller-bills .bill-table thead { display:table-header-group !important; }
+            body.print-reseller-bills .bill-table tbody tr { break-inside:avoid !important; page-break-inside:avoid !important; }
             body.print-reseller-bills .bill-header { gap:8px !important; padding-bottom:5px !important; }
             body.print-reseller-bills .bill-company-logo { width:16mm !important; height:16mm !important; flex-basis:16mm !important; }
             body.print-reseller-bills .bill-header h1 { font-size:15px !important; }
@@ -673,6 +696,8 @@
             body.print-reseller-bills .reseller-bill-page { page:reseller-bills-a4 !important; }
             body.print-reseller-bills #reseller-bill-print-area:has(.payment-recap-page),
             body.print-reseller-bills .payment-recap-page { page:payment-recap-a4 !important; }
+            body.print-reseller-bills #reseller-bill-print-area:has(.payment-receipt-page),
+            body.print-reseller-bills .payment-receipt-page { page:payment-receipt-a5 !important; }
             body.print-reseller-bills .payment-recap-page { width:100% !important; max-width:none !important; margin:0 !important; font:8pt/1.25 Arial,sans-serif !important; }
             body.print-reseller-bills .payment-recap-page table { font-size:7.5pt !important; }
             body.print-reseller-bills .payment-recap-page th, body.print-reseller-bills .payment-recap-page td { padding:4px 3px !important; }
@@ -3508,10 +3533,10 @@
         async function printSelectedShippingReceipts() {
             const numbers = [...document.querySelectorAll('.shipping-bulk-check:checked')].map(el => el.value);
             if (!numbers.length) return showToast('Pilih minimal satu resi untuk dicetak.', 'warning');
-            const receipts = numbers.map(n => (appState.shippingReceipts||[]).find(r => String(r.number)===String(n))).filter(Boolean);
-            if (receipts.length !== numbers.length) return showToast('Ada resi terpilih yang tidak lagi tersedia. Muat ulang daftar resi.', 'error');
             const cloudFresh = await refreshLatestCloudBeforePrint();
             if (!cloudFresh && !window.confirm('Sinkronisasi cloud belum berhasil diverifikasi. Resi akan memakai data lokal yang mungkin belum terbaru. Tetap lanjutkan cetak semua resi terpilih?')) return;
+            const receipts = numbers.map(n => (appState.shippingReceipts||[]).find(r => String(r.number)===String(n))).filter(Boolean);
+            if (receipts.length !== numbers.length) return showToast('Ada resi terpilih yang tidak lagi tersedia setelah sinkronisasi. Muat ulang daftar resi.', 'error');
             const area = document.getElementById('shipping-print-area');
             if (!area) return showToast('Area cetak resi tidak ditemukan. Muat ulang halaman.', 'error');
             shippingBulkOriginalHTML = area.innerHTML;
@@ -3521,9 +3546,8 @@
                     area.innerHTML = '';
                     await openShippingPrint(receipt.number, {skipCloudCheck:true});
                     if (!area.innerHTML.trim()) throw new Error(`Resi ${receipt.number} tidak lengkap atau tidak dapat disiapkan.`);
-                    const paper = area.querySelector('.shipping-paper');
-                    if (!paper) throw new Error(`Tata letak resi ${receipt.number} tidak berhasil dibuat.`);
-                    labels.push(`<section class="shipping-bulk-label">${area.innerHTML}</section>`);
+                    if (!area.classList.contains('shipping-paper') || !area.innerHTML.trim()) throw new Error(`Tata letak resi ${receipt.number} tidak berhasil dibuat.`);
+                    labels.push(`<section class="shipping-bulk-label"><div class="shipping-paper">${area.innerHTML}</div></section>`);
                 }
                 closeShippingPrint();
                 area.innerHTML = labels.join('');
@@ -4211,10 +4235,10 @@
             ['reseller','customer','history'].forEach(key=>{const b=document.getElementById(`receivable-tab-${key}`);if(!b)return;b.className='receivable-menu-tab rounded-xl px-3 py-3 text-sm font-bold border '+(key===view?(key==='reseller'?'border-indigo-200 bg-indigo-50 text-indigo-800':key==='customer'?'border-emerald-200 bg-emerald-50 text-emerald-800':'border-sky-200 bg-sky-50 text-sky-800'):'border-slate-200 text-slate-600 bg-white');});
             const body=document.getElementById('receivables-menu-content'); if(!body)return;
             if(view==='history'){
-                const rows=(appState.orders||[]).flatMap(order=>(Array.isArray(order.paymentHistory)?order.paymentHistory:[]).map(pay=>({order,pay}))).sort((a,b)=>String(b.pay.date||'').localeCompare(String(a.pay.date||'')));
+                const rows=getPaymentHistoryRecords().map(r=>({order:r.order,pay:r.pay})).sort((a,b)=>String(b.pay.date||'').localeCompare(String(a.pay.date||'')));
                 const cards=rows.map(({order,pay})=>{
                     const searchText=[order.customerName,order.customer,order.resellerName,order.orderByName,order.id,pay.date,pay.method,pay.note].filter(Boolean).join(' ');
-                    return `<div class="receivable-search-item border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-search="${escapeHTML(searchText)}"><div class="min-w-0"><div class="font-bold text-sm">${escapeHTML(order.customerName||order.customer||'Pelanggan')}${order.resellerName||order.orderByName?` <span class="text-indigo-600">· ${escapeHTML(order.resellerName||order.orderByName)}</span>`:''}</div><div class="text-xs text-slate-500">${escapeHTML(order.id)} · ${escapeHTML(formatDateID(pay.date))} · ${escapeHTML(pay.method||'Pembayaran')}</div>${pay.note?`<div class="text-xs text-slate-500 mt-1">${escapeHTML(pay.note)}</div>`:''}<div class="mt-2 flex gap-2"><button type="button" onclick="openEditOrderPayment('${escapeJS(order.id)}','${escapeJS(pay.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i>Edit</button><button type="button" onclick="deleteOrderPayment('${escapeJS(order.id)}','${escapeJS(pay.id)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Hapus</button></div></div><b class="text-emerald-700 whitespace-nowrap">${formatRupiah(pay.amount)}</b></div>`;
+                    return `<div class="receivable-search-item border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-search="${escapeHTML(searchText)}"><div class="min-w-0"><div class="font-bold text-sm">${escapeHTML(order.customerName||order.customer||'Pelanggan')}${order.resellerName||order.orderByName?` <span class="text-indigo-600">· ${escapeHTML(order.resellerName||order.orderByName)}</span>`:''}</div><div class="text-xs text-slate-500">${escapeHTML(order.id)} · ${escapeHTML(formatDateID(pay.date))} · ${escapeHTML(pay.method||'Pembayaran')}</div>${pay.note?`<div class="text-xs text-slate-500 mt-1">${escapeHTML(pay.note)}</div>`:''}<div class="mt-2 flex gap-2"><button type="button" onclick="printPaymentReceipt('${escapeJS(order.id)}','${escapeJS(pay.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold"><i class="fa-solid fa-receipt mr-1"></i>Cetak Kwitansi</button><button type="button" onclick="openEditOrderPayment('${escapeJS(order.id)}','${escapeJS(pay.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i>Edit</button><button type="button" onclick="deleteOrderPayment('${escapeJS(order.id)}','${escapeJS(pay.id)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Hapus</button></div></div><b class="text-emerald-700 whitespace-nowrap">${formatRupiah(pay.amount)}</b></div>`;
                 }).join('');
                 body.innerHTML=`<div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-bold text-slate-800">Riwayat Pembayaran</h3><p class="text-xs text-slate-500">Cari, filter, lalu cetak rekap pembayaran sesuai hasil penyaringan.</p></div><button type="button" onclick="printFilteredPaymentHistory()" class="px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Rekap Pembayaran</button></div><input id="payment-history-search" type="search" oninput="filterPaymentHistory()" placeholder="Cari nama reseller/pelanggan, nomor nota, catatan..." autocomplete="off" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div><label class="block text-xs font-semibold text-slate-600 mb-1">Dari tanggal pembayaran</label><input id="payment-history-from" type="date" onchange="filterPaymentHistory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Sampai tanggal</label><input id="payment-history-to" type="date" onchange="filterPaymentHistory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Metode pembayaran</label><select id="payment-history-method" onchange="filterPaymentHistory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"><option value="">Semua metode</option><option>Tunai</option><option>Transfer Bank</option><option>QRIS</option><option>E-Wallet</option><option>Lainnya</option></select></div></div><div class="flex flex-wrap items-center justify-between gap-2"><span id="payment-history-count" class="text-xs text-slate-500">${rows.length} pembayaran</span><button type="button" onclick="resetPaymentHistoryFilters()" class="text-xs font-semibold text-slate-600 underline">Hapus filter</button></div><div id="receivable-history-results" class="space-y-2">${cards || '<p class="text-sm text-slate-500 border rounded-xl p-4">Belum ada riwayat pembayaran.</p>'}</div>`;
                 return;
@@ -4230,15 +4254,16 @@
             body.innerHTML=`<div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-bold text-slate-800">${view==='reseller'?'Tagihan Reseller':'Tagihan Pelanggan Langsung'}</h3><p class="text-xs text-slate-500">${groups.length} ${typeLabel} memiliki sisa tagihan</p></div>${allBtn}</div><input type="search" oninput="filterReceivableItems(this,'receivable-outstanding-results')" placeholder="Cari nama ${view==='reseller'?'reseller':'pelanggan'} atau nomor nota..." autocomplete="off" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><div id="receivable-outstanding-results" class="space-y-3">${cards || `<div class="border border-dashed border-slate-300 rounded-xl p-6 text-center text-sm text-slate-500">Tidak ada tagihan ${typeLabel} yang tersisa.</div>`}</div>`;
         }
         function getPaymentHistoryRecords() {
-            return (appState.orders || []).flatMap(order => (Array.isArray(order.paymentHistory) ? order.paymentHistory : []).map((pay, index) => ({
-                order, pay, index,
-                customer: String(order.customerName || order.customer || 'Pelanggan'),
-                reseller: String(order.resellerName || order.orderByName || ''),
-                date: String(pay.date || ''),
-                method: String(pay.method || 'Pembayaran'),
-                amount: Math.max(0, Number(pay.amount) || 0),
-                note: String(pay.note || '')
-            }))).sort((a,b) => String(a.date).localeCompare(String(b.date)) || String(a.order.id).localeCompare(String(b.order.id)));
+            const unique = new Map();
+            (appState.orders || []).forEach(order => {
+                (Array.isArray(order.paymentHistory) ? order.paymentHistory : []).forEach((pay, index) => {
+                    const date=String(pay.date||''), method=String(pay.method||'Pembayaran'), amount=Math.max(0,Number(pay.amount)||0), note=String(pay.note||'');
+                    const key=String(order.id)+'|'+(pay.id ? String(pay.id) : `legacy-${index}`);
+                    if(unique.has(key)) return;
+                    unique.set(key,{order,pay,index,customer:String(order.customerName||order.customer||'Pelanggan'),reseller:String(order.resellerName||order.orderByName||''),date,method,amount,note});
+                });
+            });
+            return [...unique.values()].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.order.id).localeCompare(String(b.order.id)));
         }
         function getFilteredPaymentHistoryRecords() {
             const q = String(document.getElementById('payment-history-search')?.value || '').trim().toLocaleLowerCase('id-ID');
@@ -4258,7 +4283,7 @@
             // Rebuild list so every visible row and the printed result use the exact same filter set.
             container.innerHTML = rows.map(r => {
                 const searchText=[r.customer,r.reseller,r.order.id,r.date,r.method,r.note].join(' ');
-                return `<div class="receivable-search-item border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-search="${escapeHTML(searchText)}"><div class="min-w-0"><div class="font-bold text-sm">${escapeHTML(r.customer)}${r.reseller?` <span class="text-indigo-600">· ${escapeHTML(r.reseller)}</span>`:''}</div><div class="text-xs text-slate-500">${escapeHTML(r.order.id)} · ${escapeHTML(formatDateID(r.date))} · ${escapeHTML(r.method)}</div>${r.note?`<div class="text-xs text-slate-500 mt-1">${escapeHTML(r.note)}</div>`:''}<div class="mt-2 flex gap-2"><button type="button" onclick="openEditOrderPayment('${escapeJS(r.order.id)}','${escapeJS(r.pay.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i>Edit</button><button type="button" onclick="deleteOrderPayment('${escapeJS(r.order.id)}','${escapeJS(r.pay.id)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Hapus</button></div></div><b class="text-emerald-700 whitespace-nowrap">${formatRupiah(r.amount)}</b></div>`;
+                return `<div class="receivable-search-item border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-search="${escapeHTML(searchText)}"><div class="min-w-0"><div class="font-bold text-sm">${escapeHTML(r.customer)}${r.reseller?` <span class="text-indigo-600">· ${escapeHTML(r.reseller)}</span>`:''}</div><div class="text-xs text-slate-500">${escapeHTML(r.order.id)} · ${escapeHTML(formatDateID(r.date))} · ${escapeHTML(r.method)}</div>${r.note?`<div class="text-xs text-slate-500 mt-1">${escapeHTML(r.note)}</div>`:''}<div class="mt-2 flex gap-2"><button type="button" onclick="printPaymentReceipt('${escapeJS(r.order.id)}','${escapeJS(r.pay.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold"><i class="fa-solid fa-receipt mr-1"></i>Kwitansi</button><button type="button" onclick="openEditOrderPayment('${escapeJS(r.order.id)}','${escapeJS(r.pay.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i>Edit</button><button type="button" onclick="deleteOrderPayment('${escapeJS(r.order.id)}','${escapeJS(r.pay.id)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Hapus</button></div></div><b class="text-emerald-700 whitespace-nowrap">${formatRupiah(r.amount)}</b></div>`;
             }).join('') || '<p class="text-sm text-slate-500 border rounded-xl p-4">Tidak ada pembayaran yang cocok dengan filter.</p>';
             const count = document.getElementById('payment-history-count');
             if (count) count.textContent = `${rows.length} pembayaran · Total ${formatRupiah(rows.reduce((sum,r)=>sum+r.amount,0))}`;
@@ -4287,12 +4312,36 @@
                 const rowsHtml = freshRows.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(formatDateID(r.date))}</td><td>${escapeHTML(r.order.id)}</td><td>${escapeHTML(r.customer)}</td><td>${escapeHTML(r.reseller || '-')}</td><td>${escapeHTML(r.method)}</td><td>${escapeHTML(r.note || '-')}</td><td class="payment-num">${formatRupiah(r.amount)}</td></tr>`).join('');
                 const qrId='payment-recap-director-qr';
                 const area=document.getElementById('reseller-bill-print-area');
-                area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method || 'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search || 'Semua data')}<br><b>Jumlah transaksi:</b> ${freshRows.length}</div><table><colgroup><col style="width:4%"><col style="width:11%"><col style="width:12%"><col style="width:17%"><col style="width:15%"><col style="width:12%"><col style="width:17%"><col style="width:12%"></colgroup><thead><tr><th>No.</th><th>Tanggal</th><th>No. Nota</th><th>Pelanggan</th><th>Reseller</th><th>Metode</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><th colspan="7">TOTAL PEMBAYARAN</th><th class="payment-num">${formatRupiah(total)}</th></tr></tfoot></table><div class="payment-recap-footer"><div>Dokumen rekap riwayat pembayaran berdasarkan catatan pembayaran yang tersimpan pada transaksi.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
+                area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method || 'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search || 'Semua data')}<br><b>Jumlah transaksi:</b> ${freshRows.length}</div><table><colgroup><col style="width:4%"><col style="width:11%"><col style="width:12%"><col style="width:17%"><col style="width:15%"><col style="width:12%"><col style="width:17%"><col style="width:12%"></colgroup><thead><tr><th>No.</th><th>Tanggal</th><th>No. Nota</th><th>Pelanggan</th><th>Reseller</th><th>Metode</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="payment-recap-total"><span>TOTAL PEMBAYARAN</span><span>${formatRupiah(total)}</span></div><div class="payment-recap-footer"><div>Dokumen rekap riwayat pembayaran berdasarkan catatan pembayaran yang tersimpan pada transaksi.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
                 const payload=JSON.stringify({v:1,d:docNo,t:'REKAP_RIWAYAT_PEMBAYARAN',n:freshRows.length,a:Math.round(total)});
                 if(!renderHighContrastQRCode(qrId,payload)) throw new Error('QR verifikasi tidak berhasil dibuat.');
                 const titleEl=document.getElementById('bill-preview-title'); if(titleEl) titleEl.textContent='Pratinjau Rekap Riwayat Pembayaran';
                 document.body.classList.add('bill-preview-open','payment-recap-preview-open');
             } catch(err) { showToast(err?.message || 'Gagal menyiapkan rekap pembayaran.','error'); }
+        }
+
+        async function printPaymentReceipt(orderId, paymentId) {
+            try {
+                const fresh=await refreshLatestCloudBeforePrint();
+                if(!fresh) return showToast('Data pembayaran belum berhasil disegarkan dari cloud. Kwitansi tidak dicetak.','error');
+                const order=(appState.orders||[]).find(o=>String(o.id)===String(orderId));
+                const pay=(order?.paymentHistory||[]).find(p=>String(p.id)===String(paymentId));
+                if(!order||!pay) return showToast('Catatan pembayaran tidak ditemukan setelah sinkronisasi.','error');
+                const company=appState.company||{};
+                const customer=String(order.customerName||order.customer||'Pelanggan');
+                const reseller=String(order.resellerName||order.orderByName||'');
+                const amount=Math.max(0,Number(pay.amount)||0);
+                const docNo=createPrintDocumentNumber('KW',`${order.id}|${pay.id||''}|${pay.date||''}|${amount}`);
+                const dateText=formatDateID(pay.date||'');
+                const qrId='payment-receipt-qr';
+                const area=document.getElementById('reseller-bill-print-area');
+                if(!area) return showToast('Area pratinjau kwitansi tidak ditemukan.','error');
+                area.innerHTML=`<section class="payment-receipt-page">${renderStandardDocumentHeader(company,'KWITANSI PEMBAYARAN',docNo,new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}))}<p style="margin:0 0 3mm">Telah diterima pembayaran dari:</p><h2 style="font-size:14pt;font-weight:800;margin:0 0 2mm">${escapeHTML(customer)}</h2>${reseller?`<p style="margin:0;color:#475569">Reseller/Pemesan: <b>${escapeHTML(reseller)}</b></p>`:''}<div class="payment-receipt-amount">${formatRupiah(amount)}</div><table class="payment-receipt-details"><tr><td>Nomor Nota</td><td><b>${escapeHTML(order.id)}</b></td></tr><tr><td>Tanggal Pembayaran</td><td>${escapeHTML(dateText)}</td></tr><tr><td>Metode Pembayaran</td><td>${escapeHTML(pay.method||'Pembayaran')}</td></tr><tr><td>Catatan</td><td>${escapeHTML(pay.note||'-')}</td></tr></table><p style="margin-top:6mm">Kwitansi ini merupakan bukti pembayaran yang tercatat untuk nota tersebut.</p><div class="payment-receipt-sign">${renderStandardDocumentSignature(company,qrId,{signatureClass:'payment-receipt-signature'})}</div></section>`;
+                const payload=JSON.stringify({v:1,d:docNo,t:'KWITANSI_PEMBAYARAN',o:String(order.id),p:String(pay.id||''),a:Math.round(amount),dt:String(pay.date||'')});
+                if(!renderHighContrastQRCode(qrId,payload)) throw new Error('QR verifikasi kwitansi tidak berhasil dibuat.');
+                const title=document.getElementById('bill-preview-title'); if(title) title.textContent='Pratinjau Kwitansi Pembayaran';
+                document.body.classList.add('bill-preview-open','payment-receipt-preview-open');
+            } catch(err) { showToast(err?.message||'Gagal menyiapkan kwitansi pembayaran.','error'); }
         }
 
         function createPrintDocumentNumber(prefix, sourceKey = '') {
@@ -4325,11 +4374,12 @@
             const now = new Date();
             const printDate = now.toLocaleString('id-ID',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
             const title = group.kind === 'customer' ? 'TAGIHAN PELANGGAN LANGSUNG' : 'TAGIHAN RESELLER';
-            const firstOrder = group.orders[0] || {};
+            const billOrders=[...new Map((group.orders||[]).map(o=>[String(o.id),o])).values()];
+            const firstOrder = billOrders[0] || {};
             const master = getBillPartyMaster(group, firstOrder);
             const contact = master.contact || master.phone || master.whatsapp || firstOrder.customerContact || firstOrder.resellerContact || firstOrder.orderByContact || '';
             const address = master.address || firstOrder.customerAddress || firstOrder.resellerAddress || '';
-            const invoiceRows = group.orders.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map((order, rowIndex) => {
+            const invoiceRows = billOrders.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map((order, rowIndex) => {
                 const paid = getOrderPaid(order), balance = getOrderBalance(order);
                 const items = getOrderItemsForDocument(order);
                 const itemsHtml = items.length ? items.map(it=>`<div>${escapeHTML(it.name)} × ${it.qty}${it.unit ? ` · ${formatRupiah(it.unit)}` : ''}</div>`).join('') : '<span class="bill-muted">Rincian item tidak tersedia</span>';
@@ -4337,8 +4387,8 @@
                 const payments = (Array.isArray(order.paymentHistory)?order.paymentHistory:[]).map(pay=>`<div class="bill-payment">${escapeHTML(formatDateID(pay.date))} · ${escapeHTML(pay.method||'Pembayaran')} · ${formatRupiah(pay.amount)}${pay.note?` — ${escapeHTML(pay.note)}`:''}</div>`).join('') || '<div class="bill-muted">Belum ada pembayaran tercatat</div>';
                 return `<tr><td style="text-align:center">${rowIndex+1}</td><td><b>${escapeHTML(order.id)}</b><div class="bill-muted">${escapeHTML(formatDateID(order.date))}</div></td><td>${escapeHTML(order.customerName || order.customer || group.name)}</td><td class="bill-items">${itemsHtml}</td><td>${escapeHTML(note)}</td><td class="num">${formatRupiah(order.grandTotal||0)}</td><td class="num">${formatRupiah(paid)}<div class="payment-cell">${payments}</div></td><td class="num"><b>${formatRupiah(balance)}</b></td></tr>`;
             }).join('');
-            const totalBilled=group.orders.reduce((sum,o)=>sum+(Number(o.grandTotal)||0),0);
-            const totalPaid=group.orders.reduce((sum,o)=>sum+getOrderPaid(o),0);
+            const totalBilled=billOrders.reduce((sum,o)=>sum+(Number(o.grandTotal)||0),0);
+            const totalPaid=billOrders.reduce((sum,o)=>sum+getOrderPaid(o),0);
             const qrId = `bill-director-qr-${index}`;
             return `<section class="reseller-bill-page">${renderStandardDocumentHeader(c, title, documentNumber, printDate, {logoSize:'w-14 h-14',logoIcon:'text-xl',headerClass:'bill-header'})}<div class="bill-party"><b>Ditujukan kepada: ${escapeHTML(group.name)}</b><div class="bill-muted">Alamat: ${escapeHTML(address || '-')}</div><div class="bill-muted">Kontak: ${escapeHTML(contact || '-')}</div></div><p class="bill-muted">Rincian nota dan sisa tagihan berdasarkan data transaksi.</p><table class="bill-table"><colgroup><col style="width:4%"><col style="width:13%"><col style="width:14%"><col style="width:25%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:10%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tanggal</th><th>Nama Pelanggan</th><th>Item Barang</th><th>Catatan Nota</th><th>Total Nota</th><th>Sudah Dibayar</th><th>Sisa</th></tr></thead><tbody>${invoiceRows}</tbody></table><div class="bill-summary"><div>Total nilai nota: <b>${formatRupiah(totalBilled)}</b></div><div>Total pembayaran diterima: <b>${formatRupiah(totalPaid)}</b></div><div class="bill-outstanding">TOTAL SISA TAGIHAN: ${formatRupiah(group.total)}</div></div><div class="bill-footer"><div>Mohon melakukan pembayaran sesuai sisa tagihan tersebut. Terima kasih atas kerja sama Anda.</div>${renderStandardDocumentSignature(c, qrId, {signatureClass:'bill-sign',qrClass:'bill-sign-qr'})}</div></section>`;
         }
@@ -4350,13 +4400,13 @@
                 const cloudFresh = await refreshLatestCloudBeforePrint();
                 if (!cloudFresh) return showToast('Data database belum berhasil disegarkan. Periksa koneksi cloud sebelum mencetak tagihan.', 'error');
                 // Bentuk ulang kelompok dari state terbaru setelah sinkronisasi cloud, bukan salinan lama.
-                const freshGroups = groups.map(g => (g.kind === 'customer' ? getDirectCustomerReceivableGroups() : getResellerReceivableGroups()).find(x=>x.name===g.name)).filter(Boolean);
+                const freshGroups = [...new Map(groups.map(g => { const fresh=(g.kind==='customer'?getDirectCustomerReceivableGroups():getResellerReceivableGroups()).find(x=>x.name===g.name); return fresh ? [`${g.kind}|${fresh.name}`,fresh] : null; }).filter(Boolean)).values()];
                 if(!freshGroups.length) return showToast('Tagihan sudah berubah atau lunas setelah sinkronisasi data.','warning');
                 const docNumbers = freshGroups.map(g=>createPrintDocumentNumber(g.kind==='customer'?'TAG-PLG':'TAG-RSL', `${g.name}|${g.orders.map(o=>o.id).sort().join('|')}|${Math.round(g.total)}`));
                 target.innerHTML=freshGroups.map((group,index)=>buildResellerBillPage(group,index,docNumbers[index])).join('');
                 freshGroups.forEach((group,index)=>{
                     const id='bill-director-qr-'+index;
-                    const compactPayload=JSON.stringify({v:1,d:docNumbers[index],t:group.kind==='customer'?'TAGIHAN_PELANGGAN':'TAGIHAN_RESELLER',n:group.orders.length,a:Math.round(group.total)});
+                    const compactPayload=JSON.stringify({v:1,d:docNumbers[index],t:group.kind==='customer'?'TAGIHAN_PELANGGAN':'TAGIHAN_RESELLER',n:(group.orders||[]).length,a:Math.round(group.total)});
                     if(!renderHighContrastQRCode(id,compactPayload)) throw new Error('QR verifikasi tidak berhasil dibuat. Tagihan belum dapat ditampilkan.');
                     const qrBox=document.getElementById(id);
                     if(qrBox) qrBox.style.cssText='width:25mm;height:25mm;box-sizing:border-box;padding:0;background:#fff;border:0;display:flex;align-items:center;justify-content:center;margin:0 auto 2mm;overflow:hidden';
@@ -4378,14 +4428,14 @@
             }
         }
         function closeBillPreview(){
-            document.body.classList.remove('bill-preview-open','print-reseller-bills','payment-recap-preview-open');
+            document.body.classList.remove('bill-preview-open','print-reseller-bills','payment-recap-preview-open','payment-receipt-preview-open');
             const target=document.getElementById('reseller-bill-print-area');
             if(target) target.innerHTML='';
         }
         async function printPreparedBills(){
             const target=document.getElementById('reseller-bill-print-area');
-            if(!target?.querySelector('.reseller-bill-page, .payment-recap-page')) return showToast('Pratinjau dokumen belum tersedia.','warning');
-            const missing=[...target.querySelectorAll('.bill-sign-qr, .payment-recap-sign .standard-doc-qr')].some(q=>!q.querySelector('canvas, img'));
+            if(!target?.querySelector('.reseller-bill-page, .payment-recap-page, .payment-receipt-page')) return showToast('Pratinjau dokumen belum tersedia.','warning');
+            const missing=[...target.querySelectorAll('.bill-sign-qr, .payment-recap-sign .standard-doc-qr, .payment-receipt-signature .standard-doc-qr')].some(q=>!q.querySelector('canvas, img'));
             if(missing) return showToast('QR verifikasi belum siap. Tutup lalu buka kembali pratinjau tagihan.','error');
             document.body.classList.add('print-reseller-bills');
             window.addEventListener('afterprint',()=>document.body.classList.remove('print-reseller-bills'),{once:true});
