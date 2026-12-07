@@ -166,6 +166,77 @@
             }
         }
 
+
+        @media print {
+            body.print-invoice-thermal * { visibility:hidden !important; }
+            body.print-invoice-thermal #print-area,
+            body.print-invoice-thermal #print-area * { visibility:visible !important; }
+            body.print-invoice-thermal #print-modal {
+                position:absolute !important; inset:0 auto auto 0 !important;
+                display:block !important; width:100mm !important; max-width:100mm !important;
+                margin:0 !important; padding:0 !important; overflow:visible !important;
+                background:#fff !important;
+            }
+            body.print-invoice-thermal #print-modal > div {
+                width:100mm !important; max-width:100mm !important; margin:0 !important;
+                padding:0 !important; border:0 !important; border-radius:0 !important;
+                box-shadow:none !important; overflow:visible !important;
+            }
+            body.print-invoice-thermal #print-area {
+                display:block !important; width:100mm !important; max-width:100mm !important;
+                max-height:none !important; height:auto !important; overflow:visible !important;
+                box-sizing:border-box !important; padding:4mm !important; margin:0 !important;
+                color:#111 !important; background:#fff !important;
+                font-family:Arial,sans-serif !important;
+            }
+            body.print-invoice-thermal #print-area > div {
+                border:0 !important; border-radius:0 !important; padding:0 !important;
+                box-shadow:none !important; gap:2mm !important; font-size:8px !important;
+            }
+            body.print-invoice-thermal #print-area h1 { font-size:12px !important; line-height:1.15 !important; }
+            body.print-invoice-thermal #print-area h2 { font-size:10px !important; }
+            body.print-invoice-thermal #print-area p,
+            body.print-invoice-thermal #print-area span,
+            body.print-invoice-thermal #print-area strong,
+            body.print-invoice-thermal #print-area td,
+            body.print-invoice-thermal #print-area th { font-size:7px !important; line-height:1.2 !important; }
+            body.print-invoice-thermal #print-area .text-xl { font-size:12px !important; }
+            body.print-invoice-thermal #print-area .text-sm { font-size:8px !important; }
+            body.print-invoice-thermal #print-area .text-xs { font-size:7px !important; }
+            body.print-invoice-thermal #print-area .p-6 { padding:2mm !important; }
+            body.print-invoice-thermal #print-area .p-4 { padding:1.5mm !important; }
+            body.print-invoice-thermal #print-area .p-3 { padding:1mm !important; }
+            body.print-invoice-thermal #print-area .px-4 { padding-left:1.5mm !important; padding-right:1.5mm !important; }
+            body.print-invoice-thermal #print-area .py-3 { padding-top:1mm !important; padding-bottom:1mm !important; }
+            body.print-invoice-thermal #print-area .py-2\.5 { padding-top:1mm !important; padding-bottom:1mm !important; }
+            body.print-invoice-thermal #print-area .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top:2mm !important; }
+            body.print-invoice-thermal #print-area .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top:1mm !important; }
+            body.print-invoice-thermal #print-area .gap-6 { gap:2mm !important; }
+            body.print-invoice-thermal #print-area .gap-4 { gap:1.5mm !important; }
+            body.print-invoice-thermal #print-area .grid { display:block !important; }
+            body.print-invoice-thermal #print-area .grid > div { margin-bottom:1.5mm !important; }
+            body.print-invoice-thermal #print-area table { width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; }
+            body.print-invoice-thermal #print-area th,
+            body.print-invoice-thermal #print-area td { padding:1mm .6mm !important; overflow-wrap:anywhere !important; }
+            body.print-invoice-thermal #print-area th:nth-child(1),
+            body.print-invoice-thermal #print-area td:nth-child(1) { width:6% !important; }
+            body.print-invoice-thermal #print-area th:nth-child(2),
+            body.print-invoice-thermal #print-area td:nth-child(2) { width:35% !important; }
+            body.print-invoice-thermal #print-area th:nth-child(3),
+            body.print-invoice-thermal #print-area td:nth-child(3) { width:21% !important; }
+            body.print-invoice-thermal #print-area th:nth-child(4),
+            body.print-invoice-thermal #print-area td:nth-child(4) { width:12% !important; }
+            body.print-invoice-thermal #print-area th:nth-child(5),
+            body.print-invoice-thermal #print-area td:nth-child(5) { width:26% !important; }
+            body.print-invoice-thermal #print-area .qr-scannable-frame { width:22mm !important; height:22mm !important; padding:1mm !important; }
+            body.print-invoice-thermal #print-area .qr-scannable-frame canvas { width:19mm !important; height:19mm !important; }
+            body.print-invoice-thermal #print-area .qr-scannable-frame img { width:19mm !important; height:19mm !important; }
+            body.print-invoice-thermal #print-area .mb-20 { margin-bottom:8mm !important; }
+            body.print-invoice-thermal .no-print { display:none !important; }
+            @page nota-thermal { size:100mm 150mm; margin:0; }
+            body.print-invoice-thermal #print-area { page:nota-thermal; }
+        }
+
         #login-screen {
             position: relative;
             min-height: 100vh;
@@ -204,7 +275,11 @@
             .login-form-panel { padding:28px 25px 25px; }
         }
         @media(max-width:360px) { .login-form-panel { padding:24px 18px; } .login-showcase { padding:22px 18px; } }
-        .shipping-paper { box-sizing:border-box; position:relative; display:flex; flex-direction:column; width:100mm; max-width:100mm; height:150mm; min-height:150mm; margin:0 auto; padding:4mm; color:#000; background:#fff; font:8.1px/1.18 Arial,sans-serif; overflow:hidden; overflow-wrap:anywhere; }
+        /* Selaraskan seluruh tombol navigasi: ikon satu kolom tetap, teks rata kiri. */
+        #sidebar .nav-btn { display:flex !important; align-items:center !important; justify-content:flex-start !important; width:100%; min-height:40px; gap:12px !important; padding:10px 14px !important; text-align:left !important; }
+        #sidebar .nav-btn > i { display:inline-flex; align-items:center; justify-content:center; width:20px !important; min-width:20px !important; flex:0 0 20px !important; margin:0 !important; text-align:center !important; }
+        #sidebar .nav-btn > span { display:block; flex:1 1 auto; min-width:0; text-align:left !important; line-height:1.25; }
+        .shipping-paper { box-sizing:border-box; width:100mm; max-width:100mm; height:150mm; min-height:150mm; max-height:150mm; margin:0 auto; padding:4mm; color:#000; background:#fff; font:8.1px/1.10 Arial,sans-serif; overflow:hidden; display:flex; flex-direction:column; overflow-wrap:anywhere; }
         .shipping-paper * { box-sizing:border-box; }
         .shipping-paper .st-head { display:flex; align-items:center; gap:2.5mm; min-height:12mm; }
         .shipping-paper .st-logo { width:12mm; height:12mm; flex:0 0 12mm; object-fit:contain; }
@@ -215,73 +290,52 @@
         .shipping-paper .st-barcode-fallback { text-align:center; font-size:8px; height:12mm; padding-top:4mm; }
         .shipping-paper .st-number { text-align:center; font-size:13px; font-weight:900; letter-spacing:.2px; line-height:1.15; overflow-wrap:anywhere; margin:0 0 1mm; }
         .shipping-paper .st-date { text-align:center; font-size:7.3px; }
-        .shipping-paper .st-rule { border-top:1px dashed #111; margin:1.5mm 0; }
+        .shipping-paper .st-rule { border-top:1px dashed #111; margin:1mm 0; }
         .shipping-paper .st-section-title { font-weight:900; font-size:8px; margin-bottom:1px; }
         .shipping-paper .st-recipient { font-size:9px; font-weight:900; }
         .shipping-paper .st-address,.shipping-paper .st-note { white-space:pre-wrap; overflow-wrap:anywhere; }
         .shipping-paper .st-meta { display:flex; justify-content:space-between; gap:3px; margin:1px 0; font-size:7.3px; line-height:1.15; }
         .shipping-paper .st-meta span { flex:0 0 31%; }
         .shipping-paper .st-meta b { flex:1; text-align:right; overflow-wrap:anywhere; }
-        .shipping-paper .st-item { display:flex; justify-content:space-between; gap:4px; padding:1px 0; border-bottom:1px dotted #bbb; line-height:1.15; }
+        .shipping-paper .st-item { display:flex; justify-content:space-between; gap:4px; padding:.55px 0; border-bottom:1px dotted #bbb; line-height:1.08; }
         .shipping-paper .st-item span { flex:1; overflow-wrap:anywhere; }
         .shipping-paper .st-item b { white-space:nowrap; }
-        .shipping-paper .st-item-list-clip { flex:1 1 auto; min-height:0; overflow:hidden; margin-top:1mm; }
-        .shipping-paper .st-notes-fixed { flex:0 0 auto; max-height:20mm; overflow:hidden; }
-        .shipping-paper .st-bottom { flex:0 0 21mm; display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-top:1mm; padding:1.5mm 0 0; border-top:1px dashed #111; }
-        .shipping-paper .st-qr { width:18mm; height:18mm; padding:1.5mm; flex:0 0 18mm; display:flex; align-items:center; justify-content:center; background:#fff; }
-        .shipping-paper .st-qr img { width:15mm !important; height:15mm !important; image-rendering:pixelated; }
-        .shipping-paper .st-qr canvas { width:15mm !important; height:15mm !important; }
+        .shipping-paper .st-items { flex:1 1 auto; min-height:0; overflow:hidden; }
+        .shipping-paper .st-bottom { flex:0 0 auto; margin-top:auto; }
+        .shipping-paper .st-bottom { display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-top:1.5mm; padding:1mm 0 1mm; border-top:1px dashed #111; break-inside:avoid; page-break-inside:avoid; }
+        .shipping-paper .st-bottom-copy { flex:1; min-width:0; text-align:left; font-size:7px; line-height:1.12; overflow-wrap:anywhere; }
+        .shipping-paper .st-bottom-copy .st-note-line { margin:0 0 1mm; }
+        .shipping-paper .st-bottom-copy .st-note-title { font-size:7px; font-weight:900; margin-bottom:.4mm; }
+        .shipping-paper .st-bottom-copy .st-footer { text-align:left; margin-top:1mm; font-size:6.8px; line-height:1.12; }
+        .shipping-paper .st-qr { position:relative; display:block !important; width:18mm !important; height:18mm !important; min-width:18mm !important; min-height:18mm !important; max-width:18mm !important; max-height:18mm !important; box-sizing:border-box; padding:1.5mm; flex:0 0 18mm !important; background:#fff; aspect-ratio:1 / 1 !important; overflow:hidden; transform:none !important; }
+        /* PNG raster persegi dibuat dari canvas QR; hanya PNG ini yang dikirim ke proses cetak. */
+        .shipping-paper .st-qr img { display:block !important; position:absolute !important; left:1.5mm !important; top:1.5mm !important; width:15mm !important; height:15mm !important; min-width:15mm !important; min-height:15mm !important; max-width:15mm !important; max-height:15mm !important; aspect-ratio:1 / 1 !important; object-fit:fill !important; image-rendering:pixelated; transform:none !important; }
+        .shipping-paper .st-qr canvas { display:none !important; }
         .shipping-paper .st-footer { flex:1; text-align:center; font-size:7px; font-weight:700; line-height:1.2; }
         @media print {
             html, body { margin:0 !important; padding:0 !important; }
-            body.print-shipping { page: shipping-label; }
+            /* Sembunyikan elemen lain dari layout cetak, bukan hanya visibility.
+               visibility:hidden masih menyisakan tinggi halaman dan dapat membuat
+               Chrome mengeluarkan lembar thermal kedua yang kosong. */
             body.print-shipping > *:not(#shipping-print-modal) { display:none !important; }
             body.print-shipping * { visibility:hidden !important; }
             body.print-shipping #shipping-print-modal,
             body.print-shipping #shipping-print-modal * { visibility:visible !important; }
-            body.print-shipping #shipping-print-modal { position:absolute !important; left:0 !important; top:0 !important; width:100mm !important; display:block !important; background:#fff !important; padding:0 !important; margin:0 !important; overflow:hidden !important; }
+            body.print-shipping #shipping-print-modal { position:absolute !important; left:0 !important; top:0 !important; width:100mm !important; display:block !important; background:#fff !important; padding:0 !important; margin:0 !important; overflow:visible !important; }
             body.print-shipping #shipping-print-modal > div { width:100mm !important; max-width:100mm !important; height:150mm !important; max-height:150mm !important; margin:0 !important; padding:0 !important; box-shadow:none !important; border:0 !important; overflow:hidden !important; }
-            body.print-shipping #shipping-print-area { width:100mm !important; max-width:100mm !important; height:150mm !important; min-height:150mm !important; max-height:150mm !important; padding:0 !important; margin:0 !important; overflow:hidden !important; break-after:avoid !important; page-break-after:avoid !important; }
-            body.print-shipping .shipping-paper { width:100mm !important; height:150mm !important; min-height:150mm !important; max-height:150mm !important; padding:4mm !important; overflow:hidden !important; }
-            body.print-shipping .st-item-list-clip { flex:1 1 auto !important; min-height:0 !important; overflow:hidden !important; }
-            body.print-shipping .st-notes-fixed { flex:0 0 auto !important; max-height:20mm !important; overflow:hidden !important; }
-            body.print-shipping .st-bottom { flex:0 0 21mm !important; }
-            body.print-shipping .st-qr { transform:none !important; }
+            body.print-shipping #shipping-print-area { width:100mm !important; max-width:100mm !important; min-height:150mm !important; height:150mm !important; max-height:150mm !important; padding:4mm !important; margin:0 !important; overflow:hidden !important; break-after:avoid !important; page-break-after:avoid !important; }
+            body.print-shipping .shipping-bulk-label { width:100mm !important; height:150mm !important; min-height:150mm !important; max-height:150mm !important; box-sizing:border-box !important; padding:0 !important; overflow:hidden !important; break-after:page !important; page-break-after:always !important; }
+            body.print-shipping .shipping-bulk-label:last-child { break-after:auto !important; page-break-after:auto !important; }
+            body.print-shipping .shipping-bulk-label .shipping-paper { width:100% !important; }
             body.print-shipping .no-print { display:none !important; }
-            @page shipping-label { size:100mm 150mm; margin:0; }
+            @page shipping-thermal { size:100mm 150mm; margin:0; }
+            body.print-shipping #shipping-print-area,
+            body.print-shipping .shipping-bulk-label { page:shipping-thermal; }
             #shipping-print-area { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
         }
         @media print and (max-width: 820px) {
             body.print-shipping #shipping-print-modal { position:absolute !important; left:0 !important; top:0 !important; right:auto !important; bottom:auto !important; }
             body.print-shipping #shipping-print-modal > div { width:100mm !important; max-width:100mm !important; }
-        }
-
-        /* Cetak nota thermal ukuran 100 x 150 mm; tombol cetak A4 tetap memakai layout lama. */
-        @media print {
-            body.print-invoice-thermal { page: invoice-thermal; }
-            body.print-invoice-thermal > *:not(#print-modal) { display:none !important; }
-            body.print-invoice-thermal * { visibility:hidden !important; }
-            body.print-invoice-thermal #print-modal, body.print-invoice-thermal #print-modal * { visibility:visible !important; }
-            body.print-invoice-thermal #print-modal { display:block !important; position:absolute !important; inset:0 auto auto 0 !important; width:100mm !important; margin:0 !important; padding:0 !important; background:#fff !important; overflow:visible !important; }
-            body.print-invoice-thermal #print-modal > div { width:100mm !important; max-width:100mm !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; overflow:visible !important; }
-            body.print-invoice-thermal #print-area { display:block !important; width:100mm !important; max-width:100mm !important; max-height:none !important; overflow:visible !important; margin:0 !important; padding:4mm !important; font-size:8px !important; }
-            body.print-invoice-thermal #print-area > div { border:0 !important; border-radius:0 !important; padding:0 !important; box-shadow:none !important; }
-            body.print-invoice-thermal #print-area h1 { font-size:13px !important; }
-            body.print-invoice-thermal #print-area .text-xl { font-size:12px !important; }
-            body.print-invoice-thermal #print-area .text-sm { font-size:9px !important; }
-            body.print-invoice-thermal #print-area .text-xs { font-size:8px !important; }
-            body.print-invoice-thermal #print-area .text-\[10px\], body.print-invoice-thermal #print-area .text-\[9px\] { font-size:7px !important; }
-            body.print-invoice-thermal #print-area .p-6, body.print-invoice-thermal #print-area .sm\:p-8 { padding:2mm !important; }
-            body.print-invoice-thermal #print-area .p-4 { padding:1.5mm !important; }
-            body.print-invoice-thermal #print-area .px-4, body.print-invoice-thermal #print-area .px-3 { padding-left:1mm !important; padding-right:1mm !important; }
-            body.print-invoice-thermal #print-area .py-2\.5 { padding-top:1mm !important; padding-bottom:1mm !important; }
-            body.print-invoice-thermal #print-area .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top:2mm !important; }
-            body.print-invoice-thermal #print-area table { font-size:7px !important; table-layout:fixed !important; }
-            body.print-invoice-thermal #print-area th, body.print-invoice-thermal #print-area td { padding:1mm .6mm !important; overflow-wrap:anywhere !important; }
-            body.print-invoice-thermal #print-area .qr-scannable-frame { padding:1mm !important; }
-            body.print-invoice-thermal #print-area .qr-scannable-frame canvas, body.print-invoice-thermal #print-area .qr-scannable-frame img { width:22mm !important; height:22mm !important; }
-            body.print-invoice-thermal .no-print { display:none !important; }
-            @page invoice-thermal { size:100mm 150mm; margin:4mm; }
         }
         .reseller-bill-page { font:12px/1.45 Arial,sans-serif; color:#111; }
         .bill-header { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; }
@@ -1619,9 +1673,9 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="printDocumentWithReadyQR()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-print"></i> Print A4 / PDF
+                        <i class="fa-solid fa-print"></i> Print A4 / Simpan PDF
                     </button>
-                    <button onclick="printInvoiceThermal()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                    <button id="print-invoice-thermal-btn" onclick="printInvoiceThermal()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
                         <i class="fa-solid fa-receipt"></i> Cetak Nota Thermal 100 × 150
                     </button>
                     <button onclick="closePrintModal()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition">
@@ -1679,11 +1733,11 @@
     </div>
 
     <div id="shipping-print-modal" class="fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-2 overflow-y-auto">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm my-auto overflow-hidden">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md my-auto overflow-hidden">
             <div class="no-print bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
-                <strong class="text-sm">Preview Resi Thermal 100 × 150 mm (A6)</strong>
+                <strong class="text-sm">Preview Resi Thermal 100 × 150 mm</strong>
                 <div class="flex gap-2">
-                    <button onclick="printShippingReceipt()" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Resi 100 × 150 (A6)</button>
+                    <button onclick="printShippingReceipt()" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Resi 100 × 150 mm (Android / iOS)</button>
                     <button onclick="closeShippingPrint()" class="px-3 py-2 rounded-lg bg-slate-700 text-xs">Tutup</button>
                 </div>
             </div>
@@ -2141,6 +2195,27 @@
                 if (img) { img.style.width = '144px'; img.style.height = '144px'; img.style.maxWidth = 'none'; }
                 return !!(canvas || img);
             } catch (err) { console.error('QR generation failed:', err); box.textContent = 'QR gagal dibuat'; return false; }
+        }
+
+        async function printInvoiceThermal() {
+            const area = document.getElementById('print-area');
+            if (!area || !area.innerHTML.trim()) return showToast('Buka nota terlebih dahulu.', 'warning');
+            const qr = area.querySelector('.qr-scannable-frame');
+            if (qr) {
+                const canvas = qr.querySelector('canvas');
+                const img = qr.querySelector('img');
+                if ((!canvas || !canvas.width || !canvas.height) && (!img || !img.src)) {
+                    showToast('QR belum berhasil dibuat. Buka ulang preview nota lalu coba lagi.', 'error');
+                    return;
+                }
+                if (img?.src) {
+                    try { if (img.decode) await img.decode(); else if (!img.complete) await new Promise(resolve => { img.onload = resolve; img.onerror = resolve; setTimeout(resolve, 1800); }); } catch (_) {}
+                }
+            }
+            await new Promise(resolve => { const raf = window.requestAnimationFrame || (fn => setTimeout(fn, 16)); raf(() => raf(resolve)); });
+            document.body.classList.add('print-invoice-thermal');
+            try { window.print(); }
+            finally { setTimeout(() => document.body.classList.remove('print-invoice-thermal'), 1000); }
         }
 
         async function printDocumentWithReadyQR() {
@@ -3122,7 +3197,8 @@
             const dateValue = receipt.shippedAt || receipt.createdAt || order.date || new Date().toISOString();
             const orderNote = order.orderNote || order.notes || receipt.orderNote || '';
             const shippingNote = receipt.note || receipt.shippingNote || '';
-            // QR berisi URL pelacakan langsung agar pola lebih sederhana dan mudah dipindai tanpa memperbesar QR atau mempersempit kolom lain.
+            // QR tetap memakai struktur URL pelacakan lama (cek-resi.html?no=...).
+            // Nama barang dan jumlah ditampilkan dari data resi setelah nomor dicari, bukan ditambahkan ke payload QR agar pola tetap sederhana.
             const qrPayload = trackingUrl.toString();
 
             const area = document.getElementById('shipping-print-area');
@@ -3141,22 +3217,20 @@
                 <svg id="shipping-barcode" class="st-barcode" role="img" aria-label="Barcode nomor resi"></svg>
                 <div class="st-date">TANGGAL KIRIM: <b>${escapeHTML(formatDateID(String(dateValue).slice(0,10)))}</b></div>
                 <div class="st-rule"></div>
-                <div class="st-section-title">INFORMASI PENERIMA</div>
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:2px 0 5px">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:1px 0 3px">
                     <div style="flex:1;min-width:0"><div style="font-size:7px;color:#64748b;font-weight:700">PENERIMA</div><div class="st-recipient" style="font-weight:900">${escapeHTML(recipient)}</div><div>${escapeHTML(phone)}</div></div>
                     ${resellerName ? `<div style="flex:1;min-width:0;text-align:right"><div style="font-size:7px;color:#64748b;font-weight:700">RESELLER</div><div style="font-weight:900;overflow-wrap:anywhere">${escapeHTML(resellerName)}</div></div>` : ''}
                 </div>
                 ${address ? `<div class="st-address">${escapeHTML(address)}</div>` : (isPickupReceipt ? '<div class="st-address">Diambil sendiri oleh pelanggan</div>' : '')}
                 <div class="st-rule"></div>
                 <div class="st-section-title">DAFTAR BARANG</div>
-                <div class="st-item-list-clip">${itemRows}</div>
-                <div class="st-notes-fixed">
-                    ${orderNote ? `<div class="st-rule"></div><div class="st-section-title">CATATAN NOTA</div><div class="st-note">${escapeHTML(orderNote)}</div>` : ''}
-                    ${shippingNote ? `<div class="st-rule"></div><div class="st-section-title">CATATAN PENGIRIMAN</div><div class="st-note">${escapeHTML(shippingNote)}</div>` : ''}
-                </div>
-                <div class="st-rule"></div>
+                <div class="st-items">${itemRows}</div>
                 <div class="st-bottom">
-                    <div class="st-footer">Terima kasih telah berbelanja<br>Mohon periksa paket saat diterima</div>
+                    <div class="st-bottom-copy">
+                        ${orderNote ? `<div class="st-note-line"><div class="st-note-title">CATATAN NOTA</div><div class="st-note">${escapeHTML(orderNote)}</div></div>` : ''}
+                        ${shippingNote ? `<div class="st-note-line"><div class="st-note-title">CATATAN PENGIRIMAN</div><div class="st-note">${escapeHTML(shippingNote)}</div></div>` : ''}
+                        <div class="st-footer">Terima kasih telah berbelanja<br>Mohon periksa paket saat diterima</div>
+                    </div>
                     <div id="shipping-detail-qr" class="st-qr" aria-label="QR detail resi"></div>
                 </div>
             `;
@@ -3165,10 +3239,23 @@
             if (typeof QRCode !== 'undefined') {
                 try {
                     new QRCode(qrBox, {text:qrPayload, width:96, height:96, colorDark:'#000000', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M});
-                    const qrImg = qrBox.querySelector('img');
-                    if (qrImg) { qrImg.style.width='15mm'; qrImg.style.height='15mm'; qrImg.style.display='block'; }
                     const qrCanvas = qrBox.querySelector('canvas');
-                    if (qrCanvas) qrCanvas.style.display='none';
+                    if (!qrCanvas) throw new Error('Canvas QR tidak berhasil dibuat.');
+                    // Bekukan matriks QR menjadi PNG square 1:1 sebelum masuk ke dialog cetak.
+                    const qrPng = qrCanvas.toDataURL('image/png');
+                    const qrPrintImage = document.createElement('img');
+                    qrPrintImage.alt = 'QR pelacakan resi';
+                    qrPrintImage.width = 384;
+                    qrPrintImage.height = 384;
+                    qrPrintImage.src = qrPng;
+                    qrPrintImage.style.cssText = 'display:block;width:15mm;height:15mm;min-width:15mm;min-height:15mm;max-width:15mm;max-height:15mm;object-fit:fill;';
+                    qrBox.innerHTML = '';
+                    qrBox.appendChild(qrPrintImage);
+                    await new Promise(resolve => {
+                        if (qrPrintImage.complete) return resolve();
+                        qrPrintImage.onload = resolve;
+                        qrPrintImage.onerror = resolve;
+                    });
                 } catch (err) { qrBox.textContent = 'QR tidak tersedia'; }
             } else {
                 qrBox.textContent = 'QR tidak tersedia';
@@ -3207,7 +3294,7 @@
         function cleanupShippingPrint() {
             document.body.classList.remove('print-shipping');
             const singlePrintArea = document.getElementById('shipping-print-area');
-            if (singlePrintArea) { singlePrintArea.style.removeProperty('--shipping-fit-scale'); singlePrintArea.style.removeProperty('--shipping-qr-counter-scale'); }
+            
             if (shippingBulkOriginalHTML !== null) { const area=document.getElementById('shipping-print-area'); if(area) area.innerHTML=shippingBulkOriginalHTML; shippingBulkOriginalHTML=null; }
             if (shippingPrintCleanupTimer) { clearTimeout(shippingPrintCleanupTimer); shippingPrintCleanupTimer = null; }
         }
@@ -3229,10 +3316,7 @@
                     });
                 }));
                 await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-                // Daftar barang memakai area fleksibel yang terpotong jika terlalu panjang.
-                // Catatan dan QR berada pada area bawah tetap sehingga tidak bergeser.
-                area.style.removeProperty('--shipping-fit-scale');
-                area.style.removeProperty('--shipping-qr-counter-scale');
+                // Cetak tanpa transformasi skala agar ukuran fisik QR tetap persegi.
                 document.body.classList.add('print-shipping');
                 requestAnimationFrame(() => {
                     try { window.print(); }
@@ -3244,7 +3328,7 @@
                 console.error('Persiapan cetak resi gagal:', err);
                 showToast('Gagal menyiapkan resi untuk dicetak. Tutup preview lalu coba kembali.', 'error');
             } finally {
-                if (printButton) { printButton.disabled = false; printButton.innerHTML = '<i class="fa-solid fa-print mr-1"></i>Cetak Resi 100 × 150 (A6)'; }
+                if (printButton) { printButton.disabled = false; printButton.innerHTML = '<i class="fa-solid fa-print mr-1"></i>Cetak Resi 100 × 150 mm (Android / iOS)'; }
             }
         }
 
@@ -3357,7 +3441,7 @@
 
         const tabMetadata = {
             'orderan': { title: 'Pesanan & Cetak Nota', subtitle: 'Kelola transaksi penjualan, atur potongan harga, dan cetak nota.' },
-            'resi-pengiriman': { title: 'Menu Resi Pengiriman', subtitle: 'Buat resi dari nota tersimpan, kelola riwayat, dan cetak thermal 80 mm' },
+            'resi-pengiriman': { title: 'Menu Resi Pengiriman', subtitle: 'Buat resi dari nota tersimpan, kelola riwayat, dan cetak thermal 100 × 150 mm' },
             'rekap-nota-pengiriman': { title: 'Rekap Nota & Pengiriman', subtitle: 'Pantau nota, resi, dan status barang dari dibuat hingga diterima; cetak laporan' },
             'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
             'tagihan-piutang': { title: 'Tagihan & Piutang', subtitle: 'Kelola tagihan reseller, pelanggan langsung, dan riwayat pembayaran.' },
@@ -3906,27 +3990,6 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
-
-        async function printInvoiceThermal() {
-            const area = document.getElementById('print-area');
-            if (!area || !area.innerHTML.trim()) return showToast('Buka preview nota terlebih dahulu.', 'warning');
-            const qr = area.querySelector('.qr-scannable-frame');
-            if (qr) {
-                const canvas = qr.querySelector('canvas');
-                const img = qr.querySelector('img');
-                if ((!canvas || !canvas.width || !canvas.height) && (!img || !img.src)) {
-                    showToast('QR nota belum siap dicetak. Coba buka ulang preview.', 'error');
-                    return;
-                }
-            }
-            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-            document.body.classList.add('print-invoice-thermal');
-            const cleanup = () => document.body.classList.remove('print-invoice-thermal');
-            window.addEventListener('afterprint', cleanup, {once:true});
-            try { window.print(); } catch (err) { cleanup(); showToast('Tidak dapat membuka dialog cetak.', 'error'); }
-            setTimeout(cleanup, 120000);
-        }
-        window.addEventListener('afterprint', () => document.body.classList.remove('print-invoice-thermal'));
 
         // ==================== 3. MENU REKAPAN PENJUALAN ====================
         function populateSalesCustomerFilter() {
