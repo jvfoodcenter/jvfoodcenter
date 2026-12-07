@@ -273,10 +273,10 @@
 
         /* Nota: identitas invoice dijaga satu baris dan tata letak A4 lebih seimbang. */
         .invoice-print-document { font-family:Arial,sans-serif; color:#111827; line-height:1.38; }
-        .invoice-print-document .invoice-header { display:flex; flex-direction:row; justify-content:space-between; align-items:center; gap:16px; }
-        .invoice-print-document .invoice-header > div:first-child { display:flex; align-items:center; gap:12px; min-width:0; flex:1 1 auto; }
-        .invoice-print-document .invoice-header > div:last-child { flex:0 0 auto; min-width:185px; text-align:right; }
-        .invoice-print-document .invoice-number { display:block; white-space:nowrap; overflow-wrap:normal; word-break:keep-all; font-size:13px; line-height:1.2; letter-spacing:0; }
+        .invoice-print-document .invoice-header { display:grid !important; grid-template-columns:minmax(0,1fr) max-content !important; align-items:center; column-gap:12px; }
+        .invoice-print-document .invoice-header > div:first-child { display:flex; align-items:center; gap:12px; min-width:0; }
+        .invoice-print-document .invoice-header > div:last-child { min-width:0; width:max-content; max-width:none; text-align:right; white-space:nowrap; }
+        .invoice-print-document .invoice-number { display:inline-block !important; width:max-content !important; max-width:none !important; white-space:nowrap !important; overflow-wrap:normal !important; word-break:normal !important; hyphens:none !important; font-size:12px; line-height:1.15; letter-spacing:0; }
         .invoice-print-document .invoice-parties > div { min-width:0; }
         .invoice-print-document .invoice-parties p { line-height:1.35; margin-top:3px; }
         .invoice-print-document .invoice-items-table th,.invoice-print-document .invoice-items-table td { line-height:1.3; vertical-align:middle; }
@@ -297,6 +297,22 @@
             #print-area .invoice-signatures .mb-20 { margin-bottom:12mm !important; }
         }
 
+        /* Cetak nota: hanya modal nota yang ikut layout cetak agar tidak muncul halaman kosong kedua. */
+        @media print {
+            body.print-invoice-a4 > *:not(#print-modal),
+            body.print-invoice-thermal > *:not(#print-modal) { display:none !important; }
+            body.print-invoice-a4 #print-modal,
+            body.print-invoice-thermal #print-modal { display:block !important; position:absolute !important; left:0 !important; top:0 !important; right:auto !important; bottom:auto !important; width:100% !important; height:auto !important; min-height:0 !important; margin:0 !important; padding:0 !important; overflow:visible !important; }
+            body.print-invoice-a4 #print-modal > div { width:100% !important; max-width:none !important; height:auto !important; min-height:0 !important; margin:0 !important; padding:0 !important; overflow:visible !important; border:0 !important; box-shadow:none !important; }
+            body.print-invoice-a4 #print-area { width:100% !important; max-width:100% !important; margin:0 !important; padding:0 !important; overflow:visible !important; }
+            body.print-invoice-a4 #print-area .invoice-print-document { width:100% !important; max-width:100% !important; margin:0 !important; box-sizing:border-box !important; }
+            body.print-invoice-a4 #print-area .invoice-header { display:grid !important; grid-template-columns:minmax(0,1fr) max-content !important; column-gap:5mm !important; }
+            body.print-invoice-a4 #print-area .invoice-header > div:last-child { width:max-content !important; min-width:0 !important; max-width:none !important; white-space:nowrap !important; }
+            body.print-invoice-a4 #print-area .invoice-number { display:inline-block !important; width:max-content !important; max-width:none !important; white-space:nowrap !important; overflow-wrap:normal !important; word-break:normal !important; font-size:9pt !important; line-height:1.1 !important; }
+            @page nota-a4 { size:A4 portrait; margin:8mm; }
+            body.print-invoice-a4 #print-area { page:nota-a4; }
+        }
+
         @media print {
             body.print-invoice-thermal * { visibility:hidden !important; }
             body.print-invoice-thermal #print-area,
@@ -315,14 +331,20 @@
             body.print-invoice-thermal #print-area {
                 display:block !important; width:100mm !important; max-width:100mm !important;
                 max-height:none !important; height:auto !important; overflow:visible !important;
-                box-sizing:border-box !important; padding:4mm !important; margin:0 !important;
+                box-sizing:border-box !important; padding:2mm !important; margin:0 !important;
                 color:#111 !important; background:#fff !important;
                 font-family:Arial,sans-serif !important;
             }
             body.print-invoice-thermal #print-area > div {
+                width:96mm !important; max-width:96mm !important; min-width:0 !important;
                 border:0 !important; border-radius:0 !important; padding:0 !important;
-                box-shadow:none !important; gap:2mm !important; font-size:8px !important;
+                box-shadow:none !important; gap:1.5mm !important; font-size:8px !important;
+                box-sizing:border-box !important;
             }
+            body.print-invoice-thermal #print-area .invoice-header { display:grid !important; grid-template-columns:minmax(0,1fr) max-content !important; gap:1.5mm !important; align-items:center !important; }
+            body.print-invoice-thermal #print-area .invoice-header > div:first-child { min-width:0 !important; gap:1mm !important; }
+            body.print-invoice-thermal #print-area .invoice-header > div:last-child { width:max-content !important; min-width:0 !important; white-space:nowrap !important; text-align:right !important; }
+            body.print-invoice-thermal #print-area .invoice-number { display:inline-block !important; width:max-content !important; max-width:none !important; white-space:nowrap !important; overflow-wrap:normal !important; word-break:normal !important; font-size:7px !important; line-height:1.1 !important; }
             body.print-invoice-thermal #print-area h1 { font-size:12px !important; line-height:1.15 !important; }
             body.print-invoice-thermal #print-area h2 { font-size:10px !important; }
             body.print-invoice-thermal #print-area p,
@@ -363,6 +385,9 @@
             body.print-invoice-thermal #print-area .qr-scannable-frame img { width:19mm !important; height:19mm !important; }
             body.print-invoice-thermal #print-area .mb-20 { margin-bottom:8mm !important; }
             body.print-invoice-thermal .no-print { display:none !important; }
+            body.print-invoice-thermal #print-area,
+            body.print-invoice-thermal #print-area .invoice-print-document { break-before:avoid !important; page-break-before:avoid !important; }
+            body.print-invoice-thermal #print-area .invoice-print-document { break-after:avoid !important; page-break-after:avoid !important; }
             @page nota-thermal { size:100mm 150mm; margin:0; }
             body.print-invoice-thermal #print-area { page:nota-thermal; }
         }
@@ -789,8 +814,8 @@
 
         <!-- SIDEBAR NAVIGASI -->
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-300 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 transition-transform duration-300 flex flex-col justify-between shadow-2xl">
-            <div>
-                <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex flex-col flex-1 min-h-0">
+                <div class="p-6 border-b border-slate-800 flex items-center justify-between shrink-0">
                     <div class="flex items-center gap-3">
                         <div id="sidebar-logo-box" class="w-11 h-11 rounded-xl bg-brand-600 flex items-center justify-center text-white font-bold text-xl overflow-hidden shrink-0 shadow-md">
                             <i class="fa-solid fa-utensils"></i>
@@ -808,7 +833,7 @@
                     </button>
                 </div>
 
-                <nav class="p-4 space-y-1.5">
+                <nav class="p-4 space-y-1.5 flex-1 min-h-0 overflow-y-auto overscroll-contain">
                     <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Menu Operasional</p>
 
                     <button onclick="switchTab('orderan')" id="nav-orderan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-brand-600 text-white shadow-lg shadow-brand-600/20">
@@ -863,14 +888,14 @@
                 </nav>
             </div>
 
-            <div class="p-4 border-t border-slate-800 space-y-2">
+            <div class="shrink-0 p-4 border-t border-slate-800 bg-slate-900 space-y-2 shadow-[0_-8px_18px_rgba(0,0,0,0.12)]">
                 <button onclick="syncWithCloud(true)" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-brand-400 text-xs font-semibold transition">
                     <i id="sync-icon" class="fa-solid fa-cloud-arrow-up"></i>
                     <span>Sinkronisasi Server Cloud</span>
                 </button>
-                <div class="flex items-center justify-between px-2 text-[10px] text-slate-400">
-                    <span>Antrean: <strong id="cloud-queue-count" class="text-slate-200">0</strong></span>
-                    <span id="cloud-last-sync-short">Belum sinkron</span>
+                <div class="flex items-center justify-between gap-3 px-2 text-[10px] text-slate-400">
+                    <span class="whitespace-nowrap">Antrean: <strong id="cloud-queue-count" class="text-slate-100">0</strong></span>
+                    <span class="text-right min-w-0"><span class="text-slate-500">Sinkron terakhir</span> <strong id="cloud-last-sync-short" class="block text-slate-200 font-semibold">Belum sinkron</strong></span>
                 </div>
                 <button onclick="logoutAdmin()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-600 text-red-400 hover:text-white text-xs font-semibold transition">
                     <i class="fa-solid fa-right-from-bracket"></i>
@@ -1080,6 +1105,10 @@
                                     <div class="flex items-center gap-2"><button type="button" onclick="switchTab('tagihan-piutang')" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold">Tagihan & Piutang</button><span id="total-orders-pill" class="px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">0 Order</span></div>
                                 </div>
 
+                                <div class="relative">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                    <input id="recent-orders-search" type="search" oninput="renderRecentOrders()" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500" placeholder="Cari nomor invoice, pelanggan, reseller, produk, atau tanggal..." autocomplete="off" aria-label="Cari riwayat pesanan">
+                                </div>
                                 <div id="recent-orders-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
                             </div>
                         </div>
@@ -2343,9 +2372,10 @@
                 }
             }
             await new Promise(resolve => { const raf = window.requestAnimationFrame || (fn => setTimeout(fn, 16)); raf(() => raf(resolve)); });
+            document.body.classList.remove('print-invoice-a4');
             document.body.classList.add('print-invoice-thermal');
             try { window.print(); }
-            finally { setTimeout(() => document.body.classList.remove('print-invoice-thermal'), 1000); }
+            finally { setTimeout(() => document.body.classList.remove('print-invoice-thermal'), 1200); }
         }
 
         async function printDocumentWithReadyQR() {
@@ -2363,7 +2393,10 @@
                 }
             }
             await new Promise(resolve => { const raf = window.requestAnimationFrame || (fn => setTimeout(fn, 16)); raf(() => raf(resolve)); });
-            window.print();
+            document.body.classList.remove('print-invoice-thermal');
+            document.body.classList.add('print-invoice-a4');
+            try { window.print(); }
+            finally { setTimeout(() => document.body.classList.remove('print-invoice-a4'), 1200); }
         }
 
         // Nomor invoice berurutan & jika order sebelumnya dihapus nomor bisa dipakai kembali (tidak loncat)
@@ -3896,14 +3929,31 @@
 
         function renderRecentOrders() {
             const container = document.getElementById('recent-orders-list');
-            document.getElementById('total-orders-pill').textContent = `${appState.orders.length} Order`;
+            const searchInput = document.getElementById('recent-orders-search');
+            const query = String(searchInput?.value || '').trim().toLocaleLowerCase('id-ID');
+            const allOrders = Array.isArray(appState.orders) ? appState.orders : [];
+            const filteredOrders = query ? allOrders.filter(ord => {
+                const searchable = [
+                    ord.id, ord.customerName, ord.resellerName, ord.orderByName,
+                    ord.orderNote, ord.notes, ord.date, formatDateID(ord.date),
+                    ...(Array.isArray(ord.items) ? ord.items.map(item => item.productName || item.name || '') : [])
+                ].join(' ').toLocaleLowerCase('id-ID');
+                return searchable.includes(query);
+            }) : allOrders;
+            document.getElementById('total-orders-pill').textContent = query
+                ? `${filteredOrders.length}/${allOrders.length} Order`
+                : `${allOrders.length} Order`;
 
-            if (appState.orders.length === 0) {
+            if (allOrders.length === 0) {
                 container.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs">Belum ada riwayat transaksi.</div>`;
                 return;
             }
+            if (filteredOrders.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs"><i class="fa-solid fa-magnifying-glass mb-2 text-lg"></i><p>Tidak ada pesanan yang cocok dengan “${escapeHTML(query)}”.</p></div>`;
+                return;
+            }
 
-            container.innerHTML = appState.orders.map(ord => {
+            container.innerHTML = filteredOrders.map(ord => {
                 const safeIdHTML = escapeHTML(ord.id);
                 const safeIdJS = escapeJS(ord.id);
                 return `
