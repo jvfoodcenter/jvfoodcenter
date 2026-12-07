@@ -4188,7 +4188,7 @@
                 }
                 return true;
             } catch (err) {
-                console.error('Refresh cloud sebelum cetak gagal:', err);
+                console.error('Refresh cloud sebelum cetak gagal:', err?.stack || err);
                 const detail = String(err?.message || err || 'Kesalahan tidak diketahui');
                 showToast('Gagal menyegarkan database: ' + detail, 'error');
                 return false;
@@ -5616,18 +5616,27 @@
       };
       if (updatedAt) lastRemoteUpdatedAt = updatedAt;
       persistStateLocal();
-      applyCompanyBranding();
-      refreshOrderDropdowns();
-      renderRecentOrders();
-      renderCustomersTable();
-      renderResellersTable();
-      renderProductsTable();
-      renderSalesRecapTable();
-      renderStockRecapTable();
-      if (document.getElementById('shipping-recap-tbody')) renderShippingRecap();
-      if (document.getElementById('shipping-history')) renderShippingHistory();
-      if (document.getElementById('courier-master-list')) renderCourierMaster();
-      updateCloudStatusUI();
+      // Kegagalan render komponen UI tidak boleh dianggap sebagai kegagalan
+      // membaca database. Data cloud sudah diterapkan ke appState di atas.
+      // Jalankan setiap renderer secara terpisah agar satu error tampilan
+      // (termasuk ReferenceError pada variabel reseller) tidak membatalkan
+      // proses sinkronisasi yang dibutuhkan sebelum mencetak.
+      const safeUiRefresh = (label, callback) => {
+        try { callback(); }
+        catch (renderError) { console.error(`Gagal memperbarui tampilan ${label} setelah sinkronisasi cloud:`, renderError); }
+      };
+      safeUiRefresh('branding perusahaan', () => applyCompanyBranding());
+      safeUiRefresh('pilihan form pesanan', () => refreshOrderDropdowns());
+      safeUiRefresh('riwayat pesanan', () => renderRecentOrders());
+      safeUiRefresh('data pelanggan', () => renderCustomersTable());
+      safeUiRefresh('data reseller', () => renderResellersTable());
+      safeUiRefresh('data produk', () => renderProductsTable());
+      safeUiRefresh('rekap penjualan', () => renderSalesRecapTable());
+      safeUiRefresh('rekap stok', () => renderStockRecapTable());
+      if (document.getElementById('shipping-recap-tbody')) safeUiRefresh('rekap pengiriman', () => renderShippingRecap());
+      if (document.getElementById('shipping-history')) safeUiRefresh('riwayat pengiriman', () => renderShippingHistory());
+      if (document.getElementById('courier-master-list')) safeUiRefresh('master kurir', () => renderCourierMaster());
+      safeUiRefresh('status cloud', () => updateCloudStatusUI());
     } finally {
       window.__applyingRemote = false;
     }
