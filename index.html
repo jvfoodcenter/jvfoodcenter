@@ -1220,8 +1220,10 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   body.ios-print-session .stock-recap-document,
   body.ios-print-session .procurement-recap-document { width:100%!important; max-width:none!important; min-width:0!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; overflow:visible!important; box-sizing:border-box!important; break-inside:auto!important; page-break-inside:auto!important; }
   body.ios-print-session .standard-doc-qr { box-sizing:border-box!important; width:32mm!important; height:32mm!important; min-width:32mm!important; min-height:32mm!important; max-width:32mm!important; max-height:32mm!important; flex:0 0 32mm!important; padding:2mm!important; overflow:hidden!important; }
-  body.ios-print-session .standard-doc-qr img { display:block!important; width:27mm!important; height:27mm!important; max-width:27mm!important; max-height:27mm!important; object-fit:contain!important; }
-  body.ios-print-session .standard-doc-qr canvas { display:none!important; }
+  body.ios-print-session .standard-doc-qr img[data-ios-generated-qr="true"] { display:block!important; width:27mm!important; height:27mm!important; max-width:27mm!important; max-height:27mm!important; object-fit:contain!important; }
+  body.ios-print-session .standard-doc-qr img:not([data-ios-generated-qr="true"]) { display:block!important; width:27mm!important; height:27mm!important; max-width:27mm!important; max-height:27mm!important; object-fit:contain!important; }
+  body.ios-print-session .standard-doc-qr canvas,
+  body.ios-print-session .qr-scannable-frame canvas[data-ios-qr-source="true"] { display:none!important; }
   body.ios-print-session .reseller-bill-page { width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:page!important; page-break-after:always!important; }
   body.ios-print-session .reseller-bill-page:last-child { break-after:auto!important; page-break-after:auto!important; }
   body.ios-print-session .reseller-bill-page table thead { display:table-header-group!important; }
@@ -1235,6 +1237,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 }
 </style>
 
+<!-- iOS print revision: named-page pagination, repeated table headers, reseller page breaks, A4 invoice fit; Android/Windows paths preserved. -->
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -3041,6 +3044,18 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             if (printRoot && printRoot !== document.body && printRoot !== document.documentElement) return printRoot;
             return null;
         }
+        let documentPreviewStyleAssetsCache = null;
+        function getDocumentPreviewStyleAssets() {
+            // CSS dokumen bersifat stabil selama satu sesi aplikasi. Ambil sekali saja,
+            // lalu gunakan ulang untuk tiap QR tagihan agar pekerjaan DOM berulang berkurang.
+            if (!documentPreviewStyleAssetsCache) {
+                const styles = [...document.querySelectorAll('style')].map(x => x.textContent || '').join('\n');
+                const stylesheets = [...document.querySelectorAll('link[rel="stylesheet"]')]
+                    .map(x => x.href).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i);
+                documentPreviewStyleAssetsCache = {styles, stylesheets};
+            }
+            return documentPreviewStyleAssetsCache;
+        }
         function buildDocumentPreviewSnapshot(box) {
             const root = getDocumentPreviewRoot(box);
             if (!root) throw new Error('Wadah dokumen cetak tidak ditemukan. QR dibatalkan agar tidak menyimpan halaman aplikasi.');
@@ -3054,9 +3069,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 qr.setAttribute('aria-label','QR verifikasi dokumen');
                 qr.textContent = 'Verifikasi dokumen';
             });
-            const styles = [...document.querySelectorAll('style')].map(x => x.textContent || '').join('\n');
-            const stylesheets = [...document.querySelectorAll('link[rel="stylesheet"]')]
-                .map(x => x.href).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i);
+            const {styles, stylesheets} = getDocumentPreviewStyleAssets();
             const documentHtml = clone.outerHTML;
             if (!documentHtml || documentHtml.length < 80 || documentHtml.length > 1_500_000) {
                 throw new Error('Isi dokumen kosong atau terlalu besar. QR tidak dibuat.');
@@ -3203,27 +3216,43 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             if (isAppleMobilePrintBrowser()) {
                 const style = document.createElement('style');
                 style.setAttribute('data-ios-print-orientation','true');
-                const iosPageSize = (printClass === 'print-invoice-a4' || printClass === 'print-payment-receipt') ? 'A4 portrait' : 'A4 landscape';
+                const isInvoiceA4 = printClass === 'print-invoice-a4';
+                const isReceipt = printClass === 'print-payment-receipt';
+                const pageName = isInvoiceA4 ? 'ios-invoice-a4' : (isReceipt ? 'ios-receipt-a4' : 'ios-report-landscape');
+                const pageSize = (isInvoiceA4 || isReceipt) ? 'A4 portrait' : 'A4 landscape';
+                const pageMargin = isInvoiceA4 ? '6mm' : (isReceipt ? '10mm' : '7mm');
                 style.textContent = `
-                    /* iOS: lepaskan batas tinggi modal, tetapi jangan menimpa named @page
-                       milik laporan/tagihan karena aturan itulah yang menentukan orientasi dan margin. */
+                    /* iOS only: gunakan named page yang sama pada seluruh rantai dokumen.
+                       Hindari @page global karena dapat bentrok dengan page name laporan dan
+                       menghasilkan halaman kosong di Safari. */
                     @media print {
-                      @page { size:${iosPageSize}; margin:7mm; }
+                      @page ${pageName} { size:${pageSize}; margin:${pageMargin}; }
                       html,body { width:auto!important; min-width:0!important; max-width:none!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; }
+                      body.${printClass}, body.${printClass} #print-modal, body.${printClass} #print-modal>div,
+                      body.${printClass} #print-area, body.${printClass} #print-area>* { page:${pageName}!important; }
                       body.${printClass} > *:not(#print-modal) { display:none!important; }
                       body.${printClass} #print-modal { display:block!important; position:static!important; inset:auto!important; width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
-                      body.${printClass} #print-modal > div { display:block!important; width:100%!important; max-width:none!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
+                      body.${printClass} #print-modal > div { display:block!important; width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
                       body.${printClass} #print-area { display:block!important; position:static!important; width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
                       body.${printClass} #print-area > * { box-sizing:border-box!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin-top:0!important; margin-bottom:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
-                      body.${printClass} #print-area table { display:table!important; width:100%!important; border-collapse:collapse!important; page-break-inside:auto!important; break-inside:auto!important; }
+                      body.${printClass} #print-area table { display:table!important; width:100%!important; max-width:100%!important; border-collapse:collapse!important; page-break-inside:auto!important; break-inside:auto!important; }
                       body.${printClass} #print-area table thead { display:table-header-group!important; }
                       body.${printClass} #print-area table tfoot { display:table-row-group!important; }
                       body.${printClass} #print-area table tbody { display:table-row-group!important; }
                       body.${printClass} #print-area table tr { display:table-row!important; break-inside:avoid!important; page-break-inside:avoid!important; }
-                      body.${printClass} #print-area table th, body.${printClass} #print-area table td { overflow-wrap:anywhere!important; }
+                      body.${printClass} #print-area table th, body.${printClass} #print-area table td { min-width:0!important; overflow-wrap:anywhere!important; }
                       body.${printClass} .sales-recap-document, body.${printClass} .shipping-recap-document,
                       body.${printClass} .stock-recap-document, body.${printClass} .procurement-recap-document,
-                      body.${printClass} .payment-recap-page { width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; margin:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
+                      body.${printClass} .payment-recap-page { page:${pageName}!important; width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; margin:0!important; overflow:visible!important; box-sizing:border-box!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
+                      body.${printClass} .sales-recap-document thead, body.${printClass} .shipping-recap-document thead,
+                      body.${printClass} .stock-recap-document thead, body.${printClass} .procurement-recap-document thead,
+                      body.${printClass} .payment-recap-page thead { display:table-header-group!important; }
+                      body.${printClass} .sales-recap-document tr, body.${printClass} .shipping-recap-document tr,
+                      body.${printClass} .stock-recap-document tr, body.${printClass} .procurement-recap-document tr,
+                      body.${printClass} .payment-recap-page tr { break-inside:avoid!important; page-break-inside:avoid!important; }
+                      body.${printClass} .sales-recap-total-row { display:table-row-group!important; }
+                      body.${printClass} .invoice-print-document { page:${pageName}!important; zoom:.90!important; width:100%!important; max-width:100%!important; height:auto!important; min-height:0!important; margin:0!important; overflow:visible!important; break-inside:avoid!important; page-break-inside:avoid!important; }
+                      body.${printClass} .invoice-print-document table { table-layout:fixed!important; }
                     }
                 `;
                 document.head.appendChild(style);
@@ -5327,23 +5356,35 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 document.documentElement.classList.add('ios-print-session');
                 const mobilePrintStyle=document.createElement('style');
                 mobilePrintStyle.setAttribute('data-mobile-print-fix','true');
+                const billPageName = mode==='payment-receipt' ? 'ios-payment-receipt' : 'ios-bill-landscape';
+                const billPageSize = mode==='payment-receipt' ? 'A4 portrait' : 'A4 landscape';
+                const billPageMargin = mode==='payment-receipt' ? '10mm' : '7mm';
                 mobilePrintStyle.textContent=`
                     @media print {
-                      /* Orientasi diambil dari @page bernama pada dokumen: tagihan/rekap landscape,
-                         kwitansi portrait. Hindari @page global yang menimpa orientasi tersebut. */
-                      html,body { width:100%!important; min-width:0!important; max-width:none!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; position:static!important; }
+                      /* Named page konsisten untuk semua bagian; tidak ada @page global yang
+                         bertabrakan dengan aturan halaman dan memunculkan lembar kosong. */
+                      @page ${billPageName} { size:${billPageSize}; margin:${billPageMargin}; }
+                      html,body { width:auto!important; min-width:0!important; max-width:none!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; position:static!important; }
+                      body.print-reseller-bills, body.print-reseller-bills #bill-preview-modal,
+                      body.print-reseller-bills #bill-preview-modal>div, body.print-reseller-bills #reseller-bill-print-area,
+                      body.print-reseller-bills .reseller-bill-page, body.print-payment-recap .payment-recap-page,
+                      body.print-payment-receipt .payment-receipt-page { page:${billPageName}!important; }
                       body.print-reseller-bills > *:not(#bill-preview-modal) { display:none!important; }
                       body.print-reseller-bills #bill-preview-modal { display:block!important; position:static!important; inset:auto!important; transform:none!important; width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
                       body.print-reseller-bills #bill-preview-modal>div { display:block!important; position:static!important; transform:none!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
-                      body.print-reseller-bills #reseller-bill-print-area { display:block!important; position:static!important; width:100%!important; max-width:none!important; min-width:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
-                      body.print-reseller-bills, body.print-reseller-bills #bill-preview-modal, body.print-reseller-bills #reseller-bill-print-area,
-                      body.print-reseller-bills .reseller-bill-page, body.print-reseller-bills .payment-recap-page, body.print-reseller-bills .payment-receipt-page { box-sizing:border-box!important; break-inside:auto!important; page-break-inside:auto!important; }
-                      body.print-reseller-bills .bill-table { display:table!important; width:100%!important; border-collapse:collapse!important; page-break-inside:auto!important; break-inside:auto!important; }
+                      body.print-reseller-bills #reseller-bill-print-area { display:block!important; position:static!important; width:100%!important; max-width:none!important; min-width:0!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
+                      body.print-reseller-bills .reseller-bill-page { display:block!important; box-sizing:border-box!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-inside:auto!important; page-break-inside:auto!important; }
+                      body.print-reseller-bills .reseller-bill-page:not(:last-child) { break-after:page!important; page-break-after:always!important; }
+                      body.print-reseller-bills .reseller-bill-page:last-child { break-after:auto!important; page-break-after:auto!important; }
+                      body.print-reseller-bills .bill-table { display:table!important; width:100%!important; max-width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; page-break-inside:auto!important; break-inside:auto!important; }
                       body.print-reseller-bills .bill-table thead { display:table-header-group!important; }
                       body.print-reseller-bills .bill-table tbody { display:table-row-group!important; }
                       body.print-reseller-bills .bill-table tr { display:table-row!important; break-inside:avoid!important; page-break-inside:avoid!important; }
-                      body.print-reseller-bills .reseller-bill-page { break-after:page!important; page-break-after:always!important; }
-                      body.print-reseller-bills .reseller-bill-page:last-child { break-after:auto!important; page-break-after:auto!important; }
+                      body.print-reseller-bills .bill-table th, body.print-reseller-bills .bill-table td { min-width:0!important; overflow-wrap:anywhere!important; }
+                      body.print-reseller-bills .bill-summary, body.print-reseller-bills .bill-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
+                      body.print-payment-recap .payment-recap-page thead { display:table-header-group!important; }
+                      body.print-payment-recap .payment-recap-page table { display:table!important; width:100%!important; table-layout:fixed!important; break-inside:auto!important; page-break-inside:auto!important; }
+                      body.print-payment-recap .payment-recap-page tr { break-inside:avoid!important; page-break-inside:avoid!important; }
                     }
                 `;
                 // Safari sering tidak mencetak canvas QR secara konsisten. Buat
