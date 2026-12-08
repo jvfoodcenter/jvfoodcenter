@@ -633,6 +633,21 @@
         .payment-recap-page tbody tr:nth-child(even) { background:#f1f5f9; }
         .payment-recap-total { display:flex; justify-content:space-between; gap:8mm; padding:3mm 4mm; margin-top:0; border:1px solid #64748b; border-top:0; background:#e2e8f0; font-weight:800; break-inside:avoid; page-break-inside:avoid; }
         .payment-recap-page .payment-num { text-align:right; }
+        .payment-invoice-group { border:1px solid #94a3b8; border-radius:5px; margin:0 0 4mm; overflow:hidden; break-inside:auto; page-break-inside:auto; }
+        .payment-invoice-heading { display:flex; justify-content:space-between; gap:8mm; padding:2.5mm 3mm; background:#e8eef5; border-bottom:1px solid #94a3b8; font-size:8pt; }
+        .payment-invoice-heading > div { display:flex; flex-direction:column; gap:1mm; }
+        .payment-invoice-heading span { color:#475569; font-size:7.5pt; }
+        .payment-history-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:7.2pt; }
+        .payment-history-table th,.payment-history-table td { border:1px solid #cbd5e1; padding:2mm 1.5mm; vertical-align:top; overflow-wrap:anywhere; }
+        .payment-history-table thead th { background:#26364b; color:#fff; text-align:center; }
+        .payment-history-table tbody tr:nth-child(even) { background:#f8fafc; }
+        .payment-history-table .payment-seq { font-weight:700; white-space:nowrap; }
+        .payment-history-table .payment-num { text-align:right; font-weight:700; white-space:nowrap; }
+        .payment-invoice-summary { display:flex; flex-wrap:wrap; align-items:center; gap:2mm 5mm; padding:2mm 3mm; background:#f8fafc; font-size:7.5pt; }
+        .payment-status { margin-left:auto; padding:1mm 2mm; border:1px solid #64748b; border-radius:3px; font-size:7pt; }
+        .payment-status.is-paid { color:#166534; border-color:#86b88e; }
+        .payment-status.is-partial { color:#92400e; border-color:#d6a34b; }
+        .payment-status.is-unpaid { color:#991b1b; border-color:#d88a8a; }
         .payment-recap-footer { display:flex; justify-content:space-between; align-items:flex-end; gap:10mm; margin-top:5mm; break-inside:avoid; page-break-inside:avoid; font-size:8pt; }
         .payment-recap-sign { width:45mm; max-width:45mm; text-align:center; }
         @media print {
@@ -4745,10 +4760,23 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 const printDate = new Date().toLocaleString('id-ID',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
                 const total = freshRows.reduce((sum,r)=>sum+r.amount,0);
                 const rangeLabel = from || to ? `${from?formatDateID(from):'Awal'} s.d. ${to?formatDateID(to):'Sekarang'}` : 'Semua tanggal';
-                const rowsHtml = freshRows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${escapeHTML(r.order.id)}</b><div>${escapeHTML(formatDateID(r.order.date))}</div></td><td>${escapeHTML(formatDateID(r.date))}</td><td>${escapeHTML(formatPaymentRecordedAt(r.recordedAt))}</td><td>${escapeHTML(r.customer)}</td><td>${escapeHTML(r.reseller || '-')}</td><td>${escapeHTML(r.method)}</td><td>${escapeHTML(r.reference || '-')}</td><td>${escapeHTML(r.note || '-')}</td><td class="payment-num">${formatRupiah(r.amount)}</td></tr>`).join('');
+                // Kelompokkan transaksi per nota agar cicilan terlihat berurutan seperti riwayat pada printout tagihan.
+                const invoiceGroups = [...new Map(freshRows.map(r=>[String(r.order.id),{order:r.order,rows:[]}])).values()];
+                invoiceGroups.forEach(g=>{ g.rows=freshRows.filter(r=>String(r.order.id)===String(g.order.id)).sort((a,b)=>a.index-b.index); });
+                const groupedHtml = invoiceGroups.map((g,gi)=>{
+                    const order=g.order, history=Array.isArray(order.paymentHistory)?order.paymentHistory:[];
+                    const paidAll=getOrderPaid(order), balance=getOrderBalance(order), invoiceTotal=Number(order.grandTotal)||0;
+                    const shownTotal=g.rows.reduce((sum,r)=>sum+r.amount,0);
+                    const paymentRows=g.rows.map(r=>{
+                        const sequence=Math.max(1,(Number(r.index)||0)+1);
+                        return `<tr><td class="payment-seq">Pembayaran ke-${sequence}</td><td>${escapeHTML(r.date?formatDateID(r.date):'Tidak tercatat')}</td><td>${escapeHTML(formatPaymentRecordedAt(r.recordedAt))}</td><td>${escapeHTML(r.method)}</td><td>${escapeHTML(r.reference||'-')}</td><td>${escapeHTML(r.note||'-')}</td><td class="payment-num">${formatRupiah(r.amount)}</td></tr>`;
+                    }).join('');
+                    const status=balance<=0?'LUNAS':paidAll>0?'CICILAN':'BELUM DIBAYAR';
+                    return `<article class="payment-invoice-group"><div class="payment-invoice-heading"><div><b>NOTA ${escapeHTML(order.id)}</b><span>Tanggal nota: ${escapeHTML(formatDateID(order.date))}</span></div><div class="payment-invoice-party"><b>${escapeHTML(order.customerName||order.customer||g.rows[0]?.customer||'Pelanggan')}</b><span>Reseller: ${escapeHTML(order.resellerName||order.orderByName||g.rows[0]?.reseller||'-')}</span></div></div><table class="payment-history-table"><colgroup><col style="width:14%"><col style="width:12%"><col style="width:16%"><col style="width:10%"><col style="width:16%"><col style="width:16%"><col style="width:16%"></colgroup><thead><tr><th>Urutan</th><th>Tanggal transaksi</th><th>Dicatat pada</th><th>Metode</th><th>Referensi transaksi</th><th>Catatan pembayaran</th><th>Nominal</th></tr></thead><tbody>${paymentRows}</tbody></table><div class="payment-invoice-summary"><span>Total nota: <b>${formatRupiah(invoiceTotal)}</b></span><span>Total dibayar (seluruh riwayat): <b>${formatRupiah(paidAll)}</b></span><span>Transaksi dalam filter: <b>${formatRupiah(shownTotal)}</b></span><span>Sisa tagihan: <b>${formatRupiah(balance)}</b></span><strong class="payment-status ${balance<=0?'is-paid':paidAll>0?'is-partial':'is-unpaid'}">${status}</strong></div></article>`;
+                }).join('');
                 const qrId='payment-recap-director-qr';
                 const area=document.getElementById('reseller-bill-print-area');
-                area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method || 'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search || 'Semua data')}<br><b>Jumlah transaksi:</b> ${freshRows.length}</div><table><colgroup><col style="width:3%"><col style="width:11%"><col style="width:10%"><col style="width:14%"><col style="width:13%"><col style="width:11%"><col style="width:9%"><col style="width:12%"><col style="width:9%"><col style="width:8%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tgl Nota</th><th>Tanggal Transaksi Pembayaran</th><th>Dicatat Pada (Tanggal & Jam)</th><th>Pelanggan</th><th>Reseller</th><th>Metode</th><th>Referensi Transaksi</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="payment-recap-total"><span>TOTAL PEMBAYARAN</span><span>${formatRupiah(total)}</span></div><div class="payment-recap-footer"><div>Dokumen rekap riwayat pembayaran berdasarkan catatan pembayaran yang tersimpan pada transaksi.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
+                area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode transaksi:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method || 'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search || 'Semua data')}<br><b>Jumlah nota:</b> ${invoiceGroups.length} &nbsp; <b>Jumlah transaksi pembayaran:</b> ${freshRows.length}</div>${groupedHtml}<div class="payment-recap-total"><span>TOTAL PEMBAYARAN PADA FILTER</span><span>${formatRupiah(total)}</span></div><div class="payment-recap-footer"><div>Setiap baris menunjukkan satu transaksi pembayaran yang tersimpan. Total dibayar dan sisa tagihan menunjukkan posisi seluruh riwayat nota, sedangkan total filter hanya menjumlahkan transaksi yang tampil.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
                 const payload=buildDocumentVerificationPayload(c, docNo, 'REKAP RIWAYAT PEMBAYARAN');
                 // Pratinjau tidak perlu menunggu respons server QR; tombol cetak tetap menunggu QR siap.
                 void renderHighContrastQRCode(qrId,payload);
