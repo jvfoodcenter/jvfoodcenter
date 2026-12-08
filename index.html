@@ -2985,15 +2985,15 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                     });
                     if (error) throw new Error(error.message || 'Gagal membuat tautan verifikasi dokumen.');
                     if (!data?.token) throw new Error('Server tidak mengembalikan token verifikasi.');
-                    const previewBase = String(appState.cloud?.endpoint || sbClient.supabaseUrl || '').trim().replace(/\/$/, '');
-                    if (!/^https:\/\//i.test(previewBase)) throw new Error('Alamat server cloud tidak valid. Periksa Pengaturan Cloud.');
-                    const previewUrl = new URL('/functions/v1/document-preview', previewBase);
+                    // QR dokumen melewati Vercel API agar HTML tetap dirender
+                    // walaupun gateway Supabase mengirim MIME yang keliru.
+                    const previewUrl = new URL('/api/document-preview', window.location.origin);
                     previewUrl.searchParams.set('token', String(data.token));
                     const qrText = previewUrl.toString();
                     if (!/^https:\/\/[^\s]+\?token=[A-Za-z0-9_-]{40,60}$/.test(qrText)) throw new Error('Tautan QR tidak valid; QR tidak dicetak.');
                     box.dataset.qrUrl = qrText;
                     box.replaceChildren();
-                    new QRCode(box, { text: qrText, width:512, height:512, colorDark:'#000000', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M });
+                    new QRCode(box, { text: qrText, width:256, height:256, colorDark:'#000000', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M });
                     const canvas = box.querySelector('canvas');
                     const img = box.querySelector('img');
                     if (canvas) {
@@ -3918,7 +3918,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                     <div class="shipping-recap-footer"><div class="shipping-recap-note">Catatan: pembuatan resi tidak berarti barang sudah dikirim. Status pengiriman dicatat terpisah dari status nota.</div>${renderStandardDocumentSignature(company, 'shipping-recap-director-qrcode', {signatureClass:'shipping-recap-sign'})}</div>
                 </div>`;
             const qrPayload = buildDocumentVerificationPayload(company, docNo, 'REKAP NOTA & PENGIRIMAN');
-            await renderHighContrastQRCode('shipping-recap-director-qrcode', qrPayload);
+            void renderHighContrastQRCode('shipping-recap-director-qrcode', qrPayload);
             const modal = document.getElementById('print-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -4840,17 +4840,13 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 if(!freshGroups.length) return showToast('Tagihan sudah berubah atau lunas setelah sinkronisasi data.','warning');
                 const docNumbers = freshGroups.map(g=>createPrintDocumentNumber(g.kind==='customer'?'TAG-PLG':'TAG-RSL', `${g.name}|${g.orders.map(o=>o.id).sort().join('|')}|${Math.round(g.total)}`));
                 target.innerHTML=freshGroups.map((group,index)=>buildResellerBillPage(group,index,docNumbers[index])).join('');
-                for (let index=0; index<freshGroups.length; index++) {
-                    const group=freshGroups[index];
+                // Semua QR dibuat paralel. Jangan tahan pembukaan pratinjau karena
+                // setiap QR perlu menyimpan snapshot ke server secara terpisah.
+                freshGroups.forEach((group,index)=>{
                     const id='bill-director-qr-'+index;
                     const compactPayload=buildDocumentVerificationPayload(appState.company, docNumbers[index], group.kind==='customer'?'TAGIHAN PELANGGAN':'TAGIHAN RESELLER');
-                    if(!await renderHighContrastQRCode(id,compactPayload)) throw new Error('QR verifikasi tidak berhasil dibuat. Tagihan belum dapat ditampilkan.');
-                }
-                if(document.fonts?.ready) await document.fonts.ready;
-                const imgs=[...target.querySelectorAll('img')];
-                await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=img.onerror=resolve;setTimeout(resolve,5000);} )));
-                const missing=[...target.querySelectorAll('.bill-sign-qr')].some(q=>!q.querySelector('canvas, img'));
-                if(missing) throw new Error('QR belum siap. Tagihan belum dapat ditampilkan.');
+                    void renderHighContrastQRCode(id,compactPayload);
+                });
                 const title=freshGroups.length>1?'Pratinjau Semua Tagihan':'Pratinjau Tagihan';
                 const titleEl=document.getElementById('bill-preview-title');
                 if(titleEl) titleEl.textContent=title;
@@ -5358,7 +5354,9 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 </div>
             `;
 
-            await renderHighContrastQRCode(
+            // Tampilkan pratinjau segera; pembuatan token/snapshot QR berjalan di latar.
+            // Tombol cetak tetap menunggu QR siap melalui waitForDocumentQRs().
+            void renderHighContrastQRCode(
                 'invoice-director-qrcode',
                 buildDocumentVerificationPayload(c, String(order.id||''), 'NOTA PENJUALAN')
             );
@@ -5546,7 +5544,8 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                     <div class="sales-recap-footer"><div class="text-[9px] text-slate-500">Dokumen dibuat dari data transaksi dan profil perusahaan.</div>${renderStandardDocumentSignature(c, 'recap-director-qrcode', {signatureClass:'sales-recap-sign'})}</div>
                 </div>`;
             const qrPayload=buildDocumentVerificationPayload(c, documentNumber, 'REKAP PENJUALAN');
-            await renderHighContrastQRCode('recap-director-qrcode',qrPayload);
+            // QR dibuat di latar agar pratinjau tidak tertahan permintaan server.
+            void renderHighContrastQRCode('recap-director-qrcode',qrPayload);
             const modal = document.getElementById('print-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -5748,7 +5747,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                     </div>
                     <div class="standard-doc-footer"><div style="flex:1;font-size:9px;color:#475569;align-self:flex-end">Catatan: Periksa kembali jumlah aktual sebelum pembelian atau produksi dilakukan.</div>${renderStandardDocumentSignature(company, 'procurement-report-qrcode')}</div>
                 </div>`;
-            await renderHighContrastQRCode('procurement-report-qrcode', buildDocumentVerificationPayload(company, reportCode, 'KEBUTUHAN STOK'));
+            void renderHighContrastQRCode('procurement-report-qrcode', buildDocumentVerificationPayload(company, reportCode, 'KEBUTUHAN STOK'));
             const modal = document.getElementById('print-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -5810,7 +5809,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 </div>
             `;
 
-            await renderHighContrastQRCode(
+            void renderHighContrastQRCode(
                 'stock-director-qrcode',
                 buildDocumentVerificationPayload(c, stockDocNo, 'LAPORAN STOK & LABA')
             );
