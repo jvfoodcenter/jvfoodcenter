@@ -919,51 +919,104 @@
             }
         }
 
-        /* FINAL PRINT OVERRIDES: satu sumber ukuran halaman per jenis dokumen.
-           Hilangkan pergantian page-name pada modal/ancestor yang menimbulkan halaman kosong. */
+
+        /* FINAL FIX CETAK TAGIHAN, REKAP PEMBAYARAN, DAN KWITANSI.
+           Isolasi modal cetak dari seluruh layout aplikasi seperti pola Rekap Penjualan,
+           sehingga elemen halaman utama tidak menyisakan halaman kosong sebelum dokumen. */
+        .payment-receipt-page .payment-receipt-customer-label { margin-top:1.2mm; font-size:8pt; font-weight:700; color:#475569; }
         @media print {
-          body.print-reseller-bills #bill-preview-modal,
-          body.print-reseller-bills #bill-preview-modal > div,
-          body.print-reseller-bills #reseller-bill-print-area { page:auto !important; }
+          @page reseller-bills-final { size:A4 landscape; margin:7mm; }
+          @page payment-recap-final { size:A4 landscape; margin:7mm; }
+          @page payment-receipt-final { size:A4 portrait; margin:10mm; }
+
+          html, body { margin:0 !important; padding:0 !important; background:#fff !important; }
+          body.print-reseller-bills > *:not(#bill-preview-modal) { display:none !important; }
+          body.print-reseller-bills #bill-preview-modal {
+            display:block !important; position:absolute !important; top:0 !important; left:0 !important;
+            right:auto !important; bottom:auto !important; inset:0 auto auto 0 !important;
+            width:100% !important; height:auto !important; min-height:0 !important; max-height:none !important;
+            margin:0 !important; padding:0 !important; overflow:visible !important;
+            background:#fff !important; box-shadow:none !important;
+          }
+          body.print-reseller-bills #bill-preview-modal > div {
+            display:block !important; position:static !important; transform:none !important;
+            width:100% !important; max-width:none !important; height:auto !important; min-height:0 !important;
+            max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important;
+            border:0 !important; border-radius:0 !important; box-shadow:none !important; background:#fff !important;
+          }
+          body.print-reseller-bills #bill-preview-modal > div > div:not(#reseller-bill-print-area) { display:none !important; }
+          body.print-reseller-bills #reseller-bill-print-area {
+            display:block !important; position:static !important; width:100% !important; max-width:none !important;
+            min-width:0 !important; height:auto !important; min-height:0 !important; max-height:none !important;
+            margin:0 !important; padding:0 !important; overflow:visible !important; background:#fff !important;
+          }
+
+          /* Tagihan reseller/pelanggan: satu lembar per pihak, dimulai tepat di margin halaman pertama. */
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt),
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) #bill-preview-modal,
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) #bill-preview-modal > div,
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) #reseller-bill-print-area,
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .reseller-bill-page { page:reseller-bills-final !important; }
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .reseller-bill-page {
+            display:block !important; box-sizing:border-box !important; width:100% !important; max-width:none !important;
+            height:auto !important; min-height:0 !important; margin:0 !important; padding:0 !important;
+            overflow:visible !important; break-before:auto !important; page-break-before:auto !important;
+            break-after:page !important; page-break-after:always !important;
+            font:9px/1.3 Arial,sans-serif !important;
+          }
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .reseller-bill-page:last-child {
+            break-after:auto !important; page-break-after:auto !important;
+          }
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .bill-table { width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; }
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .bill-table th,
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .bill-table td { padding:3px 2px !important; overflow-wrap:anywhere !important; }
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .bill-footer,
+          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .bill-summary { break-inside:avoid !important; page-break-inside:avoid !important; }
+
+          /* Rekap pembayaran: tidak mewarisi page-break milik halaman tagihan. */
+          body.print-payment-recap,
           body.print-payment-recap #bill-preview-modal,
-          body.print-payment-recap #bill-preview-modal > div { page:auto !important; }
+          body.print-payment-recap #bill-preview-modal > div,
+          body.print-payment-recap #reseller-bill-print-area,
+          body.print-payment-recap .payment-recap-page { page:payment-recap-final !important; }
+          body.print-payment-recap .payment-recap-page {
+            display:block !important; width:100% !important; max-width:none !important; height:auto !important;
+            min-height:0 !important; margin:0 !important; padding:0 !important; overflow:visible !important;
+            break-before:auto !important; page-break-before:auto !important;
+            break-after:auto !important; page-break-after:auto !important; font:8pt/1.25 Arial,sans-serif !important;
+          }
+          body.print-payment-recap .payment-recap-page .standard-doc-header { margin:0 0 3mm !important; }
+          body.print-payment-recap .payment-recap-page table { width:100% !important; table-layout:fixed !important; font-size:7.5pt !important; }
+          body.print-payment-recap .payment-recap-page th,
+          body.print-payment-recap .payment-recap-page td { padding:3px 3px !important; }
+          body.print-payment-recap .payment-recap-footer { margin-top:3mm !important; }
+
+          /* Kwitansi: A4 portrait, ukuran penuh yang ringkas dan tanpa pemisah halaman. */
+          body.print-payment-receipt,
           body.print-payment-receipt #bill-preview-modal,
-          body.print-payment-receipt #bill-preview-modal > div { page:auto !important; }
-
-          body.print-reseller-bills #bill-preview-modal { position:static !important; inset:auto !important; display:block !important; width:100% !important; height:auto !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; }
-          body.print-reseller-bills #bill-preview-modal > div { display:block !important; width:100% !important; max-width:none !important; height:auto !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; transform:none !important; }
-          body.print-reseller-bills #reseller-bill-print-area { display:block !important; position:static !important; width:100% !important; height:auto !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; }
-          body.print-reseller-bills #reseller-bill-print-area > .reseller-bill-page,
-          body.print-payment-recap #reseller-bill-print-area > .payment-recap-page,
-          body.print-payment-receipt #reseller-bill-print-area > .payment-receipt-page { position:static !important; top:auto !important; transform:none !important; float:none !important; }
-
-          /* Tagihan: mulai tepat di margin A4 landscape, halaman berikutnya hanya jika konten berlanjut. */
-          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) #reseller-bill-print-area { page:bill-final-a4 !important; }
-          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .reseller-bill-page { page:bill-final-a4 !important; width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; break-before:auto !important; page-break-before:auto !important; break-after:page !important; page-break-after:always !important; }
-          body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .reseller-bill-page:last-child { break-after:auto !important; page-break-after:auto !important; }
-
-          /* Rekap pembayaran: satu halaman mengalir normal, tidak dipaksa ke halaman berikutnya. */
-          body.print-reseller-bills.print-payment-recap #reseller-bill-print-area:has(.payment-recap-page), body.print-reseller-bills.print-payment-recap .payment-recap-page { page:payrecap-final-a4 !important; }
-          body.print-payment-recap .payment-recap-page { page:payrecap-final-a4 !important; display:block !important; position:static !important; width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; height:auto !important; min-height:0 !important; break-before:auto !important; page-break-before:auto !important; break-after:auto !important; page-break-after:auto !important; }
-          body.print-payment-recap .payment-recap-page .standard-doc-header { margin-top:0 !important; }
-          body.print-payment-recap .payment-recap-page table { break-before:avoid !important; page-break-before:avoid !important; }
-
-          /* Kwitansi: A4 portrait, satu lembar, seluruh elemen diringkas tanpa menghilangkan isi. */
-          body.print-reseller-bills.print-payment-receipt #reseller-bill-print-area:has(.payment-receipt-page), body.print-reseller-bills.print-payment-receipt .payment-receipt-page { page:receipt-final-a4 !important; }
-          body.print-payment-receipt .payment-receipt-page { page:receipt-final-a4 !important; display:block !important; width:100% !important; max-width:185mm !important; margin:0 auto !important; padding:0 !important; height:auto !important; min-height:0 !important; break-before:avoid !important; page-break-before:avoid !important; break-after:avoid !important; page-break-after:avoid !important; font:9pt/1.25 Arial,sans-serif !important; }
-          body.print-payment-receipt .payment-receipt-page .standard-doc-header { margin:0 0 4mm !important; padding-bottom:3mm !important; }
+          body.print-payment-receipt #bill-preview-modal > div,
+          body.print-payment-receipt #reseller-bill-print-area,
+          body.print-payment-receipt .payment-receipt-page { page:payment-receipt-final !important; }
+          body.print-payment-receipt .payment-receipt-page {
+            display:block !important; box-sizing:border-box !important; width:100% !important; max-width:185mm !important;
+            height:auto !important; min-height:0 !important; max-height:none !important; margin:0 auto !important;
+            padding:0 !important; overflow:visible !important; font:9pt/1.25 Arial,sans-serif !important;
+            break-before:auto !important; page-break-before:auto !important;
+            break-after:auto !important; page-break-after:auto !important; break-inside:avoid !important; page-break-inside:avoid !important;
+          }
+          body.print-payment-receipt .payment-receipt-page .standard-doc-header { margin:0 0 4mm !important; }
           body.print-payment-receipt .payment-receipt-party { margin:3mm 0 !important; padding:3mm !important; }
-          body.print-payment-receipt .payment-receipt-party h2 { font-size:13pt !important; }
-          body.print-payment-receipt .payment-receipt-amount { margin:3mm 0 !important; padding:3mm 4mm !important; font-size:13pt !important; }
+          body.print-payment-receipt .payment-receipt-party h2 { margin:1mm 0 0 !important; font-size:13pt !important; }
+          body.print-payment-receipt .payment-receipt-amount { margin:3mm 0 !important; padding:3mm 4mm !important; }
           body.print-payment-receipt .payment-receipt-amount strong { font-size:17pt !important; }
           body.print-payment-receipt .payment-receipt-details { margin-top:2mm !important; }
-          body.print-payment-receipt .payment-receipt-details td { padding:1.8mm 1mm !important; }
-          body.print-payment-receipt .payment-receipt-confirmation { margin-top:3mm !important; }
+          body.print-payment-receipt .payment-receipt-details td { padding:1.7mm 1mm !important; }
+          body.print-payment-receipt .payment-receipt-confirmation { margin-top:2.5mm !important; }
           body.print-payment-receipt .payment-receipt-sign { margin-top:3mm !important; }
-          body.print-payment-receipt .payment-receipt-signature .standard-doc-qr { width:16mm !important; height:16mm !important; }
-          @page bill-final-a4 { size:A4 landscape; margin:8mm; }
-          @page payrecap-final-a4 { size:A4 landscape; margin:8mm; }
-          @page receipt-final-a4 { size:A4 portrait; margin:10mm; }
+          body.print-payment-receipt .payment-receipt-signature { margin-top:0 !important; }
+          body.print-payment-receipt .payment-receipt-signature .standard-doc-qr,
+          body.print-payment-receipt .payment-receipt-signature canvas,
+          body.print-payment-receipt .payment-receipt-signature img { width:16mm !important; height:16mm !important; max-width:16mm !important; max-height:16mm !important; }
         }
 
 </style>
@@ -4514,7 +4567,7 @@
                 const qrId='payment-receipt-qr';
                 const area=document.getElementById('reseller-bill-print-area');
                 if(!area) return showToast('Area pratinjau kwitansi tidak ditemukan.','error');
-                area.innerHTML=`<section class="payment-receipt-page">${renderStandardDocumentHeader(company,'KWITANSI PEMBAYARAN',docNo,new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}))}<div class="payment-receipt-party"><div class="payment-receipt-label">Telah Terima Dari</div><h2>${escapeHTML(customer)}</h2>${reseller?`<p><b>Reseller:</b> ${escapeHTML(reseller)}</p>`:''}</div><div class="payment-receipt-amount"><div class="payment-receipt-amount-label">Jumlah diterima</div><strong>${formatRupiah(amount)}</strong><div class="payment-receipt-words"><b>Terbilang:</b> ${escapeHTML(terbilangRupiah(amount))}</div></div><table class="payment-receipt-details"><tr><td>Nomor Nota</td><td><b>${escapeHTML(order.id)}</b></td></tr><tr><td>Tanggal Pembayaran</td><td>${escapeHTML(dateText)}</td></tr><tr><td>Metode Pembayaran</td><td>${escapeHTML(pay.method||'Pembayaran')}</td></tr><tr><td>Catatan Pembayaran</td><td>${escapeHTML(pay.note||'-')}</td></tr></table><p class="payment-receipt-confirmation">Kwitansi ini merupakan bukti pembayaran yang tercatat untuk nota tersebut.</p><div class="payment-receipt-sign">${renderStandardDocumentSignature(company,qrId,{signatureClass:'payment-receipt-signature'})}</div></section>`;
+                area.innerHTML=`<section class="payment-receipt-page">${renderStandardDocumentHeader(company,'KWITANSI PEMBAYARAN',docNo,new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}))}<div class="payment-receipt-party"><div class="payment-receipt-label">Telah Terima Dari</div><div class="payment-receipt-customer-label">Pelanggan</div><h2>${escapeHTML(customer)}</h2>${reseller?`<p><b>Reseller:</b> ${escapeHTML(reseller)}</p>`:''}</div><div class="payment-receipt-amount"><div class="payment-receipt-amount-label">Jumlah diterima</div><strong>${formatRupiah(amount)}</strong><div class="payment-receipt-words"><b>Terbilang:</b> ${escapeHTML(terbilangRupiah(amount))}</div></div><table class="payment-receipt-details"><tr><td>Nomor Nota</td><td><b>${escapeHTML(order.id)}</b></td></tr><tr><td>Tanggal Pembayaran</td><td>${escapeHTML(dateText)}</td></tr><tr><td>Metode Pembayaran</td><td>${escapeHTML(pay.method||'Pembayaran')}</td></tr><tr><td>Catatan Pembayaran</td><td>${escapeHTML(pay.note||'-')}</td></tr></table><p class="payment-receipt-confirmation">Kwitansi ini merupakan bukti pembayaran yang tercatat untuk nota tersebut.</p><div class="payment-receipt-sign">${renderStandardDocumentSignature(company,qrId,{signatureClass:'payment-receipt-signature'})}</div></section>`;
                 const payload=JSON.stringify({v:1,d:docNo,t:'KWITANSI_PEMBAYARAN',o:String(order.id),p:String(pay.id||''),a:Math.round(amount),dt:String(pay.date||'')});
                 if(!renderHighContrastQRCode(qrId,payload)) throw new Error('QR verifikasi kwitansi tidak berhasil dibuat.');
                 const title=document.getElementById('bill-preview-title'); if(title) title.textContent='Pratinjau Kwitansi Pembayaran';
@@ -4614,17 +4667,132 @@
             const target=document.getElementById('reseller-bill-print-area');
             if(!target?.querySelector('.reseller-bill-page, .payment-recap-page, .payment-receipt-page')) return showToast('Pratinjau dokumen belum tersedia.','warning');
             const missing=[...target.querySelectorAll('.bill-sign-qr, .payment-recap-sign .standard-doc-qr, .payment-receipt-signature .standard-doc-qr')].some(q=>!q.querySelector('canvas, img'));
-            if(missing) return showToast('QR verifikasi belum siap. Tutup lalu buka kembali pratinjau tagihan.','error');
+            if(missing) return showToast('QR verifikasi belum siap. Tutup lalu buka kembali pratinjau dokumen.','error');
             const isPaymentRecap=Boolean(target.querySelector('.payment-recap-page'));
             const isPaymentReceipt=Boolean(target.querySelector('.payment-receipt-page'));
-            document.body.classList.remove('print-payment-recap','print-payment-receipt');
-            if(isPaymentRecap) document.body.classList.add('print-payment-recap');
-            if(isPaymentReceipt) document.body.classList.add('print-payment-receipt');
-            document.body.classList.add('print-reseller-bills');
-            window.addEventListener('afterprint',()=>document.body.classList.remove('print-reseller-bills','print-payment-recap','print-payment-receipt'),{once:true});
-            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-            window.print();
-            setTimeout(()=>document.body.classList.remove('print-reseller-bills','print-payment-recap','print-payment-receipt'),120000);
+            const mode=isPaymentRecap?'payment-recap':(isPaymentReceipt?'payment-receipt':'bills');
+            try {
+                await printBusinessDocumentIsolated(target,mode);
+            } catch(err) {
+                console.error('Isolated document print failed:',err);
+                showToast('Pratinjau cetak gagal disiapkan. Silakan coba lagi.','error');
+            }
+        }
+
+        /* Cetak dokumen ke frame terisolasi. Ini menghindari layout aplikasi, modal fixed,
+           backdrop, dan pergantian named @page yang sebelumnya membuat lembar kosong. */
+        async function printBusinessDocumentIsolated(source,mode){
+            const frame=document.createElement('iframe');
+            frame.setAttribute('aria-hidden','true');
+            frame.title='Dokumen untuk dicetak';
+            frame.style.cssText='position:fixed;left:-12000px;top:0;width:1000px;height:1200px;border:0;opacity:0;pointer-events:none;z-index:-1;';
+            document.body.appendChild(frame);
+            const doc=frame.contentDocument;
+            if(!doc) { frame.remove(); throw new Error('Frame cetak tidak dapat dibuat.'); }
+
+            const clone=source.cloneNode(true);
+            clone.id='reseller-bill-print-area';
+            clone.className='';
+            clone.style.cssText='display:block;width:100%;max-width:none;min-width:0;height:auto;min-height:0;margin:0;padding:0;overflow:visible;background:#fff;color:#111;';
+            // Canvas QR tidak membawa bitmap ketika cloneNode; ubah menjadi PNG agar tetap tercetak.
+            clone.querySelectorAll('canvas').forEach(canvas=>{
+                try {
+                    const img=doc.createElement('img');
+                    img.src=canvas.toDataURL('image/png');
+                    img.alt='QR verifikasi';
+                    img.style.cssText=canvas.getAttribute('style')||'width:19mm;height:19mm;image-rendering:pixelated;';
+                    canvas.replaceWith(img);
+                } catch(e) { /* pertahankan canvas bila browser melarang ekspor */ }
+            });
+
+            const bodyClasses=['print-reseller-bills'];
+            if(mode==='payment-recap') bodyClasses.push('print-payment-recap');
+            if(mode==='payment-receipt') bodyClasses.push('print-payment-receipt');
+            const html=doc.documentElement;
+            html.lang='id';
+            const head=doc.head;
+            const base=doc.createElement('base'); base.href=document.baseURI; head.appendChild(base);
+            // Salin CSS aplikasi supaya kop, tabel, logo, dan tanda tangan identik dengan pratinjau.
+            const resources=[...document.querySelectorAll('link[rel="stylesheet"], style')];
+            const pending=[];
+            resources.forEach(node=>{
+                const copied=doc.importNode(node,true);
+                if(copied.tagName==='LINK') {
+                    pending.push(new Promise(resolve=>{ copied.onload=resolve; copied.onerror=resolve; setTimeout(resolve,5000); }));
+                }
+                head.appendChild(copied);
+            });
+            const style=doc.createElement('style');
+            style.textContent=`
+                @page { size:${mode==='payment-receipt'?'A4 portrait':'A4 landscape'}; margin:${mode==='payment-receipt'?'10mm':'7mm'}; }
+                html,body { margin:0!important;padding:0!important;width:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;color:#111!important; }
+                body { position:static!important;display:block!important; }
+                body.print-reseller-bills, body.print-payment-recap, body.print-payment-receipt,
+                body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt),
+                body.print-reseller-bills #bill-preview-modal, body.print-payment-recap #bill-preview-modal, body.print-payment-receipt #bill-preview-modal,
+                body.print-reseller-bills #bill-preview-modal>div, body.print-payment-recap #bill-preview-modal>div, body.print-payment-receipt #bill-preview-modal>div,
+                body.print-reseller-bills #reseller-bill-print-area, body.print-payment-recap #reseller-bill-print-area, body.print-payment-receipt #reseller-bill-print-area,
+                body.print-payment-recap #reseller-bill-print-area:has(.payment-recap-page),
+                body.print-payment-receipt #reseller-bill-print-area:has(.payment-receipt-page),
+                body.print-reseller-bills .reseller-bill-page,
+                body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .reseller-bill-page,
+                body.print-payment-recap .payment-recap-page, body.print-payment-receipt .payment-receipt-page { page:auto!important; }
+                #bill-preview-modal { display:block!important;position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;box-shadow:none!important; }
+                #bill-preview-modal>div { display:block!important;position:static!important;transform:none!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important; }
+                #bill-preview-modal>div>#reseller-bill-print-area { display:block!important;position:static!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important; }
+                .reseller-bill-page { display:block!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;break-before:auto!important;page-break-before:auto!important;break-after:page!important;page-break-after:always!important;font:9px/1.3 Arial,sans-serif!important; }
+                .reseller-bill-page:last-child { break-after:auto!important;page-break-after:auto!important; }
+                .bill-table { width:100%!important;table-layout:fixed!important;border-collapse:collapse!important; }
+                .bill-table th,.bill-table td { padding:3px 2px!important;overflow-wrap:anywhere!important; }
+                .bill-summary,.bill-footer { break-inside:avoid!important;page-break-inside:avoid!important; }
+                .payment-recap-page { display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;break-before:auto!important;break-after:auto!important;page-break-before:auto!important;page-break-after:auto!important;font:8pt/1.25 Arial,sans-serif!important; }
+                .payment-recap-page table { width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:7.5pt!important; }
+                .payment-recap-page thead { display:table-header-group!important; }
+                .payment-recap-page tr { break-inside:avoid!important;page-break-inside:avoid!important; }
+                .payment-recap-footer,.payment-recap-total { break-inside:avoid!important;page-break-inside:avoid!important; }
+                .payment-receipt-page { display:block!important;box-sizing:border-box!important;width:100%!important;max-width:185mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;padding:0!important;overflow:visible!important;font:8.5pt/1.2 Arial,sans-serif!important;break-before:auto!important;break-after:auto!important;page-break-before:auto!important;page-break-after:auto!important; }
+                .payment-receipt-page .standard-doc-header { gap:3mm!important;padding-bottom:2mm!important;margin:0 0 3mm!important; }
+                .payment-receipt-page .standard-doc-company { gap:2mm!important; }
+                .payment-receipt-page .standard-doc-company h1 { font-size:12pt!important; }
+                .payment-receipt-page .standard-doc-company p { font-size:7pt!important;margin:.5mm 0!important; }
+                .payment-receipt-page .standard-doc-title { min-width:38mm!important; }
+                .payment-receipt-page .standard-doc-title h2 { font-size:9pt!important;padding:1.5mm 2mm!important; }
+                .payment-receipt-page .payment-receipt-party { margin:2mm 0!important;padding:2.5mm!important;break-inside:avoid!important; }
+                .payment-receipt-page .payment-receipt-label { font-size:8pt!important;font-weight:800!important; }
+                .payment-receipt-page .payment-receipt-customer-label { display:block!important;margin-top:1mm!important;font-size:7.5pt!important;font-weight:700!important; }
+                .payment-receipt-page .payment-receipt-party h2 { margin:.5mm 0 0!important;font-size:12pt!important; }
+                .payment-receipt-page .payment-receipt-party p { margin:1mm 0 0!important;font-size:8pt!important; }
+                .payment-receipt-page .payment-receipt-amount { margin:2mm 0!important;padding:2.5mm 3mm!important;break-inside:avoid!important; }
+                .payment-receipt-page .payment-receipt-amount strong { font-size:15pt!important; }
+                .payment-receipt-page .payment-receipt-words { margin-top:1mm!important;padding-top:1mm!important;font-size:8pt!important; }
+                .payment-receipt-page .payment-receipt-details { margin-top:1mm!important;font-size:8pt!important; }
+                .payment-receipt-page .payment-receipt-details td { padding:1.2mm 1mm!important; }
+                .payment-receipt-page .payment-receipt-confirmation { margin-top:1.5mm!important;font-size:7.5pt!important; }
+                .payment-receipt-page .payment-receipt-sign { margin-top:2mm!important; }
+                .payment-receipt-page .standard-doc-signature { width:38mm!important;max-width:38mm!important;font-size:7.5pt!important; }
+                .payment-receipt-page .standard-doc-qr,.payment-receipt-page .standard-doc-qr img { width:14mm!important;height:14mm!important;max-width:14mm!important;max-height:14mm!important; }
+                .payment-receipt-page .payment-receipt-signature { margin-top:0!important; }
+                .standard-doc-company>div:first-child, .standard-doc-company>img { width:14mm!important;height:14mm!important;min-width:14mm!important;max-width:14mm!important;max-height:14mm!important;flex:0 0 14mm!important;box-sizing:border-box!important;object-fit:contain!important; }
+                .standard-doc-company>div:first-child { display:flex!important;align-items:center!important;justify-content:center!important;background:#065f46!important;color:#fff!important;border-radius:3mm!important; }
+                img { print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important; }
+                * { box-shadow:none!important; }
+            `;
+            head.appendChild(style);
+            const modal=doc.createElement('div'); modal.id='bill-preview-modal';
+            const inner=doc.createElement('div');
+            inner.appendChild(clone); modal.appendChild(inner);
+            doc.body.className=bodyClasses.join(' ');
+            doc.body.appendChild(modal);
+            await Promise.all(pending);
+            if(doc.fonts?.ready) await doc.fonts.ready;
+            await Promise.all([...doc.images].map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=img.onerror=resolve;setTimeout(resolve,4000);} )));
+            // Beri browser satu frame untuk menyelesaikan layout sebelum membuka dialog cetak.
+            await new Promise(resolve=>setTimeout(resolve,250));
+            const cleanup=()=>setTimeout(()=>{ try{frame.remove();}catch(e){} },1000);
+            frame.contentWindow.addEventListener('afterprint',cleanup,{once:true});
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+            setTimeout(cleanup,120000);
         }
         function printResellerBill(resellerName) {
             const group=getResellerReceivableGroups().find(g=>g.name===resellerName);
