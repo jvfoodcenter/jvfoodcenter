@@ -1196,6 +1196,40 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 }
 </style>
 
+
+<style id="ios-safari-report-pagination">
+/* Aturan ini hanya aktif ketika JavaScript mendeteksi iPhone/iPad dan membuka sesi cetak. */
+@media print {
+  html.ios-print-session, body.ios-print-session { height:auto!important; min-height:0!important; overflow:visible!important; }
+  body.ios-print-session #print-modal,
+  body.ios-print-session #print-modal>div,
+  body.ios-print-session #print-area { position:static!important; inset:auto!important; transform:none!important; float:none!important; height:auto!important; min-height:0!important; max-height:none!important; overflow:visible!important; }
+  body.ios-print-session #print-area table { width:100%!important; border-collapse:collapse!important; table-layout:auto!important; page-break-inside:auto!important; break-inside:auto!important; }
+  body.ios-print-session #print-area table thead { display:table-header-group!important; }
+  body.ios-print-session #print-area table tfoot { display:table-row-group!important; }
+  body.ios-print-session #print-area table tr { break-inside:avoid!important; page-break-inside:avoid!important; }
+  body.ios-print-session #print-area table th,
+  body.ios-print-session #print-area table td { overflow-wrap:anywhere!important; }
+  body.ios-print-session .sales-recap-document,
+  body.ios-print-session .shipping-recap-document,
+  body.ios-print-session .stock-recap-document,
+  body.ios-print-session .procurement-recap-document { width:100%!important; max-width:none!important; min-width:0!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; overflow:visible!important; box-sizing:border-box!important; break-inside:auto!important; page-break-inside:auto!important; }
+  body.ios-print-session .standard-doc-qr { box-sizing:border-box!important; width:32mm!important; height:32mm!important; min-width:32mm!important; min-height:32mm!important; max-width:32mm!important; max-height:32mm!important; flex:0 0 32mm!important; padding:2mm!important; overflow:hidden!important; }
+  body.ios-print-session .standard-doc-qr img { display:block!important; width:27mm!important; height:27mm!important; max-width:27mm!important; max-height:27mm!important; object-fit:contain!important; }
+  body.ios-print-session .standard-doc-qr canvas { display:none!important; }
+  body.ios-print-session .reseller-bill-page { width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:page!important; page-break-after:always!important; }
+  body.ios-print-session .reseller-bill-page:last-child { break-after:auto!important; page-break-after:auto!important; }
+  body.ios-print-session .reseller-bill-page table thead { display:table-header-group!important; }
+  body.ios-print-session .payment-recap-page table thead,
+  body.ios-print-session .payment-receipt-page table thead { display:table-header-group!important; }
+  body.ios-print-session .bill-summary,
+  body.ios-print-session .bill-footer,
+  body.ios-print-session .standard-doc-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
+  body.ios-print-session .shipping-bulk-label { break-after:page!important; page-break-after:always!important; }
+  body.ios-print-session .shipping-bulk-label:last-child { break-after:auto!important; page-break-after:auto!important; }
+}
+</style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -3190,8 +3224,23 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                     }
                 `;
                 document.head.appendChild(style);
+                document.documentElement.classList.add('ios-print-session');
+                document.body.classList.add('ios-print-session');
+                // Render QR canvas as a fixed-size PNG so Safari A4 cannot shrink it with flex layout.
+                area.querySelectorAll('.standard-doc-qr').forEach(box=>{
+                    const canvas=box.querySelector('canvas');
+                    if(canvas && canvas.width>0 && canvas.height>0){
+                        try {
+                            let img=box.querySelector('img');
+                            if(!img){ img=document.createElement('img'); box.appendChild(img); }
+                            img.src=canvas.toDataURL('image/png');
+                            img.alt='QR verifikasi dokumen';
+                            img.style.cssText='display:block!important;width:27mm!important;height:27mm!important;max-width:27mm!important;max-height:27mm!important;object-fit:contain!important;image-rendering:pixelated!important;';
+                        } catch(e) { console.warn('QR nota tidak dapat disiapkan untuk Safari:',e); }
+                    }
+                });
                 let cleaned=false;
-                const cleanup=()=>{ if(cleaned)return; cleaned=true; style.remove(); document.body.classList.remove(printClass); window.removeEventListener('afterprint',cleanup); };
+                const cleanup=()=>{ if(cleaned)return; cleaned=true; style.remove(); document.body.classList.remove(printClass,'ios-print-session'); document.documentElement.classList.remove('ios-print-session'); window.removeEventListener('afterprint',cleanup); };
                 window.addEventListener('afterprint',cleanup,{once:true});
                 try { window.focus(); window.print(); }
                 catch(err) { cleanup(); showToast('Safari tidak dapat membuka dialog cetak. Coba kembali.', 'error'); }
@@ -4171,11 +4220,14 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                 if (document.fonts && document.fonts.ready) await document.fonts.ready;
                 if (applePrintTab) {
-                    const printHTML = `<!doctype html><html lang="id"><head>${document.head.innerHTML}<style>@media print{@page shipping-thermal{size:100mm 150mm;margin:0}html,body{margin:0!important;padding:0!important}body{width:100mm!important}.shipping-bulk-label{page:shipping-thermal!important}}</style></head><body class="print-shipping print-shipping-bulk"><div id="shipping-print-modal"><div><div id="shipping-print-area">${area.innerHTML}</div></div></div></body></html>`;
+                    const printHTML = `<!doctype html><html lang="id"><head>${document.head.innerHTML}<style>@media print{@page shipping-thermal{size:100mm 150mm;margin:0}html,body{margin:0!important;padding:0!important}body{width:100mm!important}.shipping-bulk-label{page:shipping-thermal!important;display:block!important;width:100mm!important;min-height:150mm!important;box-sizing:border-box!important;break-after:page!important;page-break-after:always!important}.shipping-bulk-label:last-child{break-after:auto!important;page-break-after:auto!important}}</style></head><body class="print-shipping print-shipping-bulk"><div id="shipping-print-modal"><div><div id="shipping-print-area">${area.innerHTML}</div></div></div></body></html>`;
                     applePrintTab.document.open();
                     applePrintTab.document.write(printHTML);
                     applePrintTab.document.close();
-                    setTimeout(()=>{ try { applePrintTab.focus(); applePrintTab.print(); } catch(e) { showToast('Safari tidak dapat membuka dialog cetak resi massal.', 'error'); } }, 1400);
+                    const openBulkPrintDialog=()=>{ try { applePrintTab.focus(); applePrintTab.print(); } catch(e) { showToast('Safari tidak dapat membuka dialog cetak resi massal.', 'error'); } };
+                    // iOS waits for the newly written document and its print styles before opening the dialog.
+                    if (applePrintTab.document.readyState === 'complete') setTimeout(openBulkPrintDialog, 900);
+                    else applePrintTab.addEventListener('load',()=>setTimeout(openBulkPrintDialog,900),{once:true});
                 } else {
                     window.print();
                     shippingPrintCleanupTimer = setTimeout(cleanupShippingPrint, 120000);
@@ -5226,7 +5278,8 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 if(mode==='payment-recap') classesToAdd.push('print-payment-recap');
                 if(mode==='payment-receipt') classesToAdd.push('print-payment-receipt');
                 const addedClasses=classesToAdd.filter(name=>!body.classList.contains(name));
-                body.classList.add(...classesToAdd);
+                body.classList.add(...classesToAdd,'ios-print-session');
+                document.documentElement.classList.add('ios-print-session');
                 const mobilePrintStyle=document.createElement('style');
                 mobilePrintStyle.setAttribute('data-mobile-print-fix','true');
                 mobilePrintStyle.textContent=`
@@ -5263,6 +5316,8 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                     cleaned=true;
                     mobilePrintStyle.remove();
                     addedClasses.forEach(name=>body.classList.remove(name));
+                    body.classList.remove('ios-print-session');
+                    document.documentElement.classList.remove('ios-print-session');
                     window.removeEventListener('afterprint',cleanupMobilePrint);
                 };
                 window.addEventListener('afterprint',cleanupMobilePrint,{once:true});
