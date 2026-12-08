@@ -1209,6 +1209,11 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   body.ios-print-session #print-area table tfoot { display:table-row-group!important; }
   body.ios-print-session #print-area table tr { break-inside:avoid!important; page-break-inside:avoid!important; }
   body.ios-print-session #print-area table th,
+  body.ios-print-session #print-area table td { vertical-align:top!important; }
+  body.ios-print-session #reseller-bill-print-area .bill-table thead { display:table-header-group!important; }
+  body.ios-print-session #reseller-bill-print-area .bill-table tbody { display:table-row-group!important; }
+  body.ios-print-session #reseller-bill-print-area .bill-table tr { break-inside:avoid!important; page-break-inside:avoid!important; }
+  body.ios-print-session #print-area table th,
   body.ios-print-session #print-area table td { overflow-wrap:anywhere!important; }
   body.ios-print-session .sales-recap-document,
   body.ios-print-session .shipping-recap-document,
@@ -3198,29 +3203,27 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             if (isAppleMobilePrintBrowser()) {
                 const style = document.createElement('style');
                 style.setAttribute('data-ios-print-orientation','true');
+                const iosPageSize = (printClass === 'print-invoice-a4' || printClass === 'print-payment-receipt') ? 'A4 portrait' : 'A4 landscape';
                 style.textContent = `
-                    /* Khusus Safari iPhone/iPad: biarkan pilihan orientasi berasal dari dialog cetak.
-                       Jangan gunakan named-page laporan/nota yang dapat membuat Safari berpindah dokumen. */
+                    /* iOS: lepaskan batas tinggi modal, tetapi jangan menimpa named @page
+                       milik laporan/tagihan karena aturan itulah yang menentukan orientasi dan margin. */
                     @media print {
-                      @page { size:auto!important; margin:7mm; }
+                      @page { size:${iosPageSize}; margin:7mm; }
                       html,body { width:auto!important; min-width:0!important; max-width:none!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; }
-                      body.${printClass} { page:auto!important; }
                       body.${printClass} > *:not(#print-modal) { display:none!important; }
-                      body.${printClass} #print-modal { display:block!important; page:auto!important; position:static!important; inset:auto!important; width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
-                      body.${printClass} #print-modal > div { display:block!important; page:auto!important; width:100%!important; max-width:none!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
-                      body.${printClass} #print-area { display:block!important; page:auto!important; position:static!important; width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
-                      body.${printClass} #print-area > * { box-sizing:border-box!important; page:auto!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin-top:0!important; margin-bottom:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
-                      body.${printClass} #print-area table { width:100%!important; page-break-inside:auto!important; break-inside:auto!important; }
-                      body.${printClass} #print-area thead { display:table-header-group!important; }
-                      body.${printClass} #print-area tfoot { display:table-row-group!important; }
-                      body.${printClass} #print-area tr { break-inside:avoid!important; page-break-inside:avoid!important; }
+                      body.${printClass} #print-modal { display:block!important; position:static!important; inset:auto!important; width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
+                      body.${printClass} #print-modal > div { display:block!important; width:100%!important; max-width:none!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
+                      body.${printClass} #print-area { display:block!important; position:static!important; width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
+                      body.${printClass} #print-area > * { box-sizing:border-box!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin-top:0!important; margin-bottom:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
+                      body.${printClass} #print-area table { display:table!important; width:100%!important; border-collapse:collapse!important; page-break-inside:auto!important; break-inside:auto!important; }
+                      body.${printClass} #print-area table thead { display:table-header-group!important; }
+                      body.${printClass} #print-area table tfoot { display:table-row-group!important; }
+                      body.${printClass} #print-area table tbody { display:table-row-group!important; }
+                      body.${printClass} #print-area table tr { display:table-row!important; break-inside:avoid!important; page-break-inside:avoid!important; }
+                      body.${printClass} #print-area table th, body.${printClass} #print-area table td { overflow-wrap:anywhere!important; }
                       body.${printClass} .sales-recap-document, body.${printClass} .shipping-recap-document,
                       body.${printClass} .stock-recap-document, body.${printClass} .procurement-recap-document,
-                      body.${printClass} .payment-recap-page { page:auto!important; width:100%!important; max-width:none!important; min-height:0!important; height:auto!important; margin:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
-                      body.${printClass} #print-modal, body.${printClass} #print-area,
-                      body.${printClass} .sales-recap-document, body.${printClass} .shipping-recap-document,
-                      body.${printClass} .stock-recap-document, body.${printClass} .procurement-recap-document,
-                      body.${printClass} .payment-recap-page { page:auto!important; }
+                      body.${printClass} .payment-recap-page { width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; margin:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
                     }
                 `;
                 document.head.appendChild(style);
@@ -3231,16 +3234,16 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                     const canvas=box.querySelector('canvas');
                     if(canvas && canvas.width>0 && canvas.height>0){
                         try {
-                            let img=box.querySelector('img');
-                            if(!img){ img=document.createElement('img'); box.appendChild(img); }
+                            let img=box.querySelector('img[data-ios-generated-qr="true"]');
+                            if(!img){ img=document.createElement('img'); img.dataset.iosGeneratedQr='true'; box.appendChild(img); }
                             img.src=canvas.toDataURL('image/png');
                             img.alt='QR verifikasi dokumen';
-                            img.style.cssText='display:block!important;width:27mm!important;height:27mm!important;max-width:27mm!important;max-height:27mm!important;object-fit:contain!important;image-rendering:pixelated!important;';
+                            img.style.cssText='display:block;width:27mm!important;height:27mm!important;max-width:27mm!important;max-height:27mm!important;object-fit:contain!important;image-rendering:pixelated!important;';
                         } catch(e) { console.warn('QR nota tidak dapat disiapkan untuk Safari:',e); }
                     }
                 });
                 let cleaned=false;
-                const cleanup=()=>{ if(cleaned)return; cleaned=true; style.remove(); document.body.classList.remove(printClass,'ios-print-session'); document.documentElement.classList.remove('ios-print-session'); window.removeEventListener('afterprint',cleanup); };
+                const cleanup=()=>{ if(cleaned)return; cleaned=true; style.remove(); area.querySelectorAll('img[data-ios-generated-qr="true"]').forEach(img=>img.remove()); document.body.classList.remove(printClass,'ios-print-session'); document.documentElement.classList.remove('ios-print-session'); window.removeEventListener('afterprint',cleanup); };
                 window.addEventListener('afterprint',cleanup,{once:true});
                 try { window.focus(); window.print(); }
                 catch(err) { cleanup(); showToast('Safari tidak dapat membuka dialog cetak. Coba kembali.', 'error'); }
@@ -4178,6 +4181,41 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
         async function printSelectedShippingReceipts() {
             const numbers = [...document.querySelectorAll('.shipping-bulk-check:checked')].map(el => el.value);
             if (!numbers.length) return showToast('Pilih minimal satu resi untuk dicetak.', 'warning');
+            if (isAppleMobilePrintBrowser()) {
+                const receipts = numbers.map(n => (appState.shippingReceipts||[]).find(r => String(r.number)===String(n))).filter(Boolean);
+                if (receipts.length !== numbers.length) return showToast('Ada resi terpilih yang tidak lagi tersedia. Muat ulang daftar resi.', 'error');
+                const area = document.getElementById('shipping-print-area');
+                if (!area) return showToast('Area cetak resi tidak ditemukan. Muat ulang halaman.', 'error');
+                shippingBulkOriginalHTML = area.innerHTML;
+                const labels = [];
+                try {
+                    for (const receipt of receipts) {
+                        area.innerHTML = '';
+                        // Mode ini seluruhnya sinkron: QR dan barcode dibuat sebelum window.print()
+                        // dipanggil pada klik yang sama, tanpa popup/tab baru atau request cloud.
+                        const buildTask = openShippingPrint(receipt.number, {skipCloudCheck:true, noWait:true});
+                        if (buildTask && typeof buildTask.catch === 'function') buildTask.catch(err => console.error('Persiapan resi iOS gagal:', err));
+                        if (!area.innerHTML.trim() || !area.querySelector('.st-head') || !area.querySelector('.st-number') || !area.querySelector('.st-items')) {
+                            throw new Error(`Resi ${receipt.number} tidak lengkap atau tidak dapat disiapkan.`);
+                        }
+                        labels.push(`<section class="shipping-bulk-label"><div class="shipping-paper">${area.innerHTML}</div></section>`);
+                    }
+                    area.innerHTML = labels.join('');
+                    closeShippingPrint();
+                    document.body.classList.add('print-shipping','print-shipping-bulk','ios-print-session');
+                    document.documentElement.classList.add('ios-print-session');
+                    window.focus();
+                    window.print();
+                    shippingPrintCleanupTimer = setTimeout(cleanupShippingPrint,120000);
+                } catch (err) {
+                    cleanupShippingPrint();
+                    if (shippingBulkOriginalHTML !== null) area.innerHTML = shippingBulkOriginalHTML;
+                    shippingBulkOriginalHTML = null;
+                    showToast(err?.message || 'Gagal menyiapkan cetak resi terpilih.', 'error');
+                }
+                return;
+            }
+            // Non-iOS tetap memakai alur lama agar hasil Android/Windows tidak berubah.
             // Tab kosong dibuka saat klik masih aktif; Safari iOS memblokir window.open
             // bila baru dipanggil setelah sinkronisasi cloud dan penyiapan resi selesai.
             const applePrintTab = isAppleMobilePrintBrowser() ? window.open('about:blank', '_blank') : null;
@@ -4431,7 +4469,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                     qrPrintImage.style.cssText = 'display:block;width:15mm;height:15mm;min-width:15mm;min-height:15mm;max-width:15mm;max-height:15mm;object-fit:fill;';
                     qrBox.innerHTML = '';
                     qrBox.appendChild(qrPrintImage);
-                    await new Promise(resolve => {
+                    if (!options.noWait) await new Promise(resolve => {
                         if (qrPrintImage.complete) return resolve();
                         qrPrintImage.onload = resolve;
                         qrPrintImage.onerror = resolve;
@@ -4451,7 +4489,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 
             // Pastikan logo benar-benar selesai dimuat sebelum preview/cetak.
             const logoImg = area.querySelector('.st-logo');
-            if (logoImg && !logoImg.complete) {
+            if (logoImg && !logoImg.complete && !options.noWait) {
                 await new Promise(resolve => {
                     logoImg.addEventListener('load', resolve, {once:true});
                     logoImg.addEventListener('error', resolve, {once:true});
@@ -4474,6 +4512,10 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
         function cleanupShippingPrint() {
             const wasBulk=document.body.classList.contains('print-shipping-bulk');
             document.body.classList.remove('print-shipping','print-shipping-bulk');
+            if (document.body.classList.contains('ios-print-session')) {
+                document.body.classList.remove('ios-print-session');
+                document.documentElement.classList.remove('ios-print-session');
+            }
             if(wasBulk) closeShippingPrint();
             const singlePrintArea = document.getElementById('shipping-print-area');
             
@@ -5262,11 +5304,14 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
         window.addEventListener('beforeprint',()=>{ printTableAlignmentRestore=normalizePrintTableAlignment(document,true); });
         window.addEventListener('afterprint',()=>{ if(printTableAlignmentRestore){printTableAlignmentRestore();printTableAlignmentRestore=null;} });
 
+        let appleMobilePrintBrowserCache;
         function isAppleMobilePrintBrowser(){
+            if (appleMobilePrintBrowserCache !== undefined) return appleMobilePrintBrowserCache;
             const ua=navigator.userAgent||'';
             const isIOS=/iPad|iPhone|iPod/.test(ua);
             const isIPadOS=navigator.platform==='MacIntel' && (navigator.maxTouchPoints||0)>1;
-            return isIOS || isIPadOS;
+            appleMobilePrintBrowserCache = isIOS || isIPadOS;
+            return appleMobilePrintBrowserCache;
         }
 
         async function printBusinessDocumentIsolated(source,mode){
@@ -5284,14 +5329,21 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 mobilePrintStyle.setAttribute('data-mobile-print-fix','true');
                 mobilePrintStyle.textContent=`
                     @media print {
-                      @page { size:A4; margin:${mode==='payment-receipt'?'10mm':'7mm'}; }
+                      /* Orientasi diambil dari @page bernama pada dokumen: tagihan/rekap landscape,
+                         kwitansi portrait. Hindari @page global yang menimpa orientasi tersebut. */
                       html,body { width:100%!important; min-width:0!important; max-width:none!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; position:static!important; }
                       body.print-reseller-bills > *:not(#bill-preview-modal) { display:none!important; }
                       body.print-reseller-bills #bill-preview-modal { display:block!important; position:static!important; inset:auto!important; transform:none!important; width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
                       body.print-reseller-bills #bill-preview-modal>div { display:block!important; position:static!important; transform:none!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
                       body.print-reseller-bills #reseller-bill-print-area { display:block!important; position:static!important; width:100%!important; max-width:none!important; min-width:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
                       body.print-reseller-bills, body.print-reseller-bills #bill-preview-modal, body.print-reseller-bills #reseller-bill-print-area,
-                      body.print-reseller-bills .reseller-bill-page, body.print-reseller-bills .payment-recap-page, body.print-reseller-bills .payment-receipt-page { page:auto!important; box-sizing:border-box!important; break-inside:auto!important; page-break-inside:auto!important; }
+                      body.print-reseller-bills .reseller-bill-page, body.print-reseller-bills .payment-recap-page, body.print-reseller-bills .payment-receipt-page { box-sizing:border-box!important; break-inside:auto!important; page-break-inside:auto!important; }
+                      body.print-reseller-bills .bill-table { display:table!important; width:100%!important; border-collapse:collapse!important; page-break-inside:auto!important; break-inside:auto!important; }
+                      body.print-reseller-bills .bill-table thead { display:table-header-group!important; }
+                      body.print-reseller-bills .bill-table tbody { display:table-row-group!important; }
+                      body.print-reseller-bills .bill-table tr { display:table-row!important; break-inside:avoid!important; page-break-inside:avoid!important; }
+                      body.print-reseller-bills .reseller-bill-page { break-after:page!important; page-break-after:always!important; }
+                      body.print-reseller-bills .reseller-bill-page:last-child { break-after:auto!important; page-break-after:auto!important; }
                     }
                 `;
                 // Safari sering tidak mencetak canvas QR secara konsisten. Buat
@@ -5302,10 +5354,10 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                     if(canvas && canvas.width>0 && canvas.height>0){
                         try {
                             const png=canvas.toDataURL('image/png');
-                            if(!img){ img=document.createElement('img'); box.appendChild(img); }
+                            if(!img){ img=document.createElement('img'); img.dataset.iosGeneratedQr='true'; box.appendChild(img); }
                             img.src=png;
                             img.alt='QR verifikasi dokumen';
-                            img.style.cssText='display:block!important;width:27mm!important;height:27mm!important;max-width:27mm!important;max-height:27mm!important;object-fit:contain!important;image-rendering:pixelated!important;';
+                            img.style.cssText='display:block;width:27mm!important;height:27mm!important;max-width:27mm!important;max-height:27mm!important;object-fit:contain!important;image-rendering:pixelated!important;';
                         } catch(e) { console.warn('QR PNG untuk Safari tidak dapat dibuat:',e); }
                     }
                 });
@@ -5315,6 +5367,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                     if(cleaned) return;
                     cleaned=true;
                     mobilePrintStyle.remove();
+                    source.querySelectorAll('img[data-ios-generated-qr="true"]').forEach(img=>img.remove());
                     addedClasses.forEach(name=>body.classList.remove(name));
                     body.classList.remove('ios-print-session');
                     document.documentElement.classList.remove('ios-print-session');
