@@ -3554,7 +3554,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 
             const latestExistingOrder = existingOrder ? (appState.orders || []).find(o => String(o.id) === String(existingOrder.id)) : null;
             const updatedOrder = {
-                id: invoiceNumber, date: orderDate, ...custData,
+                id: invoiceNumber, date: orderDate, createdAt: latestExistingOrder ? (latestExistingOrder.createdAt || latestExistingOrder.created_at || null) : new Date().toISOString(), ...custData,
                 paymentHistory: Array.isArray(latestExistingOrder?.paymentHistory) ? [...latestExistingOrder.paymentHistory] : [],
                 paymentHistoryDeletedIds: Array.isArray(latestExistingOrder?.paymentHistoryDeletedIds) ? [...latestExistingOrder.paymentHistoryDeletedIds] : [],
                 // Disimpan terpisah dari data pelanggan/penerima.
@@ -3807,7 +3807,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 const haystack = [order.id, order.customerName, order.resellerName, order.orderByName, r?.number, r?.recipient].join(' ').toLowerCase();
                 return !query || searchTermsMatch(haystack, query);
             }).map(order => ({ order, ...getShippingStatusForOrder(order) }))
-              .sort((a,b) => String(b.order.date || '').localeCompare(String(a.order.date || '')));
+              .sort((a,b) => compareOrderInputTime(a.order,b.order));
         }
 
         function renderShippingRecap() {
@@ -4680,7 +4680,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             ['reseller','customer','history'].forEach(key=>{const b=document.getElementById(`receivable-tab-${key}`);if(!b)return;b.className='receivable-menu-tab rounded-xl px-3 py-3 text-sm font-bold border '+(key===view?(key==='reseller'?'border-indigo-200 bg-indigo-50 text-indigo-800':key==='customer'?'border-emerald-200 bg-emerald-50 text-emerald-800':'border-sky-200 bg-sky-50 text-sky-800'):'border-slate-200 text-slate-600 bg-white');});
             const body=document.getElementById('receivables-menu-content'); if(!body)return;
             if(view==='history'){
-                const rows=getPaymentHistoryRecords().map(r=>({order:r.order,pay:r.pay})).sort((a,b)=>String(b.pay.date||'').localeCompare(String(a.pay.date||'')));
+                const rows=getPaymentHistoryRecords().map(r=>({order:r.order,pay:r.pay,record:{...r}})).sort((a,b)=>comparePaymentRecordChronology(a.record,b.record));
                 const cards=rows.map(({order,pay})=>{
                     const searchText=[order.customerName,order.customer,order.resellerName,order.orderByName,order.id,pay.date,pay.method,pay.note].filter(Boolean).join(' ');
                     return `<div class="receivable-search-item border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-search="${escapeHTML(searchText)}"><div class="min-w-0"><div class="font-bold text-sm">${escapeHTML(order.customerName||order.customer||'Pelanggan')}${order.resellerName||order.orderByName?` <span class="text-indigo-600">· ${escapeHTML(order.resellerName||order.orderByName)}</span>`:''}</div><div class="text-xs text-slate-500"><b>Nota:</b> ${escapeHTML(order.id)} · ${escapeHTML(formatDateID(order.date))}</div><div class="text-xs text-slate-600"><b>Tanggal transaksi pembayaran:</b> ${escapeHTML(formatDateID(pay.date))} · ${escapeHTML(pay.method||'Pembayaran')}</div><div class="text-xs text-slate-500"><b>Dicatat pada:</b> ${escapeHTML(formatPaymentRecordedAt(pay.createdAt))}</div>${pay.reference||pay.referenceNo||pay.transactionId?`<div class="text-xs text-slate-600"><b>Referensi:</b> ${escapeHTML(pay.reference||pay.referenceNo||pay.transactionId)}</div>`:''}${pay.note?`<div class="text-xs text-slate-500 mt-1"><b>Catatan:</b> ${escapeHTML(pay.note)}</div>`:''}<div class="mt-2 flex gap-2"><button type="button" onclick="printPaymentReceipt('${escapeJS(order.id)}','${escapeJS(pay.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold"><i class="fa-solid fa-receipt mr-1"></i>Cetak Kwitansi</button><button type="button" onclick="openEditOrderPayment('${escapeJS(order.id)}','${escapeJS(pay.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i>Edit</button><button type="button" onclick="deleteOrderPayment('${escapeJS(order.id)}','${escapeJS(pay.id)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Hapus</button></div></div><b class="text-emerald-700 whitespace-nowrap">${formatRupiah(pay.amount)}</b></div>`;
@@ -4714,7 +4714,28 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                     unique.set(key,{order,pay,index,customer:String(order.customerName||order.customer||'Pelanggan'),reseller:String(order.resellerName||order.orderByName||''),date,recordedAt:String(pay.createdAt||''),method,amount,note,reference});
                 });
             });
-            return [...unique.values()].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.order.id).localeCompare(String(b.order.id)));
+            return [...unique.values()].sort(comparePaymentRecordChronology);
+        }
+        // Waktu input nota dipakai sebagai urutan utama pada seluruh rekap berbasis nota.
+        // Nota lama tanpa createdAt memakai posisi data yang tersimpan sebagai fallback.
+        function getOrderInputTime(order) {
+            const raw=order?.createdAt||order?.created_at||order?.inputAt||order?.insertedAt||'';
+            const parsed=Date.parse(raw);
+            if(Number.isFinite(parsed) && parsed>0) return parsed;
+            const legacyIndex=(appState.orders||[]).findIndex(x=>String(x.id)===String(order?.id));
+            return legacyIndex>=0 ? (Number.MAX_SAFE_INTEGER-(legacyIndex*1000)) : Number.MAX_SAFE_INTEGER;
+        }
+        function compareOrderInputTime(a,b) {
+            const ta=getOrderInputTime(a), tb=getOrderInputTime(b);
+            if(ta!==tb) return ta-tb;
+            return String(a?.id||'').localeCompare(String(b?.id||''),'id',{numeric:true,sensitivity:'base'});
+        }
+        function comparePaymentRecordChronology(a,b) {
+            const paymentA=Date.parse(a.date||'')||0, paymentB=Date.parse(b.date||'')||0;
+            if(paymentA!==paymentB) return paymentA-paymentB;
+            const recordedA=Date.parse(a.recordedAt||'')||0, recordedB=Date.parse(b.recordedAt||'')||0;
+            if(recordedA!==recordedB) return recordedA-recordedB;
+            return String(a.order?.id||'').localeCompare(String(b.order?.id||''),'id',{numeric:true,sensitivity:'base'});
         }
         function getFilteredPaymentHistoryRecords() {
             const q = String(document.getElementById('payment-history-search')?.value || '').trim().toLocaleLowerCase('id-ID');
@@ -4723,8 +4744,8 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             const method = String(document.getElementById('payment-history-method')?.value || '').toLocaleLowerCase('id-ID');
             return getPaymentHistoryRecords().filter(r => {
                 const haystack = [r.customer,r.reseller,r.order.id,r.order.date,r.date,formatDateID(r.date),r.method,r.note,r.reference].join(' ').toLocaleLowerCase('id-ID');
-                return (!q || searchTermsMatch(haystack,q)) && (!from || r.date >= from) && (!to || r.date <= to) && (!method || r.method.toLocaleLowerCase('id-ID') === method);
-            });
+                return (!q || searchTermsMatch(haystack,q)) && (!from || String(r.date).slice(0,10) >= from) && (!to || String(r.date).slice(0,10) <= to) && (!method || r.method.toLocaleLowerCase('id-ID') === method);
+            }).sort(comparePaymentRecordChronology);
         }
         function filterPaymentHistory() {
             const rows = getFilteredPaymentHistoryRecords();
@@ -4744,55 +4765,35 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             filterPaymentHistory();
         }
         async function printFilteredPaymentHistory() {
-            const rows = getFilteredPaymentHistoryRecords();
-            if (!rows.length) return showToast('Tidak ada riwayat pembayaran pada filter yang dipilih.','info');
+            const rows=getFilteredPaymentHistoryRecords();
+            if(!rows.length) return showToast('Tidak ada riwayat pembayaran pada filter yang dipilih.','info');
             try {
-                const fresh = await refreshLatestCloudBeforePrint();
-                if (!fresh) return showToast('Data belum berhasil disegarkan dari cloud. Periksa koneksi sebelum mencetak.','error');
-                const freshRows = getFilteredPaymentHistoryRecords();
-                if (!freshRows.length) return showToast('Tidak ada riwayat pembayaran setelah sinkronisasi.','info');
-                const from = document.getElementById('payment-history-from')?.value || '';
-                const to = document.getElementById('payment-history-to')?.value || '';
-                const method = document.getElementById('payment-history-method')?.value || '';
-                const search = document.getElementById('payment-history-search')?.value || '';
-                const c = appState.company || {};
-                const docNo = createPrintDocumentNumber('RBP', JSON.stringify({from,to,method,search,ids:freshRows.map(r=>[r.order.id,r.pay.id,r.date,r.amount])}));
-                const printDate = new Date().toLocaleString('id-ID',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
-                const total = freshRows.reduce((sum,r)=>sum+r.amount,0);
-                const rangeLabel = from || to ? `${from?formatDateID(from):'Awal'} s.d. ${to?formatDateID(to):'Sekarang'}` : 'Semua tanggal';
-                // Satu nota = satu kelompok. Urutan kelompok berdasarkan nomor nota,
-                // sedangkan cicilan di dalam kelompok tetap kronologis.
-                const invoiceGroups = [...new Map(freshRows.map(r=>[String(r.order.id),{order:r.order,rows:[]}])).values()];
-                const comparePaymentChronology = (a,b) => String(a.date||'').localeCompare(String(b.date||'')) || String(a.recordedAt||'').localeCompare(String(b.recordedAt||'')) || String(a.pay?.id||'').localeCompare(String(b.pay?.id||''));
-                invoiceGroups.forEach(g=>{
-                    g.rows=freshRows.filter(r=>String(r.order.id)===String(g.order.id)).sort(comparePaymentChronology);
-                    g.allPayments=(Array.isArray(g.order.paymentHistory)?g.order.paymentHistory:[]).map((pay,index)=>({pay,index,date:String(pay.date||''),recordedAt:String(pay.createdAt||'')})).sort(comparePaymentChronology);
-                    g.sequenceByPayment=new Map(g.allPayments.map((entry,index)=>[entry.pay?.id ? `id:${String(entry.pay.id)}` : `legacy:${entry.index}`,index+1]));
-                });
-                invoiceGroups.sort((a,b)=>String(a.order.id||'').localeCompare(String(b.order.id||''),'id',{numeric:true,sensitivity:'base'}) || String(a.order.date||'').localeCompare(String(b.order.date||'')));
-                const groupedHtml = invoiceGroups.map((g,gi)=>{
-                    const order=g.order;
-                    const paidAll=getOrderPaid(order), balance=getOrderBalance(order), invoiceTotal=Number(order.grandTotal)||0;
-                    const shownTotal=g.rows.reduce((sum,r)=>sum+r.amount,0);
-                    const paymentRows=g.rows.map((r)=>{
-                        const paymentDate=r.date?formatDateID(r.date):'Tidak tercatat';
-                        const recordedDate=formatPaymentRecordedAt(r.recordedAt);
-                        const paymentKey=r.pay?.id ? `id:${String(r.pay.id)}` : `legacy:${r.index}`;
-                        const sequence=g.sequenceByPayment.get(paymentKey) || (g.allPayments.length+1);
-                        return `<tr><td class="payment-seq">Pembayaran ke-${sequence}</td><td>${escapeHTML(paymentDate)}</td><td>${escapeHTML(recordedDate)}</td><td class="payment-num">${formatRupiah(r.amount)}</td><td>${escapeHTML(r.method)}</td><td>${escapeHTML(r.reference||'-')}</td><td>${escapeHTML(r.note||'-')}</td></tr>`;
-                    }).join('');
-                    const status=balance<=0?'LUNAS':paidAll>0?'CICILAN':'BELUM DIBAYAR';
-                    return `<article class="payment-invoice-group"><div class="payment-invoice-heading"><div><b>NOTA ${escapeHTML(order.id)}</b><span>Tanggal nota: ${escapeHTML(formatDateID(order.date))}</span></div><div class="payment-invoice-party"><b>${escapeHTML(order.customerName||order.customer||g.rows[0]?.customer||'Pelanggan')}</b><span>Reseller: ${escapeHTML(order.resellerName||order.orderByName||g.rows[0]?.reseller||'-')}</span></div></div><table class="payment-history-table"><colgroup><col style="width:12%"><col style="width:14%"><col style="width:18%"><col style="width:12%"><col style="width:10%"><col style="width:16%"><col style="width:18%"></colgroup><thead><tr><th>Urutan pembayaran</th><th>Tanggal pembayaran</th><th>Tanggal &amp; waktu dicatat</th><th>Nominal pembayaran</th><th>Metode</th><th>Referensi transaksi</th><th>Catatan pembayaran</th></tr></thead><tbody>${paymentRows}</tbody></table><div class="payment-invoice-summary"><span>Total nota: <b>${formatRupiah(invoiceTotal)}</b></span><span>Total dibayar (seluruh riwayat): <b>${formatRupiah(paidAll)}</b></span><span>Transaksi dalam filter: <b>${formatRupiah(shownTotal)}</b></span><span>Sisa tagihan: <b>${formatRupiah(balance)}</b></span><strong class="payment-status ${balance<=0?'is-paid':paidAll>0?'is-partial':'is-unpaid'}">${status}</strong></div></article>`;
+                const fresh=await refreshLatestCloudBeforePrint();
+                if(!fresh) return showToast('Data belum berhasil disegarkan dari cloud. Periksa koneksi sebelum mencetak.','error');
+                const freshRows=getFilteredPaymentHistoryRecords().sort(comparePaymentRecordChronology);
+                if(!freshRows.length) return showToast('Tidak ada riwayat pembayaran setelah sinkronisasi.','info');
+                const from=document.getElementById('payment-history-from')?.value||'';
+                const to=document.getElementById('payment-history-to')?.value||'';
+                const method=document.getElementById('payment-history-method')?.value||'';
+                const search=document.getElementById('payment-history-search')?.value||'';
+                const c=appState.company||{};
+                const docNo=createPrintDocumentNumber('RBP',JSON.stringify({from,to,method,search,ids:freshRows.map(r=>[r.order.id,r.pay.id,r.date,r.recordedAt,r.amount])}));
+                const printDate=new Date().toLocaleString('id-ID',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+                const total=freshRows.reduce((sum,r)=>sum+r.amount,0);
+                const rangeLabel=from||to?`${from?formatDateID(from):'Awal'} s.d. ${to?formatDateID(to):'Sekarang'}`:'Semua tanggal';
+                const paymentRows=freshRows.map((r,index)=>{
+                    const paymentDate=r.date?formatPaymentRecordedAt(r.date):'Tidak tercatat';
+                    const recordedDate=formatPaymentRecordedAt(r.recordedAt);
+                    return `<tr><td class="payment-num">${index+1}</td><td><b>${escapeHTML(r.order.id)}</b><br><span>${escapeHTML(formatDateID(r.order.date))}</span></td><td>${escapeHTML(paymentDate)}</td><td>${escapeHTML(r.customer||'Pelanggan')}<br><span>${escapeHTML(r.reseller||'-')}</span></td><td>${escapeHTML(r.method||'Pembayaran')}</td><td>${escapeHTML(r.reference||'-')}</td><td>${escapeHTML(r.note||'-')}</td><td>${formatRupiah(r.amount)}</td><td>${escapeHTML(recordedDate)}</td></tr>`;
                 }).join('');
                 const qrId='payment-recap-director-qr';
                 const area=document.getElementById('reseller-bill-print-area');
-                area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode transaksi:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method || 'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search || 'Semua data')}<br><b>Jumlah nota:</b> ${invoiceGroups.length} &nbsp; <b>Jumlah transaksi pembayaran:</b> ${freshRows.length}</div>${groupedHtml}<div class="payment-recap-total"><span>TOTAL PEMBAYARAN PADA FILTER</span><span>${formatRupiah(total)}</span></div><div class="payment-recap-footer"><div>Setiap baris menunjukkan satu transaksi pembayaran yang tersimpan. Total dibayar dan sisa tagihan menunjukkan posisi seluruh riwayat nota, sedangkan total filter hanya menjumlahkan transaksi yang tampil.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
-                const payload=buildDocumentVerificationPayload(c, docNo, 'REKAP RIWAYAT PEMBAYARAN');
-                // Pratinjau tidak perlu menunggu respons server QR; tombol cetak tetap menunggu QR siap.
+                area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode transaksi:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method||'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search||'Semua data')}<br><b>Jumlah transaksi pembayaran:</b> ${freshRows.length}</div><table class="payment-history-table" style="width:100%;border-collapse:collapse;table-layout:fixed"><thead><tr><th>No.</th><th>Nota / Tanggal Nota</th><th>Tanggal &amp; Waktu Pembayaran</th><th>Pelanggan / Reseller</th><th>Metode</th><th>Referensi</th><th>Catatan</th><th>Nominal</th><th>Tanggal &amp; Waktu Dicatat</th></tr></thead><tbody>${paymentRows}</tbody><tfoot><tr><th colspan="7" style="text-align:right">TOTAL PEMBAYARAN PADA FILTER</th><th colspan="2">${formatRupiah(total)}</th></tr></tfoot></table><div class="payment-recap-footer"><div>Setiap baris merupakan satu transaksi pembayaran. Urutan berdasarkan tanggal dan waktu pembayaran, lalu tanggal dan waktu pencatatan. Tidak ada pengelompokan berdasarkan nota.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
+                const payload=buildDocumentVerificationPayload(c,docNo,'REKAP RIWAYAT PEMBAYARAN');
                 void renderHighContrastQRCode(qrId,payload);
                 const titleEl=document.getElementById('bill-preview-title'); if(titleEl) titleEl.textContent='Pratinjau Rekap Riwayat Pembayaran';
                 document.body.classList.add('bill-preview-open','payment-recap-preview-open');
-            } catch(err) { showToast(err?.message || 'Gagal menyiapkan rekap pembayaran.','error'); }
+            } catch(err) { showToast(err?.message||'Gagal menyiapkan rekap pembayaran.','error'); }
         }
 
         function terbilangRupiah(value) {
@@ -4873,7 +4874,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             const master = getBillPartyMaster(group, firstOrder);
             const contact = master.contact || master.phone || master.whatsapp || firstOrder.customerContact || firstOrder.resellerContact || firstOrder.orderByContact || '';
             const address = master.address || firstOrder.customerAddress || firstOrder.resellerAddress || '';
-            const invoiceRows = billOrders.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map((order, rowIndex) => {
+            const invoiceRows = billOrders.slice().sort(compareOrderInputTime).map((order, rowIndex) => {
                 const paid = getOrderPaid(order), balance = getOrderBalance(order);
                 const items = getOrderItemsForDocument(order);
                 const itemsHtml = items.length ? items.map(it=>`<div>${escapeHTML(it.name)} × ${it.qty}${it.unit ? ` · ${formatRupiah(it.unit)}` : ''}</div>`).join('') : '<span class="bill-muted">Rincian item tidak tersedia</span>';
@@ -5473,7 +5474,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 if (custId && ord.customerId !== custId) return false;
                 if (resellerName && (ord.resellerName || ord.orderByName || '') !== resellerName) return false;
                 return true;
-            });
+            }).slice().sort(compareOrderInputTime);
         }
 
         function renderSalesRecapTable() {
@@ -5554,7 +5555,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             const cloudFresh = await refreshLatestCloudBeforePrint();
             if (!cloudFresh) return showToast('Data database belum berhasil disegarkan. Periksa koneksi cloud sebelum mencetak rekap penjualan.', 'error');
             const filtered = getFilteredSalesOrders();
-            const checkedOrders = filtered.filter(o => selectedRecapOrderIds.has(o.id));
+            const checkedOrders = filtered.filter(o => selectedRecapOrderIds.has(o.id)).slice().sort(compareOrderInputTime);
             if (checkedOrders.length === 0) {
                 showToast('Centang minimal 1 transaksi untuk mencetak Rekapan Penjualan!', 'warning');
                 return;
