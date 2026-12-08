@@ -4722,8 +4722,10 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             const raw=order?.createdAt||order?.created_at||order?.inputAt||order?.insertedAt||'';
             const parsed=Date.parse(raw);
             if(Number.isFinite(parsed) && parsed>0) return parsed;
+            // Untuk nota lama tanpa timestamp, pertahankan urutan asli array data:
+            // indeks lebih kecil berarti tercatat lebih dahulu (jangan dibalik).
             const legacyIndex=(appState.orders||[]).findIndex(x=>String(x.id)===String(order?.id));
-            return legacyIndex>=0 ? (Number.MAX_SAFE_INTEGER-(legacyIndex*1000)) : Number.MAX_SAFE_INTEGER;
+            return legacyIndex>=0 ? legacyIndex : Number.MAX_SAFE_INTEGER;
         }
         function compareOrderInputTime(a,b) {
             const ta=getOrderInputTime(a), tb=getOrderInputTime(b);
@@ -4784,11 +4786,11 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 const paymentRows=freshRows.map((r,index)=>{
                     const paymentDate=r.date?formatPaymentRecordedAt(r.date):'Tidak tercatat';
                     const recordedDate=formatPaymentRecordedAt(r.recordedAt);
-                    return `<tr><td class="payment-num">${index+1}</td><td><b>${escapeHTML(r.order.id)}</b><br><span>${escapeHTML(formatDateID(r.order.date))}</span></td><td>${escapeHTML(paymentDate)}</td><td>${escapeHTML(r.customer||'Pelanggan')}<br><span>${escapeHTML(r.reseller||'-')}</span></td><td>${escapeHTML(r.method||'Pembayaran')}</td><td>${escapeHTML(r.reference||'-')}</td><td>${escapeHTML(r.note||'-')}</td><td>${formatRupiah(r.amount)}</td><td>${escapeHTML(recordedDate)}</td></tr>`;
+                    return `<tr><td class="payment-num">${index+1}</td><td><b>${escapeHTML(r.order.id)}</b><br><span>${escapeHTML(formatDateID(r.order.date))}</span></td><td>${escapeHTML(paymentDate)}</td><td>${escapeHTML(recordedDate)}</td><td>${escapeHTML(r.customer||'Pelanggan')}<br><span>${escapeHTML(r.reseller||'-')}</span></td><td>${escapeHTML(r.method||'Pembayaran')}</td><td>${escapeHTML(r.reference||'-')}</td><td>${escapeHTML(r.note||'-')}</td><td>${formatRupiah(r.amount)}</td></tr>`;
                 }).join('');
                 const qrId='payment-recap-director-qr';
                 const area=document.getElementById('reseller-bill-print-area');
-                area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode transaksi:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method||'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search||'Semua data')}<br><b>Jumlah transaksi pembayaran:</b> ${freshRows.length}</div><table class="payment-history-table" style="width:100%;border-collapse:collapse;table-layout:fixed"><thead><tr><th>No.</th><th>Nota / Tanggal Nota</th><th>Tanggal &amp; Waktu Pembayaran</th><th>Pelanggan / Reseller</th><th>Metode</th><th>Referensi</th><th>Catatan</th><th>Nominal</th><th>Tanggal &amp; Waktu Dicatat</th></tr></thead><tbody>${paymentRows}</tbody><tfoot><tr><th colspan="7" style="text-align:right">TOTAL PEMBAYARAN PADA FILTER</th><th colspan="2">${formatRupiah(total)}</th></tr></tfoot></table><div class="payment-recap-footer"><div>Setiap baris merupakan satu transaksi pembayaran. Urutan berdasarkan tanggal dan waktu pembayaran, lalu tanggal dan waktu pencatatan. Tidak ada pengelompokan berdasarkan nota.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
+                area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode transaksi:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method||'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search||'Semua data')}<br><b>Jumlah transaksi pembayaran:</b> ${freshRows.length}</div><table class="payment-history-table" style="width:100%;border-collapse:collapse;table-layout:fixed"><thead><tr><th>No.</th><th>Nota / Tanggal Nota</th><th>Tanggal &amp; Waktu Pembayaran</th><th>Tanggal &amp; Waktu Dicatat</th><th>Pelanggan / Reseller</th><th>Metode</th><th>Referensi</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>${paymentRows}</tbody><tfoot><tr><th colspan="8" style="text-align:right">TOTAL PEMBAYARAN PADA FILTER</th><th>${formatRupiah(total)}</th></tr></tfoot></table><div class="payment-recap-footer"><div>Setiap baris merupakan satu transaksi pembayaran. Urutan berdasarkan tanggal dan waktu pembayaran, lalu tanggal dan waktu pencatatan. Tidak ada pengelompokan berdasarkan nota.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
                 const payload=buildDocumentVerificationPayload(c,docNo,'REKAP RIWAYAT PEMBAYARAN');
                 void renderHighContrastQRCode(qrId,payload);
                 const titleEl=document.getElementById('bill-preview-title'); if(titleEl) titleEl.textContent='Pratinjau Rekap Riwayat Pembayaran';
