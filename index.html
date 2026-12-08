@@ -4760,19 +4760,29 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 const printDate = new Date().toLocaleString('id-ID',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
                 const total = freshRows.reduce((sum,r)=>sum+r.amount,0);
                 const rangeLabel = from || to ? `${from?formatDateID(from):'Awal'} s.d. ${to?formatDateID(to):'Sekarang'}` : 'Semua tanggal';
-                // Kelompokkan transaksi per nota agar cicilan terlihat berurutan seperti riwayat pada printout tagihan.
+                // Satu nota = satu kelompok. Urutan kelompok berdasarkan nomor nota,
+                // sedangkan cicilan di dalam kelompok tetap kronologis.
                 const invoiceGroups = [...new Map(freshRows.map(r=>[String(r.order.id),{order:r.order,rows:[]}])).values()];
-                invoiceGroups.forEach(g=>{ g.rows=freshRows.filter(r=>String(r.order.id)===String(g.order.id)).sort((a,b)=>a.index-b.index); });
+                const comparePaymentChronology = (a,b) => String(a.date||'').localeCompare(String(b.date||'')) || String(a.recordedAt||'').localeCompare(String(b.recordedAt||'')) || String(a.pay?.id||'').localeCompare(String(b.pay?.id||''));
+                invoiceGroups.forEach(g=>{
+                    g.rows=freshRows.filter(r=>String(r.order.id)===String(g.order.id)).sort(comparePaymentChronology);
+                    g.allPayments=(Array.isArray(g.order.paymentHistory)?g.order.paymentHistory:[]).map((pay,index)=>({pay,index,date:String(pay.date||''),recordedAt:String(pay.createdAt||'')})).sort(comparePaymentChronology);
+                    g.sequenceByPayment=new Map(g.allPayments.map((entry,index)=>[entry.pay?.id ? `id:${String(entry.pay.id)}` : `legacy:${entry.index}`,index+1]));
+                });
+                invoiceGroups.sort((a,b)=>String(a.order.id||'').localeCompare(String(b.order.id||''),'id',{numeric:true,sensitivity:'base'}) || String(a.order.date||'').localeCompare(String(b.order.date||'')));
                 const groupedHtml = invoiceGroups.map((g,gi)=>{
-                    const order=g.order, history=Array.isArray(order.paymentHistory)?order.paymentHistory:[];
+                    const order=g.order;
                     const paidAll=getOrderPaid(order), balance=getOrderBalance(order), invoiceTotal=Number(order.grandTotal)||0;
                     const shownTotal=g.rows.reduce((sum,r)=>sum+r.amount,0);
-                    const paymentRows=g.rows.map(r=>{
-                        const sequence=Math.max(1,(Number(r.index)||0)+1);
-                        return `<tr><td class="payment-seq">Pembayaran ke-${sequence}</td><td>${escapeHTML(r.date?formatDateID(r.date):'Tidak tercatat')}</td><td>${escapeHTML(formatPaymentRecordedAt(r.recordedAt))}</td><td>${escapeHTML(r.method)}</td><td>${escapeHTML(r.reference||'-')}</td><td>${escapeHTML(r.note||'-')}</td><td class="payment-num">${formatRupiah(r.amount)}</td></tr>`;
+                    const paymentRows=g.rows.map((r)=>{
+                        const paymentDate=r.date?formatDateID(r.date):'Tidak tercatat';
+                        const recordedDate=formatPaymentRecordedAt(r.recordedAt);
+                        const paymentKey=r.pay?.id ? `id:${String(r.pay.id)}` : `legacy:${r.index}`;
+                        const sequence=g.sequenceByPayment.get(paymentKey) || (g.allPayments.length+1);
+                        return `<tr><td class="payment-seq">Pembayaran ke-${sequence}</td><td>${escapeHTML(paymentDate)}</td><td>${escapeHTML(recordedDate)}</td><td class="payment-num">${formatRupiah(r.amount)}</td><td>${escapeHTML(r.method)}</td><td>${escapeHTML(r.reference||'-')}</td><td>${escapeHTML(r.note||'-')}</td></tr>`;
                     }).join('');
                     const status=balance<=0?'LUNAS':paidAll>0?'CICILAN':'BELUM DIBAYAR';
-                    return `<article class="payment-invoice-group"><div class="payment-invoice-heading"><div><b>NOTA ${escapeHTML(order.id)}</b><span>Tanggal nota: ${escapeHTML(formatDateID(order.date))}</span></div><div class="payment-invoice-party"><b>${escapeHTML(order.customerName||order.customer||g.rows[0]?.customer||'Pelanggan')}</b><span>Reseller: ${escapeHTML(order.resellerName||order.orderByName||g.rows[0]?.reseller||'-')}</span></div></div><table class="payment-history-table"><colgroup><col style="width:14%"><col style="width:12%"><col style="width:16%"><col style="width:10%"><col style="width:16%"><col style="width:16%"><col style="width:16%"></colgroup><thead><tr><th>Urutan</th><th>Tanggal transaksi</th><th>Dicatat pada</th><th>Metode</th><th>Referensi transaksi</th><th>Catatan pembayaran</th><th>Nominal</th></tr></thead><tbody>${paymentRows}</tbody></table><div class="payment-invoice-summary"><span>Total nota: <b>${formatRupiah(invoiceTotal)}</b></span><span>Total dibayar (seluruh riwayat): <b>${formatRupiah(paidAll)}</b></span><span>Transaksi dalam filter: <b>${formatRupiah(shownTotal)}</b></span><span>Sisa tagihan: <b>${formatRupiah(balance)}</b></span><strong class="payment-status ${balance<=0?'is-paid':paidAll>0?'is-partial':'is-unpaid'}">${status}</strong></div></article>`;
+                    return `<article class="payment-invoice-group"><div class="payment-invoice-heading"><div><b>NOTA ${escapeHTML(order.id)}</b><span>Tanggal nota: ${escapeHTML(formatDateID(order.date))}</span></div><div class="payment-invoice-party"><b>${escapeHTML(order.customerName||order.customer||g.rows[0]?.customer||'Pelanggan')}</b><span>Reseller: ${escapeHTML(order.resellerName||order.orderByName||g.rows[0]?.reseller||'-')}</span></div></div><table class="payment-history-table"><colgroup><col style="width:12%"><col style="width:14%"><col style="width:18%"><col style="width:12%"><col style="width:10%"><col style="width:16%"><col style="width:18%"></colgroup><thead><tr><th>Urutan pembayaran</th><th>Tanggal pembayaran</th><th>Tanggal &amp; waktu dicatat</th><th>Nominal pembayaran</th><th>Metode</th><th>Referensi transaksi</th><th>Catatan pembayaran</th></tr></thead><tbody>${paymentRows}</tbody></table><div class="payment-invoice-summary"><span>Total nota: <b>${formatRupiah(invoiceTotal)}</b></span><span>Total dibayar (seluruh riwayat): <b>${formatRupiah(paidAll)}</b></span><span>Transaksi dalam filter: <b>${formatRupiah(shownTotal)}</b></span><span>Sisa tagihan: <b>${formatRupiah(balance)}</b></span><strong class="payment-status ${balance<=0?'is-paid':paidAll>0?'is-partial':'is-unpaid'}">${status}</strong></div></article>`;
                 }).join('');
                 const qrId='payment-recap-director-qr';
                 const area=document.getElementById('reseller-bill-print-area');
