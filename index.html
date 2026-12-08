@@ -1129,6 +1129,73 @@ body:not(.print-invoice-thermal) .standard-doc-qr canvas,body:not(.print-invoice
 body.print-payment-receipt .payment-receipt-signature .standard-doc-qr{width:32mm!important;height:32mm!important;min-width:32mm!important;min-height:32mm!important;padding:2mm!important}
 body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,body.print-payment-receipt .payment-receipt-signature .standard-doc-qr img{width:27mm!important;height:27mm!important;max-width:27mm!important;max-height:27mm!important}
 </style>
+
+<style id="report-print-orientation-stabilizer">
+@media print {
+  /* Laporan memakai konteks halaman otomatis: orientasi dapat dipilih dari dialog cetak. */
+  body.print-sales-recap, body.print-shipping-recap, body.print-stock-recap,
+  body.print-procurement-recap, body.print-payment-recap, body.print-payment-receipt,
+  body.print-reseller-bills { page:auto !important; }
+  body.print-sales-recap > *:not(#print-modal),
+  body.print-shipping-recap > *:not(#print-modal),
+  body.print-stock-recap > *:not(#print-modal),
+  body.print-procurement-recap > *:not(#print-modal) { display:none !important; }
+  body.print-sales-recap #print-modal, body.print-shipping-recap #print-modal,
+  body.print-stock-recap #print-modal, body.print-procurement-recap #print-modal {
+    display:block!important; position:static!important; inset:auto!important; width:100%!important;
+    height:auto!important; min-height:0!important; max-height:none!important; margin:0!important;
+    padding:0!important; overflow:visible!important; transform:none!important;
+  }
+  body.print-sales-recap #print-modal > div, body.print-shipping-recap #print-modal > div,
+  body.print-stock-recap #print-modal > div, body.print-procurement-recap #print-modal > div {
+    display:block!important; width:100%!important; max-width:none!important; height:auto!important;
+    min-height:0!important; max-height:none!important; margin:0!important; padding:0!important;
+    border:0!important; border-radius:0!important; box-shadow:none!important; overflow:visible!important;
+  }
+  body.print-sales-recap #print-area, body.print-shipping-recap #print-area,
+  body.print-stock-recap #print-area, body.print-procurement-recap #print-area {
+    display:block!important; position:static!important; width:100%!important; max-width:none!important;
+    height:auto!important; min-height:0!important; max-height:none!important; margin:0!important;
+    padding:0!important; overflow:visible!important; transform:none!important;
+  }
+  body.print-sales-recap .sales-recap-document, body.print-shipping-recap .shipping-recap-document,
+  body.print-stock-recap .stock-recap-document, body.print-procurement-recap .procurement-recap-document {
+    width:100%!important; max-width:none!important; min-height:0!important; height:auto!important;
+    margin:0!important; overflow:visible!important; box-sizing:border-box!important;
+    break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important;
+  }
+  body.print-sales-recap .sales-recap-document table,
+  body.print-shipping-recap .shipping-recap-document table,
+  body.print-stock-recap .stock-recap-document table,
+  body.print-procurement-recap .procurement-recap-document table {
+    width:100%!important; border-collapse:collapse!important; page-break-inside:auto!important; break-inside:auto!important;
+  }
+  body.print-sales-recap .sales-recap-document thead,
+  body.print-shipping-recap .shipping-recap-document thead,
+  body.print-stock-recap .stock-recap-document thead,
+  body.print-procurement-recap .procurement-recap-document thead { display:table-header-group!important; }
+  body.print-sales-recap .sales-recap-document tr,
+  body.print-shipping-recap .shipping-recap-document tr,
+  body.print-stock-recap .stock-recap-document tr,
+  body.print-procurement-recap .procurement-recap-document tr { break-inside:avoid!important; page-break-inside:avoid!important; }
+  body.print-stock-recap .stock-recap-document { padding:4mm!important; border-radius:0!important; font-size:9pt!important; line-height:1.25!important; }
+  body.print-stock-recap .stock-recap-document table th,
+  body.print-stock-recap .stock-recap-document table td { padding:3px 4px!important; font-size:8pt!important; }
+  body.print-procurement-recap .procurement-recap-document { font-size:9pt!important; line-height:1.3!important; }
+  body.print-procurement-recap .procurement-recap-document table th,
+  body.print-procurement-recap .procurement-recap-document table td { padding:4px!important; }
+  body.print-sales-recap .sales-recap-document .sales-recap-footer,
+  body.print-shipping-recap .shipping-recap-document .shipping-recap-footer,
+  body.print-stock-recap .stock-recap-document .standard-doc-footer,
+  body.print-procurement-recap .procurement-recap-document .standard-doc-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
+  /* Jangan paksa halaman baru untuk setiap elemen laporan/tagihan; hindari lembar kosong. */
+  body.print-reseller-bills .reseller-bill-page { break-after:auto!important; page-break-after:auto!important; }
+  body.print-reseller-bills .reseller-bill-page:last-child { break-after:auto!important; page-break-after:auto!important; }
+  body.print-payment-recap .payment-recap-page { page:auto!important; break-before:auto!important; break-after:auto!important; page-break-before:auto!important; page-break-after:auto!important; }
+  body.print-payment-recap #bill-preview-modal, body.print-payment-recap #reseller-bill-print-area { page:auto!important; }
+}
+</style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -3073,23 +3140,53 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 
         async function printDocumentWithReadyQR() {
             const area = document.getElementById('print-area');
+            if (!area || !area.innerHTML.trim()) {
+                showToast('Tidak ada dokumen yang siap dicetak. Buka kembali pratinjau dokumen.', 'warning');
+                return;
+            }
+            const detectPrintType = () => {
+                if (area.querySelector('.sales-recap-document')) return 'print-sales-recap';
+                if (area.querySelector('.shipping-recap-document')) return 'print-shipping-recap';
+                if (area.querySelector('.stock-recap-document')) return 'print-stock-recap';
+                if (area.querySelector('.procurement-recap-document')) return 'print-procurement-recap';
+                if (area.querySelector('.payment-recap-page')) return 'print-payment-recap';
+                if (area.querySelector('.payment-receipt-page')) return 'print-payment-receipt';
+                return 'print-invoice-a4';
+            };
+            const printClass = detectPrintType();
+            const allPrintClasses = ['print-invoice-thermal','print-invoice-a4','print-sales-recap','print-shipping-recap','print-stock-recap','print-procurement-recap','print-payment-recap','print-payment-receipt','print-reseller-bills'];
+            document.body.classList.remove(...allPrintClasses);
+            document.body.classList.add(printClass);
+            // Pastikan kelas tampilan/pratinjau lama tidak mengarahkan Safari ke dokumen lain.
+            document.body.classList.remove('sales-recap-preview-open','shipping-recap-preview-open');
+
+            // Safari iOS requires window.print() to run synchronously in the click gesture.
             if (isAppleMobilePrintBrowser()) {
-                const isSalesRecap = !!area?.querySelector('.sales-recap-document');
-                const isShippingRecap = !!area?.querySelector('.shipping-recap-document');
-                document.body.classList.remove('print-invoice-thermal','print-invoice-a4','print-sales-recap','print-shipping-recap');
-                const printClass = isSalesRecap ? 'print-sales-recap' : (isShippingRecap ? 'print-shipping-recap' : 'print-invoice-a4');
-                document.body.classList.add(printClass);
                 const style = document.createElement('style');
                 style.setAttribute('data-ios-print-orientation','true');
                 style.textContent = `
+                    /* Khusus Safari iPhone/iPad: biarkan pilihan orientasi berasal dari dialog cetak.
+                       Jangan gunakan named-page laporan/nota yang dapat membuat Safari berpindah dokumen. */
                     @media print {
-                      @page { size:A4; margin:7mm; }
+                      @page { size:auto!important; margin:7mm; }
                       html,body { width:auto!important; min-width:0!important; max-width:none!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; }
+                      body.${printClass} { page:auto!important; }
                       body.${printClass} > *:not(#print-modal) { display:none!important; }
-                      body.${printClass} #print-modal { display:block!important; position:static!important; inset:auto!important; width:100%!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
-                      body.${printClass} #print-modal > div { width:100%!important; max-width:none!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
-                      body.${printClass} #print-area { display:block!important; width:100%!important; max-width:none!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
-                      body.${printClass}, body.${printClass} #print-modal, body.${printClass} #print-area { page:auto!important; }
+                      body.${printClass} #print-modal { display:block!important; page:auto!important; position:static!important; inset:auto!important; width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
+                      body.${printClass} #print-modal > div { display:block!important; page:auto!important; width:100%!important; max-width:none!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
+                      body.${printClass} #print-area { display:block!important; page:auto!important; position:static!important; width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
+                      body.${printClass} #print-area > * { box-sizing:border-box!important; page:auto!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin-top:0!important; margin-bottom:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
+                      body.${printClass} #print-area table { width:100%!important; page-break-inside:auto!important; break-inside:auto!important; }
+                      body.${printClass} #print-area thead { display:table-header-group!important; }
+                      body.${printClass} #print-area tfoot { display:table-row-group!important; }
+                      body.${printClass} #print-area tr { break-inside:avoid!important; page-break-inside:avoid!important; }
+                      body.${printClass} .sales-recap-document, body.${printClass} .shipping-recap-document,
+                      body.${printClass} .stock-recap-document, body.${printClass} .procurement-recap-document,
+                      body.${printClass} .payment-recap-page { page:auto!important; width:100%!important; max-width:none!important; min-height:0!important; height:auto!important; margin:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
+                      body.${printClass} #print-modal, body.${printClass} #print-area,
+                      body.${printClass} .sales-recap-document, body.${printClass} .shipping-recap-document,
+                      body.${printClass} .stock-recap-document, body.${printClass} .procurement-recap-document,
+                      body.${printClass} .payment-recap-page { page:auto!important; }
                     }
                 `;
                 document.head.appendChild(style);
@@ -3101,26 +3198,22 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 setTimeout(cleanup,120000);
                 return;
             }
+
             await waitForDocumentQRs(area);
-            const qr = area?.querySelector('.qr-scannable-frame');
+            const qr = area.querySelector('.qr-scannable-frame, .standard-doc-qr, .recap-qr');
             if (qr) {
                 const canvas = qr.querySelector('canvas');
                 const img = qr.querySelector('img');
                 if ((!canvas || !canvas.width || !canvas.height) && (!img || !img.src)) {
-                    showToast('QR belum berhasil dibuat. Periksa koneksi internet lalu buka ulang preview cetak.', 'error');
+                    showToast('QR belum berhasil dibuat. Periksa koneksi internet lalu buka ulang pratinjau cetak.', 'error');
+                    document.body.classList.remove(printClass);
                     return;
                 }
-                if (img?.src) {
-                    try { if (img.decode) await img.decode(); else if (!img.complete) await new Promise(resolve => { img.onload = resolve; img.onerror = resolve; setTimeout(resolve, 1800); }); } catch (_) {}
-                }
+                if (img?.src) { try { if (img.decode) await img.decode(); else if (!img.complete) await new Promise(resolve => { img.onload=resolve; img.onerror=resolve; setTimeout(resolve,1800); }); } catch (_) {} }
             }
-            await new Promise(resolve => { const raf = window.requestAnimationFrame || (fn => setTimeout(fn, 16)); raf(() => raf(resolve)); });
-            const isSalesRecap = !!area?.querySelector('.sales-recap-document');
-            const isShippingRecap = !!area?.querySelector('.shipping-recap-document');
-            document.body.classList.remove('print-invoice-thermal','print-invoice-a4','print-sales-recap','print-shipping-recap');
-            document.body.classList.add(isSalesRecap ? 'print-sales-recap' : (isShippingRecap ? 'print-shipping-recap' : 'print-invoice-a4'));
-            try { window.print(); }
-            finally { setTimeout(() => document.body.classList.remove('print-invoice-a4','print-sales-recap','print-shipping-recap'), 1200); }
+            await new Promise(resolve => { const raf=window.requestAnimationFrame || (fn=>setTimeout(fn,16)); raf(()=>raf(resolve)); });
+            try { window.focus(); window.print(); }
+            finally { setTimeout(()=>document.body.classList.remove(printClass),1200); }
         }
 
         // Nomor invoice berurutan & jika order sebelumnya dihapus nomor bisa dipakai kembali (tidak loncat)
@@ -5973,7 +6066,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             </tr>`).join('');
             document.getElementById('print-modal-title').textContent = 'Cetak Kebutuhan Pembelian & Produksi';
             document.getElementById('print-area').innerHTML = `
-                <div style="color:#111827;font-family:Arial,sans-serif;font-size:11px;line-height:1.45">
+                <div class="procurement-recap-document" style="color:#111827;font-family:Arial,sans-serif;font-size:11px;line-height:1.45">
                     ${renderStandardDocumentHeader(company, 'LAPORAN KEBUTUHAN STOK', reportCode, reportDate)}
                     <div style="display:flex;gap:10px;margin:0 0 14px">
                         <div style="flex:1;border:1px solid #cbd5e1;border-radius:7px;padding:9px"><div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700">Jenis kebutuhan</div><b style="font-size:12px">Pembelian & Produksi</b></div>
@@ -6028,7 +6121,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 
             document.getElementById('print-modal-title').textContent = 'Laporan Rekapan Stok & Laba';
             document.getElementById('print-area').innerHTML = `
-                <div class="border-2 border-slate-800 p-6 rounded-xl space-y-6">
+                <div class="stock-recap-document border-2 border-slate-800 p-6 rounded-xl space-y-6">
                     ${renderStandardDocumentHeader(c, 'LAPORAN STOK & LABA', stockDocNo, stockPrintDate)}
 
                     <table class="w-full border-collapse border border-slate-300">
