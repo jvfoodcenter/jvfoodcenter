@@ -1063,34 +1063,10 @@
                 line-height:1.25 !important;
             }
         }
-                /* Final print polish: consistent table rhythm and fully-contained verification QR. */
+        /* QR verifikasi dokumen saja; tidak mengubah struktur atau ukuran tabel. */
         @media print {
-          table { border-collapse:collapse!important; }
-          table thead { display:table-header-group!important; }
-          table tfoot { display:table-row-group!important; }
-          table th { text-align:center!important; vertical-align:middle!important; font-weight:700!important; line-height:1.18!important; }
-          table td { vertical-align:middle!important; line-height:1.22!important; }
-          table th, table td { padding:1.6mm 1.8mm!important; overflow-wrap:anywhere!important; }
-          #print-area table, #shipping-print-area table, #shipping-recap-print-area table,
-          #reseller-bill-print-area table, #bill-preview-modal table,
-          .payment-recap-page table, .payment-receipt-page table,
-          .reseller-bill-page table, .shipping-recap-document table { width:100%!important; max-width:100%!important; }
-          #print-area table, #shipping-print-area table, #shipping-recap-print-area table,
-          #reseller-bill-print-area table, #bill-preview-modal table,
-          .payment-recap-page table, .payment-receipt-page table,
-          .reseller-bill-page table, .shipping-recap-document table { font-size:8pt!important; }
-          #print-area th, #print-area td, #shipping-print-area th, #shipping-print-area td,
-          #shipping-recap-print-area th, #shipping-recap-print-area td,
-          #reseller-bill-print-area th, #reseller-bill-print-area td,
-          #bill-preview-modal th, #bill-preview-modal td,
-          .payment-recap-page th, .payment-recap-page td,
-          .payment-receipt-page th, .payment-receipt-page td,
-          .reseller-bill-page th, .reseller-bill-page td,
-          .shipping-recap-document th, .shipping-recap-document td { padding:1.35mm 1.5mm!important; }
-          .standard-doc-signature, .standard-doc-footer, .bill-sign, .bill-footer,
-          .payment-recap-sign, .payment-receipt-signature { break-inside:avoid!important; page-break-inside:avoid!important; }
-          .standard-doc-qr, .bill-sign-qr { box-sizing:border-box!important; width:25mm!important; height:25mm!important; min-width:25mm!important; min-height:25mm!important; max-width:25mm!important; max-height:25mm!important; padding:2.5mm!important; margin:1.5mm auto!important; display:flex!important; align-items:center!important; justify-content:center!important; overflow:hidden!important; background:#fff!important; break-inside:avoid!important; page-break-inside:avoid!important; }
-          .standard-doc-qr canvas, .standard-doc-qr img, .bill-sign-qr canvas, .bill-sign-qr img { display:block!important; width:18mm!important; height:18mm!important; max-width:18mm!important; max-height:18mm!important; object-fit:contain!important; image-rendering:pixelated!important; flex:0 0 18mm!important; }
+          .standard-doc-qr, .bill-sign-qr { box-sizing:border-box!important; width:25mm!important; height:25mm!important; min-width:25mm!important; min-height:25mm!important; max-width:25mm!important; max-height:25mm!important; padding:2mm!important; margin:1.5mm auto!important; display:flex!important; align-items:center!important; justify-content:center!important; overflow:hidden!important; background:#fff!important; break-inside:avoid!important; page-break-inside:avoid!important; }
+          .standard-doc-qr canvas, .standard-doc-qr img, .bill-sign-qr canvas, .bill-sign-qr img { display:block!important; width:19mm!important; height:19mm!important; max-width:19mm!important; max-height:19mm!important; object-fit:contain!important; image-rendering:pixelated!important; flex:0 0 19mm!important; }
           img { print-color-adjust:exact!important; -webkit-print-color-adjust:exact!important; }
         }
 </style>
@@ -2900,8 +2876,14 @@
                 new QRCode(box, { text: cleanText, width: 160, height: 160, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
                 const canvas = box.querySelector('canvas');
                 const img = box.querySelector('img');
-                if (canvas) canvas.style.cssText = 'display:block!important;width:18mm!important;height:18mm!important;max-width:18mm!important;max-height:18mm!important;object-fit:contain!important;image-rendering:pixelated;flex:0 0 20mm';
-                if (img) img.style.cssText = 'display:none!important;width:18mm!important;height:18mm!important;max-width:18mm!important;max-height:18mm!important;object-fit:contain!important;image-rendering:pixelated';
+                // QRCode.js dapat membuat canvas dan img sekaligus. Gunakan SATU
+                // representasi saja agar tidak pernah tercetak/terlihat dobel.
+                if (canvas) {
+                    if (img) img.remove();
+                    canvas.style.cssText = 'display:block!important;width:19mm!important;height:19mm!important;max-width:19mm!important;max-height:19mm!important;object-fit:contain!important;image-rendering:pixelated!important;flex:0 0 19mm!important;';
+                } else if (img) {
+                    img.style.cssText = 'display:block!important;width:19mm!important;height:19mm!important;max-width:19mm!important;max-height:19mm!important;object-fit:contain!important;image-rendering:pixelated!important;flex:0 0 19mm!important;';
+                }
                 return !!(canvas || img);
             } catch (err) { console.error('QR generation failed:', err); box.textContent = 'QR gagal dibuat'; return false; }
         }
@@ -4847,7 +4829,7 @@
                 } catch(e) { console.warn('QR canvas tidak dapat diekspor:',e); }
                 if(!dataUrl && sourceImage?.src) dataUrl=sourceImage.src;
                 box.replaceChildren();
-                box.style.cssText='display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:25mm!important;height:25mm!important;min-width:25mm!important;min-height:25mm!important;padding:2.5mm!important;border:0.3mm solid #111827!important;border-radius:1mm!important;background:#fff!important;overflow:hidden!important;margin:2mm auto!important;flex:0 0 25mm!important;break-inside:avoid!important;page-break-inside:avoid!important;';
+                box.style.cssText='display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:25mm!important;height:25mm!important;min-width:25mm!important;min-height:25mm!important;padding:2mm!important;border:0.3mm solid #111827!important;border-radius:1mm!important;background:#fff!important;overflow:hidden!important;margin:2mm auto!important;flex:0 0 25mm!important;break-inside:avoid!important;page-break-inside:avoid!important;';
                 if(!dataUrl) {
                     const fallback=doc.createElement('span');
                     fallback.textContent='QR tidak tersedia';
@@ -4858,7 +4840,7 @@
                 const img=doc.createElement('img');
                 img.src=dataUrl;
                 img.alt='QR verifikasi dokumen';
-                const size='18mm';
+                const size='19mm';
                 img.style.cssText=`display:block!important;flex:0 0 ${size}!important;width:${size}!important;height:${size}!important;max-width:${size}!important;max-height:${size}!important;object-fit:contain!important;image-rendering:pixelated!important;`;
                 box.appendChild(img);
             });
