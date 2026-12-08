@@ -2905,12 +2905,26 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
         // Snapshot hanya berisi satu dokumen, bukan seluruh state/database aplikasi.
         const documentQRJobs = new WeakMap();
         function getDocumentPreviewRoot(box) {
-            return box?.closest('.payment-recap-page,.payment-receipt-page,.reseller-bill-page,.shipping-recap-document,.sales-recap-document,.procurement-report-document,.stock-report-document,.invoice-document')
-                || box?.closest('#print-area') || box?.closest('#reseller-bill-print-area') || box?.parentElement;
+            if (!box || !box.isConnected) return null;
+            // Hanya izinkan wadah dokumen yang memang dipakai untuk cetak.
+            // Jangan pernah fallback ke parentElement/body karena itu dapat
+            // menyimpan seluruh aplikasi admin ke dalam snapshot QR.
+            const documentRoot = box.closest(
+                '.payment-recap-page,.payment-receipt-page,.reseller-bill-page,' +
+                '.shipping-recap-document,.sales-recap-document,.procurement-report-document,' +
+                '.stock-report-document,.invoice-document'
+            );
+            if (documentRoot) return documentRoot;
+            const printRoot = box.closest('#print-area, #reseller-bill-print-area');
+            if (printRoot && printRoot !== document.body && printRoot !== document.documentElement) return printRoot;
+            return null;
         }
         function buildDocumentPreviewSnapshot(box) {
             const root = getDocumentPreviewRoot(box);
-            if (!root) throw new Error('Konten dokumen untuk pratinjau QR tidak ditemukan.');
+            if (!root) throw new Error('Wadah dokumen cetak tidak ditemukan. QR dibatalkan agar tidak menyimpan halaman aplikasi.');
+            if (root.matches('html,body') || root.querySelector('#login-screen, #app-shell, #sidebar, #main-content')) {
+                throw new Error('Wadah QR mengarah ke halaman aplikasi, bukan dokumen. QR dibatalkan.');
+            }
             const clone = root.cloneNode(true);
             if (clone.id === 'print-area' || clone.id === 'reseller-bill-print-area') clone.removeAttribute('id');
             clone.querySelectorAll('.standard-doc-qr').forEach(qr => {
@@ -2921,8 +2935,15 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             const styles = [...document.querySelectorAll('style')].map(x => x.textContent || '').join('\n');
             const stylesheets = [...document.querySelectorAll('link[rel="stylesheet"]')]
                 .map(x => x.href).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i);
+            const documentHtml = clone.outerHTML;
+            if (!documentHtml || documentHtml.length < 80 || documentHtml.length > 1_500_000) {
+                throw new Error('Isi dokumen kosong atau terlalu besar. QR tidak dibuat.');
+            }
+            if (/<!doctype|<html[\s>]|<head[\s>]/i.test(documentHtml)) {
+                throw new Error('Snapshot terdeteksi sebagai halaman HTML aplikasi, bukan isi dokumen. QR dibatalkan.');
+            }
             return {
-                html: clone.outerHTML,
+                html: documentHtml,
                 css: styles,
                 stylesheets,
                 bodyClasses: [...document.body.classList].filter(x => /^(print-|invoice-|bill-|payment-|sales-|shipping-)/.test(x))
