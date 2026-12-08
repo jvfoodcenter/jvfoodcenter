@@ -1289,7 +1289,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 }
 </style>
 
-<!-- iOS print revision v5: standard @page pagination for Safari; remove named-page contexts; preserve Android/Windows paths. -->
+<!-- iOS print revision v5 + product-cart-price fix v7: standard @page pagination for Safari; remove named-page contexts; preserve Android/Windows paths. -->
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -3515,7 +3515,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             const priceInput = document.getElementById('order-unit-price');
             const selectedProd = (appState.products || []).find(p => p.id === (productSelect ? productSelect.value : ''));
             if (selectedProd && priceInput && priceInput.value === '') {
-                priceInput.value = Number(selectedProd.price) || 0;
+                priceInput.value = getProductSellingPrice(selectedProd);
             }
             updateProductStockHint();
             calcLinePreview();
@@ -3533,11 +3533,41 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             panel.classList.remove('hidden');
         }
 
+        // Ambil harga jual dari variasi nama kolom yang mungkin dikirim
+        // oleh data lama / hasil sinkronisasi, termasuk nilai berformat Rupiah.
+        function getProductSellingPrice(product) {
+            if (!product || typeof product !== 'object') return 0;
+            const candidates = [
+                product.price,
+                product.sellingPrice,
+                product.selling_price,
+                product.hargaJual,
+                product.harga_jual,
+                product.unitPrice,
+                product.unit_price,
+                product.harga
+            ];
+            const parsed = candidates.map(value => {
+                if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
+                if (typeof value !== 'string' || !value.trim()) return NaN;
+                const normalized = value.trim()
+                    .replace(/^(rp|idr)\\s*/i, '')
+                    .replace(/\\s/g, '')
+                    .replace(/\\.(?=\\d{3}(?:\\D|$))/g, '')
+                    .replace(/,/g, '.')
+                    .replace(/[^0-9.-]/g, '');
+                return Number(normalized);
+            }).filter(value => Number.isFinite(value) && value > 0);
+            return parsed.length ? parsed[0] : 0;
+        }
+
         function onSelectOrderProduct() {
             const id = document.getElementById('order-product-select')?.value || '';
             const product = (appState.products || []).find(p => p.id === id);
             const price = document.getElementById('order-unit-price');
-            if (product && price) price.value = Number(product.price) || 0;
+            // Saat pilihan produk dikosongkan, jangan biarkan harga produk
+            // sebelumnya tertinggal di formulir.
+            if (price) price.value = product ? getProductSellingPrice(product) : '';
             updateProductStockHint();
             calcLinePreview();
         }
@@ -3573,9 +3603,20 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 return showToast('Kuantitas harus berupa bilangan bulat minimal 1.', 'warning');
             }
             const qty = rawQty;
-            const price = Math.max(0, Number(document.getElementById('order-unit-price').value) || 0);
             if (!product) return showToast('Pilih produk terlebih dahulu.', 'warning');
-            if (qty < 1 || price < 0) return showToast('Kuantitas atau harga tidak valid.', 'warning');
+            const priceInput = document.getElementById('order-unit-price');
+            const enteredPriceText = String(priceInput?.value ?? '').trim();
+            const enteredPrice = enteredPriceText === '' ? NaN : Number(enteredPriceText);
+            const masterPrice = getProductSellingPrice(product);
+            // Jika kolom harga kosong/tidak valid/0 akibat data harga lama,
+            // gunakan harga jual master agar item tidak masuk keranjang bernilai Rp0.
+            const price = Number.isFinite(enteredPrice) && enteredPrice > 0
+                ? enteredPrice
+                : masterPrice;
+            if (priceInput && price > 0) priceInput.value = price;
+            if (qty < 1 || !Number.isFinite(price) || price <= 0) {
+                return showToast('Harga jual produk belum tersedia atau masih 0. Periksa Harga Jual pada Data Produk.', 'warning');
+            }
 
             const available = getEffectiveAvailableStock(id);
             const already = currentCart.filter(x => x.productId === id).reduce((n, x) => n + x.qty, 0);
@@ -3610,6 +3651,9 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             if (productSelect) productSelect.value = '';
             if (productSuggestions) productSuggestions.classList.add('hidden');
             if (qtyInputAfterAdd) qtyInputAfterAdd.value = '';
+            // Harga satuan adalah bagian dari input produk yang baru ditambahkan.
+            // Kosongkan juga agar tidak terbawa ke produk berikutnya.
+            if (priceInput) priceInput.value = '';
             updateProductStockHint();
 
             // Jangan hapus catatan order saat menambahkan item berikutnya.
