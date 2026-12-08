@@ -1210,6 +1210,29 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   body.ios-print-session #print-modal,
   body.ios-print-session #print-modal>div,
   body.ios-print-session #print-area { position:static!important; inset:auto!important; transform:none!important; float:none!important; height:auto!important; min-height:0!important; max-height:none!important; overflow:visible!important; }
+  /* Hilangkan clipping dari pembungkus tabel, tetapi jangan mengubah overflow kotak QR. */
+  body.ios-print-session #print-modal > div,
+  body.ios-print-session #print-area,
+  body.ios-print-session #print-area .sales-recap-document,
+  body.ios-print-session #print-area .shipping-recap-document,
+  body.ios-print-session #print-area .stock-recap-document,
+  body.ios-print-session #print-area .procurement-recap-document,
+  body.ios-print-session #reseller-bill-print-area,
+  body.ios-print-session #reseller-bill-print-area .reseller-bill-page,
+  body.ios-print-session #reseller-bill-print-area .payment-recap-page {
+    overflow:visible!important; height:auto!important; max-height:none!important; transform:none!important;
+  }
+  /* Hanya elemen yang memang sticky yang dinormalkan; posisi QR/logo tidak disentuh. */
+  body.ios-print-session #print-modal .sticky,
+  body.ios-print-session #print-area .sticky,
+  body.ios-print-session #bill-preview-modal .sticky,
+  body.ios-print-session #reseller-bill-print-area .sticky,
+  body.ios-print-session #print-modal [style*="position: sticky"],
+  body.ios-print-session #print-area [style*="position: sticky"],
+  body.ios-print-session #bill-preview-modal [style*="position: sticky"],
+  body.ios-print-session #reseller-bill-print-area [style*="position: sticky"] {
+    position:static!important; top:auto!important; bottom:auto!important;
+  }
   body.ios-print-session #print-area table { width:100%!important; border-collapse:collapse!important; table-layout:auto!important; page-break-inside:auto!important; break-inside:auto!important; }
   body.ios-print-session #print-area table thead { display:table-header-group!important; }
   body.ios-print-session #print-area table tfoot { display:table-row-group!important; }
@@ -1262,7 +1285,8 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   body.ios-print-session .sales-recap-document tfoot,
   body.ios-print-session .stock-recap-document tfoot,
   body.ios-print-session .procurement-recap-document tfoot {
-    display:table-footer-group!important;
+    /* Baris total tetap di akhir tabel dan tidak diulang seperti kepala tabel. */
+    display:table-row-group!important;
   }
   body.ios-print-session .shipping-recap-document tbody tr,
   body.ios-print-session .sales-recap-document tbody tr,
@@ -3303,6 +3327,9 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                       body.${printClass} #print-area table thead { display:table-header-group!important; }
                       body.${printClass} #print-area table tfoot { display:table-row-group!important; }
                       body.${printClass} #print-area table tbody { display:table-row-group!important; }
+                      body.${printClass} #print-area table thead tr { display:table-row!important; }
+                      body.${printClass} #print-area table tbody tr, body.${printClass} #print-area table tfoot tr { display:table-row!important; }
+                      body.${printClass} #print-area .sticky, body.${printClass} #print-area [style*="position: sticky"] { position:static!important; top:auto!important; bottom:auto!important; }
                       body.${printClass} #print-area table tr { display:table-row!important; break-inside:avoid!important; page-break-inside:avoid!important; }
                       body.${printClass} #print-area table th, body.${printClass} #print-area table td { min-width:0!important; overflow-wrap:anywhere!important; }
                       body.${printClass} .sales-recap-document, body.${printClass} .shipping-recap-document,
@@ -5510,6 +5537,8 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                       body.print-reseller-bills #bill-preview-modal>div, body.print-reseller-bills #reseller-bill-print-area,
                       body.print-reseller-bills .reseller-bill-page, body.print-payment-recap .payment-recap-page,
                       body.print-payment-receipt .payment-receipt-page { page:${billPageName}!important; }
+                      /* Hindari pola visibility:hidden bertingkat pada WebKit iOS; area lain diisolasi dengan display:none. */
+                      body.ios-print-session.print-reseller-bills * { visibility:visible!important; }
                       body.print-reseller-bills > *:not(#bill-preview-modal) { display:none!important; }
                       body.print-reseller-bills #bill-preview-modal { display:block!important; position:static!important; inset:auto!important; transform:none!important; width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
                       body.print-reseller-bills #bill-preview-modal>div { display:block!important; position:static!important; transform:none!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
@@ -5539,6 +5568,17 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                       body.ios-print-session .bill-party,
                       body.ios-print-session .bill-summary,
                       body.ios-print-session .bill-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
+                      /* Struktur tabel eksplisit untuk WebKit; judul kolom di thead diulang. */
+                      body.print-reseller-bills table { display:table!important; width:100%!important; border-collapse:collapse!important; page-break-inside:auto!important; break-inside:auto!important; }
+                      body.print-reseller-bills table thead { display:table-header-group!important; }
+                      body.print-reseller-bills table tbody, body.print-reseller-bills table tfoot { display:table-row-group!important; }
+                      body.print-reseller-bills table tr { display:table-row!important; break-inside:avoid!important; page-break-inside:avoid!important; }
+                      body.print-reseller-bills #bill-preview-modal, body.print-reseller-bills #bill-preview-modal>div,
+                      body.print-reseller-bills #reseller-bill-print-area, body.print-reseller-bills .reseller-bill-page,
+                      body.print-payment-recap .payment-recap-page { overflow:visible!important; height:auto!important; max-height:none!important; transform:none!important; }
+                      body.print-reseller-bills #bill-preview-modal .sticky, body.print-reseller-bills #reseller-bill-print-area .sticky,
+                      body.print-reseller-bills #bill-preview-modal [style*="position: sticky"],
+                      body.print-reseller-bills #reseller-bill-print-area [style*="position: sticky"] { position:static!important; top:auto!important; bottom:auto!important; }
                     }
                 `;
                 // Safari sering tidak mencetak canvas QR secara konsisten. Buat
