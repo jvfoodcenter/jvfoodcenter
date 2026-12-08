@@ -1233,7 +1233,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   body.ios-print-session #reseller-bill-print-area [style*="position: sticky"] {
     position:static!important; top:auto!important; bottom:auto!important;
   }
-  body.ios-print-session #print-area table { width:100%!important; border-collapse:collapse!important; table-layout:auto!important; page-break-inside:auto!important; break-inside:auto!important; }
+  body.ios-print-session #print-area table { width:100%!important; border-collapse:collapse!important; table-layout:fixed!important; page-break-inside:auto!important; break-inside:auto!important; }
   body.ios-print-session #print-area table thead { display:table-header-group!important; }
   body.ios-print-session #print-area table tfoot { display:table-row-group!important; }
   body.ios-print-session #print-area table tr { break-inside:avoid!important; page-break-inside:avoid!important; }
@@ -1262,7 +1262,8 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   body.ios-print-session .bill-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
   body.ios-print-session .shipping-recap-footer,
   body.ios-print-session .shipping-recap-sign,
-  body.ios-print-session .standard-doc-footer { break-inside:auto!important; page-break-inside:auto!important; }
+  body.ios-print-session .sales-recap-footer,
+  body.ios-print-session .standard-doc-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
   body.ios-print-session .shipping-bulk-label { break-after:page!important; page-break-after:always!important; }
   body.ios-print-session .shipping-bulk-label:last-child { break-after:auto!important; page-break-after:auto!important; }
 
@@ -1272,7 +1273,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   body.ios-print-session .stock-recap-document table,
   body.ios-print-session .procurement-recap-document table {
     display:table!important; width:100%!important; max-width:100%!important;
-    border-collapse:collapse!important; table-layout:auto!important;
+    border-collapse:collapse!important; table-layout:fixed!important;
     page-break-inside:auto!important; break-inside:auto!important;
   }
   body.ios-print-session .shipping-recap-document thead,
@@ -3322,8 +3323,8 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                       body.print-procurement-recap .procurement-recap-document { page:auto!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
                       body.print-shipping-recap .shipping-recap-footer,
                       body.print-shipping-recap .shipping-recap-sign,
-                      body.print-sales-recap .sales-recap-footer { break-inside:auto!important; page-break-inside:auto!important; }
-                      body.${printClass} #print-area table { display:table!important; width:100%!important; max-width:100%!important; border-collapse:collapse!important; page-break-inside:auto!important; break-inside:auto!important; }
+                      body.print-sales-recap .sales-recap-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
+                      body.${printClass} #print-area table { display:table!important; width:100%!important; max-width:100%!important; border-collapse:collapse!important; table-layout:fixed!important; page-break-inside:auto!important; break-inside:auto!important; }
                       body.${printClass} #print-area table thead { display:table-header-group!important; }
                       body.${printClass} #print-area table tfoot { display:table-row-group!important; }
                       body.${printClass} #print-area table tbody { display:table-row-group!important; }
@@ -5524,19 +5525,21 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 document.documentElement.classList.add('ios-print-session');
                 const mobilePrintStyle=document.createElement('style');
                 mobilePrintStyle.setAttribute('data-mobile-print-fix','true');
-                const billPageName = mode==='payment-receipt' ? 'ios-payment-receipt' : 'ios-bill-landscape';
                 const billPageSize = mode==='payment-receipt' ? 'A4 portrait' : 'A4 landscape';
                 const billPageMargin = mode==='payment-receipt' ? '10mm' : '7mm';
                 mobilePrintStyle.textContent=`
                     @media print {
-                      /* Named page konsisten untuk semua bagian; tidak ada @page global yang
-                         bertabrakan dengan aturan halaman dan memunculkan lembar kosong. */
-                      @page ${billPageName} { size:${billPageSize}; margin:${billPageMargin}; }
+                      /* Satu konteks @page untuk Safari iOS; nonaktifkan page assignment bernama
+                         dari stylesheet lama hanya selama sesi cetak ini. */
+                      @page { size:${billPageSize}; margin:${billPageMargin}; }
                       html,body { width:auto!important; min-width:0!important; max-width:none!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; position:static!important; }
-                      body.print-reseller-bills, body.print-reseller-bills #bill-preview-modal,
-                      body.print-reseller-bills #bill-preview-modal>div, body.print-reseller-bills #reseller-bill-print-area,
-                      body.print-reseller-bills .reseller-bill-page, body.print-payment-recap .payment-recap-page,
-                      body.print-payment-receipt .payment-receipt-page { page:${billPageName}!important; }
+                      body.ios-print-session.print-reseller-bills,
+                      body.ios-print-session.print-reseller-bills #bill-preview-modal,
+                      body.ios-print-session.print-reseller-bills #bill-preview-modal>div,
+                      body.ios-print-session.print-reseller-bills #reseller-bill-print-area,
+                      body.ios-print-session.print-reseller-bills .reseller-bill-page,
+                      body.ios-print-session.print-payment-recap .payment-recap-page,
+                      body.ios-print-session.print-payment-receipt .payment-receipt-page { page:auto!important; }
                       /* Hindari pola visibility:hidden bertingkat pada WebKit iOS; area lain diisolasi dengan display:none. */
                       body.ios-print-session.print-reseller-bills * { visibility:visible!important; }
                       body.print-reseller-bills > *:not(#bill-preview-modal) { display:none!important; }
