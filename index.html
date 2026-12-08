@@ -2964,10 +2964,15 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                     });
                     if (error) throw new Error(error.message || 'Gagal membuat tautan verifikasi dokumen.');
                     if (!data?.token) throw new Error('Server tidak mengembalikan token verifikasi.');
-                    const previewBase = String(sbClient.supabaseUrl || appState.cloud.endpoint || 'https://lokregjqsmohzsxkkcoj.supabase.co').replace(/\/$/, '');
-                    const previewUrl = `${previewBase}/functions/v1/document-preview?token=${encodeURIComponent(data.token)}`;
+                    const previewBase = String(appState.cloud?.endpoint || sbClient.supabaseUrl || '').trim().replace(/\/$/, '');
+                    if (!/^https:\/\//i.test(previewBase)) throw new Error('Alamat server cloud tidak valid. Periksa Pengaturan Cloud.');
+                    const previewUrl = new URL('/functions/v1/document-preview', previewBase);
+                    previewUrl.searchParams.set('token', String(data.token));
+                    const qrText = previewUrl.toString();
+                    if (!/^https:\/\/[^\s]+\?token=[A-Za-z0-9_-]{40,60}$/.test(qrText)) throw new Error('Tautan QR tidak valid; QR tidak dicetak.');
+                    box.dataset.qrUrl = qrText;
                     box.replaceChildren();
-                    new QRCode(box, { text: previewUrl, width:512, height:512, colorDark:'#000000', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M });
+                    new QRCode(box, { text: qrText, width:512, height:512, colorDark:'#000000', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M });
                     const canvas = box.querySelector('canvas');
                     const img = box.querySelector('img');
                     if (canvas) {
