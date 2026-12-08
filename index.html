@@ -1253,10 +1253,10 @@
 
                 <form id="login-form" class="space-y-5">
                     <div>
-                        <label for="login-username" class="block text-xs font-bold text-slate-700 mb-2">Email / Username Admin</label>
+                        <label for="login-username" class="block text-xs font-bold text-slate-700 mb-2">Email Admin</label>
                         <div class="login-input-wrap">
                             <span class="absolute inset-y-0 left-0 pl-4 flex items-center"><i class="fa-solid fa-user-shield"></i></span>
-                            <input type="text" id="login-username" value="jvfoodcenter@gmail.com" required autocomplete="username" placeholder="Masukkan email atau username" class="login-field">
+                            <input type="text" id="login-username" value="jvfoodcenter@gmail.com" required autocomplete="username" placeholder="Masukkan email administrator" class="login-field">
                         </div>
                     </div>
                     <div>
@@ -4723,8 +4723,8 @@
 
         /* Cetak dokumen ke frame terisolasi. Ini menghindari layout aplikasi, modal fixed,
            backdrop, dan pergantian named @page yang sebelumnya membuat lembar kosong. */
-        async /* Samakan perataan judul kolom dengan perataan isi kolom untuk seluruh tabel dokumen cetak.
-   Mengambil alignment dari sel data (termasuk class Tailwind dan inline style), bukan menebak dari judul. */
+        /* Samakan perataan judul kolom dengan perataan isi kolom untuk seluruh tabel dokumen cetak.
+           Mengambil alignment dari sel data (termasuk class Tailwind dan inline style), bukan menebak dari judul. */
         function normalizePrintTableAlignment(root, restoreAfterPrint=false) {
             const view = root?.defaultView || window;
             const changed = [];
@@ -4780,7 +4780,7 @@
         window.addEventListener('beforeprint',()=>{ printTableAlignmentRestore=normalizePrintTableAlignment(document,true); });
         window.addEventListener('afterprint',()=>{ if(printTableAlignmentRestore){printTableAlignmentRestore();printTableAlignmentRestore=null;} });
 
-        function printBusinessDocumentIsolated(source,mode){
+        async function printBusinessDocumentIsolated(source,mode){
             const frame=document.createElement('iframe');
             frame.setAttribute('aria-hidden','true');
             frame.title='Dokumen untuk dicetak';
@@ -6975,7 +6975,7 @@
 
       closeResetPasswordModal();
       const roleResult = await api.functions.invoke('jvfc-admin-packing-users', { body: { action: 'my_role' } });
-      if (roleResult.error || roleResult.data?.error) throw new Error(roleResult.data?.error || roleResult.error?.message || 'Gagal memeriksa hak akses.');
+      if (roleResult.error || roleResult.data?.error || !roleResult.data?.role) throw new Error(roleResult.data?.error || roleResult.error?.message || 'Server tidak mengembalikan informasi hak akses. Periksa Edge Function Admin Packing lalu coba lagi.');
       if (roleResult.data.role === 'super_admin') { sessionStorage.setItem('jv_admin_logged_in', 'true'); enterDashboard(); pullData(false, activeUser).then(() => subscribeRealtime()).catch(() => {}); }
       else { await api.auth.signOut(); activeUser = null; throw new Error(roleResult.data.role === 'admin_packing' ? 'Akun ini khusus Admin Packing. Silakan gunakan alamat web Admin Packing.' : 'Akun tidak memiliki hak akses aplikasi.'); }
       showToast('Password baru berhasil disimpan.', 'success');
@@ -7016,7 +7016,7 @@
       if (error) throw error;
       activeUser = data.user;
       const roleResult = await api.functions.invoke('jvfc-admin-packing-users', { body: { action: 'my_role' } });
-      if (roleResult.error || roleResult.data?.error) throw new Error(roleResult.data?.error || roleResult.error?.message || 'Gagal memeriksa hak akses.');
+      if (roleResult.error || roleResult.data?.error || !roleResult.data?.role) throw new Error(roleResult.data?.error || roleResult.error?.message || 'Server tidak mengembalikan informasi hak akses. Periksa Edge Function Admin Packing lalu coba lagi.');
       if (roleResult.data.role === 'super_admin') {
         sessionStorage.setItem('jv_admin_logged_in', 'true');
         setStatus('offline_fallback', 'Login berhasil. Sedang memuat data terbaru dari database...');
@@ -7032,6 +7032,13 @@
       }
       if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalButtonHTML; }
     } catch (err) {
+      // Jika autentikasi berhasil tetapi pemeriksaan hak akses gagal, jangan tinggalkan sesi
+      // aktif di belakang layar. Hapus sesi lokal agar percobaan login berikutnya bersih.
+      if (activeUser) {
+        try { await client().auth.signOut({ scope: 'local' }); } catch (_) {}
+        activeUser = null;
+      }
+      sessionStorage.removeItem('jv_admin_logged_in');
       showToast('Gagal masuk: ' + (err.message || 'Periksa email, kata sandi, koneksi internet, dan konfigurasi server.'), 'error');
       if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalButtonHTML; }
     }
@@ -7067,7 +7074,7 @@
       if (session && session.user) {
         activeUser = session.user;
         const roleResult = await api.functions.invoke('jvfc-admin-packing-users', { body: { action: 'my_role' } });
-        if (roleResult.error || roleResult.data?.error) throw new Error(roleResult.data?.error || roleResult.error?.message || 'Gagal memeriksa hak akses.');
+        if (roleResult.error || roleResult.data?.error || !roleResult.data?.role) throw new Error(roleResult.data?.error || roleResult.error?.message || 'Server tidak mengembalikan informasi hak akses. Periksa Edge Function Admin Packing lalu coba lagi.');
         if (roleResult.data.role === 'super_admin') {
           sessionStorage.setItem('jv_admin_logged_in', 'true'); enterDashboard();
           pullData(false, session.user).then(() => subscribeRealtime()).catch(() => {});
