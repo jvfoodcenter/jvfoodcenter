@@ -1557,7 +1557,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                                     </div>
                                     <div class="sm:col-span-2 min-w-0">
                                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kuantitas</label>
-                                        <input type="number" id="order-qty" min="1" value="1" oninput="calcLinePreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                        <input type="number" id="order-qty" min="1" step="1" inputmode="numeric" placeholder="Isi jumlah" oninput="calcLinePreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     </div>
                                     <div class="sm:col-span-2">
                                         <button type="button" onclick="addOrderItem()" class="w-full py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1">
@@ -3301,8 +3301,15 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
         function addOrderItem() {
             const id = document.getElementById('order-product-select').value;
             const product = (appState.products || []).find(p => p.id === id);
-            const rawQty = Number(document.getElementById('order-qty').value);
-            if (!Number.isInteger(rawQty) || rawQty < 1) {
+            const qtyInput = document.getElementById('order-qty');
+            const qtyText = String(qtyInput?.value ?? '').trim();
+            if (!qtyText) {
+                qtyInput?.focus();
+                return showToast('Kuantitas wajib diisi sebelum menambahkan produk.', 'warning');
+            }
+            const rawQty = Number(qtyText);
+            if (!Number.isSafeInteger(rawQty) || rawQty < 1) {
+                qtyInput?.focus();
                 return showToast('Kuantitas harus berupa bilangan bulat minimal 1.', 'warning');
             }
             const qty = rawQty;
@@ -3333,14 +3340,20 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 });
             }
             renderOrderCart();
-            document.getElementById('order-qty').value = 1;
-            const resellerNameEl = document.getElementById('order-reseller-name');
-            const resellerContactEl = document.getElementById('order-reseller-contact');
-            const orderNoteEl = document.getElementById('order-note');
-            if (resellerNameEl) resellerNameEl.value = '';
-            if (resellerContactEl) resellerContactEl.value = '';
-            if (orderNoteEl) orderNoteEl.value = '';
 
+            // Kosongkan input produk dan kuantitas agar siap untuk pencarian berikutnya.
+            const productSearch = document.getElementById('order-product-search');
+            const productSelect = document.getElementById('order-product-select');
+            const productSuggestions = document.getElementById('order-product-search-suggestions');
+            const qtyInputAfterAdd = document.getElementById('order-qty');
+            if (productSearch) productSearch.value = '';
+            if (productSelect) productSelect.value = '';
+            if (productSuggestions) productSuggestions.classList.add('hidden');
+            if (qtyInputAfterAdd) qtyInputAfterAdd.value = '';
+            updateProductStockHint();
+
+            // Jangan hapus catatan order saat menambahkan item berikutnya.
+            // Catatan hanya dikosongkan melalui reset form setelah transaksi selesai.
             calcLinePreview();
         }
 
@@ -3413,41 +3426,60 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             refreshOrderDropdowns();
 
             document.getElementById('order-no-badge').textContent = order.id;
-            document.getElementById('order-date').value = order.date || new Date().toISOString().slice(0, 10);
+            // Pulihkan seluruh data header nota ke formulir sebelum pengguna mengubahnya.
+            const dateInput = document.getElementById('order-date');
+            const savedDate = order.date || order.orderDate || order.transactionDate || order.createdAt || order.created_at || '';
+            if (dateInput) dateInput.value = String(savedDate).slice(0, 10) || new Date().toISOString().slice(0, 10);
+
             const resellerSelect = document.getElementById('order-reseller-select');
-            const resellerName = order.resellerName || order.orderByName || '';
+            const resellerSearch = document.getElementById('order-reseller-search');
+            const resellerName = order.resellerName || order.orderByName || order.reseller || '';
             const resellerContactEl = document.getElementById('order-reseller-contact');
             const orderNoteEl = document.getElementById('order-note');
             if (resellerSelect) {
-                if (resellerName && !(appState.resellers || []).some(r => r.name === resellerName)) {
+                if (resellerName && !Array.from(resellerSelect.options).some(option => option.value === resellerName)) {
                     resellerSelect.add(new Option(`${resellerName} (data lama)`, resellerName));
                 }
                 resellerSelect.value = resellerName;
+                if (resellerSearch) resellerSearch.value = resellerName;
                 onSelectOrderReseller();
                 if (resellerContactEl && !resellerContactEl.value) resellerContactEl.value = order.resellerContact || order.orderByContact || '';
             }
-            if (orderNoteEl) orderNoteEl.value = order.orderNote || order.notes || '';
+            // Tampilkan catatan tersimpan terlebih dahulu saat membuka mode edit.
+            // Mendukung nama field lama agar catatan historis tidak tampak hilang.
+            if (orderNoteEl) orderNoteEl.value = order.orderNote ?? order.notes ?? order.note ?? '';
 
             const fulfillmentMode = document.getElementById('order-fulfillment-mode');
-            if (fulfillmentMode) fulfillmentMode.value = order.fulfillmentMode === 'preorder' ? 'preorder' : 'regular';
+            const savedOrderType = String(order.fulfillmentMode || order.orderType || order.orderKind || order.type || '').toLowerCase();
+            if (fulfillmentMode) fulfillmentMode.value = savedOrderType.includes('pre') ? 'preorder' : 'regular';
 
             const customerSelect = document.getElementById('order-customer-select');
+            const customerSearch = document.getElementById('order-customer-search');
             if (customerSelect) {
-                if (order.customerId && (appState.customers || []).some(c => c.id === order.customerId)) {
-                    customerSelect.value = order.customerId;
+                const savedCustomer = (appState.customers || []).find(c =>
+                    (order.customerId && String(c.id) === String(order.customerId)) ||
+                    (!order.customerId && order.customerName && String(c.name || '').trim().toLocaleLowerCase('id-ID') === String(order.customerName).trim().toLocaleLowerCase('id-ID'))
+                );
+                if (savedCustomer) {
+                    customerSelect.value = savedCustomer.id;
+                    if (customerSearch) customerSearch.value = savedCustomer.name || order.customerName || '';
                     onSelectOrderCustomer();
                 } else {
                     customerSelect.value = '';
+                    if (customerSearch) customerSearch.value = order.customerName || order.customer || '';
                     const panel = document.getElementById('order-customer-info');
                     if (panel) {
-                        document.getElementById('cust-preview-name').textContent = order.customerName || '-';
-                        document.getElementById('cust-preview-contact').textContent = order.customerContact || '-';
+                        document.getElementById('cust-preview-name').textContent = order.customerName || order.customer || '-';
+                        document.getElementById('cust-preview-contact').textContent = order.customerContact || order.customerPhone || '-';
                         document.getElementById('cust-preview-address').textContent = order.customerAddress || '-';
-                        panel.classList.remove('hidden');
+                        panel.classList.toggle('hidden', !(order.customerName || order.customer));
                     }
                 }
             }
 
+            filterOrderSelect('order-customer-select', 'order-customer-search');
+            filterOrderSelect('order-reseller-select', 'order-reseller-search');
+            ['order-customer-search','order-reseller-search'].forEach(id => document.getElementById(id + '-suggestions')?.classList.add('hidden'));
             document.getElementById('order-discount-type').value = order.discountType || 'nominal';
             document.getElementById('order-discount-value').value = order.discountInput ?? order.discountAmount ?? 0;
 
@@ -4997,8 +5029,63 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
         window.addEventListener('beforeprint',()=>{ printTableAlignmentRestore=normalizePrintTableAlignment(document,true); });
         window.addEventListener('afterprint',()=>{ if(printTableAlignmentRestore){printTableAlignmentRestore();printTableAlignmentRestore=null;} });
 
+        function isAppleMobilePrintBrowser(){
+            const ua=navigator.userAgent||'';
+            const isIOS=/iPad|iPhone|iPod/.test(ua);
+            const isIPadOS=navigator.platform==='MacIntel' && (navigator.maxTouchPoints||0)>1;
+            return isIOS || isIPadOS;
+        }
+
         async function printBusinessDocumentIsolated(source,mode){
             await waitForDocumentQRs(source);
+
+            /* Safari iOS/iPadOS tidak konsisten mencetak iframe tersembunyi/off-screen.
+               Cetak langsung dari dokumen utama agar tombol Print tetap memakai halaman
+               yang sedang dibuka dan dialog AirPrint dapat mengambil kontennya. */
+            if(isAppleMobilePrintBrowser()){
+                const body=document.body;
+                const classesToAdd=['print-reseller-bills'];
+                if(mode==='payment-recap') classesToAdd.push('print-payment-recap');
+                if(mode==='payment-receipt') classesToAdd.push('print-payment-receipt');
+                const addedClasses=classesToAdd.filter(name=>!body.classList.contains(name));
+                body.classList.add(...classesToAdd);
+                const mobilePrintStyle=document.createElement('style');
+                mobilePrintStyle.setAttribute('data-mobile-print-fix','true');
+                mobilePrintStyle.textContent=`
+                    @media print {
+                      @page { size:${mode==='payment-receipt'?'A4 portrait':'A4 landscape'}; margin:${mode==='payment-receipt'?'10mm':'7mm'}; }
+                      html,body { width:100%!important; min-width:0!important; max-width:none!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; position:static!important; }
+                      body.print-reseller-bills > *:not(#bill-preview-modal) { display:none!important; }
+                      body.print-reseller-bills #bill-preview-modal { display:block!important; position:static!important; inset:auto!important; transform:none!important; width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
+                      body.print-reseller-bills #bill-preview-modal>div { display:block!important; position:static!important; transform:none!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
+                      body.print-reseller-bills #reseller-bill-print-area { display:block!important; position:static!important; width:100%!important; max-width:none!important; min-width:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; }
+                      body.print-reseller-bills .reseller-bill-page, body.print-reseller-bills .payment-recap-page, body.print-reseller-bills .payment-receipt-page { box-sizing:border-box!important; break-inside:auto!important; page-break-inside:auto!important; }
+                    }
+                `;
+                document.head.appendChild(mobilePrintStyle);
+                let cleaned=false;
+                const cleanupMobilePrint=()=>{
+                    if(cleaned) return;
+                    cleaned=true;
+                    mobilePrintStyle.remove();
+                    addedClasses.forEach(name=>body.classList.remove(name));
+                    window.removeEventListener('afterprint',cleanupMobilePrint);
+                };
+                window.addEventListener('afterprint',cleanupMobilePrint,{once:true});
+                try {
+                    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+                    window.focus();
+                    window.print();
+                } catch(err) {
+                    cleanupMobilePrint();
+                    throw err;
+                }
+                // Safari iOS terkadang tidak mengirim afterprint; bersihkan saat dialog
+                // sudah ditutup, dengan batas waktu panjang agar preview tidak terpotong.
+                setTimeout(cleanupMobilePrint,120000);
+                return;
+            }
+
             const frame=document.createElement('iframe');
             frame.setAttribute('aria-hidden','true');
             frame.title='Dokumen untuk dicetak';
