@@ -1289,7 +1289,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 }
 </style>
 
-<!-- iOS print revision v5 + product-cart-price fix v7: standard @page pagination for Safari; remove named-page contexts; preserve Android/Windows paths. -->
+<!-- iOS print revision v9: reset all inherited named-page contexts inside the active report print tree; retain v8 product-cart reset; preserve Android/Windows paths. -->
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -3282,8 +3282,17 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                       body.${printClass} > *:not(#print-modal) { display:none!important; }
                       body.${printClass} #print-modal { display:block!important; position:static!important; inset:auto!important; width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
                       body.${printClass} #print-modal > div { display:block!important; width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
-                      body.${printClass} #print-area { display:block!important; position:static!important; width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
-                      body.${printClass} #print-area > * { box-sizing:border-box!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin-top:0!important; margin-bottom:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
+                      body.${printClass} #print-area { display:block!important; position:static!important; page:auto!important; width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
+                      body.${printClass} #print-modal, body.${printClass} #print-modal > div,
+                      body.${printClass} #print-area, body.${printClass} #print-area * { page:auto!important; }
+                      body.${printClass} #print-area > * { box-sizing:border-box!important; page:auto!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin-top:0!important; margin-bottom:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
+                      body.print-shipping-recap .shipping-recap-document,
+                      body.print-sales-recap .sales-recap-document,
+                      body.print-stock-recap .stock-recap-document,
+                      body.print-procurement-recap .procurement-recap-document { page:auto!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
+                      body.print-shipping-recap .shipping-recap-footer,
+                      body.print-shipping-recap .shipping-recap-sign,
+                      body.print-sales-recap .sales-recap-footer { break-inside:auto!important; page-break-inside:auto!important; }
                       body.${printClass} #print-area table { display:table!important; width:100%!important; max-width:100%!important; border-collapse:collapse!important; page-break-inside:auto!important; break-inside:auto!important; }
                       body.${printClass} #print-area table thead { display:table-header-group!important; }
                       body.${printClass} #print-area table tfoot { display:table-row-group!important; }
