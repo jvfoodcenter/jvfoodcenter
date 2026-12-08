@@ -5713,14 +5713,22 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             const searchInput = document.getElementById('recent-orders-search');
             const query = String(searchInput?.value || '').trim().toLocaleLowerCase('id-ID');
             const allOrders = Array.isArray(appState.orders) ? appState.orders : [];
-            const filteredOrders = query ? allOrders.filter(ord => {
+            // Riwayat harus stabil setelah sinkronisasi cloud: urutkan berdasarkan
+            // nomor invoice secara natural (angka urut dibaca sebagai angka), terbaru dahulu.
+            // Hanya salinan untuk tampilan yang diurutkan; appState.orders tidak diubah.
+            const sortedOrders = [...allOrders].sort((a, b) => {
+                const invoiceA = String(a?.id || a?.invoiceNumber || '');
+                const invoiceB = String(b?.id || b?.invoiceNumber || '');
+                return invoiceB.localeCompare(invoiceA, 'id', { numeric: true, sensitivity: 'base' });
+            });
+            const filteredOrders = query ? sortedOrders.filter(ord => {
                 const searchable = [
                     ord.id, ord.customerName, ord.resellerName, ord.orderByName,
                     ord.orderNote, ord.notes, ord.date, formatDateID(ord.date),
                     ...(Array.isArray(ord.items) ? ord.items.map(item => item.productName || item.name || '') : [])
                 ].join(' ').toLocaleLowerCase('id-ID');
                 return searchTermsMatch(searchable, query);
-            }) : allOrders;
+            }) : sortedOrders;
             document.getElementById('total-orders-pill').textContent = query
                 ? `${filteredOrders.length}/${allOrders.length} Order`
                 : `${allOrders.length} Order`;
