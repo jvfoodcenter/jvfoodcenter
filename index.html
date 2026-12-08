@@ -783,8 +783,8 @@
         .standard-doc-signature{width:48mm;max-width:48mm;text-align:center;font:8.5pt/1.25 Arial,sans-serif;color:#111827;break-inside:avoid;page-break-inside:avoid}
         .standard-doc-signature-title{font-weight:700;margin-bottom:2mm}
         .standard-doc-qr{width:25mm;height:25mm;min-width:25mm;min-height:25mm;max-width:25mm;max-height:25mm;padding:2mm;box-sizing:border-box;margin:1mm auto;background:#fff;border:.3mm solid #111;border-radius:1mm;display:flex;align-items:center;justify-content:center;overflow:visible}
-        .standard-doc-qr canvas,.standard-doc-qr img{display:block!important;width:18mm!important;height:18mm!important;max-width:18mm!important;max-height:18mm!important;object-fit:contain!important;image-rendering:pixelated}
-        .standard-doc-signature-name{font-weight:800;text-decoration:underline;margin-top:1mm;overflow-wrap:anywhere}
+        .standard-doc-qr canvas{display:block!important;width:18mm!important;height:18mm!important;max-width:18mm!important;max-height:18mm!important;object-fit:contain!important;image-rendering:pixelated}.standard-doc-qr img{display:none!important}
+        .standard-doc-signature-name{font-weight:800;text-decoration:underline;margin-top:1mm;white-space:nowrap;overflow-wrap:normal;word-break:normal}
         /* Semua blok pengesahan ditempatkan di kanan bawah dokumen. */
         .standard-doc-footer{display:flex!important;justify-content:flex-end!important;align-items:flex-end!important;width:100%;}
         .standard-doc-footer > .standard-doc-signature{margin-left:auto!important;flex:0 0 48mm;}
@@ -793,8 +793,8 @@
         .bill-footer{justify-content:flex-end!important;}
         .bill-footer > .bill-sign{margin-left:auto!important;flex:0 0 55mm;}
         @media(max-width:640px){.standard-doc-header{align-items:flex-start}.standard-doc-company{gap:7px}.standard-doc-title{min-width:35mm;flex-basis:38%}.standard-doc-company h1{font-size:12pt}.standard-doc-company p{font-size:7pt}.standard-doc-title h2{font-size:9pt;padding:1.5mm 2mm}}
-        @media print{.standard-doc-header{gap:4mm!important;padding-bottom:3mm!important;margin-bottom:3mm!important}.standard-doc-company{gap:3mm!important}.standard-doc-company h1{font-size:15pt!important}.standard-doc-company p{font-size:8pt!important}.standard-doc-title{min-width:42mm!important}.standard-doc-title h2{font-size:11pt!important;padding:2mm 3mm!important}.standard-doc-number{font-size:9pt!important}.standard-doc-date{font-size:8pt!important}.standard-doc-footer{margin-top:4mm!important}.standard-doc-signature{width:45mm!important;max-width:45mm!important;font-size:8pt!important}.standard-doc-qr{width:25mm!important;height:25mm!important;min-width:25mm!important;min-height:25mm!important;padding:2mm!important}.standard-doc-qr canvas,.standard-doc-qr img{width:20mm!important;height:20mm!important;max-width:20mm!important;max-height:20mm!important}}
-        @media print{body.print-invoice-thermal #print-area .standard-doc-signature{width:42mm!important;max-width:42mm!important}body.print-invoice-thermal #print-area .standard-doc-qr{width:25mm!important;height:25mm!important;min-width:25mm!important;min-height:25mm!important;padding:2mm!important}body.print-invoice-thermal #print-area .standard-doc-qr canvas,body.print-invoice-thermal #print-area .standard-doc-qr img{width:20mm!important;height:20mm!important;max-width:20mm!important;max-height:20mm!important}}
+        @media print{.standard-doc-header{gap:4mm!important;padding-bottom:3mm!important;margin-bottom:3mm!important}.standard-doc-company{gap:3mm!important}.standard-doc-company h1{font-size:15pt!important}.standard-doc-company p{font-size:8pt!important}.standard-doc-title{min-width:42mm!important}.standard-doc-title h2{font-size:11pt!important;padding:2mm 3mm!important}.standard-doc-number{font-size:9pt!important}.standard-doc-date{font-size:8pt!important}.standard-doc-footer{margin-top:4mm!important}.standard-doc-signature{width:45mm!important;max-width:45mm!important;font-size:8pt!important}.standard-doc-qr{width:25mm!important;height:25mm!important;min-width:25mm!important;min-height:25mm!important;padding:2mm!important}.standard-doc-qr canvas{width:20mm!important;height:20mm!important;max-width:20mm!important;max-height:20mm!important}.standard-doc-qr img{display:none!important}}
+        @media print{body.print-invoice-thermal #print-area .standard-doc-signature{width:42mm!important;max-width:42mm!important}body.print-invoice-thermal #print-area .standard-doc-qr{width:25mm!important;height:25mm!important;min-width:25mm!important;min-height:25mm!important;padding:2mm!important}body.print-invoice-thermal #print-area .standard-doc-qr canvas{width:12mm!important;height:12mm!important;max-width:12mm!important;max-height:12mm!important}body.print-invoice-thermal #print-area .standard-doc-qr img{display:none!important}}
 
         /* Tata letak desktop/laptop: gunakan ruang layar dengan lebih efektif. */
         @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
@@ -1063,17 +1063,57 @@
                 line-height:1.25 !important;
             }
         }
-        /* QR verifikasi dokumen saja; tidak mengubah struktur atau ukuran tabel. */
+        /* QR verifikasi: satu elemen saja; ukuran dibedakan untuk thermal dan A4. */
         @media print {
-          .standard-doc-qr, .bill-sign-qr { box-sizing:border-box!important; width:25mm!important; height:25mm!important; min-width:25mm!important; min-height:25mm!important; max-width:25mm!important; max-height:25mm!important; padding:2mm!important; margin:1.5mm auto!important; display:flex!important; align-items:center!important; justify-content:center!important; overflow:hidden!important; background:#fff!important; break-inside:avoid!important; page-break-inside:avoid!important; }
-          .standard-doc-qr canvas, .standard-doc-qr img, .bill-sign-qr canvas, .bill-sign-qr img { display:block!important; width:19mm!important; height:19mm!important; max-width:19mm!important; max-height:19mm!important; object-fit:contain!important; image-rendering:pixelated!important; flex:0 0 19mm!important; }
+          .standard-doc-qr, .bill-sign-qr { box-sizing:border-box!important; width:28mm!important; height:28mm!important; min-width:28mm!important; min-height:28mm!important; max-width:28mm!important; max-height:28mm!important; padding:2mm!important; margin:1.5mm auto!important; display:flex!important; align-items:center!important; justify-content:center!important; overflow:hidden!important; background:#fff!important; break-inside:avoid!important; page-break-inside:avoid!important; }
+          .standard-doc-qr canvas, .bill-sign-qr canvas { display:block!important; width:23mm!important; height:23mm!important; max-width:23mm!important; max-height:23mm!important; object-fit:contain!important; image-rendering:pixelated!important; flex:0 0 23mm!important; }
+          .standard-doc-qr img, .bill-sign-qr img { display:none!important; }
+          .standard-doc-signature { width:60mm!important; max-width:60mm!important; }
+          .standard-doc-signature-name { white-space:nowrap!important; overflow-wrap:normal!important; word-break:normal!important; font-size:8pt!important; letter-spacing:-.15px!important; }
+          body.print-invoice-thermal #print-area .standard-doc-qr, body.print-invoice-thermal #print-area .bill-sign-qr { width:22mm!important;height:22mm!important;min-width:22mm!important;min-height:22mm!important;max-width:22mm!important;max-height:22mm!important;padding:1.5mm!important; }
+          body.print-invoice-thermal #print-area .standard-doc-qr canvas, body.print-invoice-thermal #print-area .bill-sign-qr canvas { display:block!important;width:18mm!important;height:18mm!important;max-width:18mm!important;max-height:18mm!important;flex:0 0 18mm!important; }
+          body.print-invoice-thermal #print-area .standard-doc-qr img, body.print-invoice-thermal #print-area .bill-sign-qr img { display:none!important; }
+          body.print-invoice-thermal #print-area .standard-doc-signature { width:44mm!important;max-width:44mm!important; }
+          body.print-invoice-thermal #print-area .standard-doc-signature-name { font-size:6.5pt!important;letter-spacing:-.2px!important; }
           img { print-color-adjust:exact!important; -webkit-print-color-adjust:exact!important; }
         }
+
+        /* Final QR sizing: consistent A4 verification size, compact but readable thermal size. */
+        @media print {
+          .standard-doc-signature-name { white-space:nowrap!important; overflow-wrap:normal!important; word-break:normal!important; max-width:100%!important; font-size:7.5pt!important; letter-spacing:-.2px!important; }
+          .standard-doc-signature .standard-doc-qr, .invoice-signatures .standard-doc-qr,
+          .payment-receipt-page .standard-doc-qr, .payment-recap-page .standard-doc-qr,
+          .reseller-bill-page .standard-doc-qr, .standard-doc-footer .standard-doc-qr,
+          .sales-recap-document .standard-doc-qr, .shipping-recap-document .standard-doc-qr {
+            box-sizing:border-box!important; width:32mm!important; height:32mm!important; min-width:32mm!important; min-height:32mm!important; max-width:32mm!important; max-height:32mm!important; padding:2.5mm!important; overflow:hidden!important;
+          }
+          .standard-doc-signature .standard-doc-qr canvas, .standard-doc-signature .standard-doc-qr img,
+          .invoice-signatures .standard-doc-qr canvas, .invoice-signatures .standard-doc-qr img,
+          .payment-receipt-page .standard-doc-qr canvas, .payment-receipt-page .standard-doc-qr img,
+          .payment-recap-page .standard-doc-qr canvas, .payment-recap-page .standard-doc-qr img,
+          .reseller-bill-page .standard-doc-qr canvas, .reseller-bill-page .standard-doc-qr img,
+          .standard-doc-footer .standard-doc-qr canvas, .standard-doc-footer .standard-doc-qr img,
+          .sales-recap-document .standard-doc-qr canvas, .sales-recap-document .standard-doc-qr img,
+          .shipping-recap-document .standard-doc-qr canvas, .shipping-recap-document .standard-doc-qr img {
+            display:block!important; width:27mm!important; height:27mm!important; max-width:27mm!important; max-height:27mm!important; object-fit:contain!important; image-rendering:pixelated!important;
+          }
+          body.print-invoice-thermal #print-area .standard-doc-qr, body.print-invoice-thermal #print-area .bill-sign-qr { width:22mm!important;height:22mm!important;min-width:22mm!important;min-height:22mm!important;max-width:22mm!important;max-height:22mm!important;padding:1.5mm!important; }
+          body.print-invoice-thermal #print-area .standard-doc-qr canvas, body.print-invoice-thermal #print-area .bill-sign-qr canvas { display:block!important;width:18mm!important;height:18mm!important;max-width:18mm!important;max-height:18mm!important;flex:0 0 18mm!important; }
+          body.print-invoice-thermal #print-area .standard-doc-qr img, body.print-invoice-thermal #print-area .bill-sign-qr img { display:none!important; }
+          body.print-invoice-thermal #print-area .standard-doc-signature-name { font-size:6.2pt!important; letter-spacing:-.25px!important; }
+        }
+
 </style>
 
 
 
 
+<style id="standard-document-qr-consistency">
+body:not(.print-invoice-thermal) .standard-doc-qr{box-sizing:border-box!important;width:32mm!important;height:32mm!important;min-width:32mm!important;min-height:32mm!important;max-width:32mm!important;max-height:32mm!important;padding:2mm!important;overflow:hidden!important}
+body:not(.print-invoice-thermal) .standard-doc-qr canvas,body:not(.print-invoice-thermal) .standard-doc-qr img{display:block!important;width:27mm!important;height:27mm!important;max-width:27mm!important;max-height:27mm!important;object-fit:contain!important;image-rendering:pixelated!important}
+body.print-payment-receipt .payment-receipt-signature .standard-doc-qr{width:32mm!important;height:32mm!important;min-width:32mm!important;min-height:32mm!important;padding:2mm!important}
+body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,body.print-payment-receipt .payment-receipt-signature .standard-doc-qr img{width:27mm!important;height:27mm!important;max-width:27mm!important;max-height:27mm!important}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -2861,36 +2901,106 @@
                 penanggung_jawab:String(c.director || '').trim()
             });
         }
-        // QR verifikasi dokumen: bingkai 25mm, quiet-zone putih 2mm, matriks utuh.
-        function renderHighContrastQRCode(containerId, payloadText) {
+        // QR dokumen non-resi memakai tautan token acak yang dibuat server.
+        // Snapshot hanya berisi satu dokumen, bukan seluruh state/database aplikasi.
+        const documentQRJobs = new WeakMap();
+        function getDocumentPreviewRoot(box) {
+            return box?.closest('.payment-recap-page,.payment-receipt-page,.reseller-bill-page,.shipping-recap-document,.sales-recap-document,.procurement-report-document,.stock-report-document,.invoice-document')
+                || box?.closest('#print-area') || box?.closest('#reseller-bill-print-area') || box?.parentElement;
+        }
+        function buildDocumentPreviewSnapshot(box) {
+            const root = getDocumentPreviewRoot(box);
+            if (!root) throw new Error('Konten dokumen untuk pratinjau QR tidak ditemukan.');
+            const clone = root.cloneNode(true);
+            if (clone.id === 'print-area' || clone.id === 'reseller-bill-print-area') clone.removeAttribute('id');
+            clone.querySelectorAll('.standard-doc-qr').forEach(qr => {
+                qr.replaceChildren();
+                qr.setAttribute('aria-label','QR verifikasi dokumen');
+                qr.textContent = 'Verifikasi dokumen';
+            });
+            const styles = [...document.querySelectorAll('style')].map(x => x.textContent || '').join('\n');
+            const stylesheets = [...document.querySelectorAll('link[rel="stylesheet"]')]
+                .map(x => x.href).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i);
+            return {
+                html: clone.outerHTML,
+                css: styles,
+                stylesheets,
+                bodyClasses: [...document.body.classList].filter(x => /^(print-|invoice-|bill-|payment-|sales-|shipping-)/.test(x))
+            };
+        }
+        async function waitForDocumentQRs(root) {
+            const boxes = [...(root?.querySelectorAll?.('.standard-doc-qr') || [])];
+            const jobs = boxes.map(box => documentQRJobs.get(box)).filter(Boolean);
+            if (jobs.length) await Promise.all(jobs);
+            const failed = boxes.find(box => box.dataset.qrReady !== 'true');
+            if (failed) throw new Error(failed.dataset.qrError || 'QR verifikasi dokumen belum siap.');
+            return true;
+        }
+        async function renderHighContrastQRCode(containerId, payloadText) {
             const box = document.getElementById(containerId);
             if (!box) return false;
-            box.innerHTML = '';
-            box.style.cssText = 'width:25mm;height:25mm;min-width:25mm;min-height:25mm;max-width:25mm;max-height:25mm;box-sizing:border-box;padding:2mm;background:#fff;border:0.3mm solid #111;border-radius:1mm;display:flex;align-items:center;justify-content:center;margin:1mm auto;overflow:visible;flex:0 0 25mm;line-height:0';
-            const cleanText = String(payloadText || '').replace(/\s+/g, ' ').trim();
-            if (typeof QRCode === 'undefined') {
-                box.innerHTML = '<div style="font:10px Arial;text-align:center;color:#991b1b;line-height:1.2">QR tidak dapat dibuat. Periksa koneksi lalu muat ulang.</div>';
-                return false;
-            }
-            try {
-                new QRCode(box, { text: cleanText, width: 160, height: 160, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-                const canvas = box.querySelector('canvas');
-                const img = box.querySelector('img');
-                // QRCode.js dapat membuat canvas dan img sekaligus. Gunakan SATU
-                // representasi saja agar tidak pernah tercetak/terlihat dobel.
-                if (canvas) {
-                    if (img) img.remove();
-                    canvas.style.cssText = 'display:block!important;width:19mm!important;height:19mm!important;max-width:19mm!important;max-height:19mm!important;object-fit:contain!important;image-rendering:pixelated!important;flex:0 0 19mm!important;';
-                } else if (img) {
-                    img.style.cssText = 'display:block!important;width:19mm!important;height:19mm!important;max-width:19mm!important;max-height:19mm!important;object-fit:contain!important;image-rendering:pixelated!important;flex:0 0 19mm!important;';
+            box.replaceChildren();
+            box.dataset.qrReady = 'false';
+            box.dataset.qrError = '';
+            box.style.cssText = 'box-sizing:border-box;width:32mm;height:32mm;min-width:32mm;min-height:32mm;max-width:32mm;max-height:32mm;padding:2mm;background:#fff;border:0.3mm solid #111;border-radius:1mm;display:flex;align-items:center;justify-content:center;margin:1mm auto;overflow:hidden;flex:0 0 32mm;line-height:0';
+            const status = document.createElement('span');
+            status.textContent = 'Menyiapkan QR…';
+            status.style.cssText = 'font:7px Arial;text-align:center;color:#475569;line-height:1.2';
+            box.appendChild(status);
+            const job = (async () => {
+                try {
+                    if (typeof QRCode === 'undefined') throw new Error('Komponen QR belum termuat. Muat ulang aplikasi.');
+                    const meta = JSON.parse(String(payloadText || '{}'));
+                    const snapshot = buildDocumentPreviewSnapshot(box);
+                    const sbClient = window.__getSupabaseClient?.();
+                    if (!sbClient?.functions?.invoke) throw new Error('Koneksi server belum siap. Login dan sinkronkan aplikasi, lalu buka ulang dokumen.');
+                    const { data, error } = await sbClient.functions.invoke('document-preview', {
+                        body: {
+                            title: String(meta.dokumen || 'DOKUMEN'),
+                            documentNumber: String(meta.nomor || ''),
+                            companyName: String(meta.perusahaan || ''),
+                            ...snapshot
+                        }
+                    });
+                    if (error) throw new Error(error.message || 'Gagal membuat tautan verifikasi dokumen.');
+                    if (!data?.token) throw new Error('Server tidak mengembalikan token verifikasi.');
+                    const previewBase = String(sbClient.supabaseUrl || appState.cloud.endpoint || 'https://lokregjqsmohzsxkkcoj.supabase.co').replace(/\/$/, '');
+                    const previewUrl = `${previewBase}/functions/v1/document-preview?token=${encodeURIComponent(data.token)}`;
+                    box.replaceChildren();
+                    new QRCode(box, { text: previewUrl, width:512, height:512, colorDark:'#000000', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M });
+                    const canvas = box.querySelector('canvas');
+                    const img = box.querySelector('img');
+                    if (canvas) {
+                        box.querySelectorAll('img').forEach(node=>node.remove());
+                        canvas.style.cssText='display:block;width:27mm;height:27mm;max-width:27mm;max-height:27mm;object-fit:contain;image-rendering:pixelated;flex:0 0 27mm;';
+                    } else if (img) {
+                        box.querySelectorAll('canvas').forEach(node=>node.remove());
+                        img.style.cssText='display:block;width:27mm;height:27mm;max-width:27mm;max-height:27mm;object-fit:contain;image-rendering:pixelated;flex:0 0 27mm;';
+                    }
+                    if (!canvas && !img) throw new Error('QR tidak berhasil dirender.');
+                    box.dataset.qrReady = 'true';
+                    return true;
+                } catch (err) {
+                    console.error('Pembuatan QR dokumen gagal:', err);
+                    box.replaceChildren();
+                    const message = document.createElement('span');
+                    message.textContent = 'QR gagal dibuat';
+                    message.style.cssText='font:7px Arial;text-align:center;color:#991b1b;line-height:1.2';
+                    box.appendChild(message);
+                    box.dataset.qrError = String(err?.message || err || 'QR gagal dibuat');
+                    box.dataset.qrReady = 'false';
+                    return false;
                 }
-                return !!(canvas || img);
-            } catch (err) { console.error('QR generation failed:', err); box.textContent = 'QR gagal dibuat'; return false; }
+            })();
+            documentQRJobs.set(box, job);
+            const ok = await job;
+            return ok;
         }
 
         async function printInvoiceThermal() {
             const area = document.getElementById('print-area');
             if (!area || !area.innerHTML.trim()) return showToast('Buka nota terlebih dahulu.', 'warning');
+            await waitForDocumentQRs(area);
             const qr = area.querySelector('.qr-scannable-frame');
             if (qr) {
                 const canvas = qr.querySelector('canvas');
@@ -2912,6 +3022,7 @@
 
         async function printDocumentWithReadyQR() {
             const area = document.getElementById('print-area');
+            await waitForDocumentQRs(area);
             const qr = area?.querySelector('.qr-scannable-frame');
             if (qr) {
                 const canvas = qr.querySelector('canvas');
@@ -3781,7 +3892,7 @@
                     <div class="shipping-recap-footer"><div class="shipping-recap-note">Catatan: pembuatan resi tidak berarti barang sudah dikirim. Status pengiriman dicatat terpisah dari status nota.</div>${renderStandardDocumentSignature(company, 'shipping-recap-director-qrcode', {signatureClass:'shipping-recap-sign'})}</div>
                 </div>`;
             const qrPayload = buildDocumentVerificationPayload(company, docNo, 'REKAP NOTA & PENGIRIMAN');
-            renderHighContrastQRCode('shipping-recap-director-qrcode', qrPayload);
+            await renderHighContrastQRCode('shipping-recap-director-qrcode', qrPayload);
             const modal = document.getElementById('print-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -4595,7 +4706,7 @@
                 const area=document.getElementById('reseller-bill-print-area');
                 area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method || 'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search || 'Semua data')}<br><b>Jumlah transaksi:</b> ${freshRows.length}</div><table><colgroup><col style="width:4%"><col style="width:11%"><col style="width:12%"><col style="width:17%"><col style="width:15%"><col style="width:12%"><col style="width:17%"><col style="width:12%"></colgroup><thead><tr><th>No.</th><th>Tanggal</th><th>No. Nota</th><th>Pelanggan</th><th>Reseller</th><th>Metode</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="payment-recap-total"><span>TOTAL PEMBAYARAN</span><span>${formatRupiah(total)}</span></div><div class="payment-recap-footer"><div>Dokumen rekap riwayat pembayaran berdasarkan catatan pembayaran yang tersimpan pada transaksi.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
                 const payload=buildDocumentVerificationPayload(c, docNo, 'REKAP RIWAYAT PEMBAYARAN');
-                if(!renderHighContrastQRCode(qrId,payload)) throw new Error('QR verifikasi tidak berhasil dibuat.');
+                if(!await renderHighContrastQRCode(qrId,payload)) throw new Error('QR verifikasi tidak berhasil dibuat.');
                 const titleEl=document.getElementById('bill-preview-title'); if(titleEl) titleEl.textContent='Pratinjau Rekap Riwayat Pembayaran';
                 document.body.classList.add('bill-preview-open','payment-recap-preview-open');
             } catch(err) { showToast(err?.message || 'Gagal menyiapkan rekap pembayaran.','error'); }
@@ -4637,7 +4748,7 @@
                 if(!area) return showToast('Area pratinjau kwitansi tidak ditemukan.','error');
                 area.innerHTML=`<section class="payment-receipt-page">${renderStandardDocumentHeader(company,'KWITANSI PEMBAYARAN',docNo,new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}))}<div class="payment-receipt-party"><div class="payment-receipt-label">Telah Terima Dari</div><div class="payment-receipt-customer-label">Pelanggan</div><h2>${escapeHTML(customer)}</h2>${reseller?`<p><b>Reseller:</b> ${escapeHTML(reseller)}</p>`:''}</div><div class="payment-receipt-amount"><div class="payment-receipt-amount-label">Jumlah diterima</div><strong>${formatRupiah(amount)}</strong><div class="payment-receipt-words"><b>Terbilang:</b> ${escapeHTML(terbilangRupiah(amount))}</div></div><table class="payment-receipt-details"><tr><td>Nomor Nota</td><td><b>${escapeHTML(order.id)}</b></td></tr><tr><td>Tanggal Pembayaran</td><td>${escapeHTML(dateText)}</td></tr><tr><td>Metode Pembayaran</td><td>${escapeHTML(pay.method||'Pembayaran')}</td></tr><tr><td>Catatan Pembayaran</td><td>${escapeHTML(pay.note||'-')}</td></tr></table><p class="payment-receipt-confirmation">Kwitansi ini merupakan bukti pembayaran yang tercatat untuk nota tersebut.</p><div class="payment-receipt-sign">${renderStandardDocumentSignature(company,qrId,{signatureClass:'payment-receipt-signature'})}</div></section>`;
                 const payload=buildDocumentVerificationPayload(company, docNo, 'KWITANSI PEMBAYARAN');
-                if(!renderHighContrastQRCode(qrId,payload)) throw new Error('QR verifikasi kwitansi tidak berhasil dibuat.');
+                if(!await renderHighContrastQRCode(qrId,payload)) throw new Error('QR verifikasi kwitansi tidak berhasil dibuat.');
                 const title=document.getElementById('bill-preview-title'); if(title) title.textContent='Pratinjau Kwitansi Pembayaran';
                 document.body.classList.add('bill-preview-open','payment-receipt-preview-open');
             } catch(err) { showToast(err?.message||'Gagal menyiapkan kwitansi pembayaran.','error'); }
@@ -4703,11 +4814,12 @@
                 if(!freshGroups.length) return showToast('Tagihan sudah berubah atau lunas setelah sinkronisasi data.','warning');
                 const docNumbers = freshGroups.map(g=>createPrintDocumentNumber(g.kind==='customer'?'TAG-PLG':'TAG-RSL', `${g.name}|${g.orders.map(o=>o.id).sort().join('|')}|${Math.round(g.total)}`));
                 target.innerHTML=freshGroups.map((group,index)=>buildResellerBillPage(group,index,docNumbers[index])).join('');
-                freshGroups.forEach((group,index)=>{
+                for (let index=0; index<freshGroups.length; index++) {
+                    const group=freshGroups[index];
                     const id='bill-director-qr-'+index;
                     const compactPayload=buildDocumentVerificationPayload(appState.company, docNumbers[index], group.kind==='customer'?'TAGIHAN PELANGGAN':'TAGIHAN RESELLER');
-                    if(!renderHighContrastQRCode(id,compactPayload)) throw new Error('QR verifikasi tidak berhasil dibuat. Tagihan belum dapat ditampilkan.');
-                });
+                    if(!await renderHighContrastQRCode(id,compactPayload)) throw new Error('QR verifikasi tidak berhasil dibuat. Tagihan belum dapat ditampilkan.');
+                }
                 if(document.fonts?.ready) await document.fonts.ready;
                 const imgs=[...target.querySelectorAll('img')];
                 await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=img.onerror=resolve;setTimeout(resolve,5000);} )));
@@ -4730,6 +4842,7 @@
         async function printPreparedBills(){
             const target=document.getElementById('reseller-bill-print-area');
             if(!target?.querySelector('.reseller-bill-page, .payment-recap-page, .payment-receipt-page')) return showToast('Pratinjau dokumen belum tersedia.','warning');
+            try { await waitForDocumentQRs(target); } catch(err) { return showToast(err?.message || 'QR verifikasi belum siap.','error'); }
             const missing=[...target.querySelectorAll('.bill-sign-qr, .payment-recap-sign .standard-doc-qr, .payment-receipt-signature .standard-doc-qr')].some(q=>!q.querySelector('canvas, img'));
             if(missing) return showToast('QR verifikasi belum siap. Tutup lalu buka kembali pratinjau dokumen.','error');
             const isPaymentRecap=Boolean(target.querySelector('.payment-recap-page'));
@@ -4802,6 +4915,7 @@
         window.addEventListener('afterprint',()=>{ if(printTableAlignmentRestore){printTableAlignmentRestore();printTableAlignmentRestore=null;} });
 
         async function printBusinessDocumentIsolated(source,mode){
+            await waitForDocumentQRs(source);
             const frame=document.createElement('iframe');
             frame.setAttribute('aria-hidden','true');
             frame.title='Dokumen untuk dicetak';
@@ -4829,7 +4943,8 @@
                 } catch(e) { console.warn('QR canvas tidak dapat diekspor:',e); }
                 if(!dataUrl && sourceImage?.src) dataUrl=sourceImage.src;
                 box.replaceChildren();
-                box.style.cssText='display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:25mm!important;height:25mm!important;min-width:25mm!important;min-height:25mm!important;padding:2mm!important;border:0.3mm solid #111827!important;border-radius:1mm!important;background:#fff!important;overflow:hidden!important;margin:2mm auto!important;flex:0 0 25mm!important;break-inside:avoid!important;page-break-inside:avoid!important;';
+                const qrFrameSize='32mm';
+                box.style.cssText=`display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:${qrFrameSize}!important;height:${qrFrameSize}!important;min-width:${qrFrameSize}!important;min-height:${qrFrameSize}!important;padding:2mm!important;border:0.3mm solid #111827!important;border-radius:1mm!important;background:#fff!important;overflow:hidden!important;margin:2mm auto!important;flex:0 0 ${qrFrameSize}!important;break-inside:avoid!important;page-break-inside:avoid!important;`;
                 if(!dataUrl) {
                     const fallback=doc.createElement('span');
                     fallback.textContent='QR tidak tersedia';
@@ -4840,7 +4955,7 @@
                 const img=doc.createElement('img');
                 img.src=dataUrl;
                 img.alt='QR verifikasi dokumen';
-                const size='19mm';
+                const size='27mm';
                 img.style.cssText=`display:block!important;flex:0 0 ${size}!important;width:${size}!important;height:${size}!important;max-width:${size}!important;max-height:${size}!important;object-fit:contain!important;image-rendering:pixelated!important;`;
                 box.appendChild(img);
             });
@@ -4936,6 +5051,12 @@
                 #shipping-recap-print-area table thead th, #reseller-bill-print-area table thead th,
                 #bill-preview-modal table thead th, .payment-recap-page table thead th,
                 .reseller-bill-page table thead th { text-align:center!important;vertical-align:middle!important; }
+                .standard-doc-qr canvas,.bill-sign-qr canvas { display:none!important; }
+                .standard-doc-qr img,.bill-sign-qr img { display:block!important;width:23mm!important;height:23mm!important;max-width:23mm!important;max-height:23mm!important;object-fit:contain!important; }
+                .standard-doc-signature { width:60mm!important;max-width:60mm!important; }
+                .standard-doc-signature-name { white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-size:8pt!important;letter-spacing:-.15px!important; }
+                .payment-receipt-page .standard-doc-qr, .payment-recap-page .standard-doc-qr, .reseller-bill-page .standard-doc-qr { box-sizing:border-box!important;width:32mm!important;height:32mm!important;min-width:32mm!important;min-height:32mm!important;max-width:32mm!important;max-height:32mm!important;padding:2.5mm!important; }
+                .payment-receipt-page .standard-doc-qr img, .payment-recap-page .standard-doc-qr img, .reseller-bill-page .standard-doc-qr img { display:block!important;width:27mm!important;height:27mm!important;max-width:27mm!important;max-height:27mm!important;object-fit:contain!important; }
                 img { print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important; }
                 * { box-shadow:none!important; }
             `;
@@ -5211,7 +5332,7 @@
                 </div>
             `;
 
-            renderHighContrastQRCode(
+            await renderHighContrastQRCode(
                 'invoice-director-qrcode',
                 buildDocumentVerificationPayload(c, String(order.id||''), 'NOTA PENJUALAN')
             );
@@ -5399,7 +5520,7 @@
                     <div class="sales-recap-footer"><div class="text-[9px] text-slate-500">Dokumen dibuat dari data transaksi dan profil perusahaan.</div>${renderStandardDocumentSignature(c, 'recap-director-qrcode', {signatureClass:'sales-recap-sign'})}</div>
                 </div>`;
             const qrPayload=buildDocumentVerificationPayload(c, documentNumber, 'REKAP PENJUALAN');
-            renderHighContrastQRCode('recap-director-qrcode',qrPayload);
+            await renderHighContrastQRCode('recap-director-qrcode',qrPayload);
             const modal = document.getElementById('print-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -5601,7 +5722,7 @@
                     </div>
                     <div class="standard-doc-footer"><div style="flex:1;font-size:9px;color:#475569;align-self:flex-end">Catatan: Periksa kembali jumlah aktual sebelum pembelian atau produksi dilakukan.</div>${renderStandardDocumentSignature(company, 'procurement-report-qrcode')}</div>
                 </div>`;
-            renderHighContrastQRCode('procurement-report-qrcode', buildDocumentVerificationPayload(company, reportCode, 'KEBUTUHAN STOK'));
+            await renderHighContrastQRCode('procurement-report-qrcode', buildDocumentVerificationPayload(company, reportCode, 'KEBUTUHAN STOK'));
             const modal = document.getElementById('print-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -5663,7 +5784,7 @@
                 </div>
             `;
 
-            renderHighContrastQRCode(
+            await renderHighContrastQRCode(
                 'stock-director-qrcode',
                 buildDocumentVerificationPayload(c, stockDocNo, 'LAPORAN STOK & LABA')
             );
