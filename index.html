@@ -1230,14 +1230,66 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   body.ios-print-session .payment-recap-page table thead,
   body.ios-print-session .payment-receipt-page table thead { display:table-header-group!important; }
   body.ios-print-session .bill-summary,
-  body.ios-print-session .bill-footer,
-  body.ios-print-session .standard-doc-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
+  body.ios-print-session .bill-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
+  body.ios-print-session .shipping-recap-footer,
+  body.ios-print-session .shipping-recap-sign,
+  body.ios-print-session .standard-doc-footer { break-inside:auto!important; page-break-inside:auto!important; }
   body.ios-print-session .shipping-bulk-label { break-after:page!important; page-break-after:always!important; }
   body.ios-print-session .shipping-bulk-label:last-child { break-after:auto!important; page-break-after:auto!important; }
+
+  /* Print titles / repeat header untuk laporan panjang di Safari iPhone/iPad. */
+  body.ios-print-session .shipping-recap-document table,
+  body.ios-print-session .sales-recap-document table,
+  body.ios-print-session .stock-recap-document table,
+  body.ios-print-session .procurement-recap-document table {
+    display:table!important; width:100%!important; max-width:100%!important;
+    border-collapse:collapse!important; table-layout:auto!important;
+    page-break-inside:auto!important; break-inside:auto!important;
+  }
+  body.ios-print-session .shipping-recap-document thead,
+  body.ios-print-session .sales-recap-document thead,
+  body.ios-print-session .stock-recap-document thead,
+  body.ios-print-session .procurement-recap-document thead {
+    display:table-header-group!important;
+  }
+  body.ios-print-session .shipping-recap-document tfoot,
+  body.ios-print-session .sales-recap-document tfoot,
+  body.ios-print-session .stock-recap-document tfoot,
+  body.ios-print-session .procurement-recap-document tfoot {
+    display:table-footer-group!important;
+  }
+  body.ios-print-session .shipping-recap-document tbody tr,
+  body.ios-print-session .sales-recap-document tbody tr,
+  body.ios-print-session .stock-recap-document tbody tr,
+  body.ios-print-session .procurement-recap-document tbody tr {
+    break-inside:avoid!important; page-break-inside:avoid!important;
+  }
+  body.ios-print-session .shipping-recap-document th,
+  body.ios-print-session .shipping-recap-document td,
+  body.ios-print-session .sales-recap-document th,
+  body.ios-print-session .sales-recap-document td,
+  body.ios-print-session .stock-recap-document th,
+  body.ios-print-session .stock-recap-document td,
+  body.ios-print-session .procurement-recap-document th,
+  body.ios-print-session .procurement-recap-document td {
+    min-width:0!important; overflow-wrap:anywhere!important;
+  }
+  body.ios-print-session .shipping-recap-document,
+  body.ios-print-session .sales-recap-document,
+  body.ios-print-session .stock-recap-document,
+  body.ios-print-session .procurement-recap-document {
+    width:100%!important; max-width:none!important; min-width:0!important;
+    height:auto!important; max-height:none!important; overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  body.ios-print-session .shipping-recap-document table { font-size:8pt!important; }
+  body.ios-print-session .sales-recap-document table { font-size:7.5pt!important; }
+  body.ios-print-session .stock-recap-document table,
+  body.ios-print-session .procurement-recap-document table { font-size:8pt!important; }
 }
 </style>
 
-<!-- iOS print revision: named-page pagination, repeated table headers, reseller page breaks, A4 invoice fit; Android/Windows paths preserved. -->
+<!-- iOS print revision v5: standard @page pagination for Safari; remove named-page contexts; preserve Android/Windows paths. -->
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -3218,18 +3270,15 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 style.setAttribute('data-ios-print-orientation','true');
                 const isInvoiceA4 = printClass === 'print-invoice-a4';
                 const isReceipt = printClass === 'print-payment-receipt';
-                const pageName = isInvoiceA4 ? 'ios-invoice-a4' : (isReceipt ? 'ios-receipt-a4' : 'ios-report-landscape');
                 const pageSize = (isInvoiceA4 || isReceipt) ? 'A4 portrait' : 'A4 landscape';
                 const pageMargin = isInvoiceA4 ? '6mm' : (isReceipt ? '10mm' : '7mm');
                 style.textContent = `
-                    /* iOS only: gunakan named page yang sama pada seluruh rantai dokumen.
-                       Hindari @page global karena dapat bentrok dengan page name laporan dan
-                       menghasilkan halaman kosong di Safari. */
+                    /* iOS Safari: gunakan satu aturan halaman standar.
+                       Named page (properti CSS page:) tidak konsisten di Safari iOS dan dapat
+                       membuat perpindahan konteks halaman / lembar kosong. */
                     @media print {
-                      @page ${pageName} { size:${pageSize}; margin:${pageMargin}; }
+                      @page { size:${pageSize}; margin:${pageMargin}; }
                       html,body { width:auto!important; min-width:0!important; max-width:none!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; }
-                      body.${printClass}, body.${printClass} #print-modal, body.${printClass} #print-modal>div,
-                      body.${printClass} #print-area, body.${printClass} #print-area>* { page:${pageName}!important; }
                       body.${printClass} > *:not(#print-modal) { display:none!important; }
                       body.${printClass} #print-modal { display:block!important; position:static!important; inset:auto!important; width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
                       body.${printClass} #print-modal > div { display:block!important; width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; max-height:none!important; margin:0!important; padding:0!important; overflow:visible!important; transform:none!important; }
@@ -3243,7 +3292,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                       body.${printClass} #print-area table th, body.${printClass} #print-area table td { min-width:0!important; overflow-wrap:anywhere!important; }
                       body.${printClass} .sales-recap-document, body.${printClass} .shipping-recap-document,
                       body.${printClass} .stock-recap-document, body.${printClass} .procurement-recap-document,
-                      body.${printClass} .payment-recap-page { page:${pageName}!important; width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; margin:0!important; overflow:visible!important; box-sizing:border-box!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
+                      body.${printClass} .payment-recap-page { width:100%!important; max-width:none!important; min-width:0!important; min-height:0!important; height:auto!important; margin:0!important; overflow:visible!important; box-sizing:border-box!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
                       body.${printClass} .sales-recap-document thead, body.${printClass} .shipping-recap-document thead,
                       body.${printClass} .stock-recap-document thead, body.${printClass} .procurement-recap-document thead,
                       body.${printClass} .payment-recap-page thead { display:table-header-group!important; }
@@ -3251,7 +3300,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                       body.${printClass} .stock-recap-document tr, body.${printClass} .procurement-recap-document tr,
                       body.${printClass} .payment-recap-page tr { break-inside:avoid!important; page-break-inside:avoid!important; }
                       body.${printClass} .sales-recap-total-row { display:table-row-group!important; }
-                      body.${printClass} .invoice-print-document { page:${pageName}!important; zoom:.90!important; width:100%!important; max-width:100%!important; height:auto!important; min-height:0!important; margin:0!important; overflow:visible!important; break-inside:avoid!important; page-break-inside:avoid!important; }
+                      body.${printClass} .invoice-print-document { zoom:.90!important; width:100%!important; max-width:100%!important; height:auto!important; min-height:0!important; margin:0!important; overflow:visible!important; break-inside:avoid!important; page-break-inside:avoid!important; }
                       body.${printClass} .invoice-print-document table { table-layout:fixed!important; }
                     }
                 `;
@@ -5210,17 +5259,27 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             const totalBilled=billOrders.reduce((sum,o)=>sum+(Number(o.grandTotal)||0),0);
             const totalPaid=billOrders.reduce((sum,o)=>sum+getOrderPaid(o),0);
             const qrId = `bill-director-qr-${index}`;
-            return `<section class="reseller-bill-page">${renderStandardDocumentHeader(c, title, documentNumber, printDate, {logoSize:'w-14 h-14',logoIcon:'text-xl',headerClass:'bill-header'})}<div class="bill-party"><b>Ditujukan kepada: ${escapeHTML(group.name)}</b><div class="bill-muted">Alamat: ${escapeHTML(address || '-')}</div><div class="bill-muted">Kontak: ${escapeHTML(contact || '-')}</div></div><p class="bill-muted">Rincian nota dan sisa tagihan berdasarkan data transaksi.</p><table class="bill-table"><colgroup><col style="width:4%"><col style="width:13%"><col style="width:14%"><col style="width:25%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:10%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tanggal</th><th>Nama Pelanggan</th><th>Item Barang</th><th>Catatan Nota</th><th>Total Nota</th><th>Sudah Dibayar</th><th>Sisa</th></tr></thead><tbody>${invoiceRows}</tbody></table><div class="bill-summary"><div>Total nilai nota: <b>${formatRupiah(totalBilled)}</b></div><div>Total pembayaran diterima: <b>${formatRupiah(totalPaid)}</b></div><div class="bill-outstanding">TOTAL SISA TAGIHAN: ${formatRupiah(group.total)}</div></div><div class="bill-footer"><div>Mohon melakukan pembayaran sesuai sisa tagihan tersebut. Terima kasih atas kerja sama Anda.</div>${renderStandardDocumentSignature(c, qrId, {signatureClass:'bill-sign',qrClass:'bill-sign-qr'})}</div></section>`;
+            return `<section class="reseller-bill-page" data-bill-kind="${escapeHTML(group.kind||'reseller')}" data-bill-party="${escapeHTML(group.name||'')}">${renderStandardDocumentHeader(c, title, documentNumber, printDate, {logoSize:'w-14 h-14',logoIcon:'text-xl',headerClass:'bill-header'})}<div class="bill-party"><b>Ditujukan kepada: ${escapeHTML(group.name)}</b><div class="bill-muted">Alamat: ${escapeHTML(address || '-')}</div><div class="bill-muted">Kontak: ${escapeHTML(contact || '-')}</div></div><p class="bill-muted">Rincian nota dan sisa tagihan berdasarkan data transaksi.</p><table class="bill-table"><colgroup><col style="width:4%"><col style="width:13%"><col style="width:14%"><col style="width:25%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:10%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tanggal</th><th>Nama Pelanggan</th><th>Item Barang</th><th>Catatan Nota</th><th>Total Nota</th><th>Sudah Dibayar</th><th>Sisa</th></tr></thead><tbody>${invoiceRows}</tbody></table><div class="bill-summary"><div>Total nilai nota: <b>${formatRupiah(totalBilled)}</b></div><div>Total pembayaran diterima: <b>${formatRupiah(totalPaid)}</b></div><div class="bill-outstanding">TOTAL SISA TAGIHAN: ${formatRupiah(group.total)}</div></div><div class="bill-footer"><div>Mohon melakukan pembayaran sesuai sisa tagihan tersebut. Terima kasih atas kerja sama Anda.</div>${renderStandardDocumentSignature(c, qrId, {signatureClass:'bill-sign',qrClass:'bill-sign-qr'})}</div></section>`;
         }
         async function printResellerBills(groups) {
             const target=document.getElementById('reseller-bill-print-area');
             if(!target) return showToast('Area pratinjau tagihan tidak ditemukan.','error');
             if(!groups || !groups.length) return showToast('Tidak ada tagihan yang tersisa untuk ditampilkan.','info');
             try {
-                const cloudFresh = await refreshLatestCloudBeforePrint();
-                if (!cloudFresh) return showToast('Data database belum berhasil disegarkan. Periksa koneksi cloud sebelum mencetak tagihan.', 'error');
-                // Bentuk ulang kelompok dari state terbaru setelah sinkronisasi cloud, bukan salinan lama.
-                const freshGroups = [...new Map(groups.map(g => { const fresh=(g.kind==='customer'?getDirectCustomerReceivableGroups():getResellerReceivableGroups()).find(x=>x.name===g.name); return fresh ? [`${g.kind}|${fresh.name}`,fresh] : null; }).filter(Boolean)).values()];
+                // Khusus Safari iPhone/iPad: buka preview dari snapshot lokal tanpa
+                // menunggu round-trip cloud. Android/Windows tetap memakai alur refresh lama.
+                if (isAppleMobilePrintBrowser()) {
+                    void refreshLatestCloudBeforePrint().catch(err => console.warn('Penyegaran data tagihan tertunda:', err));
+                } else {
+                    const cloudFresh = await refreshLatestCloudBeforePrint();
+                    if (!cloudFresh) return showToast('Data database belum berhasil disegarkan. Periksa koneksi cloud sebelum mencetak tagihan.', 'error');
+                }
+                const freshGroups = [...new Map(groups.map(g => {
+                    const pool = g.kind === 'customer' ? getDirectCustomerReceivableGroups() : getResellerReceivableGroups();
+                    const fresh = pool.find(x => String(x.name||'') === String(g.name||''));
+                    const chosen = fresh || g;
+                    return chosen ? [`${g.kind}|${chosen.name}`, chosen] : null;
+                }).filter(Boolean)).values()];
                 if(!freshGroups.length) return showToast('Tagihan sudah berubah atau lunas setelah sinkronisasi data.','warning');
                 const docNumbers = freshGroups.map(g=>createPrintDocumentNumber(g.kind==='customer'?'TAG-PLG':'TAG-RSL', `${g.name}|${g.orders.map(o=>o.id).sort().join('|')}|${Math.round(g.total)}`));
                 target.innerHTML=freshGroups.map((group,index)=>buildResellerBillPage(group,index,docNumbers[index])).join('');
@@ -5234,7 +5293,10 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 const title=freshGroups.length>1?'Pratinjau Semua Tagihan':'Pratinjau Tagihan';
                 const titleEl=document.getElementById('bill-preview-title');
                 if(titleEl) titleEl.textContent=title;
+                document.body.classList.remove('shipping-recap-preview-open','sales-recap-preview-open');
                 document.body.classList.add('bill-preview-open');
+                const billModal = document.getElementById('bill-preview-modal');
+                if (billModal) { billModal.classList.remove('hidden'); billModal.classList.add('flex'); }
             } catch(err) {
                 target.innerHTML='';
                 showToast(err?.message||'Gagal menyiapkan pratinjau tagihan. Silakan coba kembali.','error');
@@ -5348,10 +5410,20 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                proses QR atau requestAnimationFrame sebelum window.print(). */
             if(isAppleMobilePrintBrowser()){
                 const body=document.body;
+                // Bersihkan kelas cetak dokumen lain yang mungkin tertinggal dari
+                // sesi sebelumnya. Tanpa ini, CSS print-shipping-recap dapat
+                // menyembunyikan modal tagihan sehingga Safari mencetak dokumen salah.
+                const stalePrintClasses=[
+                    'print-invoice-thermal','print-invoice-a4','print-sales-recap',
+                    'print-shipping-recap','print-stock-recap','print-procurement-recap',
+                    'print-payment-recap','print-payment-receipt','print-reseller-bills'
+                ];
+                body.classList.remove(...stalePrintClasses);
+                body.classList.remove('sales-recap-preview-open','shipping-recap-preview-open');
                 const classesToAdd=['print-reseller-bills'];
                 if(mode==='payment-recap') classesToAdd.push('print-payment-recap');
                 if(mode==='payment-receipt') classesToAdd.push('print-payment-receipt');
-                const addedClasses=classesToAdd.filter(name=>!body.classList.contains(name));
+                const addedClasses=[...classesToAdd];
                 body.classList.add(...classesToAdd,'ios-print-session');
                 document.documentElement.classList.add('ios-print-session');
                 const mobilePrintStyle=document.createElement('style');
@@ -5385,6 +5457,19 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                       body.print-payment-recap .payment-recap-page thead { display:table-header-group!important; }
                       body.print-payment-recap .payment-recap-page table { display:table!important; width:100%!important; table-layout:fixed!important; break-inside:auto!important; page-break-inside:auto!important; }
                       body.print-payment-recap .payment-recap-page tr { break-inside:avoid!important; page-break-inside:avoid!important; }
+
+                      /* Repeat table headings on every printed page in Safari iOS. */
+                      body.ios-print-session table thead { display:table-header-group!important; }
+                      body.ios-print-session table tfoot { display:table-footer-group!important; }
+                      body.ios-print-session table { border-collapse:collapse!important; page-break-inside:auto!important; break-inside:auto!important; }
+                      body.ios-print-session table tr { page-break-inside:avoid!important; break-inside:avoid!important; }
+                      body.ios-print-session .reseller-bill-page table thead,
+                      body.ios-print-session .payment-recap-page table thead { display:table-header-group!important; }
+                      body.ios-print-session .reseller-bill-page { break-after:page!important; page-break-after:always!important; }
+                      body.ios-print-session .reseller-bill-page:last-child { break-after:auto!important; page-break-after:auto!important; }
+                      body.ios-print-session .bill-party,
+                      body.ios-print-session .bill-summary,
+                      body.ios-print-session .bill-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
                     }
                 `;
                 // Safari sering tidak mencetak canvas QR secara konsisten. Buat
@@ -5606,13 +5691,21 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             if(!group) return showToast('Tagihan reseller tidak ditemukan atau sudah lunas.','warning');
             printResellerBills([group]);
         }
-        function printAllResellerBills() { printResellerBills(getResellerReceivableGroups()); }
+        function printAllResellerBills() {
+            const groups = getResellerReceivableGroups();
+            if (!Array.isArray(groups) || !groups.length) return showToast('Tidak ada tagihan reseller yang tersisa untuk dicetak.','info');
+            return printResellerBills(groups);
+        }
         function printCustomerBill(customerName) {
             const group=getDirectCustomerReceivableGroups().find(g=>g.name===customerName);
             if(!group) return showToast('Tagihan pelanggan tidak ditemukan atau sudah lunas.','warning');
             printResellerBills([group]);
         }
-        function printAllCustomerBills() { printResellerBills(getDirectCustomerReceivableGroups()); }
+        function printAllCustomerBills() {
+            const groups = getDirectCustomerReceivableGroups();
+            if (!Array.isArray(groups) || !groups.length) return showToast('Tidak ada tagihan pelanggan langsung yang tersisa untuk dicetak.','info');
+            return printResellerBills(groups);
+        }
         function closeReceivablesSummary(){document.getElementById('receivables-modal').classList.add('hidden');document.getElementById('receivables-modal').classList.remove('flex');}
 
         function renderRecentOrders() {
