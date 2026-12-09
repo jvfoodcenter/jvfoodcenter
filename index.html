@@ -2208,7 +2208,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                             <div class="rounded-xl bg-indigo-50 border border-indigo-100 p-4"><div class="text-[11px] text-indigo-700">Pemasukan Lain</div><div id="finance-kpi-other-income" class="text-lg font-extrabold text-indigo-800">Rp0</div></div>
                             <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-4"><div class="text-[11px] text-emerald-700">Laba Bersih Operasional*</div><div id="finance-kpi-net-profit" class="text-lg font-extrabold text-emerald-800">Rp0</div></div>
                         </div>
-                        <div class="rounded-xl border border-slate-200 p-4 space-y-3">
+                        <div id="finance-pt-statements" class="rounded-xl border border-slate-200 p-4 space-y-3 hidden">
                             <div><h3 class="font-bold text-sm text-slate-800">Lima Bagian Laporan Keuangan</h3><p class="text-xs text-slate-500">Pilih laporan untuk melihat rincian berdasarkan transaksi yang tersedia. Bagian yang memerlukan saldo awal atau data aset akan diberi tanda belum lengkap.</p></div>
                             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
                                 <button type="button" onclick="showFinancialStatement('income')" class="rounded-lg border px-2 py-2 text-xs font-bold">1. Laba Rugi</button>
@@ -2219,7 +2219,30 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                             </div>
                             <div id="finance-statement-content" class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-sm text-slate-600">Pilih salah satu bagian laporan di atas.</div>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div id="finance-pt-manual" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3">
+                            <div><h3 class="font-bold text-sm text-slate-800">Pencatatan Keuangan PT Perorangan</h3><p class="text-xs text-slate-600">Catat transaksi selain nota dan pembayaran. Pembelian stok, transfer antar rekening, modal, dan penarikan pemilik dipisahkan agar tidak keliru dihitung sebagai beban atau omzet.</p></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                                <input id="finance-pt-entry-date" type="date" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                <select id="finance-pt-entry-kind" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option value="expense">Beban operasional</option><option value="purchase">Pembelian persediaan</option><option value="asset">Pembelian aset tetap</option><option value="capital">Setoran modal</option><option value="loan-in">Pinjaman diterima</option><option value="loan-out">Pembayaran pokok pinjaman</option><option value="payable">Utang pembelian</option><option value="owner-draw">Penarikan pemilik</option><option value="other-income">Pendapatan lain</option><option value="transfer">Transfer kas / bank</option></select>
+                                <input id="finance-pt-entry-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                <select id="finance-pt-entry-account" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option value="cash">Kas</option><option value="bank">Bank</option><option value="payable">Utang / belum dibayar</option></select>
+                                <input id="finance-pt-entry-party" type="text" placeholder="Pemasok / penerima / sumber dana" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                <input id="finance-pt-entry-note" type="text" placeholder="Keterangan / nomor bukti" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                            </div>
+                            <button type="button" onclick="savePTFinancialEntry()" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white">Simpan Pencatatan PT</button>
+                            <div class="border-t border-indigo-100 pt-3"><h4 class="font-bold text-sm">Saldo Awal PT (diisi satu kali pada tanggal PT berdiri)</h4><p class="text-xs text-slate-600 mb-2">Isi berdasarkan bukti dan kondisi saat PT mulai beroperasi. Jangan masukkan omzet; saldo awal bukan pendapatan.</p>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    <input id="finance-open-cash" type="number" min="0" placeholder="Kas awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-bank" type="number" min="0" placeholder="Bank awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-inventory" type="number" min="0" placeholder="Persediaan awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-receivables" type="number" min="0" placeholder="Piutang awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-fixed" type="number" min="0" placeholder="Aset tetap awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-liabilities" type="number" min="0" placeholder="Utang awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-equity" type="number" min="0" placeholder="Modal awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                </div><button type="button" onclick="saveFinancialOpeningBalance()" class="mt-2 rounded-lg border border-indigo-300 bg-white px-4 py-2 text-xs font-bold text-indigo-800">Simpan Saldo Awal</button><p class="text-[11px] text-amber-700 mt-2">Saldo awal tersimpan terpisah. Neraca tetap diberi keterangan belum lengkap bila nilai belum direkonsiliasi; jangan memasukkan pembelian stok di sini jika sudah tercatat pada modul pembelian.</p>
+                            </div>
+                        </div>
+                        <div id="finance-legacy-entry-forms" class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div class="rounded-xl border border-slate-200 p-4 space-y-3">
                                 <h3 class="font-bold text-sm text-slate-800">Catat Biaya Operasional</h3>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="finance-expense-date" type="date" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><select id="finance-expense-category" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option>Listrik</option><option>Kemasan</option><option>Transportasi</option><option>Gaji / Tenaga Kerja</option><option>Sewa</option><option>Perawatan</option><option>Promosi</option><option>Lainnya</option></select></div>
@@ -2230,6 +2253,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="finance-income-date" type="date" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><select id="finance-income-category" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option>Pendapatan jasa</option><option>Pengembalian dana</option><option>Pendapatan lainnya</option></select></div>
                                 <input id="finance-income-description" type="text" placeholder="Keterangan pemasukan" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-income-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('income')" class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 text-sm font-bold">Simpan Pemasukan</button>
                             </div>
+                        </div>
                         </div>
                         <div class="rounded-xl border border-slate-200 overflow-hidden"><div class="p-4 border-b border-slate-100"><h3 class="font-bold text-sm text-slate-800">Riwayat Biaya & Pemasukan Lain</h3><p class="text-xs text-slate-500">Data ini tersimpan terpisah dari nota penjualan.</p></div><div class="overflow-x-auto"><table class="min-w-full text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 text-left">Tanggal</th><th class="p-3 text-left">Jenis</th><th class="p-3 text-left">Kategori / Keterangan</th><th class="p-3 text-right">Nominal</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="finance-entries-tbody"><tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan.</td></tr></tbody></table></div></div>
                         <p class="text-[11px] text-slate-500">*Laba bersih operasional = laba kotor setelah diskon − biaya operasional + pemasukan lain. Ini bukan laporan arus kas atau laporan akuntansi lengkap. Pembayaran diterima dan piutang ditampilkan terpisah. Nota lama tanpa harga modal historis dapat memakai harga modal produk saat ini sebagai perkiraan.</p><p id="finance-cost-warning" class="text-[11px] font-semibold text-amber-700"></p>
@@ -5497,6 +5521,8 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             if(pt) pt.value=cfg.ptDate||'';
             const status=document.getElementById('finance-book-status');
             if(status) status.textContent=cfg.mode==='pt' ? `Mode PT Perorangan · mulai ${cfg.ptDate||'tanggal PT belum diisi'}` : `Mode usaha saat ini · mulai ${cfg.startDate||'-'}`;
+            const modeSelect=document.getElementById('finance-book-mode'); if(modeSelect&&!modeSelect.dataset.boundMode){modeSelect.addEventListener('change',()=>{setFinancialModeUI();renderFinancialReport();});modeSelect.dataset.boundMode='1';}
+            loadFinancialOpeningBalanceForm();
         }
         async function saveFinancialBookSettings() {
             const mode=document.getElementById('finance-book-mode')?.value==='pt'?'pt':'business';
@@ -5515,7 +5541,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         function initializeFinancialReportFilters() {
             const today = new Date().toISOString().slice(0,10);
             initializeFinancialBookSettings();
-            ['finance-expense-date','finance-income-date'].forEach(id => { const el=document.getElementById(id); if(el && !el.value) el.value=today; });
+            ['finance-expense-date','finance-income-date','finance-pt-entry-date'].forEach(id => { const el=document.getElementById(id); if(el && !el.value) el.value=today; });
             const customer=document.getElementById('finance-customer-filter'), reseller=document.getElementById('finance-reseller-filter');
             if(customer){ const keep=customer.value; customer.innerHTML='<option value="">Semua pelanggan</option>'+(appState.customers||[]).map(x=>`<option value="${escapeHTML(String(x.id))}">${escapeHTML(x.name||'')}</option>`).join(''); customer.value=keep; }
             if(reseller){ const keep=reseller.value; reseller.innerHTML='<option value="">Semua reseller</option>'+(appState.resellers||[]).map(x=>`<option value="${escapeHTML(x.name||x.id||'')}">${escapeHTML(x.name||'')}</option>`).join(''); reseller.value=keep; }
@@ -5555,8 +5581,8 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 receivables+=Math.max(0,net-(Array.isArray(o.paymentHistory)?o.paymentHistory.reduce((a,p)=>a+Math.max(0,Number(p.amount)||0),0):0));
             }
             paid=allOrders.reduce((sum,o)=>sum+(Array.isArray(o.paymentHistory)?o.paymentHistory.filter(p=>inPeriod(p.date)).reduce((a,p)=>a+Math.max(0,Number(p.amount)||0),0):0),0);
-            const expenses=entries.filter(x=>x.type==='expense').reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
-            const otherIncome=entries.filter(x=>x.type==='income').reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
+            const expenses=entries.filter(x=>x.type==='expense'||(x.type==='pt-manual'&&x.subtype==='expense')).reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
+            const otherIncome=entries.filter(x=>x.type==='income'||(x.type==='pt-manual'&&x.subtype==='other-income')).reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
             const netSales=Math.max(0,revenue-discount), gross=netSales-cogs, netProfit=gross-expenses+otherIncome;
             return {orders,entries,revenue,discount,netSales,cogs,gross,expenses,otherIncome,netProfit,paid,receivables,estimatedCostItems,missingCostItems,start:effectiveStart,end};
         }
@@ -5568,12 +5594,14 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 el.innerHTML='<h4 class="font-bold mb-2">1. Laporan Laba Rugi</h4>'+table([['Omzet penjualan',d.revenue],['Diskon penjualan',-d.discount],['Penjualan bersih',d.netSales],['HPP / modal barang terjual',-d.cogs],['Laba kotor',d.gross],['Beban operasional',-d.expenses],['Pendapatan lain',d.otherIncome],['Laba bersih operasional',d.netProfit]])+`<p class="text-xs text-amber-700 mt-2">${d.estimatedCostItems} baris memakai perkiraan biaya produk saat ini; ${d.missingCostItems} baris belum memiliki biaya historis. Belum termasuk pajak/penyesuaian yang belum dicatat.</p>`;
             } else if(kind==='position') {
                 const open=(appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode===(getFinancialBookSettings().mode==='pt'?'pt':'business'))||{};
-                const fields=[['Kas awal',Number(open.cash)||0],['Bank awal',Number(open.bank)||0],['Persediaan awal',Number(open.inventory)||0],['Aset tetap awal',Number(open.fixedAssets)||0],['Utang awal',Number(open.liabilities)||0],['Modal awal',Number(open.equity)||0]];
+                const fields=[['Kas awal',Number(open.cash)||0],['Bank awal',Number(open.bank)||0],['Persediaan awal',Number(open.inventory)||0],['Piutang awal',Number(open.receivables)||0],['Aset tetap awal',Number(open.fixedAssets)||0],['Utang awal',Number(open.liabilities)||0],['Modal awal',Number(open.equity)||0]];
                 el.innerHTML='<h4 class="font-bold mb-2">2. Neraca / Posisi Keuangan</h4><p class="text-xs text-amber-700 mb-2">Belum dapat dinyatakan sebagai neraca lengkap sebelum saldo awal, kas/bank aktual, persediaan, aset tetap, utang, dan modal diverifikasi. Angka berikut hanya saldo awal yang tersedia.</p>'+table(fields)+`<p class="text-xs text-slate-500 mt-2">Piutang berjalan dari nota terpilih: ${fmt(d.receivables)}. Nilai ini belum ditambahkan ke neraca karena perlu rekonsiliasi pembayaran dan saldo awal.</p>`;
             } else if(kind==='cash') {
-                const rows=[['Penerimaan pembayaran nota (periode)',d.paid],['Pemasukan lain tercatat',d.otherIncome],['Pengeluaran operasional tercatat',-d.expenses]];
+                const rows=[['Penerimaan pembayaran nota (periode)',d.paid],['Pendapatan lain diterima',d.otherIncome],['Beban operasional dibayar',-d.expenses]];
+                const ptEntries=d.entries.filter(x=>x.type==='pt-manual');
+                for(const x of ptEntries){const amount=Math.max(0,Number(x.amount)||0);if(x.subtype==='purchase'||x.subtype==='asset'||x.subtype==='loan-out'||x.subtype==='owner-draw')rows.push([`${esc(x.date||'')} · ${esc(x.subtype)}${x.description?' · '+esc(x.description):''}`,-amount]);else if(x.subtype==='capital'||x.subtype==='loan-in')rows.push([`${esc(x.date||'')} · ${esc(x.subtype)}${x.description?' · '+esc(x.description):''}`,amount]);}
                 const net=rows.reduce((a,r)=>a+r[1],0); rows.push(['Arus kas bersih dari data yang tersedia',net]);
-                el.innerHTML='<h4 class="font-bold mb-2">3. Laporan Arus Kas</h4>'+table(rows)+'<p class="text-xs text-amber-700 mt-2">Belum mencakup pembelian stok, investasi aset, setoran/penarikan modal, transfer antar rekening, dan saldo kas awal/akhir bila belum dicatat.</p>';
+                el.innerHTML='<h4 class="font-bold mb-2">3. Laporan Arus Kas</h4>'+table(rows)+'<p class="text-xs text-amber-700 mt-2">Transfer kas/bank dan pembelian yang dicatat sebagai utang tidak dihitung sebagai arus kas bersih. Klasifikasi operasi/investasi/pendanaan dan saldo awal/akhir perlu direkonsiliasi.</p>';
             } else if(kind==='notes') {
                 const mode=getFinancialBookSettings().mode==='pt'?'PT Perorangan':'Usaha Saat Ini';
                 el.innerHTML=`<h4 class="font-bold mb-2">4. Catatan atas Laporan Keuangan</h4><div class="space-y-2 text-xs"><p><b>Entitas/pembukuan:</b> ${mode}</p><p><b>Dasar data:</b> nota tersimpan, riwayat pembayaran, serta catatan biaya dan pemasukan lain pada aplikasi.</p><p><b>Pengakuan penjualan:</b> penjualan dihitung dari nota pada tanggal transaksi; pembayaran dicatat terpisah sebagai arus kas dan pengurang piutang.</p><p><b>Persediaan dan HPP:</b> biaya historis pada item digunakan bila tersedia; biaya produk saat ini hanya perkiraan untuk transaksi lama yang tidak menyimpan biaya historis.</p><p><b>Keterbatasan:</b> saldo kas/bank, persediaan akhir, aset tetap, penyusutan, utang, pajak, dan modal perlu dilengkapi serta direkonsiliasi sebelum laporan final.</p></div>`;
@@ -5581,6 +5609,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 const rows=[];
                 for(const o of d.orders){const gross=Number(o.grandTotal)||Number(o.subtotal)||0; rows.push([`${esc(String(o.date||'').slice(0,10))} · Penjualan ${esc(o.invoiceNumber||o.invoice||o.id||'nota')}`,gross]); for(const pay of (o.paymentHistory||[])){if(pay.date && String(pay.date).slice(0,10)>=(d.start||'')&&String(pay.date).slice(0,10)<=(d.end||'9999-12-31')) rows.push([`${esc(String(pay.date).slice(0,10))} · Penerimaan pembayaran ${esc(o.invoiceNumber||o.id||'nota')}`,Number(pay.amount)||0]);}}
                 for(const x of d.entries.filter(x=>x.type==='expense'||x.type==='income')) rows.push([`${esc(String(x.date||'').slice(0,10))} · ${x.type==='expense'?'Beban':'Pendapatan lain'} · ${esc(x.category||'')} ${esc(x.description||'')}`,x.type==='expense'?-(Number(x.amount)||0):(Number(x.amount)||0)]);
+                for(const x of d.entries.filter(x=>x.type==='pt-manual')) rows.push([`${esc(String(x.date||'').slice(0,10))} · ${esc(x.subtype||'Transaksi PT')} · ${esc(x.party||'')} ${esc(x.description||'')} [${esc(x.account||'')}]`,(x.subtype==='expense'||x.subtype==='purchase'||x.subtype==='asset'||x.subtype==='loan-out'||x.subtype==='owner-draw')?-(Number(x.amount)||0):(Number(x.amount)||0)]);
                 el.innerHTML='<h4 class="font-bold mb-2">5. Jurnal dan Buku Besar (ringkasan)</h4>'+table(rows.sort((a,b)=>String(a[0]).localeCompare(String(b[0]))))+'<p class="text-xs text-amber-700 mt-2">Ini daftar transaksi sumber, belum merupakan jurnal debit-kredit lengkap. Pemetaan akun dan saldo awal perlu diselesaikan sebelum pembukuan dinyatakan lengkap.</p>';
             }
         }
@@ -5605,14 +5634,22 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             }
         }
 
+        function setFinancialModeUI() {
+            const isPT=getFinancialBookSettings().mode==='pt';
+            const pt=document.getElementById('finance-pt-statements'), manual=document.getElementById('finance-pt-manual'), legacy=document.getElementById('finance-legacy-entry-forms');
+            if(pt) pt.classList.toggle('hidden',!isPT); if(manual) manual.classList.toggle('hidden',!isPT); if(legacy) legacy.classList.toggle('hidden',isPT);
+            const heading=document.querySelector('#tab-laporan-keuangan h2'); if(heading) heading.innerHTML='<i class="fa-solid fa-chart-pie text-brand-600 mr-2"></i>'+(isPT?'Laporan Keuangan PT Perorangan':'Laporan Keuangan');
+            const desc=document.querySelector('#tab-laporan-keuangan h2 + p'); if(desc) desc.textContent=isPT?'Laporan PT berdasarkan nota, pembayaran, saldo awal, dan pencatatan keuangan PT.':'Omzet, diskon, modal, laba, penerimaan pembayaran, piutang, dan biaya dalam satu periode.';
+        }
         function renderFinancialReport() {
             if(!document.getElementById('finance-kpi-revenue')) return;
+            setFinancialModeUI();
             const d=getFinancialPeriodData(), fmt=formatRupiah;
             const values={revenue:d.revenue,discount:d.discount,net:d.netSales,cogs:d.cogs,gross:d.gross,expense:d.expenses,'other-income':d.otherIncome,'net-profit':d.netProfit};
             Object.entries(values).forEach(([k,v])=>{const el=document.getElementById('finance-kpi-'+k);if(el)el.textContent=fmt(v);});
             const cash=document.getElementById('finance-cash-summary'); if(cash) cash.textContent=`Pembayaran diterima pada periode: ${fmt(d.paid)} · Piutang tersisa dari nota terpilih: ${fmt(d.receivables)} · Nota: ${d.orders.length}`;
             const body=document.getElementById('finance-entries-tbody');
-            if(body) body.innerHTML=d.entries.filter(x=>x.type==='expense'||x.type==='income').slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(x=>`<tr class="border-t border-slate-100"><td class="p-3 whitespace-nowrap">${escapeHTML(formatDateID(x.date))}</td><td class="p-3">${x.type==='expense'?'<span class="text-rose-700 font-bold">Biaya</span>':'<span class="text-indigo-700 font-bold">Pemasukan</span>'}</td><td class="p-3">${escapeHTML(x.category||'')}${x.description?`<div class="text-slate-500">${escapeHTML(x.description)}</div>`:''}</td><td class="p-3 text-right font-semibold whitespace-nowrap">${fmt(x.amount)}</td><td class="p-3 text-center"><button type="button" onclick="deleteFinancialEntry('${String(x.id).replace(/'/g,"\'")}')" class="text-rose-600 font-bold">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan pada periode ini.</td></tr>';
+            if(body) body.innerHTML=d.entries.filter(x=>x.type==='expense'||x.type==='income'||x.type==='pt-manual').slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(x=>`<tr class="border-t border-slate-100"><td class="p-3 whitespace-nowrap">${escapeHTML(formatDateID(x.date))}</td><td class="p-3">${(x.type==='expense'||(x.type==='pt-manual'&&x.subtype==='expense'))?'<span class="text-rose-700 font-bold">Biaya</span>':(x.type==='pt-manual'?'<span class="text-indigo-700 font-bold">'+escapeHTML(x.subtype||'PT')+'</span>':'<span class="text-indigo-700 font-bold">Pemasukan</span>')}</td><td class="p-3">${escapeHTML(x.category||x.party||x.account||'')}${x.description?`<div class="text-slate-500">${escapeHTML(x.description)}</div>`:''}</td><td class="p-3 text-right font-semibold whitespace-nowrap">${fmt(x.amount)}</td><td class="p-3 text-center"><button type="button" onclick="deleteFinancialEntry('${String(x.id).replace(/'/g,"\'")}')" class="text-rose-600 font-bold">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan pada periode ini.</td></tr>';
             let note=''; if(d.estimatedCostItems) note+=`${d.estimatedCostItems} baris produk memakai perkiraan modal produk saat ini. `; if(d.missingCostItems) note+=`${d.missingCostItems} baris produk tidak memiliki data modal; laba dapat lebih tinggi dari sebenarnya.`;
             const noteEl=document.getElementById('finance-cost-warning'); if(noteEl) noteEl.textContent=note;
             const statement=document.getElementById('finance-statement-content'); if(statement && !statement.dataset.initialized){showFinancialStatement('income');statement.dataset.initialized='1';}
@@ -5633,6 +5670,36 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             appState.financialEntries=(appState.financialEntries||[]).filter(x=>String(x.id)!==String(id));
             if(await saveState(true)){renderFinancialReport();showToast('Catatan dihapus.','success');}
         }
+        async function savePTFinancialEntry() {
+            if(getFinancialBookSettings().mode!=='pt') return showToast('Pilih mode Pembukuan PT Perorangan terlebih dahulu.','warning');
+            const date=document.getElementById('finance-pt-entry-date')?.value||new Date().toISOString().slice(0,10);
+            const kind=document.getElementById('finance-pt-entry-kind')?.value||'expense';
+            const amount=Number(document.getElementById('finance-pt-entry-amount')?.value);
+            if(!Number.isFinite(amount)||amount<=0) return showToast('Nominal harus lebih dari nol.','warning');
+            const account=document.getElementById('finance-pt-entry-account')?.value||'cash';
+            const party=(document.getElementById('finance-pt-entry-party')?.value||'').trim();
+            const note=(document.getElementById('finance-pt-entry-note')?.value||'').trim();
+            const subtype=kind==='expense'?'expense':kind==='other-income'?'other-income':kind;
+            if(!Array.isArray(appState.financialEntries)) appState.financialEntries=[];
+            appState.financialEntries.push({id:'FIN-PT-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),type:'pt-manual',subtype,date,amount,account,party,description:note,bookMode:'pt',createdAt:new Date().toISOString()});
+            if(await saveState(true)){document.getElementById('finance-pt-entry-amount').value='';document.getElementById('finance-pt-entry-party').value='';document.getElementById('finance-pt-entry-note').value='';renderFinancialReport();showToast('Pencatatan PT tersimpan dan disinkronkan.','success');}
+        }
+        async function saveFinancialOpeningBalance() {
+            if(getFinancialBookSettings().mode!=='pt') return showToast('Saldo awal ini khusus mode PT Perorangan.','warning');
+            const ids={cash:'finance-open-cash',bank:'finance-open-bank',inventory:'finance-open-inventory',receivables:'finance-open-receivables',fixedAssets:'finance-open-fixed',liabilities:'finance-open-liabilities',equity:'finance-open-equity'};
+            const values={}; for(const [key,id] of Object.entries(ids)){const raw=document.getElementById(id)?.value;const n=raw===''||raw==null?0:Number(raw);if(!Number.isFinite(n)||n<0)return showToast('Saldo awal harus berupa angka nol atau lebih.','warning');values[key]=n;}
+            const existing=(appState.financialEntries||[]).find(x=>x&&x.type==='opening-balance'&&x.bookMode==='pt');
+            if(!Array.isArray(appState.financialEntries)) appState.financialEntries=[];
+            appState.financialEntries=appState.financialEntries.filter(x=>!(x&&x.type==='opening-balance'&&x.bookMode==='pt'));
+            appState.financialEntries.push({id:existing?.id||'FIN-PT-OPENING',type:'opening-balance',bookMode:'pt',date:getFinancialBookSettings().ptDate||getFinancialBookSettings().startDate,...values,updatedAt:new Date().toISOString()});
+            if(await saveState(true)){renderFinancialReport();showToast('Saldo awal PT tersimpan. Pastikan nilainya sesuai bukti dan tidak dicatat ganda.','success');}
+        }
+        function loadFinancialOpeningBalanceForm() {
+            const open=(appState.financialEntries||[]).find(x=>x&&x.type==='opening-balance'&&x.bookMode==='pt')||{};
+            const ids={cash:'finance-open-cash',bank:'finance-open-bank',inventory:'finance-open-inventory',receivables:'finance-open-receivables',fixedAssets:'finance-open-fixed',liabilities:'finance-open-liabilities',equity:'finance-open-equity'};
+            for(const [key,id] of Object.entries(ids)){const el=document.getElementById(id);if(el&&open[key]!=null)el.value=open[key];}
+        }
+
         function printFinancialReport() {
             const d=getFinancialPeriodData(), c=appState.company||{}, fmt=formatRupiah;
             const start=document.getElementById('finance-date-start')?.value||'Awal',end=document.getElementById('finance-date-end')?.value||'Sekarang';
@@ -5642,15 +5709,16 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             const qrId='financial-report-director-qrcode';
             const rows=[['Omzet penjualan',d.revenue],['Diskon',-d.discount],['Penjualan bersih',d.netSales],['Modal barang terjual',-d.cogs],['Laba kotor setelah diskon',d.gross],['Biaya operasional',-d.expenses],['Pemasukan lain',d.otherIncome],['Laba bersih operasional',d.netProfit],['Pembayaran diterima pada periode',d.paid],['Piutang tersisa',d.receivables]];
             const rowHTML=rows.map(([label,value],i)=>`<tr${i===7?' class="financial-report-total"':''}><td>${escapeHTML(label)}</td><td class="financial-report-amount">${value<0?'(':''}${fmt(Math.abs(value))}${value<0?')':''}</td></tr>`).join('');
-            const modeLabel=getFinancialBookSettings().mode==='pt'?'Pembukuan PT Perorangan':'Pembukuan Usaha Saat Ini';
+            const isPT=getFinancialBookSettings().mode==='pt';
+            const modeLabel=isPT?'Pembukuan PT Perorangan':'Pembukuan Usaha Saat Ini';
             const note=`Laporan ini merupakan ringkasan berdasarkan data yang tersimpan pada aplikasi untuk periode terpilih. Pembayaran diterima dan piutang ditampilkan sebagai informasi penerimaan/tagihan, bukan penambah omzet. Laba bersih operasional belum termasuk pajak dan biaya yang belum dicatat. Laporan ini belum menggantikan laporan keuangan lengkap sesuai SAK EMKM.`;
             const html=`<section class="financial-report-document bg-white text-slate-900">
                 ${renderStandardDocumentHeader(c,'LAPORAN KEUANGAN',docNo,printDate,{headerClass:'financial-report-header'})}
                 <div class="financial-report-period"><b>Periode laporan:</b> ${escapeHTML(startLabel)} s/d ${escapeHTML(endLabel)}<br><b>Mode pembukuan:</b> ${escapeHTML(modeLabel)}<br><b>Jumlah nota:</b> ${d.orders.length} &nbsp; <b>Catatan keuangan:</b> ${d.entries.filter(x=>x.type==='expense'||x.type==='income').length}</div>
-                <h3 style="font-weight:700;margin:6mm 0 2mm">1. Laporan Laba Rugi</h3>
+                ${isPT ? `                <h3 style="font-weight:700;margin:6mm 0 2mm">1. Laporan Laba Rugi</h3>
                 <table class="financial-report-table"><thead><tr><th>Uraian</th><th>Jumlah (Rp)</th></tr></thead><tbody>${rowHTML}</tbody></table>
                 <h3 style="font-weight:700;margin:6mm 0 2mm">2. Neraca / Posisi Keuangan</h3>
-                <p class="financial-report-note">Belum dapat disajikan sebagai neraca final: saldo awal kas/bank, persediaan akhir, aset tetap dan penyusutan, utang, serta modal perlu dilengkapi dan direkonsiliasi. Piutang tersisa dari nota terpilih: ${fmt(d.receivables)}.</p>
+                <p class="financial-report-note">Saldo awal PT (bila sudah diisi): kas ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.cash||0)}, bank ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.bank||0)}, persediaan ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.inventory||0)}, piutang ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.receivables||0)}, aset tetap ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.fixedAssets||0)}, utang ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.liabilities||0)}, modal ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.equity||0)}. Neraca belum final sampai saldo berjalan, penyusutan, dan rekonsiliasi diverifikasi. Piutang berjalan dari nota: ${fmt(d.receivables)}.</p>
                 <h3 style="font-weight:700;margin:6mm 0 2mm">3. Laporan Arus Kas (data tersedia)</h3>
                 <table class="financial-report-table"><tbody><tr><td>Penerimaan pembayaran nota</td><td>${fmt(d.paid)}</td></tr><tr><td>Pemasukan lain tercatat</td><td>${fmt(d.otherIncome)}</td></tr><tr><td>Pengeluaran operasional tercatat</td><td>(${fmt(d.expenses)})</td></tr><tr class="financial-report-total"><td>Arus kas bersih dari data tersedia</td><td>${fmt(d.paid+d.otherIncome-d.expenses)}</td></tr></tbody></table>
                 <h3 style="font-weight:700;margin:6mm 0 2mm">4. Catatan atas Laporan Keuangan</h3>
@@ -5658,7 +5726,8 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 <h3 style="font-weight:700;margin:6mm 0 2mm">5. Jurnal dan Buku Besar (ringkasan sumber)</h3>
                 <table class="financial-report-table"><tbody><tr><td>Nota penjualan pada periode</td><td>${d.orders.length}</td></tr><tr><td>Catatan biaya/pemasukan lain</td><td>${d.entries.filter(x=>x.type==='expense'||x.type==='income').length}</td></tr><tr><td>Transaksi penerimaan pembayaran</td><td>${d.orders.reduce((n,o)=>n+(o.paymentHistory||[]).filter(p=>p.date&&String(p.date).slice(0,10)>=(d.start||'')&&String(p.date).slice(0,10)<=(d.end||'9999-12-31')).length,0)}</td></tr></tbody></table>
                 <p class="financial-report-note">Jurnal debit-kredit lengkap dan buku besar per akun belum dapat difinalkan sebelum saldo awal serta pemetaan akun dilengkapi. ${escapeHTML(note)}</p>
-                ${renderStandardDocumentSignature(c,qrId,{signatureClass:'financial-report-signature'})}
+` : `<h3 style="font-weight:700;margin:6mm 0 2mm">Ringkasan Keuangan Usaha</h3><table class="financial-report-table"><thead><tr><th>Uraian</th><th>Jumlah (Rp)</th></tr></thead><tbody>${rowHTML}</tbody></table><p class="financial-report-note">Pembayaran diterima dan piutang ditampilkan terpisah. Ini ringkasan usaha, bukan laporan akuntansi lengkap.</p>`}
+                                ${renderStandardDocumentSignature(c,qrId,{signatureClass:'financial-report-signature'})}
             </section>`;
             const area=document.getElementById('print-area'); if(!area) return; area.innerHTML=html;
             const title=document.getElementById('print-modal-title');if(title)title.textContent='Pratinjau Laporan Keuangan';
