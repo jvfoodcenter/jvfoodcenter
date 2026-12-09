@@ -2073,6 +2073,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                             <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
                                 <label for="order-note" class="block text-xs font-semibold text-slate-700">Catatan Order <span class="font-normal text-slate-400">(Opsional)</span></label>
                                 <textarea id="order-note" rows="2" maxlength="1000" placeholder="Tambahkan catatan atau instruksi khusus untuk pesanan..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></textarea>
+                                <p class="text-[10px] text-slate-500">Nama paket akan ditambahkan otomatis dan tetap bisa Anda ubah atau hapus di kolom ini.</p>
                             </div>
 
                             <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
@@ -2081,6 +2082,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                     <span id="order-subtotal-display" class="font-bold text-slate-800">Rp 0</span>
                                 </div>
 
+                                <input type="hidden" id="order-bundle-discount-amount" value="0">
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
                                     <label class="text-sm font-semibold text-slate-700">Potongan Harga</label>
                                     <div class="flex items-center gap-2">
@@ -2769,11 +2771,15 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">Pengaturan Harga</label><select id="bundle-price-mode" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><option value="auto">Otomatis dari harga produk</option><option value="fixed">Harga paket tetap</option></select></div>
                                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">Harga Paket (Rp)</label><input id="bundle-price" type="number" min="0" step="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Isi jika harga tetap"></div>
                             </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-amber-100 bg-amber-50/50 p-3">
+                                <div><label class="block text-xs font-semibold text-amber-800 mb-1">Jenis Diskon Paket</label><select id="bundle-discount-type" class="w-full px-3 py-2.5 rounded-xl border border-amber-200 text-sm bg-white"><option value="nominal">Nominal (Rp) per paket</option><option value="percent">Persen (%)</option></select></div>
+                                <div><label class="block text-xs font-semibold text-amber-800 mb-1">Diskon Paket</label><input id="bundle-discount-value" type="number" min="0" step="1" value="" class="w-full px-3 py-2.5 rounded-xl border border-amber-200 text-sm bg-white" placeholder="Kosong = tanpa diskon"></div>
+                            </div>
                             <div class="border-t border-slate-100 pt-3 space-y-2"><div class="flex items-center justify-between"><h3 class="text-xs font-bold text-slate-700">Komposisi Produk</h3><button type="button" onclick="addBundleCompositionRow()" class="text-xs font-bold text-indigo-600">+ Tambah Barang</button></div><div id="bundle-composition-rows" class="space-y-2"></div></div>
                             <label class="flex items-center gap-2 text-xs text-slate-600"><input id="bundle-active" type="checkbox" checked class="rounded"> Paket aktif dan dapat dipilih</label>
                             <button type="submit" class="w-full px-4 py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Paket</button>
                         </form>
-                        <div class="xl:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4"><div class="flex items-center justify-between"><h2 class="font-bold text-slate-800">Daftar Paket Produk</h2><span id="bundle-count" class="text-xs text-slate-500">0 paket</span></div><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 text-left">Paket</th><th class="p-3 text-left">Isi</th><th class="p-3 text-left">Penggunaan</th><th class="p-3 text-right">Harga Paket</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody id="bundle-list-body"><tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada paket.</td></tr></tbody></table></div><p class="text-[11px] text-slate-500">Paket hanya alat bantu input. Nota, PO, penyimpanan, laporan, dan printout tetap mencatat produk per item. Mengedit paket tidak mengubah transaksi yang sudah tersimpan.</p></div>
+                        <div class="xl:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4"><div class="flex items-center justify-between"><h2 class="font-bold text-slate-800">Daftar Paket Produk</h2><span id="bundle-count" class="text-xs text-slate-500">0 paket</span></div><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 text-left">Paket</th><th class="p-3 text-left">Isi</th><th class="p-3 text-left">Penggunaan</th><th class="p-3 text-right">Harga Paket</th><th class="p-3 text-right">Diskon</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody id="bundle-list-body"><tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada paket.</td></tr></tbody></table></div><p class="text-[11px] text-slate-500">Paket hanya alat bantu input. Nota, PO, penyimpanan, laporan, dan printout tetap mencatat produk per item. Mengedit paket tidak mengubah transaksi yang sudah tersimpan.</p></div>
                     </div>
                 </section>
 
@@ -3999,7 +4005,10 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             const priceMode = document.getElementById('bundle-price-mode').value;
             const fixedPrice = Number(document.getElementById('bundle-price').value)||0;
             if (priceMode === 'fixed' && fixedPrice <= 0) return showToast('Isi harga paket tetap lebih dari Rp0.','warning');
-            const bundle = {id,name,items,usage:document.getElementById('bundle-usage').value,flexibility:document.getElementById('bundle-flexibility').value,priceMode,fixedPrice,active:document.getElementById('bundle-active').checked,updatedAt:new Date().toISOString()};
+            const discountType = document.getElementById('bundle-discount-type')?.value || 'nominal';
+            const discountValue = Math.max(0, Number(document.getElementById('bundle-discount-value')?.value) || 0);
+            if (discountType === 'percent' && discountValue > 100) return showToast('Diskon persen paket maksimal 100%.','warning');
+            const bundle = {id,name,items,usage:document.getElementById('bundle-usage').value,flexibility:document.getElementById('bundle-flexibility').value,priceMode,fixedPrice,discountType,discountValue,active:document.getElementById('bundle-active').checked,updatedAt:new Date().toISOString()};
             const index = (appState.productBundles||[]).findIndex(x=>String(x.id)===String(id));
             if (!Array.isArray(appState.productBundles)) appState.productBundles=[];
             if (index>=0) appState.productBundles[index]=bundle; else appState.productBundles.unshift(bundle);
@@ -4011,6 +4020,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             document.getElementById('bundle-id').value=b.id; document.getElementById('bundle-name').value=b.name||'';
             document.getElementById('bundle-usage').value=b.usage||'both'; document.getElementById('bundle-flexibility').value=b.flexibility||'fixed';
             document.getElementById('bundle-price-mode').value=b.priceMode||'auto'; document.getElementById('bundle-price').value=b.fixedPrice||'';
+            document.getElementById('bundle-discount-type').value=b.discountType||'nominal'; document.getElementById('bundle-discount-value').value=Number(b.discountValue)||'';
             document.getElementById('bundle-active').checked=b.active!==false; document.getElementById('bundle-form-title').textContent='Edit Paket Produk';
             const host=document.getElementById('bundle-composition-rows'); host.innerHTML=''; (b.items||[]).forEach(x=>addBundleCompositionRow(x.productId,x.qty));
             document.getElementById('bundle-name').focus();
@@ -4024,7 +4034,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         function renderProductBundles() {
             const body=document.getElementById('bundle-list-body'); if(!body)return;
             const bundles=appState.productBundles||[]; const count=document.getElementById('bundle-count'); if(count)count.textContent=`${bundles.length} paket`;
-            body.innerHTML=bundles.length?bundles.map(b=>{const computedTotal=(b.items||[]).reduce((sum,i)=>{const p=(appState.products||[]).find(x=>String(x.id)===String(i.productId));return sum+(p?getProductSellingPrice(p)*(Number(i.qty)||0):0)},0);const displayPrice=b.priceMode==='fixed'?(Number(b.fixedPrice)||0):computedTotal;return `<tr class="border-t border-slate-100"><td class="p-3 font-semibold">${escapeHTML(b.name)}${b.active===false?'<span class="block text-[10px] text-red-500">Nonaktif</span>':''}</td><td class="p-3 text-xs">${(b.items||[]).map(i=>{const p=(appState.products||[]).find(x=>x.id===i.productId);return `${escapeHTML(p?.name||'Produk tidak ditemukan')} × ${Number(i.qty)||0}`}).join('<br>')}</td><td class="p-3 text-xs">${b.usage==='regular'?'Penjualan':b.usage==='preorder'?'Pre-Order':'Penjualan & PO'}<br>${b.flexibility==='flexible'?'Fleksibel':'Tetap'}</td><td class="p-3 text-right text-xs font-semibold whitespace-nowrap">${formatRupiah(displayPrice)}${b.priceMode==='fixed'?'<span class="block text-[10px] font-normal text-slate-500">Harga tetap</span>':'<span class="block text-[10px] font-normal text-slate-500">Estimasi otomatis</span>'}</td><td class="p-3 text-right whitespace-nowrap"><button type="button" onclick="editProductBundle('${escapeHTML(b.id)}')" class="text-indigo-600 font-semibold mr-2">Edit</button><button type="button" onclick="deleteProductBundle('${escapeHTML(b.id)}')" class="text-red-600 font-semibold">Hapus</button></td></tr>`}).join(''):'<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada paket.</td></tr>';
+            body.innerHTML=bundles.length?bundles.map(b=>{const computedTotal=(b.items||[]).reduce((sum,i)=>{const p=(appState.products||[]).find(x=>String(x.id)===String(i.productId));return sum+(p?getProductSellingPrice(p)*(Number(i.qty)||0):0)},0);const displayPrice=b.priceMode==='fixed'?(Number(b.fixedPrice)||0):computedTotal;return `<tr class="border-t border-slate-100"><td class="p-3 font-semibold">${escapeHTML(b.name)}${b.active===false?'<span class="block text-[10px] text-red-500">Nonaktif</span>':''}</td><td class="p-3 text-xs">${(b.items||[]).map(i=>{const p=(appState.products||[]).find(x=>x.id===i.productId);return `${escapeHTML(p?.name||'Produk tidak ditemukan')} × ${Number(i.qty)||0}`}).join('<br>')}</td><td class="p-3 text-xs">${b.usage==='regular'?'Penjualan':b.usage==='preorder'?'Pre-Order':'Penjualan & PO'}<br>${b.flexibility==='flexible'?'Fleksibel':'Tetap'}</td><td class="p-3 text-right text-xs font-semibold whitespace-nowrap">${formatRupiah(displayPrice)}${b.priceMode==='fixed'?'<span class="block text-[10px] font-normal text-slate-500">Harga tetap</span>':'<span class="block text-[10px] font-normal text-slate-500">Estimasi otomatis</span>'}</td><td class="p-3 text-right text-xs font-semibold whitespace-nowrap">${b.discountType==='percent'?`${Number(b.discountValue)||0}%`:(Number(b.discountValue)>0?formatRupiah(Number(b.discountValue)):'-')}<span class="block text-[10px] font-normal text-slate-500">${b.discountType==='percent'?'Persen':'Nominal/paket'}</span></td><td class="p-3 text-right whitespace-nowrap"><button type="button" onclick="editProductBundle('${escapeHTML(b.id)}')" class="text-indigo-600 font-semibold mr-2">Edit</button><button type="button" onclick="deleteProductBundle('${escapeHTML(b.id)}')" class="text-red-600 font-semibold">Hapus</button></td></tr>`}).join(''):'<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada paket.</td></tr>';
         }
         function refreshOrderBundleOptions() {
             const select=document.getElementById('order-bundle-select'); if(!select)return;
@@ -4048,6 +4058,11 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             const baseTotal=lines.reduce((sum,x)=>sum+getProductSellingPrice(x.product)*x.qty,0);
             const desiredTotal=bundle.priceMode==='fixed'?(Number(bundle.fixedPrice)||0)*packQty:baseTotal;
             if(bundle.priceMode==='fixed'&&desiredTotal<=0)return showToast('Harga paket tetap belum valid.','error');
+            const packageDiscountType = bundle.discountType || 'nominal';
+            const packageDiscountValue = Math.max(0, Number(bundle.discountValue) || 0);
+            const addedBundleDiscount = Math.min(desiredTotal, packageDiscountType === 'percent' ? desiredTotal * Math.min(100, packageDiscountValue) / 100 : packageDiscountValue * packQty);
+            const bundleDiscountEl = document.getElementById('order-bundle-discount-amount');
+            if (bundleDiscountEl) bundleDiscountEl.value = (Math.max(0, Number(bundleDiscountEl.value) || 0) + addedBundleDiscount).toFixed(2);
             let remaining=desiredTotal;
             lines.forEach((line,index)=>{
                 const base=getProductSellingPrice(line.product); const lineTotal=index===lines.length-1?remaining:(baseTotal>0?Math.round(desiredTotal*(base*line.qty/baseTotal)):0); remaining-=lineTotal;
@@ -4055,10 +4070,24 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 currentCart.push({productId:line.product.id,productName:line.product.name,unitPrice,costPrice:Number(line.product.cost)||0,qty:line.qty,total:lineTotal});
             });
             renderOrderCart();
+            // Nama paket ditambahkan sebagai teks biasa agar pengguna bebas mengeditnya.
+            // Catatan manual dan catatan paket yang sudah diedit tetap dipertahankan.
+            const orderNoteEl=document.getElementById('order-note');
+            if(orderNoteEl){
+                const packageNote=`Paket: ${bundle.name} × ${packQty}`;
+                const currentNote=String(orderNoteEl.value||'').trim();
+                const nextNote=currentNote?`${currentNote}\n${packageNote}`:packageNote;
+                if(nextNote.length<=1000){
+                    orderNoteEl.value=nextNote;
+                    orderNoteEl.dispatchEvent(new Event('input',{bubbles:true}));
+                }else{
+                    showToast('Paket berhasil ditambahkan, tetapi Catatan Order sudah mencapai batas 1.000 karakter. Nama paket belum masuk ke catatan.','warning');
+                }
+            }
             const select=document.getElementById('order-bundle-select'); if(select)select.value='';
             const search=document.getElementById('order-bundle-search'); if(search)search.value='';
             const qty=document.getElementById('order-bundle-qty'); if(qty)qty.value='1';
-            showToast(`Paket "${bundle.name}" ditambahkan sebagai ${lines.length} produk per item.`, 'success');
+            showToast(`Paket \"${bundle.name}\" ditambahkan sebagai ${lines.length} produk per item.`, 'success');
         }
 
         function addOrderItem() {
@@ -4167,7 +4196,9 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 input = 100;
                 if (discInputEl) discInputEl.value = 100;
             }
-            const discount = Math.min(subtotal, type === 'percent' ? subtotal * input / 100 : input);
+            const notaDiscount = type === 'percent' ? subtotal * input / 100 : input;
+            const packageDiscount = Math.max(0, Number(document.getElementById('order-bundle-discount-amount')?.value) || 0);
+            const discount = Math.min(subtotal, notaDiscount + packageDiscount);
             const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
             set('order-subtotal-display', formatRupiah(subtotal));
             set('order-discount-amount-display', '- ' + formatRupiah(discount));
@@ -4262,6 +4293,8 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             document.getElementById('order-discount-type').value = order.discountType || 'nominal';
             const savedDiscountInput = Number(order.discountInput ?? order.discountAmount ?? 0) || 0;
             document.getElementById('order-discount-value').value = savedDiscountInput > 0 ? savedDiscountInput : '';
+            const savedBundleDiscount = document.getElementById('order-bundle-discount-amount');
+            if (savedBundleDiscount) savedBundleDiscount.value = Math.max(0, Number(order.bundleDiscountAmount) || 0);
 
             updateOrderEditModeUI();
             renderOrderCart();
@@ -4292,6 +4325,8 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             document.getElementById('order-qty').value = '';
             document.getElementById('order-discount-type').value = 'nominal';
             document.getElementById('order-discount-value').value = '';
+            const bundleDiscountInput = document.getElementById('order-bundle-discount-amount');
+            if (bundleDiscountInput) bundleDiscountInput.value = '0';
             const fulfillmentMode = document.getElementById('order-fulfillment-mode');
             if (fulfillmentMode) fulfillmentMode.value = 'regular';
             document.getElementById('order-customer-info').classList.add('hidden');
@@ -4379,6 +4414,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 items: updatedItems, subtotal: totals.subtotal,
                 discountType: document.getElementById('order-discount-type').value,
                 discountInput: Number(document.getElementById('order-discount-value').value) || 0,
+                bundleDiscountAmount: Math.max(0, Number(document.getElementById('order-bundle-discount-amount')?.value) || 0),
                 discountAmount: totals.discount, grandTotal: totals.grandTotal
             };
 
