@@ -1417,6 +1417,114 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 </style>
 
 
+<style id="shipping-recap-desktop-pagination-fix">
+/* Android, Windows, dan browser desktop: biarkan browser memecah SATU tabel
+   secara alami; satu baris tidak boleh terbelah di antara dua halaman. */
+.shipping-recap-document table {
+  width:100%;
+  max-width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+}
+.shipping-recap-document table thead { display:table-header-group; }
+.shipping-recap-document table tbody { display:table-row-group; }
+.shipping-recap-document table tr {
+  break-inside:avoid;
+  page-break-inside:avoid;
+}
+.shipping-recap-document table th,
+.shipping-recap-document table td {
+  box-sizing:border-box;
+  min-width:0;
+  line-height:1.2;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+@media print {
+  @page shipping-recap-desktop {
+    size:A4 landscape;
+    margin:7mm;
+  }
+  body.print-shipping-recap:not(.ios-print-session) {
+    page:shipping-recap-desktop!important;
+  }
+  body.print-shipping-recap:not(.ios-print-session) #print-modal,
+  body.print-shipping-recap:not(.ios-print-session) #print-modal > div,
+  body.print-shipping-recap:not(.ios-print-session) #print-area {
+    position:static!important;
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:visible!important;
+    transform:none!important;
+  }
+  body.print-shipping-recap:not(.ios-print-session) #print-area > .shipping-recap-document {
+    width:100%!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:5mm!important;
+    box-sizing:border-box!important;
+    overflow:visible!important;
+    break-before:auto!important;
+    page-break-before:auto!important;
+    break-after:auto!important;
+    page-break-after:auto!important;
+    break-inside:auto!important;
+    page-break-inside:auto!important;
+  }
+  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table {
+    display:table!important;
+    width:100%!important;
+    max-width:100%!important;
+    border-collapse:collapse!important;
+    table-layout:fixed!important;
+    break-inside:auto!important;
+    page-break-inside:auto!important;
+  }
+  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table thead {
+    display:table-header-group!important;
+  }
+  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table tbody {
+    display:table-row-group!important;
+  }
+  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table tr {
+    display:table-row!important;
+    break-inside:avoid!important;
+    page-break-inside:avoid!important;
+  }
+  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table th,
+  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table td {
+    padding:4px 5px!important;
+    font-size:8pt!important;
+    line-height:1.2!important;
+    min-width:0!important;
+    overflow-wrap:break-word!important;
+    word-break:normal!important;
+    vertical-align:top!important;
+  }
+  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table thead th {
+    background:#26364b!important;
+    background-color:#26364b!important;
+    color:#fff!important;
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+  }
+  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-footer,
+  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-sign {
+    break-inside:avoid!important;
+    page-break-inside:avoid!important;
+  }
+}
+</style>
+
 <style id="shipping-recap-safari-final-fix">
 /* Khusus Safari iOS/iPadOS untuk cetak Rekap Nota & Pengiriman. */
 .shipping-recap-continuation{display:flex;justify-content:space-between;gap:8mm;align-items:center;border-bottom:2px solid #1e293b;padding:0 0 3mm;margin:0 0 4mm;font:9pt Arial,sans-serif;color:#111827}
