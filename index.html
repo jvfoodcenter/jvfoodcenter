@@ -1416,6 +1416,36 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 }
 </style>
 
+
+<style id="shipping-recap-safari-final-fix">
+/* Khusus cetak Rekap Nota & Pengiriman: halaman eksplisit, tanpa lembar kosong. */
+.shipping-recap-continuation{display:flex;justify-content:space-between;gap:8mm;align-items:center;border-bottom:2px solid #1e293b;padding:0 0 3mm;margin:0 0 4mm;font:9pt Arial,sans-serif;color:#111827}
+.shipping-recap-continuation span{font-size:8pt;color:#475569}
+.shipping-recap-page{box-sizing:border-box;background:#fff;color:#111827;width:100%;padding:5mm;border:1px solid #94a3b8}
+.shipping-recap-page table{width:100%;border-collapse:collapse;table-layout:fixed}
+.shipping-recap-page table thead{display:table-header-group}
+.shipping-recap-page table thead th{background:#26364b!important;background-color:#26364b!important;color:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+.shipping-recap-sign #shipping-recap-director-qrcode{box-sizing:border-box!important;width:32mm!important;height:32mm!important;min-width:32mm!important;min-height:32mm!important;max-width:32mm!important;max-height:32mm!important;flex:0 0 32mm!important;margin:2mm auto!important;padding:2mm!important;overflow:hidden!important}
+.shipping-recap-sign #shipping-recap-director-qrcode canvas,
+.shipping-recap-sign #shipping-recap-director-qrcode img{display:block!important;width:27mm!important;height:27mm!important;min-width:27mm!important;min-height:27mm!important;max-width:27mm!important;max-height:27mm!important;object-fit:contain!important;image-rendering:pixelated!important}
+@media print{
+  @page shipping-recap-clean{size:A4 landscape;margin:7mm}
+  body.print-shipping-recap{page:shipping-recap-clean!important}
+  body.print-shipping-recap #print-modal,body.print-shipping-recap #print-modal>div,body.print-shipping-recap #print-area{position:static!important;display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important}
+  body.print-shipping-recap #print-area>.shipping-recap-page{display:block!important;position:static!important;float:none!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:5mm!important;overflow:visible!important;box-sizing:border-box!important;break-before:auto!important;page-break-before:auto!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important}
+  body.print-shipping-recap #print-area>.shipping-recap-page:last-child{break-after:auto!important;page-break-after:auto!important}
+  body.print-shipping-recap .shipping-recap-page table{display:table!important;width:100%!important;border-collapse:collapse!important;table-layout:fixed!important;break-inside:auto!important;page-break-inside:auto!important}
+  body.print-shipping-recap .shipping-recap-page table thead{display:table-header-group!important}
+  body.print-shipping-recap .shipping-recap-page table tbody{display:table-row-group!important}
+  body.print-shipping-recap .shipping-recap-page table tr{display:table-row!important;break-inside:avoid!important;page-break-inside:avoid!important}
+  body.print-shipping-recap .shipping-recap-page table th,body.print-shipping-recap .shipping-recap-page table td{padding:5px 6px!important;font-size:8.5pt!important;min-width:0!important;overflow-wrap:anywhere!important}
+  body.print-shipping-recap .shipping-recap-page table thead th{background:#26364b!important;background-color:#26364b!important;color:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body.print-shipping-recap .shipping-recap-footer,body.print-shipping-recap .shipping-recap-sign{break-inside:avoid!important;page-break-inside:avoid!important}
+  body.print-shipping-recap .shipping-recap-sign #shipping-recap-director-qrcode{width:32mm!important;height:32mm!important;min-width:32mm!important;min-height:32mm!important;max-width:32mm!important;max-height:32mm!important;flex:0 0 32mm!important}
+  body.print-shipping-recap .shipping-recap-sign #shipping-recap-director-qrcode canvas,body.print-shipping-recap .shipping-recap-sign #shipping-recap-director-qrcode img{width:27mm!important;height:27mm!important;min-width:27mm!important;min-height:27mm!important;max-width:27mm!important;max-height:27mm!important}
+}
+</style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -4407,9 +4437,12 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             const now = new Date();
             const printDate = now.toLocaleString('id-ID', { day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
             const docNo = createPrintDocumentNumber('RKP', `${rows.map(r => `${r.order?.id || ''}:${r.receipt?.number || ''}`).sort().join('|')}|${period}|${statusFilter}|${search}`);
-            // Satu dokumen berkelanjutan: kop hanya sekali, THEAD tabel diulang Safari.
-            const pageSize = rows.length;
-            const pageCount = 1;
+
+            // Safari iOS tidak selalu mengulang THEAD pada tabel yang terpotong otomatis.
+            // Karena itu dokumen dibagi menjadi halaman-halaman pendek; setiap halaman
+            // mempunyai judul kolom sendiri, sedangkan kop perusahaan hanya di halaman pertama.
+            const pageSize = 7;
+            const pageCount = Math.ceil(rows.length / pageSize);
             const tableHead = `<colgroup><col style="width:4%"><col style="width:17%"><col style="width:24%"><col style="width:17%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tanggal</th><th>Pelanggan / Reseller</th><th>No. Resi</th><th>Status Pengiriman</th><th>Total Nota</th></tr></thead>`;
             const metaHTML = `<div class="shipping-recap-meta"><b>Periode:</b> ${escapeHTML(period)} &nbsp; <b>Status:</b> ${escapeHTML(statusFilter ? SHIPPING_STATUS_LABELS[statusFilter] : 'Semua Status')}<br><b>Pelanggan:</b> ${escapeHTML(customerFilter || 'Semua')} &nbsp; <b>Reseller:</b> ${escapeHTML(resellerFilter || 'Semua')} &nbsp; <b>Pencarian:</b> ${escapeHTML(search || '—')}</div>`;
             const kpiHTML = `<div class="shipping-recap-kpis"><b>Total Nota: ${rows.length}</b><b>Belum Ada Resi: ${statusCounts.belum_resi}</b><b>Resi Dibuat: ${statusCounts.resi_dibuat}</b><b>Sudah Dikirim: ${statusCounts.sudah_dikirim}</b><b>Sudah Diterima: ${statusCounts.sudah_diterima}</b></div>`;
@@ -4426,11 +4459,14 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                         <td style="text-align:right;white-space:nowrap">${formatRupiah(order.grandTotal || 0)}</td>
                     </tr>`;
                 }).join('');
+                const isFirst = pageIndex === 0;
                 const isLast = pageIndex === pageCount - 1;
+                const firstPageHeader = isFirst
+                    ? `${renderStandardDocumentHeader(company, 'REKAP NOTA & PENGIRIMAN', docNo, printDate, {headerClass:'shipping-recap-header'})}${metaHTML}${kpiHTML}`
+                    : `<div class="shipping-recap-continuation"><b>REKAP NOTA & PENGIRIMAN — LANJUTAN</b><span>Dokumen: ${escapeHTML(docNo)} · Halaman ${pageIndex + 1} dari ${pageCount}</span></div>`;
                 const signature = isLast ? `<div class="shipping-recap-footer"><div class="shipping-recap-note">Catatan: pembuatan resi tidak berarti barang sudah dikirim. Status pengiriman dicatat terpisah dari status nota.</div>${renderStandardDocumentSignature(company, 'shipping-recap-director-qrcode', {signatureClass:'shipping-recap-sign'})}</div>` : '';
-                return `<section class="shipping-recap-document">
-                    ${renderStandardDocumentHeader(company, 'REKAP NOTA & PENGIRIMAN', docNo, printDate, {headerClass:'shipping-recap-header'})}
-                    ${metaHTML}${kpiHTML}
+                return `<section class="shipping-recap-page shipping-recap-document" data-recap-page="${pageIndex + 1}">
+                    ${firstPageHeader}
                     <table>${tableHead}<tbody>${tableRows}</tbody></table>
                     ${signature}
                 </section>`;
