@@ -1845,12 +1845,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 
                     <button onclick="switchTab('orderan')" id="nav-orderan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-brand-600 text-white shadow-lg shadow-brand-600/20">
                         <i class="fa-solid fa-cart-plus w-5 text-center"></i>
-                        <span>pesanan</span>
-                    </button>
-
-                    <button onclick="switchTab('setting-paket-produk')" id="nav-setting-paket-produk" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-                        <i class="fa-solid fa-boxes-stacked w-5 text-center"></i>
-                        <span>Manajemen Paket Produk</span>
+                        <span>Pesanan</span>
                     </button>
 
                     <button onclick="switchTab('resi-pengiriman')" id="nav-resi-pengiriman" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
@@ -1884,6 +1879,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                     <div class="space-y-1 pl-2 border-l border-slate-800 ml-3">
                         <button onclick="switchTab('setting-perusahaan')" id="nav-setting-perusahaan" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-building w-4 text-center"></i><span>Data Perusahaan</span></button>
                         <button onclick="switchTab('setting-produk')" id="nav-setting-produk" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-bowl-food w-4 text-center"></i><span>Data Produk</span></button>
+                        <button onclick="switchTab('setting-paket-produk')" id="nav-setting-paket-produk" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-boxes-stacked w-4 text-center"></i><span>Data Paket Produk</span></button>
                         <button onclick="switchTab('setting-pelanggan')" id="nav-setting-pelanggan" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-users w-4 text-center"></i><span>Data Pelanggan</span></button>
                         <button onclick="switchTab('setting-reseller')" id="nav-setting-reseller" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-handshake w-4 text-center"></i><span>Data Reseller</span></button>
                         <button onclick="switchTab('setting-kurir')" id="nav-setting-kurir" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-motorcycle w-4 text-center"></i><span>Data Kurir</span></button>
@@ -5331,7 +5327,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 
         const tabMetadata = {
             'orderan': { title: 'Pesanan & Cetak Nota', subtitle: 'Kelola transaksi penjualan, atur potongan harga, dan cetak nota.' },
-            'setting-paket-produk': { title: 'Manajemen Paket Produk', subtitle: 'Buat paket untuk mempercepat input penjualan dan Pre-Order; transaksi tetap tersimpan per item produk.' },
+            'setting-paket-produk': { title: 'Data Paket Produk', subtitle: 'Buat paket untuk mempercepat input penjualan dan Pre-Order; transaksi tetap tersimpan per item produk.' },
             'resi-pengiriman': { title: 'Resi Pengiriman', subtitle: 'Buat resi dari nota tersimpan, kelola riwayat, dan cetak thermal 100 × 150 mm' },
             'rekap-nota-pengiriman': { title: 'Rekap Nota & Pengiriman', subtitle: 'Pantau nota, resi, dan status barang dari dibuat hingga diterima; cetak laporan' },
             'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
