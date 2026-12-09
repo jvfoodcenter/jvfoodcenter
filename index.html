@@ -1552,6 +1552,46 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 }
 </style>
 
+
+<style id="shipping-recap-qr-size-fix">
+/* QR rekap: ukuran tetap pada pratinjau dan hasil cetak semua perangkat. */
+body.shipping-recap-preview-open #print-area .shipping-recap-sign #shipping-recap-director-qrcode,
+body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-director-qrcode {
+  box-sizing:border-box!important;
+  display:flex!important;
+  width:32mm!important;
+  height:32mm!important;
+  min-width:32mm!important;
+  min-height:32mm!important;
+  max-width:32mm!important;
+  max-height:32mm!important;
+  flex:0 0 32mm!important;
+  flex-shrink:0!important;
+  padding:2mm!important;
+  margin:2mm auto!important;
+  overflow:hidden!important;
+  align-items:center!important;
+  justify-content:center!important;
+  background:#fff!important;
+}
+body.shipping-recap-preview-open #print-area .shipping-recap-sign #shipping-recap-director-qrcode canvas,
+body.shipping-recap-preview-open #print-area .shipping-recap-sign #shipping-recap-director-qrcode img,
+body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-director-qrcode canvas,
+body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-director-qrcode img {
+  display:block!important;
+  width:27mm!important;
+  height:27mm!important;
+  min-width:27mm!important;
+  min-height:27mm!important;
+  max-width:27mm!important;
+  max-height:27mm!important;
+  flex:0 0 27mm!important;
+  flex-shrink:0!important;
+  object-fit:contain!important;
+  image-rendering:pixelated!important;
+}
+</style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
