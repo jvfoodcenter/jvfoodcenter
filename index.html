@@ -823,6 +823,21 @@
         @media print{.standard-doc-header{gap:4mm!important;padding-bottom:3mm!important;margin-bottom:3mm!important}.standard-doc-company{gap:3mm!important}.standard-doc-company h1{font-size:15pt!important}.standard-doc-company p{font-size:8pt!important}.standard-doc-title{min-width:42mm!important}.standard-doc-title h2{font-size:11pt!important;padding:2mm 3mm!important}.standard-doc-number{font-size:9pt!important}.standard-doc-date{font-size:8pt!important}.standard-doc-footer{margin-top:4mm!important}.standard-doc-signature{width:45mm!important;max-width:45mm!important;font-size:8pt!important}.standard-doc-qr{width:25mm!important;height:25mm!important;min-width:25mm!important;min-height:25mm!important;padding:2mm!important}.standard-doc-qr canvas{width:20mm!important;height:20mm!important;max-width:20mm!important;max-height:20mm!important}.standard-doc-qr img{display:none!important}}
         @media print{body.print-invoice-thermal #print-area .standard-doc-signature{width:42mm!important;max-width:42mm!important}body.print-invoice-thermal #print-area .standard-doc-qr{width:25mm!important;height:25mm!important;min-width:25mm!important;min-height:25mm!important;padding:2mm!important}body.print-invoice-thermal #print-area .standard-doc-qr canvas{width:12mm!important;height:12mm!important;max-width:12mm!important;max-height:12mm!important}body.print-invoice-thermal #print-area .standard-doc-qr img{display:none!important}}
 
+        /* Laporan keuangan memakai kop, nomor dokumen, QR pratinjau, dan pengesahan standar. */
+        .financial-report-document{width:100%;box-sizing:border-box;padding:2mm 0;color:#111827;font:10pt/1.4 Arial,sans-serif;background:#fff}
+        .financial-report-period{font-size:9pt;line-height:1.55;margin:0 0 5mm;padding:3mm;background:#f8fafc;border:1px solid #e2e8f0;border-radius:2mm}
+        .financial-report-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5pt}
+        .financial-report-table th,.financial-report-table td{border:1px solid #cbd5e1;padding:2.5mm 3mm;text-align:left;vertical-align:top}
+        .financial-report-table th{background:#26364b;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        .financial-report-table th:last-child,.financial-report-table td:last-child{width:42%;text-align:right}
+        .financial-report-amount{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+        .financial-report-total td{font-weight:800;background:#f1f5f9;border-top:2px solid #334155}
+        .financial-report-note{font-size:8pt;line-height:1.45;color:#475569;margin-top:5mm}
+        .financial-report-signature{margin-top:8mm}
+        @page financial-report-a4{size:A4 portrait;margin:10mm}
+        body.print-financial-report{page:financial-report-a4!important}
+        @media print{body.print-financial-report> *:not(#print-modal){display:none!important}body.print-financial-report #print-modal{position:absolute!important;inset:0 auto auto 0!important;display:block!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}body.print-financial-report #print-modal>div{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important;overflow:visible!important;border:0!important}body.print-financial-report #print-modal .no-print{display:none!important}body.print-financial-report #print-area{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}body.print-financial-report .financial-report-document{padding:0!important;font-size:9.5pt!important}body.print-financial-report .financial-report-table tr{break-inside:avoid;page-break-inside:avoid}}
+
         /* Tata letak desktop/laptop: gunakan ruang layar dengan lebih efektif. */
         @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
             #main-app { min-height: 100vh; }
@@ -2165,6 +2180,16 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-100 pb-4">
                             <div><h2 class="font-bold text-slate-800"><i class="fa-solid fa-chart-pie text-brand-600 mr-2"></i>Laporan Keuangan</h2><p class="text-xs text-slate-500 mt-1">Omzet, diskon, modal, laba, penerimaan pembayaran, piutang, dan biaya dalam satu periode.</p></div>
                             <div class="flex flex-wrap gap-2"><button type="button" onclick="renderFinancialReport()" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-rotate mr-1"></i>Perbarui</button><button type="button" onclick="printFinancialReport()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Laporan</button></div>
+                        </div>
+                        <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
+                            <div><h3 class="font-bold text-sm text-slate-800">Pengaturan Periode & Status Pembukuan</h3><p class="text-xs text-slate-600 mt-1">Mulai catat keuangan usaha sekarang. Saat PT Perorangan resmi berdiri, aktifkan mode PT dan masukkan tanggal sertifikat. Pengaturan ini tidak mengubah nota lama.</p></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <label class="text-xs font-semibold text-slate-600">Mode pembukuan<select id="finance-book-mode" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"><option value="business">Pembukuan Usaha Saat Ini</option><option value="pt">Pembukuan PT Perorangan</option></select></label>
+                                <label class="text-xs font-semibold text-slate-600">Tanggal mulai pembukuan usaha<input id="finance-book-start" type="date" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"></label>
+                                <label class="text-xs font-semibold text-slate-600">Tanggal sertifikat PT (diisi setelah terbit)<input id="finance-pt-date" type="date" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"></label>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="saveFinancialBookSettings()" class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white">Simpan Pengaturan</button><span id="finance-book-status" class="text-xs text-slate-600">Pembukuan usaha berjalan.</span></div>
+                            <p class="text-[11px] text-slate-500">Catatan: tanggal mulai mengatur periode laporan, bukan mengubah tanggal transaksi. Saldo awal PT dan pengalihan aset/piutang/stok perlu dicatat terpisah berdasarkan bukti saat PT berdiri. Fitur ini belum menggantikan pemeriksaan akuntan atau pengiriman laporan ke AHU.</p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <label class="text-xs font-semibold text-slate-600">Dari tanggal<input id="finance-date-start" type="date" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"></label>
@@ -3509,7 +3534,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             const documentRoot = box.closest(
                 '.payment-recap-page,.payment-receipt-page,.reseller-bill-page,' +
                 '.shipping-recap-document,.sales-recap-document,.procurement-report-document,' +
-                '.stock-report-document,.invoice-document'
+                '.stock-report-document,.financial-report-document,.invoice-document'
             );
             if (documentRoot) return documentRoot;
             const printRoot = box.closest('#print-area, #reseller-bill-print-area');
@@ -3675,10 +3700,11 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 if (area.querySelector('.procurement-recap-document')) return 'print-procurement-recap';
                 if (area.querySelector('.payment-recap-page')) return 'print-payment-recap';
                 if (area.querySelector('.payment-receipt-page')) return 'print-payment-receipt';
+                if (area.querySelector('.financial-report-document')) return 'print-financial-report';
                 return 'print-invoice-a4';
             };
             const printClass = detectPrintType();
-            const allPrintClasses = ['print-invoice-thermal','print-invoice-a4','print-sales-recap','print-shipping-recap','print-stock-recap','print-procurement-recap','print-payment-recap','print-payment-receipt','print-reseller-bills'];
+            const allPrintClasses = ['print-invoice-thermal','print-invoice-a4','print-sales-recap','print-shipping-recap','print-stock-recap','print-procurement-recap','print-payment-recap','print-payment-receipt','print-financial-report','print-reseller-bills'];
             document.body.classList.remove(...allPrintClasses);
             document.body.classList.add(printClass);
             // Pastikan kelas tampilan/pratinjau lama tidak mengarahkan Safari ke dokumen lain.
@@ -3690,8 +3716,9 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 style.setAttribute('data-ios-print-orientation','true');
                 const isInvoiceA4 = printClass === 'print-invoice-a4';
                 const isReceipt = printClass === 'print-payment-receipt';
-                const pageSize = (isInvoiceA4 || isReceipt) ? 'A4 portrait' : 'A4 landscape';
-                const pageMargin = isInvoiceA4 ? '6mm' : (isReceipt ? '10mm' : '7mm');
+                const isFinancialReport = printClass === 'print-financial-report';
+                const pageSize = (isInvoiceA4 || isReceipt || isFinancialReport) ? 'A4 portrait' : 'A4 landscape';
+                const pageMargin = isInvoiceA4 ? '6mm' : ((isReceipt || isFinancialReport) ? '10mm' : '7mm');
                 style.textContent = `
                     /* iOS Safari: gunakan satu aturan halaman standar.
                        Named page (properti CSS page:) tidak konsisten di Safari iOS dan dapat
@@ -5445,13 +5472,41 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         }
 
         // ==================== LAPORAN KEUANGAN ====================
+        function getFinancialBookSettings() {
+            const saved=(appState.financialEntries||[]).find(x=>x && x.type==='book-settings');
+            return saved || {type:'book-settings',mode:'business',startDate:new Date().toISOString().slice(0,10),ptDate:''};
+        }
+        function initializeFinancialBookSettings() {
+            const cfg=getFinancialBookSettings();
+            const mode=document.getElementById('finance-book-mode'), start=document.getElementById('finance-book-start'), pt=document.getElementById('finance-pt-date');
+            if(mode) mode.value=cfg.mode==='pt'?'pt':'business';
+            if(start) start.value=cfg.startDate||new Date().toISOString().slice(0,10);
+            if(pt) pt.value=cfg.ptDate||'';
+            const status=document.getElementById('finance-book-status');
+            if(status) status.textContent=cfg.mode==='pt' ? `Mode PT Perorangan · mulai ${cfg.ptDate||'tanggal PT belum diisi'}` : `Mode usaha saat ini · mulai ${cfg.startDate||'-'}`;
+        }
+        async function saveFinancialBookSettings() {
+            const mode=document.getElementById('finance-book-mode')?.value==='pt'?'pt':'business';
+            const startDate=document.getElementById('finance-book-start')?.value||'';
+            const ptDate=document.getElementById('finance-pt-date')?.value||'';
+            if(!startDate) return showToast('Tanggal mulai pembukuan wajib diisi.','warning');
+            if(mode==='pt'&&!ptDate) return showToast('Isi tanggal sertifikat PT Perorangan terlebih dahulu.','warning');
+            if(mode==='pt'&&ptDate<startDate) return showToast('Tanggal PT tidak boleh lebih awal dari tanggal mulai usaha pada pengaturan ini.','warning');
+            if(!Array.isArray(appState.financialEntries)) appState.financialEntries=[];
+            const old=appState.financialEntries.find(x=>x && x.type==='book-settings');
+            const cfg={id:old?.id||'FIN-BOOK-SETTINGS',type:'book-settings',mode,startDate,ptDate,updatedAt:new Date().toISOString()};
+            appState.financialEntries=appState.financialEntries.filter(x=>!x||x.type!=='book-settings');
+            appState.financialEntries.push(cfg);
+            if(await saveState(true)){const periodStart=document.getElementById('finance-date-start');if(periodStart)periodStart.value=mode==='pt'?ptDate:startDate;initializeFinancialBookSettings();initializeFinancialReportFilters();renderFinancialReport();showToast('Pengaturan pembukuan tersimpan dan disinkronkan.','success');}
+        }
         function initializeFinancialReportFilters() {
             const today = new Date().toISOString().slice(0,10);
+            initializeFinancialBookSettings();
             ['finance-expense-date','finance-income-date'].forEach(id => { const el=document.getElementById(id); if(el && !el.value) el.value=today; });
             const customer=document.getElementById('finance-customer-filter'), reseller=document.getElementById('finance-reseller-filter');
             if(customer){ const keep=customer.value; customer.innerHTML='<option value="">Semua pelanggan</option>'+(appState.customers||[]).map(x=>`<option value="${escapeHTML(String(x.id))}">${escapeHTML(x.name||'')}</option>`).join(''); customer.value=keep; }
             if(reseller){ const keep=reseller.value; reseller.innerHTML='<option value="">Semua reseller</option>'+(appState.resellers||[]).map(x=>`<option value="${escapeHTML(x.name||x.id||'')}">${escapeHTML(x.name||'')}</option>`).join(''); reseller.value=keep; }
-            ['finance-date-start','finance-date-end','finance-customer-filter','finance-reseller-filter'].forEach(id=>{const el=document.getElementById(id); if(el && !el.dataset.bound){el.addEventListener('change',renderFinancialReport);el.dataset.bound='1';}});
+            const periodStart=document.getElementById('finance-date-start'); if(periodStart && !periodStart.value) periodStart.value=getFinancialBookSettings().mode==='pt'?(getFinancialBookSettings().ptDate||getFinancialBookSettings().startDate):getFinancialBookSettings().startDate; const periodEnd=document.getElementById('finance-date-end'); if(periodEnd && !periodEnd.value) periodEnd.value=today; ['finance-date-start','finance-date-end','finance-customer-filter','finance-reseller-filter'].forEach(id=>{const el=document.getElementById(id); if(el && !el.dataset.bound){el.addEventListener('change',renderFinancialReport);el.dataset.bound='1';}});
         }
         function getFinancialPeriodData() {
             const start=document.getElementById('finance-date-start')?.value||'';
@@ -5496,7 +5551,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             Object.entries(values).forEach(([k,v])=>{const el=document.getElementById('finance-kpi-'+k);if(el)el.textContent=fmt(v);});
             const cash=document.getElementById('finance-cash-summary'); if(cash) cash.textContent=`Pembayaran diterima pada periode: ${fmt(d.paid)} · Piutang tersisa dari nota terpilih: ${fmt(d.receivables)} · Nota: ${d.orders.length}`;
             const body=document.getElementById('finance-entries-tbody');
-            if(body) body.innerHTML=d.entries.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(x=>`<tr class="border-t border-slate-100"><td class="p-3 whitespace-nowrap">${escapeHTML(formatDateID(x.date))}</td><td class="p-3">${x.type==='expense'?'<span class="text-rose-700 font-bold">Biaya</span>':'<span class="text-indigo-700 font-bold">Pemasukan</span>'}</td><td class="p-3">${escapeHTML(x.category||'')}${x.description?`<div class="text-slate-500">${escapeHTML(x.description)}</div>`:''}</td><td class="p-3 text-right font-semibold whitespace-nowrap">${fmt(x.amount)}</td><td class="p-3 text-center"><button type="button" onclick="deleteFinancialEntry('${String(x.id).replace(/'/g,"\'")}')" class="text-rose-600 font-bold">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan pada periode ini.</td></tr>';
+            if(body) body.innerHTML=d.entries.filter(x=>x.type==='expense'||x.type==='income').slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(x=>`<tr class="border-t border-slate-100"><td class="p-3 whitespace-nowrap">${escapeHTML(formatDateID(x.date))}</td><td class="p-3">${x.type==='expense'?'<span class="text-rose-700 font-bold">Biaya</span>':'<span class="text-indigo-700 font-bold">Pemasukan</span>'}</td><td class="p-3">${escapeHTML(x.category||'')}${x.description?`<div class="text-slate-500">${escapeHTML(x.description)}</div>`:''}</td><td class="p-3 text-right font-semibold whitespace-nowrap">${fmt(x.amount)}</td><td class="p-3 text-center"><button type="button" onclick="deleteFinancialEntry('${String(x.id).replace(/'/g,"\'")}')" class="text-rose-600 font-bold">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan pada periode ini.</td></tr>';
             let note=''; if(d.estimatedCostItems) note+=`${d.estimatedCostItems} baris produk memakai perkiraan modal produk saat ini. `; if(d.missingCostItems) note+=`${d.missingCostItems} baris produk tidak memiliki data modal; laba dapat lebih tinggi dari sebenarnya.`;
             const noteEl=document.getElementById('finance-cost-warning'); if(noteEl) noteEl.textContent=note;
         }
@@ -5519,9 +5574,26 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         function printFinancialReport() {
             const d=getFinancialPeriodData(), c=appState.company||{}, fmt=formatRupiah;
             const start=document.getElementById('finance-date-start')?.value||'Awal',end=document.getElementById('finance-date-end')?.value||'Sekarang';
+            const startLabel=start==='Awal'?'Awal':formatDateID(start), endLabel=end==='Sekarang'?'Sekarang':formatDateID(end);
+            const printDate=new Date().toLocaleString('id-ID',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+            const docNo=createPrintDocumentNumber('LKU',JSON.stringify({start,end,orders:d.orders.map(o=>o.id),entries:d.entries.map(x=>x.id),revenue:d.revenue,discount:d.discount,cogs:d.cogs}));
+            const qrId='financial-report-director-qrcode';
             const rows=[['Omzet penjualan',d.revenue],['Diskon',-d.discount],['Penjualan bersih',d.netSales],['Modal barang terjual',-d.cogs],['Laba kotor setelah diskon',d.gross],['Biaya operasional',-d.expenses],['Pemasukan lain',d.otherIncome],['Laba bersih operasional',d.netProfit],['Pembayaran diterima pada periode',d.paid],['Piutang tersisa',d.receivables]];
-            const html=`<div class="bg-white text-slate-900 p-6"><div class="text-center border-b pb-4 mb-4"><h1 class="text-xl font-extrabold">${escapeHTML(c.name||'JV FOOD CENTER')}</h1><div class="text-xs">${escapeHTML(c.address||'')}</div><h2 class="font-bold mt-3">LAPORAN KEUANGAN</h2><div class="text-xs">Periode ${escapeHTML(start)} s/d ${escapeHTML(end)}</div></div><table class="w-full text-sm"><tbody>${rows.map(([a,b])=>`<tr class="border-b"><td class="py-2">${a}</td><td class="py-2 text-right font-semibold">${fmt(b)}</td></tr>`).join('')}</tbody></table><p class="text-xs mt-4">Catatan: pembayaran diterima dan piutang merupakan informasi arus pembayaran, bukan penambah omzet. Laba bersih operasional belum termasuk pajak dan biaya yang belum dicatat.</p></div>`;
-            const area=document.getElementById('print-area'); if(!area) return; area.innerHTML=html; const title=document.getElementById('print-modal-title');if(title)title.textContent='Laporan Keuangan';const modal=document.getElementById('print-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+            const rowHTML=rows.map(([label,value],i)=>`<tr${i===7?' class="financial-report-total"':''}><td>${escapeHTML(label)}</td><td class="financial-report-amount">${value<0?'(':''}${fmt(Math.abs(value))}${value<0?')':''}</td></tr>`).join('');
+            const modeLabel=getFinancialBookSettings().mode==='pt'?'Pembukuan PT Perorangan':'Pembukuan Usaha Saat Ini';
+            const note=`Laporan ini merupakan ringkasan berdasarkan data yang tersimpan pada aplikasi untuk periode terpilih. Pembayaran diterima dan piutang ditampilkan sebagai informasi penerimaan/tagihan, bukan penambah omzet. Laba bersih operasional belum termasuk pajak dan biaya yang belum dicatat. Laporan ini belum menggantikan laporan keuangan lengkap sesuai SAK EMKM.`;
+            const html=`<section class="financial-report-document bg-white text-slate-900">
+                ${renderStandardDocumentHeader(c,'LAPORAN KEUANGAN',docNo,printDate,{headerClass:'financial-report-header'})}
+                <div class="financial-report-period"><b>Periode laporan:</b> ${escapeHTML(startLabel)} s/d ${escapeHTML(endLabel)}<br><b>Mode pembukuan:</b> ${escapeHTML(modeLabel)}<br><b>Jumlah nota:</b> ${d.orders.length} &nbsp; <b>Catatan keuangan:</b> ${d.entries.filter(x=>x.type==='expense'||x.type==='income').length}</div>
+                <table class="financial-report-table"><thead><tr><th>Uraian</th><th>Jumlah (Rp)</th></tr></thead><tbody>${rowHTML}</tbody></table>
+                <p class="financial-report-note">${escapeHTML(note)}</p>
+                ${renderStandardDocumentSignature(c,qrId,{signatureClass:'financial-report-signature'})}
+            </section>`;
+            const area=document.getElementById('print-area'); if(!area) return; area.innerHTML=html;
+            const title=document.getElementById('print-modal-title');if(title)title.textContent='Pratinjau Laporan Keuangan';
+            const modal=document.getElementById('print-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+            const qrPayload=buildDocumentVerificationPayload(c,docNo,'LAPORAN KEUANGAN');
+            void renderHighContrastQRCode(qrId,qrPayload);
         }
 
         // ==================== NAVIGASI TAB & SIDEBAR ====================
