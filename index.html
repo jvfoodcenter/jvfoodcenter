@@ -1327,6 +1327,95 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 </style>
 
 <!-- iOS print revision v9: reset all inherited named-page contexts inside the active report print tree; retain v8 product-cart reset; preserve Android/Windows paths. -->
+
+<style id="final-report-print-pagination-fix">
+/* Penyelarasan akhir: laporan operasional A4 landscape, tanpa page-break paksa.
+   Kop dokumen tetap berada di luar tabel; hanya THEAD yang diulang browser. */
+@page report-landscape-final { size: A4 landscape; margin: 7mm; }
+@media print {
+  body.print-sales-recap,
+  body.print-shipping-recap,
+  body.print-stock-recap,
+  body.print-procurement-recap,
+  body.print-payment-recap,
+  body.print-reseller-bills:not(.print-payment-receipt) {
+    page: report-landscape-final !important;
+  }
+  body.print-sales-recap #print-modal,
+  body.print-shipping-recap #print-modal,
+  body.print-stock-recap #print-modal,
+  body.print-procurement-recap #print-modal,
+  body.print-payment-recap #bill-preview-modal,
+  body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) #bill-preview-modal,
+  body.print-sales-recap #print-area,
+  body.print-shipping-recap #print-area,
+  body.print-stock-recap #print-area,
+  body.print-procurement-recap #print-area,
+  body.print-payment-recap #reseller-bill-print-area,
+  body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) #reseller-bill-print-area,
+  body.print-sales-recap .sales-recap-document,
+  body.print-shipping-recap .shipping-recap-document,
+  body.print-stock-recap .stock-recap-document,
+  body.print-procurement-recap .procurement-recap-document,
+  body.print-payment-recap .payment-recap-page,
+  body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .reseller-bill-page {
+    page: report-landscape-final !important;
+    break-before: auto !important; page-break-before: auto !important;
+    break-after: auto !important; page-break-after: auto !important;
+    min-height: 0 !important; height: auto !important; max-height: none !important;
+    overflow: visible !important; box-sizing: border-box !important;
+  }
+  /* Hanya judul kolom tabel yang berulang; kop perusahaan tetap sekali di awal dokumen. */
+  body.print-sales-recap table thead,
+  body.print-shipping-recap table thead,
+  body.print-stock-recap table thead,
+  body.print-procurement-recap table thead,
+  body.print-payment-recap table thead,
+  body.print-reseller-bills:not(.print-payment-receipt) table thead {
+    display: table-header-group !important;
+  }
+  body.print-sales-recap table tfoot,
+  body.print-shipping-recap table tfoot,
+  body.print-stock-recap table tfoot,
+  body.print-procurement-recap table tfoot,
+  body.print-payment-recap table tfoot,
+  body.print-reseller-bills:not(.print-payment-receipt) table tfoot { display: table-row-group !important; }
+  body.print-sales-recap table,
+  body.print-shipping-recap table,
+  body.print-stock-recap table,
+  body.print-procurement-recap table,
+  body.print-payment-recap table,
+  body.print-reseller-bills:not(.print-payment-receipt) table {
+    width: 100% !important; max-width: 100% !important; border-collapse: collapse !important;
+    page-break-inside: auto !important; break-inside: auto !important;
+  }
+  body.print-sales-recap table tr,
+  body.print-shipping-recap table tr,
+  body.print-stock-recap table tr,
+  body.print-procurement-recap table tr,
+  body.print-payment-recap table tr,
+  body.print-reseller-bills:not(.print-payment-receipt) table tr {
+    break-inside: avoid !important; page-break-inside: avoid !important;
+  }
+  /* Hilangkan page-break paksa per kelompok/dokumen yang dapat menghasilkan lembar kosong. */
+  body.print-shipping-recap #print-area > .shipping-recap-page,
+  body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .reseller-bill-page,
+  body.print-payment-recap .payment-recap-page {
+    break-after: auto !important; page-break-after: auto !important;
+    break-inside: auto !important; page-break-inside: auto !important;
+  }
+  body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .bill-table thead,
+  body.print-payment-recap .payment-recap-page table thead { display: table-header-group !important; }
+  body.print-sales-recap .sales-recap-document,
+  body.print-shipping-recap .shipping-recap-document,
+  body.print-stock-recap .stock-recap-document,
+  body.print-procurement-recap .procurement-recap-document,
+  body.print-payment-recap .payment-recap-page {
+    break-inside: auto !important; page-break-inside: auto !important;
+  }
+}
+</style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -1627,22 +1716,23 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                         <button onclick="switchTab('setting-admin')" id="nav-setting-admin" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-user-lock w-4 text-center"></i><span>Admin Utama</span></button>
                         <button onclick="switchTab('admin-packing-users')" id="nav-admin-packing-users" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-user-shield w-4 text-center"></i><span>Admin Packing</span></button>
                     </div>
-                </nav>
-            </div>
 
-            <div class="shrink-0 p-4 border-t border-slate-800 bg-slate-900 space-y-2 shadow-[0_-8px_18px_rgba(0,0,0,0.12)]">
-                <button onclick="syncWithCloud(true)" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-brand-400 text-xs font-semibold transition">
-                    <i id="sync-icon" class="fa-solid fa-cloud-arrow-up"></i>
-                    <span>Sinkronisasi Server Cloud</span>
-                </button>
-                <div class="flex items-center justify-between gap-3 px-2 text-[10px] text-slate-400">
-                    <span class="whitespace-nowrap">Antrean: <strong id="cloud-queue-count" class="text-slate-100">0</strong></span>
-                    <span class="text-right min-w-0"><span class="text-slate-500">Sinkron terakhir</span> <strong id="cloud-last-sync-short" class="block text-slate-200 font-semibold">Belum sinkron</strong></span>
-                </div>
-                <button onclick="logoutAdmin()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-600 text-red-400 hover:text-white text-xs font-semibold transition">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Keluar (Logout Admin)</span>
-                </button>
+                    <div class="mt-3 pt-3 border-t border-slate-700 space-y-2" id="sidebar-cloud-actions">
+                        <p class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Akses Cepat</p>
+                        <button onclick="syncWithCloud(true)" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-brand-400 text-xs font-semibold transition">
+                            <i id="sync-icon" class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Sinkronisasi Server Cloud</span>
+                        </button>
+                        <div class="flex items-center justify-between gap-3 px-2 text-[10px] text-slate-400">
+                            <span class="whitespace-nowrap">Antrean: <strong id="cloud-queue-count" class="text-slate-100">0</strong></span>
+                            <span class="text-right min-w-0"><span class="text-slate-500">Sinkron terakhir</span> <strong id="cloud-last-sync-short" class="block text-slate-200 font-semibold">Belum sinkron</strong></span>
+                        </div>
+                        <button onclick="logoutAdmin()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-600 text-red-400 hover:text-white text-xs font-semibold transition">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Keluar (Logout Admin)</span>
+                        </button>
+                    </div>
+                </nav>
             </div>
         </aside>
 
@@ -5235,15 +5325,23 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 const contact=master.contact||master.phone||master.whatsapp||firstOrder.customerContact||firstOrder.resellerContact||firstOrder.orderByContact||'';
                 const address=master.address||firstOrder.customerAddress||firstOrder.resellerAddress||'';
                 const orders=[...(g.orders||[])].sort(compareOrderInputTime);
-                const searchText=[g.name,contact,address,...orders.map(o=>o.id)].filter(Boolean).join(' ');
+                const orderDetails=orders.map(o=>{
+                    const customerName=String(o.customerName||o.customer||'Pelanggan');
+                    const customerMaster=(appState.customers||[]).find(x=>String(x.id)===String(o.customerId))||(appState.customers||[]).find(x=>String(x.name||'').trim().toLowerCase()===customerName.trim().toLowerCase())||{};
+                    const customerContact=customerMaster.contact||customerMaster.phone||customerMaster.whatsapp||o.customerContact||'';
+                    const customerAddress=customerMaster.address||o.customerAddress||'';
+                    const paid=getOrderPaid(o), balance=getOrderBalance(o), total=Number(o.grandTotal)||0;
+                    return {o,customerName,customerContact,customerAddress,paid,balance,total};
+                });
+                const searchText=[g.name,contact,address,...orderDetails.flatMap(x=>[x.o.id,x.customerName,x.customerContact,x.customerAddress])].filter(Boolean).join(' ');
                 const orderCount=orders.length;
                 const oldestDate=orders.length?formatDateID(orders[0].date):'-';
                 const newestDate=orders.length?formatDateID(orders[orders.length-1].date):'-';
-                return `<div class="receivable-search-item border border-slate-200 rounded-xl p-3" data-search="${escapeHTML(searchText)}"><div class="flex items-start gap-2"><span class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg ${view==='reseller'?'bg-indigo-50 text-indigo-700':'bg-emerald-50 text-emerald-700'} text-xs font-extrabold">${index+1}</span><div class="min-w-0 flex-1"><div class="flex flex-col sm:flex-row sm:justify-between gap-1"><b class="text-sm">${escapeHTML(g.name)}</b><b class="text-sm ${view==='reseller'?'text-indigo-700':'text-emerald-700'}">${formatRupiah(g.total)}</b></div><div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500"><span><b>${orderCount}</b> nota belum lunas</span><span>Nota pertama: ${escapeHTML(oldestDate)}</span><span>Terakhir: ${escapeHTML(newestDate)}</span></div>${contact?`<div class="mt-1 text-xs text-slate-600"><b>Kontak:</b> ${escapeHTML(contact)}</div>`:''}${address?`<div class="text-xs text-slate-500"><b>Alamat:</b> ${escapeHTML(address)}</div>`:''}</div></div><div class="mt-2 rounded-lg bg-slate-50 p-2 space-y-1">${orders.map(o=>`<div class="flex justify-between gap-2 text-xs text-slate-600"><span class="min-w-0"><b>${escapeHTML(o.id)}</b> · ${escapeHTML(formatDateID(o.date))}</span><span class="shrink-0">Sisa <b>${formatRupiah(getOrderBalance(o))}</b></span></div>`).join('')}</div><button type="button" onclick="${view==='reseller'?'printResellerBill':'printCustomerBill'}('${escapeJS(g.name)}')" class="mt-3 px-3 py-2 rounded-lg ${view==='reseller'?'bg-indigo-50 text-indigo-700':'bg-emerald-50 text-emerald-700'} text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Tagihan ${view==='reseller'?'Reseller':'Pelanggan'}</button></div>`;
+                return `<div class="receivable-search-item border border-slate-200 rounded-xl p-3" data-search="${escapeHTML(searchText)}"><div class="flex items-start gap-2"><span class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg ${view==='reseller'?'bg-indigo-50 text-indigo-700':'bg-emerald-50 text-emerald-700'} text-xs font-extrabold">${index+1}</span><div class="min-w-0 flex-1"><div class="flex flex-col sm:flex-row sm:justify-between gap-1"><b class="text-sm">${escapeHTML(g.name)}</b><b class="text-sm ${view==='reseller'?'text-indigo-700':'text-emerald-700'}">${formatRupiah(g.total)}</b></div><div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500"><span><b>${orderCount}</b> nota belum lunas</span><span>Nota pertama: ${escapeHTML(oldestDate)}</span><span>Terakhir: ${escapeHTML(newestDate)}</span></div>${contact?`<div class="mt-1 text-xs text-slate-600"><b>Kontak ${view==='reseller'?'reseller':'pelanggan'}:</b> ${escapeHTML(contact)}</div>`:''}${address?`<div class="text-xs text-slate-500"><b>Alamat:</b> ${escapeHTML(address)}</div>`:''}</div></div><div class="mt-2 rounded-lg bg-slate-50 p-2 space-y-2">${orderDetails.map(({o,customerName,customerContact,customerAddress,paid,balance,total})=>`<div class="border-b border-slate-200 last:border-0 last:pb-0 pb-2 text-xs text-slate-600"><div class="flex flex-wrap justify-between gap-2"><span><b>${escapeHTML(o.id)}</b> · ${escapeHTML(formatDateID(o.date))}</span><span class="font-semibold">Nilai ${formatRupiah(total)}</span></div><div class="mt-1"><b>Nama pelanggan:</b> ${escapeHTML(customerName)}</div>${customerContact?`<div><b>Kontak pelanggan:</b> ${escapeHTML(customerContact)}</div>`:''}${customerAddress?`<div><b>Alamat pelanggan:</b> ${escapeHTML(customerAddress)}</div>`:''}${view==='reseller'?`<div><b>Reseller:</b> ${escapeHTML(g.name)}</div>`:''}<div class="mt-1 flex flex-wrap gap-x-3 gap-y-1"><span>Dibayar: <b class="text-emerald-700">${formatRupiah(paid)}</b></span><span>Sisa: <b class="text-rose-700">${formatRupiah(balance)}</b></span></div>${o.orderNote||o.notes||o.note?`<div class="mt-1"><b>Catatan:</b> ${escapeHTML(o.orderNote||o.notes||o.note)}</div>`:''}</div>`).join('')}</div><button type="button" onclick="${view==='reseller'?'printResellerBill':'printCustomerBill'}('${escapeJS(g.name)}')" class="mt-3 px-3 py-2 rounded-lg ${view==='reseller'?'bg-indigo-50 text-indigo-700':'bg-emerald-50 text-emerald-700'} text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Tagihan ${view==='reseller'?'Reseller':'Pelanggan'}</button></div>`;
             }).join('');
             const outstandingInvoices=groups.reduce((sum,g)=>sum+(g.orders||[]).length,0);
             const outstandingTotal=groups.reduce((sum,g)=>sum+(Number(g.total)||0),0);
-            body.innerHTML=`<div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-bold text-slate-800">${view==='reseller'?'Tagihan Reseller':'Tagihan Pelanggan Langsung'}</h3><p class="text-xs text-slate-500">${groups.length} ${typeLabel} · ${outstandingInvoices} nota belum lunas · Total sisa ${formatRupiah(outstandingTotal)}</p></div>${allBtn}</div><input type="search" oninput="filterReceivableItems(this,'receivable-outstanding-results')" placeholder="Cari nama, kontak, alamat, atau nomor nota..." autocomplete="off" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><div id="receivable-outstanding-results" class="space-y-3">${cards || `<div class="border border-dashed border-slate-300 rounded-xl p-6 text-center text-sm text-slate-500">Tidak ada tagihan ${typeLabel} yang tersisa.</div>`}</div>`;
+            body.innerHTML=`<div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-bold text-slate-800">${view==='reseller'?'Tagihan Reseller':'Tagihan Pelanggan Langsung'}</h3><p class="text-xs text-slate-500">${groups.length} ${typeLabel} · ${outstandingInvoices} nota belum lunas · Total sisa ${formatRupiah(outstandingTotal)}</p></div>${allBtn}</div><input type="search" oninput="filterReceivableItems(this,'receivable-outstanding-results')" placeholder="Cari nama reseller/pelanggan, kontak, alamat, atau nomor nota..." autocomplete="off" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><div id="receivable-outstanding-results" class="space-y-3">${cards || `<div class="border border-dashed border-slate-300 rounded-xl p-6 text-center text-sm text-slate-500">Tidak ada tagihan ${typeLabel} yang tersisa.</div>`}</div>`;
         }
         function formatPaymentRecordedAt(value) {
             if (!value) return 'Tidak tersedia (catatan lama)';
