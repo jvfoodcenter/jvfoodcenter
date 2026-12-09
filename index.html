@@ -1845,12 +1845,17 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 
                     <button onclick="switchTab('orderan')" id="nav-orderan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-brand-600 text-white shadow-lg shadow-brand-600/20">
                         <i class="fa-solid fa-cart-plus w-5 text-center"></i>
-                        <span>Menu Pesanan</span>
+                        <span>pesanan</span>
+                    </button>
+
+                    <button onclick="switchTab('setting-paket-produk')" id="nav-setting-paket-produk" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-boxes-stacked w-5 text-center"></i>
+                        <span>Manajemen Paket Produk</span>
                     </button>
 
                     <button onclick="switchTab('resi-pengiriman')" id="nav-resi-pengiriman" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-truck-fast w-5 text-center"></i>
-                        <span>Menu Resi Pengiriman</span>
+                        <span>Resi Pengiriman</span>
                     </button>
 
                     <button onclick="switchTab('rekap-nota-pengiriman')" id="nav-rekap-nota-pengiriman" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
@@ -1963,22 +1968,35 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Pesanan</label>
-                                    <select id="order-fulfillment-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                                    <select id="order-fulfillment-mode" onchange="refreshOrderBundleOptions()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                                         <option value="regular">Pesanan Stok Tersedia</option>
                                         <option value="preorder">Preorder (stok dapat dipenuhi kemudian)</option>
                                     </select>
                                     <p class="text-[10px] text-slate-500 mt-1">Kekurangan stok akan dicatat otomatis dalam laporan kebutuhan pembelian dan produksi.</p>
                                 </div>
-                                <div>
-                                    <div class="flex items-center justify-between mb-1">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 order-party-grid ipad-safe-grid items-start">
+                                <div class="min-w-0">
+                                    <div class="flex items-center justify-between mb-1 gap-2">
                                         <label for="order-customer-search" class="block text-xs font-semibold text-slate-600">Cari Nama Pelanggan</label>
-                                        <button type="button" onclick="switchTab('setting-pelanggan')" class="text-[11px] text-brand-600 hover:underline font-semibold">+ Pelanggan Baru</button>
+                                        <button type="button" onclick="switchTab('setting-pelanggan')" class="text-[11px] text-brand-600 hover:underline font-semibold whitespace-nowrap">+ Pelanggan Baru</button>
                                     </div>
-                                    <input type="search" id="order-customer-search" onfocus="showOrderSuggestions('order-customer-select','order-customer-search')" oninput="filterOrderSelect('order-customer-select','order-customer-search');showOrderSuggestions('order-customer-select','order-customer-search')" placeholder="Ketik nama pelanggan..." autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                    <input type="search" id="order-customer-search" onfocus="showOrderSuggestions('order-customer-select','order-customer-search')" oninput="filterOrderSelect('order-customer-select','order-customer-search');showOrderSuggestions('order-customer-select','order-customer-search')" placeholder="Ketik nama pelanggan..." autocomplete="off" class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     <!-- Select ini hanya menyimpan ID pelanggan untuk proses transaksi; jangan tampilkan sebagai kolom kedua. -->
                                     <select id="order-customer-select" onchange="onSelectOrderCustomer()" class="hidden" style="display:none !important" aria-hidden="true" tabindex="-1">
                                         <option value="">-- Data pelanggan terpilih --</option>
                                     </select>
+                                </div>
+                                <div class="rounded-2xl border border-indigo-100 bg-white p-4 space-y-3 min-w-0">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2"><i class="fa-solid fa-user-tag text-indigo-600"></i><h3 class="text-xs font-bold text-slate-800">Data Reseller</h3></div>
+                                        <button type="button" onclick="switchTab('setting-reseller')" class="text-[11px] font-semibold text-indigo-600 hover:underline whitespace-nowrap">+ Reseller Baru</button>
+                                    </div>
+                                    <div class="grid grid-cols-1 gap-3">
+                                        <div><label for="order-reseller-search" class="block text-[11px] font-semibold text-slate-600 mb-1">Cari reseller (opsional)</label><input type="search" id="order-reseller-search" onfocus="showOrderSuggestions('order-reseller-select','order-reseller-search')" oninput="filterOrderSelect('order-reseller-select','order-reseller-search');showOrderSuggestions('order-reseller-select','order-reseller-search')" placeholder="Cari nama reseller (opsional)..." autocomplete="off" class="w-full min-w-0 mb-2 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><select id="order-reseller-select" onchange="onSelectOrderReseller()" class="hidden"><option value="">-- Tanpa Reseller (Pelanggan Langsung) --</option></select></div>
+                                        <div><label for="order-reseller-contact" class="block text-[11px] font-semibold text-slate-600 mb-1">Kontak Reseller</label><input type="text" id="order-reseller-contact" readonly placeholder="Kontak otomatis dari data reseller" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 text-slate-600"></div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -1990,21 +2008,23 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 <p class="text-slate-500" id="cust-preview-address">-</p>
                             </div>
 
-                            <div class="rounded-2xl border border-indigo-100 bg-white p-4 space-y-3">
-                                <div class="flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2"><i class="fa-solid fa-user-tag text-indigo-600"></i><h3 class="text-xs font-bold text-slate-800">Data Reseller</h3></div>
-                                    <button type="button" onclick="switchTab('setting-reseller')" class="text-[11px] font-semibold text-indigo-600 hover:underline">+ Reseller Baru</button>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div><label for="order-reseller-search" class="block text-[11px] font-semibold text-slate-600 mb-1">Cari reseller (opsional)</label><input type="search" id="order-reseller-search" onfocus="showOrderSuggestions('order-reseller-select','order-reseller-search')" oninput="filterOrderSelect('order-reseller-select','order-reseller-search');showOrderSuggestions('order-reseller-select','order-reseller-search')" placeholder="Cari nama reseller (opsional)..." autocomplete="off" class="w-full mb-2 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><select id="order-reseller-select" onchange="onSelectOrderReseller()" class="hidden"><option value="">-- Tanpa Reseller (Pelanggan Langsung) --</option></select></div>
-                                    <div><label for="order-reseller-contact" class="block text-[11px] font-semibold text-slate-600 mb-1">Kontak Reseller</label><input type="text" id="order-reseller-contact" readonly placeholder="Kontak otomatis dari data reseller" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 text-slate-600"></div>
-                                </div>
-                            </div>
-
                             <div class="bg-brand-50/60 border border-brand-200/70 rounded-2xl p-4 space-y-3">
                                 <div class="flex items-center justify-between">
                                     <h3 class="text-xs font-bold uppercase tracking-wider text-brand-800">Tambah Produk ke Keranjang</h3>
                                     <button type="button" onclick="switchTab('setting-produk')" class="text-[11px] text-brand-700 hover:underline font-semibold">Kelola Stok Produk</button>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end rounded-xl border border-indigo-100 bg-indigo-50/60 p-3">
+                                    <div class="sm:col-span-7 min-w-0">
+                                        <label for="order-bundle-select" class="block text-[11px] font-semibold text-indigo-800 mb-1">Tambah dari Paket Produk (opsional)</label>
+                                        <select id="order-bundle-select" class="w-full px-3 py-2.5 rounded-xl border border-indigo-200 text-sm bg-white"><option value="">-- Pilih paket --</option></select>
+                                    </div>
+                                    <div class="sm:col-span-2 min-w-0">
+                                        <label for="order-bundle-qty" class="block text-[11px] font-semibold text-indigo-800 mb-1">Jumlah paket</label>
+                                        <input id="order-bundle-qty" type="number" min="1" step="1" value="1" class="w-full px-3 py-2.5 rounded-xl border border-indigo-200 text-sm bg-white">
+                                    </div>
+                                    <div class="sm:col-span-3"><button type="button" onclick="addSelectedBundleToCart()" class="w-full px-3 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700"><i class="fa-solid fa-layer-group mr-1"></i> Tambah Paket</button></div>
+                                    <p class="sm:col-span-12 text-[10px] text-indigo-700">Isi paket otomatis diuraikan menjadi produk satu per satu. Komposisi dapat disesuaikan lagi melalui keranjang.</p>
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end order-product-entry-grid">
@@ -2738,6 +2758,29 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                     </div>
                 </section>
 
+                <!-- ==================== MENU TAMBAHAN: MANAJEMEN PAKET PRODUK ==================== -->
+                <section id="tab-setting-paket-produk" class="tab-section hidden space-y-6">
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                        <form id="bundle-form" onsubmit="saveProductBundle(event)" class="xl:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4 h-fit">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3"><h2 id="bundle-form-title" class="font-bold text-slate-800">Buat Paket Produk</h2><button type="button" onclick="resetProductBundleForm()" class="text-xs text-slate-500 hover:underline">Form Baru</button></div>
+                            <input type="hidden" id="bundle-id">
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama Paket</label><input id="bundle-name" required maxlength="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Contoh: Paket Sembako Hemat"></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Digunakan untuk</label><select id="bundle-usage" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><option value="both">Penjualan & Pre-Order</option><option value="regular">Penjualan biasa</option><option value="preorder">Pre-Order saja</option></select></div>
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Komposisi</label><select id="bundle-flexibility" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><option value="fixed">Tetap</option><option value="flexible">Boleh diubah saat transaksi</option></select></div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Pengaturan Harga</label><select id="bundle-price-mode" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><option value="auto">Otomatis dari harga produk</option><option value="fixed">Harga paket tetap</option></select></div>
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Harga Paket (Rp)</label><input id="bundle-price" type="number" min="0" step="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Isi jika harga tetap"></div>
+                            </div>
+                            <div class="border-t border-slate-100 pt-3 space-y-2"><div class="flex items-center justify-between"><h3 class="text-xs font-bold text-slate-700">Komposisi Produk</h3><button type="button" onclick="addBundleCompositionRow()" class="text-xs font-bold text-indigo-600">+ Tambah Barang</button></div><div id="bundle-composition-rows" class="space-y-2"></div></div>
+                            <label class="flex items-center gap-2 text-xs text-slate-600"><input id="bundle-active" type="checkbox" checked class="rounded"> Paket aktif dan dapat dipilih</label>
+                            <button type="submit" class="w-full px-4 py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Paket</button>
+                        </form>
+                        <div class="xl:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4"><div class="flex items-center justify-between"><h2 class="font-bold text-slate-800">Daftar Paket Produk</h2><span id="bundle-count" class="text-xs text-slate-500">0 paket</span></div><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 text-left">Paket</th><th class="p-3 text-left">Isi</th><th class="p-3 text-left">Penggunaan</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody id="bundle-list-body"><tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada paket.</td></tr></tbody></table></div><p class="text-[11px] text-slate-500">Paket hanya alat bantu input. Nota, PO, penyimpanan, laporan, dan printout tetap mencatat produk per item. Mengedit paket tidak mengubah transaksi yang sudah tersimpan.</p></div>
+                    </div>
+                </section>
+
                 <!-- ==================== TAB 4C: SETTING - DATA PRODUK ==================== -->
                 <section id="tab-setting-produk" class="tab-section hidden space-y-6">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -2969,6 +3012,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 { id: 'CUST-2', name: 'Katering Berkah Mandiri', contact: '0821-8899-1122', address: 'Komplek Griya Sejahtera Blok C4' },
                 { id: 'CUST-3', name: 'Toko Frozen Food Sehat', contact: '0852-6677-8899', address: 'Jl. Veteran No. 45, Ilir Timur' }
             ],
+            productBundles: [],
             products: [
                 { id: 'PROD-1', name: 'Ayam Ungkep Lengkuas (1 Ekor)', stock: 85, cost: 38000, price: 52000 },
                 { id: 'PROD-2', name: 'Daging Rendang Sapi Premium (500gr)', stock: 45, cost: 65000, price: 88000 },
@@ -3066,6 +3110,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 customers: Array.isArray(parsed?.customers) ? parsed.customers : defaultState.customers,
                 resellers: Array.isArray(parsed?.resellers) ? parsed.resellers : defaultState.resellers,
                 products: Array.isArray(parsed?.products) ? parsed.products : defaultState.products,
+                productBundles: Array.isArray(parsed?.productBundles) ? parsed.productBundles : [],
                 orders: Array.isArray(parsed?.orders) ? parsed.orders : defaultState.orders,
                 shippingReceipts: Array.isArray(parsed?.shippingReceipts) ? parsed.shippingReceipts : [],
                 couriers: Array.isArray(parsed?.couriers) ? parsed.couriers : []
@@ -3850,6 +3895,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 priceInput.value = getProductSellingPrice(selectedProd);
             }
             updateProductStockHint();
+            refreshOrderBundleOptions();
             calcLinePreview();
         }
 
@@ -3920,6 +3966,95 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             if (preview) preview.textContent = formatRupiah(price * qty);
         }
 
+        // ==================== PAKET PRODUK: HANYA ALAT BANTU INPUT ====================
+        function addBundleCompositionRow(productId = '', qty = 1) {
+            const host = document.getElementById('bundle-composition-rows');
+            if (!host) return;
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-12 gap-2 items-center bundle-composition-row';
+            const options = (appState.products || []).map(p => `<option value="${escapeHTML(p.id)}" ${p.id === productId ? 'selected' : ''}>${escapeHTML(p.name)}</option>`).join('');
+            row.innerHTML = `<div class="col-span-8"><select class="bundle-product w-full px-2 py-2 rounded-lg border border-slate-200 text-xs"><option value="">-- Pilih produk --</option>${options}</select></div><div class="col-span-3"><input class="bundle-qty w-full px-2 py-2 rounded-lg border border-slate-200 text-xs" type="number" min="1" step="1" value="${Math.max(1, Number(qty)||1)}" aria-label="Jumlah produk"></div><div class="col-span-1 text-right"><button type="button" class="text-red-500 px-1" aria-label="Hapus barang" onclick="this.closest('.bundle-composition-row').remove()"><i class="fa-solid fa-trash"></i></button></div>`;
+            host.appendChild(row);
+        }
+        function resetProductBundleForm() {
+            const form = document.getElementById('bundle-form');
+            if (!form) return;
+            form.reset();
+            document.getElementById('bundle-id').value = '';
+            document.getElementById('bundle-form-title').textContent = 'Buat Paket Produk';
+            document.getElementById('bundle-active').checked = true;
+            document.getElementById('bundle-composition-rows').innerHTML = '';
+            addBundleCompositionRow();
+        }
+        async function saveProductBundle(event) {
+            event.preventDefault();
+            const id = document.getElementById('bundle-id').value || `BND-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+            const name = document.getElementById('bundle-name').value.trim();
+            const items = [...document.querySelectorAll('#bundle-composition-rows .bundle-composition-row')].map(row => ({productId:row.querySelector('.bundle-product')?.value || '', qty:Number(row.querySelector('.bundle-qty')?.value)||0})).filter(x => x.productId && Number.isInteger(x.qty) && x.qty > 0);
+            if (!name) return showToast('Nama paket wajib diisi.','warning');
+            if (!items.length) return showToast('Tambahkan minimal satu produk ke paket.','warning');
+            if (new Set(items.map(x=>x.productId)).size !== items.length) return showToast('Produk yang sama cukup dibuat satu baris; sesuaikan jumlahnya.','warning');
+            const priceMode = document.getElementById('bundle-price-mode').value;
+            const fixedPrice = Number(document.getElementById('bundle-price').value)||0;
+            if (priceMode === 'fixed' && fixedPrice <= 0) return showToast('Isi harga paket tetap lebih dari Rp0.','warning');
+            const bundle = {id,name,items,usage:document.getElementById('bundle-usage').value,flexibility:document.getElementById('bundle-flexibility').value,priceMode,fixedPrice,active:document.getElementById('bundle-active').checked,updatedAt:new Date().toISOString()};
+            const index = (appState.productBundles||[]).findIndex(x=>String(x.id)===String(id));
+            if (!Array.isArray(appState.productBundles)) appState.productBundles=[];
+            if (index>=0) appState.productBundles[index]=bundle; else appState.productBundles.unshift(bundle);
+            const saved = await saveState();
+            if (saved) { renderProductBundles(); refreshOrderDropdowns(); resetProductBundleForm(); showToast('Paket produk berhasil disimpan.','success'); }
+        }
+        function editProductBundle(id) {
+            const b=(appState.productBundles||[]).find(x=>String(x.id)===String(id)); if(!b)return;
+            document.getElementById('bundle-id').value=b.id; document.getElementById('bundle-name').value=b.name||'';
+            document.getElementById('bundle-usage').value=b.usage||'both'; document.getElementById('bundle-flexibility').value=b.flexibility||'fixed';
+            document.getElementById('bundle-price-mode').value=b.priceMode||'auto'; document.getElementById('bundle-price').value=b.fixedPrice||'';
+            document.getElementById('bundle-active').checked=b.active!==false; document.getElementById('bundle-form-title').textContent='Edit Paket Produk';
+            const host=document.getElementById('bundle-composition-rows'); host.innerHTML=''; (b.items||[]).forEach(x=>addBundleCompositionRow(x.productId,x.qty));
+            document.getElementById('bundle-name').focus();
+        }
+        async function deleteProductBundle(id) {
+            const b=(appState.productBundles||[]).find(x=>String(x.id)===String(id)); if(!b)return;
+            if(!confirm(`Hapus paket "${b.name}"? Transaksi yang sudah tersimpan tidak akan berubah.`))return;
+            appState.productBundles=appState.productBundles.filter(x=>String(x.id)!==String(id));
+            if(await saveState()){renderProductBundles();refreshOrderDropdowns();showToast('Paket dihapus.','success');}
+        }
+        function renderProductBundles() {
+            const body=document.getElementById('bundle-list-body'); if(!body)return;
+            const bundles=appState.productBundles||[]; const count=document.getElementById('bundle-count'); if(count)count.textContent=`${bundles.length} paket`;
+            body.innerHTML=bundles.length?bundles.map(b=>`<tr class="border-t border-slate-100"><td class="p-3 font-semibold">${escapeHTML(b.name)}${b.active===false?'<span class="block text-[10px] text-red-500">Nonaktif</span>':''}</td><td class="p-3 text-xs">${(b.items||[]).map(i=>{const p=(appState.products||[]).find(x=>x.id===i.productId);return `${escapeHTML(p?.name||'Produk tidak ditemukan')} × ${Number(i.qty)||0}`}).join('<br>')}</td><td class="p-3 text-xs">${b.usage==='regular'?'Penjualan':b.usage==='preorder'?'Pre-Order':'Penjualan & PO'}<br>${b.flexibility==='flexible'?'Fleksibel':'Tetap'}</td><td class="p-3 text-right whitespace-nowrap"><button type="button" onclick="editProductBundle('${escapeHTML(b.id)}')" class="text-indigo-600 font-semibold mr-2">Edit</button><button type="button" onclick="deleteProductBundle('${escapeHTML(b.id)}')" class="text-red-600 font-semibold">Hapus</button></td></tr>`).join(''):'<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada paket.</td></tr>';
+        }
+        function refreshOrderBundleOptions() {
+            const select=document.getElementById('order-bundle-select'); if(!select)return;
+            const mode=document.getElementById('order-fulfillment-mode')?.value==='preorder'?'preorder':'regular'; const previous=select.value;
+            const bundles=(appState.productBundles||[]).filter(b=>b.active!==false && (b.usage==='both'||b.usage===mode));
+            select.innerHTML='<option value="">-- Pilih paket --</option>'+bundles.map(b=>`<option value="${escapeHTML(b.id)}">${escapeHTML(b.name)} (${(b.items||[]).length} jenis barang)</option>`).join('');
+            if(bundles.some(b=>String(b.id)===String(previous)))select.value=previous;
+        }
+        function addSelectedBundleToCart() {
+            const id=document.getElementById('order-bundle-select')?.value; const bundle=(appState.productBundles||[]).find(b=>String(b.id)===String(id));
+            const packQty=Number(document.getElementById('order-bundle-qty')?.value)||0;
+            if(!bundle)return showToast('Pilih paket terlebih dahulu.','warning');
+            if(!Number.isSafeInteger(packQty)||packQty<1)return showToast('Jumlah paket minimal 1.','warning');
+            const preorder=document.getElementById('order-fulfillment-mode')?.value==='preorder';
+            const lines=(bundle.items||[]).map(x=>({product:(appState.products||[]).find(p=>p.id===x.productId),qty:(Number(x.qty)||0)*packQty}));
+            if(lines.some(x=>!x.product||!Number.isSafeInteger(x.qty)||x.qty<1))return showToast('Ada produk paket yang sudah tidak tersedia di Data Produk. Periksa komposisi paket.','error');
+            for(const line of lines){const already=currentCart.filter(x=>x.productId===line.product.id).reduce((n,x)=>n+(Number(x.qty)||0),0);if(!preorder&&already+line.qty>getEffectiveAvailableStock(line.product.id))return showToast(`Stok ${line.product.name} tidak cukup. Paket tidak ditambahkan.`, 'warning');}
+            const baseTotal=lines.reduce((sum,x)=>sum+getProductSellingPrice(x.product)*x.qty,0);
+            const desiredTotal=bundle.priceMode==='fixed'?(Number(bundle.fixedPrice)||0)*packQty:baseTotal;
+            if(bundle.priceMode==='fixed'&&desiredTotal<=0)return showToast('Harga paket tetap belum valid.','error');
+            let remaining=desiredTotal;
+            lines.forEach((line,index)=>{
+                const base=getProductSellingPrice(line.product); const lineTotal=index===lines.length-1?remaining:(baseTotal>0?Math.round(desiredTotal*(base*line.qty/baseTotal)):0); remaining-=lineTotal;
+                const unitPrice=lineTotal/line.qty;
+                currentCart.push({productId:line.product.id,productName:line.product.name,unitPrice,costPrice:Number(line.product.cost)||0,qty:line.qty,total:lineTotal});
+            });
+            renderOrderCart();
+            const select=document.getElementById('order-bundle-select'); if(select)select.value='';
+            const qty=document.getElementById('order-bundle-qty'); if(qty)qty.value='1';
+            showToast(`Paket "${bundle.name}" ditambahkan sebagai ${lines.length} produk per item.`, 'success');
+        }
+
         function addOrderItem() {
             const id = document.getElementById('order-product-select').value;
             const product = (appState.products || []).find(p => p.id === id);
@@ -3959,7 +4094,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 return showToast(`Stok tidak cukup (${available}). Ubah jenis pesanan menjadi Preorder jika tetap ingin menerima pesanan.`, 'warning');
             }
 
-            const existing = currentCart.find(x => x.productId === id);
+            const existing = currentCart.find(x => x.productId === id && Number(x.unitPrice) === Number(price));
             if (existing) {
                 existing.qty += qty;
                 existing.unitPrice = price;
@@ -5196,7 +5331,8 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 
         const tabMetadata = {
             'orderan': { title: 'Pesanan & Cetak Nota', subtitle: 'Kelola transaksi penjualan, atur potongan harga, dan cetak nota.' },
-            'resi-pengiriman': { title: 'Menu Resi Pengiriman', subtitle: 'Buat resi dari nota tersimpan, kelola riwayat, dan cetak thermal 100 × 150 mm' },
+            'setting-paket-produk': { title: 'Manajemen Paket Produk', subtitle: 'Buat paket untuk mempercepat input penjualan dan Pre-Order; transaksi tetap tersimpan per item produk.' },
+            'resi-pengiriman': { title: 'Resi Pengiriman', subtitle: 'Buat resi dari nota tersimpan, kelola riwayat, dan cetak thermal 100 × 150 mm' },
             'rekap-nota-pengiriman': { title: 'Rekap Nota & Pengiriman', subtitle: 'Pantau nota, resi, dan status barang dari dibuat hingga diterima; cetak laporan' },
             'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
             'tagihan-piutang': { title: 'Tagihan & Piutang', subtitle: 'Kelola tagihan reseller, pelanggan langsung, dan riwayat pembayaran.' },
@@ -5243,6 +5379,9 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 populateShippingCourierSelect();
                 toggleShippingDeliveryFields();
                 renderShippingHistory();
+            } else if (tabId === 'setting-paket-produk') {
+                renderProductBundles();
+                resetProductBundleForm();
             } else if (tabId === 'setting-kurir') {
                 renderCourierMaster();
             } else if (tabId === 'rekap-nota-pengiriman') {
@@ -7491,7 +7630,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
       writeLocalRecord('latestSnapshot', item).catch(e => console.warn('Snapshot lokal tidak dapat diarsipkan:', e));
     } catch (e) { console.warn('Snapshot lokal tidak dapat diarsipkan:', e); }
   }
-  const SYNC_COLLECTIONS = ['customers','resellers','products','orders','shippingReceipts','couriers'];
+  const SYNC_COLLECTIONS = ['customers','resellers','products','productBundles','orders','shippingReceipts','couriers'];
   // Identitas perangkat stabil: satu ID per browser/perangkat, tidak berubah saat refresh.
   const DEVICE_ID_KEY = 'jv_food_center_device_id_v1';
   let registeredDeviceUserId = null;
@@ -7729,6 +7868,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         customers: Array.isArray(safePayload.customers) ? safePayload.customers : appState.customers,
         resellers: Array.isArray(safePayload.resellers) ? safePayload.resellers : (appState.resellers || []),
         products: Array.isArray(safePayload.products) ? safePayload.products : appState.products,
+        productBundles: Array.isArray(safePayload.productBundles) ? safePayload.productBundles : (appState.productBundles || []),
         orders: Array.isArray(safePayload.orders) ? safePayload.orders : appState.orders,
         shippingReceipts: Array.isArray(safePayload.shippingReceipts) ? safePayload.shippingReceipts : (appState.shippingReceipts || []),
         couriers: Array.isArray(safePayload.couriers) ? safePayload.couriers : (appState.couriers || [])
@@ -7746,6 +7886,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
       };
       safeUiRefresh('branding perusahaan', () => applyCompanyBranding());
       safeUiRefresh('pilihan form pesanan', () => refreshOrderDropdowns());
+      safeUiRefresh('daftar paket produk', () => renderProductBundles());
       safeUiRefresh('riwayat pesanan', () => renderRecentOrders());
       safeUiRefresh('data pelanggan', () => renderCustomersTable());
       safeUiRefresh('data reseller', () => renderResellersTable());
