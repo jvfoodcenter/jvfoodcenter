@@ -723,7 +723,13 @@
 
 
         /* Reportes A4 landscape: la hoja impresa conserva el mismo ancho, tipografía y estructura del preview. */
-        .shipping-recap-document { width:100%; box-sizing:border-box; color:#111827; font:10pt/1.35 Arial,sans-serif; border:2px solid #1e293b; padding:5mm; background:#fff; }
+        .shipping-recap-page { width:100%; box-sizing:border-box; color:#111827; font:10pt/1.35 Arial,sans-serif; border:2px solid #1e293b; padding:5mm; background:#fff; }
+        .shipping-recap-page + .shipping-recap-page { margin-top:8mm; }
+        .shipping-recap-page-number { text-align:right; color:#64748b; font-size:7pt; margin-top:2mm; }
+        @media print {
+          body.print-shipping-recap .shipping-recap-page { margin:0!important; width:100%!important; max-width:none!important; break-after:page!important; page-break-after:always!important; break-inside:avoid!important; page-break-inside:avoid!important; }
+          body.print-shipping-recap .shipping-recap-page:last-child { break-after:auto!important; page-break-after:auto!important; }
+        }
         .shipping-recap-header { display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:2px solid #1e293b; padding-bottom:3mm; margin-bottom:3mm; }
         .shipping-recap-company { display:flex; align-items:center; gap:10px; min-width:0; }
         .shipping-recap-company h1 { font-size:16pt; font-weight:800; margin:0 0 2px; text-transform:uppercase; }
@@ -2340,6 +2346,19 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 
                 <!-- TAB AKUN ADMIN UTAMA -->
                 <section id="tab-setting-admin" class="tab-section hidden space-y-6">
+                    <div class="max-w-3xl bg-white rounded-2xl shadow-sm border border-emerald-200 p-5 space-y-2">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-lock"></i></div>
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-slate-800 text-sm">Logout Otomatis Saat Tab Ditutup</h3>
+                                    <p class="text-xs text-slate-500">Sesi login disimpan sementara pada tab ini, bukan sebagai sesi permanen di penyimpanan browser.</p>
+                                </div>
+                            </div>
+                            <span class="shrink-0 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">AKTIF</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">Jika tab aplikasi ditutup, sesi akan berakhir pada browser normal. Saat aplikasi dibuka kembali, Admin harus login lagi. Memuat ulang halaman tidak akan menghapus sesi. Data nota, pelanggan, reseller, produk, dan data cloud tidak ikut dihapus.</p>
+                    </div>
                     <div class="max-w-3xl bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
                         <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
                             <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></div>
@@ -2966,12 +2985,6 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             if (syncDetailEl) syncDetailEl.textContent = formattedLastSync;
         }
 
-        async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs);
-            try { return await fetch(url, { ...options, signal: controller.signal }); }
-            finally { clearTimeout(timer); }
-        }
 
         async function saveState(autoCloudSync = true) {
             try {
@@ -3317,6 +3330,10 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                       body.${printClass} #print-modal, body.${printClass} #print-modal > div,
                       body.${printClass} #print-area, body.${printClass} #print-area * { page:auto!important; }
                       body.${printClass} #print-area > * { box-sizing:border-box!important; page:auto!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin-top:0!important; margin-bottom:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
+                      body.print-shipping-recap #print-area > .shipping-recap-page { display:block!important; width:100%!important; margin:0!important; break-before:auto!important; page-break-before:auto!important; break-after:page!important; page-break-after:always!important; break-inside:avoid!important; page-break-inside:avoid!important; }
+                      body.print-shipping-recap #print-area > .shipping-recap-page:last-child { break-after:auto!important; page-break-after:auto!important; }
+                      body.print-shipping-recap .shipping-recap-page table thead { display:table-header-group!important; }
+                      body.print-shipping-recap .shipping-recap-page table tr { break-inside:avoid!important; page-break-inside:avoid!important; }
                       body.print-shipping-recap .shipping-recap-document,
                       body.print-sales-recap .sales-recap-document,
                       body.print-stock-recap .stock-recap-document,
@@ -3651,14 +3668,16 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             const enteredPriceText = String(priceInput?.value ?? '').trim();
             const enteredPrice = enteredPriceText === '' ? NaN : Number(enteredPriceText);
             const masterPrice = getProductSellingPrice(product);
-            // Jika kolom harga kosong/tidak valid/0 akibat data harga lama,
-            // gunakan harga jual master agar item tidak masuk keranjang bernilai Rp0.
+            // Harga Rp0 sah hanya jika memang harga master produk ditetapkan Rp0.
+            // Input kosong memakai harga master; input 0 tidak boleh menggantikan
+            // harga master positif, tetapi tetap sah untuk produk master berharga 0.
             const price = Number.isFinite(enteredPrice) && enteredPrice > 0
                 ? enteredPrice
                 : masterPrice;
-            if (priceInput && price > 0) priceInput.value = price;
-            if (qty < 1 || !Number.isFinite(price) || price <= 0) {
-                return showToast('Harga jual produk belum tersedia atau masih 0. Periksa Harga Jual pada Data Produk.', 'warning');
+            const zeroPriceAllowed = masterPrice === 0 && price === 0;
+            if (priceInput && Number.isFinite(price) && price >= 0) priceInput.value = price;
+            if (!Number.isFinite(price) || price < 0 || (price === 0 && !zeroPriceAllowed)) {
+                return showToast('Harga jual produk belum tersedia. Harga Rp0 hanya diizinkan jika ditetapkan Rp0 pada Data Produk.', 'warning');
             }
 
             const available = getEffectiveAvailableStock(id);
@@ -4292,29 +4311,41 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             const now = new Date();
             const printDate = now.toLocaleString('id-ID', { day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
             const docNo = createPrintDocumentNumber('RKP', `${rows.map(r => `${r.order?.id || ''}:${r.receipt?.number || ''}`).sort().join('|')}|${period}|${statusFilter}|${search}`);
-            const tableRows = rows.map(({order,receipt,key},i) => `<tr>
-                <td style="text-align:center">${i+1}</td>
-                <td><b>${escapeHTML(order.id || '-')}</b><br><small>${escapeHTML(formatDateID(order.date))}</small></td>
-                <td>${escapeHTML(order.customerName || order.customer || '-')}<br><small>Reseller: ${escapeHTML(order.resellerName || order.orderByName || '-')}</small></td>
-                <td>${escapeHTML(receipt?.number || '-')}</td>
-                <td>${escapeHTML(SHIPPING_STATUS_LABELS[key] || 'Belum Ada Resi')}</td>
-                <td style="text-align:right;white-space:nowrap">${formatRupiah(order.grandTotal || 0)}</td>
-            </tr>`).join('');
-            const roleTitle = company.directorTitle || getDirectorTitleLabel() || 'Penanggung Jawab';
-            const director = company.director || '________________________';
+            const appleMobilePrint = isAppleMobilePrintBrowser();
+            const pageSize = appleMobilePrint ? 7 : rows.length;
+            const pageCount = Math.ceil(rows.length / pageSize);
+            const tableHead = `<colgroup><col style="width:4%"><col style="width:17%"><col style="width:24%"><col style="width:17%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tanggal</th><th>Pelanggan / Reseller</th><th>No. Resi</th><th>Status Pengiriman</th><th>Total Nota</th></tr></thead>`;
+            const metaHTML = `<div class="shipping-recap-meta"><b>Periode:</b> ${escapeHTML(period)} &nbsp; <b>Status:</b> ${escapeHTML(statusFilter ? SHIPPING_STATUS_LABELS[statusFilter] : 'Semua Status')}<br><b>Pelanggan:</b> ${escapeHTML(customerFilter || 'Semua')} &nbsp; <b>Reseller:</b> ${escapeHTML(resellerFilter || 'Semua')} &nbsp; <b>Pencarian:</b> ${escapeHTML(search || '—')}</div>`;
+            const kpiHTML = `<div class="shipping-recap-kpis"><b>Total Nota: ${rows.length}</b><b>Belum Ada Resi: ${statusCounts.belum_resi}</b><b>Resi Dibuat: ${statusCounts.resi_dibuat}</b><b>Sudah Dikirim: ${statusCounts.sudah_dikirim}</b><b>Sudah Diterima: ${statusCounts.sudah_diterima}</b></div>`;
+            const pagesHTML = Array.from({length:pageCount}, (_,pageIndex) => {
+                const pageRows = rows.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize);
+                const tableRows = pageRows.map(({order,receipt,key},offset) => {
+                    const number = pageIndex * pageSize + offset + 1;
+                    return `<tr>
+                        <td style="text-align:center">${number}</td>
+                        <td><b>${escapeHTML(order.id || '-')}</b><br><small>${escapeHTML(formatDateID(order.date))}</small></td>
+                        <td>${escapeHTML(order.customerName || order.customer || '-')}<br><small>Reseller: ${escapeHTML(order.resellerName || order.orderByName || '-')}</small></td>
+                        <td>${escapeHTML(receipt?.number || '-')}</td>
+                        <td>${escapeHTML(SHIPPING_STATUS_LABELS[key] || 'Belum Ada Resi')}</td>
+                        <td style="text-align:right;white-space:nowrap">${formatRupiah(order.grandTotal || 0)}</td>
+                    </tr>`;
+                }).join('');
+                const isLast = pageIndex === pageCount - 1;
+                const signature = isLast ? `<div class="shipping-recap-footer"><div class="shipping-recap-note">Catatan: pembuatan resi tidak berarti barang sudah dikirim. Status pengiriman dicatat terpisah dari status nota.</div>${renderStandardDocumentSignature(company, 'shipping-recap-director-qrcode', {signatureClass:'shipping-recap-sign'})}</div>` : '';
+                return `<section class="shipping-recap-document${appleMobilePrint ? ' shipping-recap-page' : ''}">
+                    ${renderStandardDocumentHeader(company, 'REKAP NOTA & PENGIRIMAN', docNo, printDate, {headerClass:'shipping-recap-header'})}
+                    ${metaHTML}${kpiHTML}
+                    <table>${tableHead}<tbody>${tableRows}</tbody></table>
+                    ${signature}
+                    ${appleMobilePrint ? `<div class="shipping-recap-page-number">Halaman ${pageIndex + 1} dari ${pageCount}</div>` : ''}
+                </section>`;
+            }).join('');
             document.body.classList.remove('sales-recap-preview-open');
             document.body.classList.add('shipping-recap-preview-open');
             const thermalBtn = document.getElementById('print-invoice-thermal-btn');
             if (thermalBtn) { thermalBtn.hidden = true; thermalBtn.style.display = 'none'; }
             document.getElementById('print-modal-title').textContent = 'Laporan Rekap Nota & Pengiriman';
-            document.getElementById('print-area').innerHTML = `
-                <div class="shipping-recap-document">
-                    ${renderStandardDocumentHeader(company, 'REKAP NOTA & PENGIRIMAN', docNo, printDate, {headerClass:'shipping-recap-header'})}
-                    <div class="shipping-recap-meta"><b>Periode:</b> ${escapeHTML(period)} &nbsp; <b>Status:</b> ${escapeHTML(statusFilter ? SHIPPING_STATUS_LABELS[statusFilter] : 'Semua Status')}<br><b>Pelanggan:</b> ${escapeHTML(customerFilter || 'Semua')} &nbsp; <b>Reseller:</b> ${escapeHTML(resellerFilter || 'Semua')} &nbsp; <b>Pencarian:</b> ${escapeHTML(search || '—')}</div>
-                    <div class="shipping-recap-kpis"><b>Total Nota: ${rows.length}</b><b>Belum Ada Resi: ${statusCounts.belum_resi}</b><b>Resi Dibuat: ${statusCounts.resi_dibuat}</b><b>Sudah Dikirim: ${statusCounts.sudah_dikirim}</b><b>Sudah Diterima: ${statusCounts.sudah_diterima}</b></div>
-                    <table><colgroup><col style="width:4%"><col style="width:17%"><col style="width:24%"><col style="width:17%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tanggal</th><th>Pelanggan / Reseller</th><th>No. Resi</th><th>Status Pengiriman</th><th>Total Nota</th></tr></thead><tbody>${tableRows}</tbody></table>
-                    <div class="shipping-recap-footer"><div class="shipping-recap-note">Catatan: pembuatan resi tidak berarti barang sudah dikirim. Status pengiriman dicatat terpisah dari status nota.</div>${renderStandardDocumentSignature(company, 'shipping-recap-director-qrcode', {signatureClass:'shipping-recap-sign'})}</div>
-                </div>`;
+            document.getElementById('print-area').innerHTML = pagesHTML;
             const qrPayload = buildDocumentVerificationPayload(company, docNo, 'REKAP NOTA & PENGIRIMAN');
             void renderHighContrastQRCode('shipping-recap-director-qrcode', qrPayload);
             const modal = document.getElementById('print-modal');
@@ -4423,7 +4454,59 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                 if (document.fonts && document.fonts.ready) await document.fonts.ready;
                 if (applePrintTab) {
-                    const printHTML = `<!doctype html><html lang="id"><head>${document.head.innerHTML}<style>@media print{@page shipping-thermal{size:100mm 150mm;margin:0}html,body{margin:0!important;padding:0!important}body{width:100mm!important}.shipping-bulk-label{page:shipping-thermal!important;display:block!important;width:100mm!important;min-height:150mm!important;box-sizing:border-box!important;break-after:page!important;page-break-after:always!important}.shipping-bulk-label:last-child{break-after:auto!important;page-break-after:auto!important}}</style></head><body class="print-shipping print-shipping-bulk"><div id="shipping-print-modal"><div><div id="shipping-print-area">${area.innerHTML}</div></div></div></body></html>`;
+                    const printHTML = `<!doctype html><html lang="id"><head>${document.head.innerHTML}<style>@media print{@page shipping-thermal{size:100mm 150mm;margin:0}html,body{margin:0!important;padding:0!important}body{width:100mm!important}.shipping-bulk-label{page:shipping-thermal!important;display:block!important;width:100mm!important;min-height:150mm!important;box-sizing:border-box!important;break-after:page!important;page-break-after:always!important}.shipping-bulk-label:last-child{break-after:auto!important;page-break-after:auto!important}}</style>
+<style id="cross-device-print-table-headers">
+/* Header tabel diulang saat tabel berlanjut ke halaman berikutnya pada browser cetak. */
+@media print {
+  #print-area table,
+  #reseller-bill-print-area table,
+  #bill-preview-modal table {
+    border-collapse:collapse !important;
+    page-break-inside:auto !important;
+    break-inside:auto !important;
+  }
+  #print-area table thead,
+  #reseller-bill-print-area table thead,
+  #bill-preview-modal table thead {
+    display:table-header-group !important;
+  }
+  #print-area table tbody,
+  #reseller-bill-print-area table tbody,
+  #bill-preview-modal table tbody {
+    display:table-row-group !important;
+  }
+  #print-area table thead th,
+  #reseller-bill-print-area table thead th,
+  #bill-preview-modal table thead th {
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+    background-clip:padding-box !important;
+  }
+  #print-area table tr,
+  #reseller-bill-print-area table tr,
+  #bill-preview-modal table tr {
+    break-inside:avoid !important;
+    page-break-inside:avoid !important;
+  }
+}
+/* Safari iOS/iPadOS: pertahankan warna latar dan teks header pada setiap halaman. */
+@media print {
+  html.ios-print-session #print-area table thead,
+  body.ios-print-session #print-area table thead,
+  body.ios-print-session #reseller-bill-print-area table thead,
+  body.ios-print-session #bill-preview-modal table thead {
+    display:table-header-group !important;
+  }
+  html.ios-print-session #print-area table thead th,
+  body.ios-print-session #print-area table thead th,
+  body.ios-print-session #reseller-bill-print-area table thead th,
+  body.ios-print-session #bill-preview-modal table thead th {
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+  }
+}
+</style>
+</head><body class="print-shipping print-shipping-bulk"><div id="shipping-print-modal"><div><div id="shipping-print-area">${area.innerHTML}</div></div></div></body></html>`;
                     applePrintTab.document.open();
                     applePrintTab.document.write(printHTML);
                     applePrintTab.document.close();
@@ -4832,10 +4915,6 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             document.getElementById('sidebar-overlay').classList.toggle('hidden');
         }
 
-        function toggleSettingSubmenu() {
-            document.getElementById('setting-submenu').classList.toggle('hidden');
-            document.getElementById('setting-chevron').classList.toggle('rotate-180');
-        }
 
         const tabMetadata = {
             'orderan': { title: 'Pesanan & Cetak Nota', subtitle: 'Kelola transaksi penjualan, atur potongan harga, dan cetak nota.' },
@@ -5117,7 +5196,6 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             });
             return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'id'));
         }
-        function showReceivablesSummary() { switchTab('tagihan-piutang'); }
         function filterReceivableItems(input, containerId) {
             const container = document.getElementById(containerId);
             if (!container) return;
@@ -7016,11 +7094,8 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             await localStorageReady;
             applyCompanyBranding();
             updateCloudStatusUI();
-            if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-                if (sessionStorage.getItem('jv_admin_logged_in') === 'true') {
-                    enterDashboard();
-                }
-            }
+            // Dashboard hanya boleh dibuka setelah adapter Supabase memverifikasi
+            // sesi dan role akun. Penanda sessionStorage bukan bukti autentikasi.
         });
 
   
@@ -7044,12 +7119,15 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   const CFG_KEY = 'jv_food_center_supabase_config_v1';
   const CENTRAL_SUPABASE_URL = 'https://lokregjqsmohzsxkkcoj.supabase.co';
   const CENTRAL_SUPABASE_KEY = 'sb_publishable_uxfE0h1fZ20GbkQzdqd9Rg_qorPVvAd';
+  // Hapus hanya token autentikasi lama yang tersimpan permanen oleh konfigurasi sebelumnya.
+  // Tidak menyentuh IndexedDB, localStorage data transaksi, atau data Supabase.
+  try { localStorage.removeItem('sb-lokregjqsmohzsxkkcoj-auth-token'); } catch (_) {}
   let sb = null, activeUser = null, realtimeChannel = null, saveTimer = null;
   let recoveryModeActive = false;
   window.__getActiveSupabaseUser = () => activeUser;
   window.__supabaseSignOut = async () => {
     if (!sb) { activeUser = null; return; }
-    const { error } = await sb.auth.signOut();
+    const { error } = await sb.auth.signOut({ scope: 'local' });
     if (error) throw error;
     activeUser = null;
     registeredDeviceUserId = null;
@@ -7073,14 +7151,6 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   }).catch(() => {});
 
   const getConfig = () => ({ url: CENTRAL_SUPABASE_URL, key: CENTRAL_SUPABASE_KEY });
-  function setConfig() {
-    localStorage.setItem(CFG_KEY, JSON.stringify({ url: CENTRAL_SUPABASE_URL, key: CENTRAL_SUPABASE_KEY }));
-    appState.cloud.endpoint = CENTRAL_SUPABASE_URL;
-    appState.cloud.apiKey = CENTRAL_SUPABASE_KEY;
-    appState.cloud.lastLog = 'Koneksi database pusat JV FOOD CENTER digunakan.';
-    persistStateLocal();
-    sb = null;
-  }
 
   function client() {
     if (sb) return sb;
@@ -7088,7 +7158,15 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
     if (!c.url || !c.key) throw new Error('Konfigurasi server belum diisi.');
     if (!window.supabase || !window.supabase.createClient) throw new Error('Komponen koneksi server belum termuat.');
     sb = window.supabase.createClient(c.url, c.key, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      auth: {
+        // Sesi hanya disimpan pada tab ini. Refresh tetap mempertahankan sesi,
+        // tetapi penutupan tab mengakhiri penyimpanan sesi pada browser normal.
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storage: window.sessionStorage,
+        storageKey: 'jv_food_center_auth_session_v1'
+      }
     });
     return sb;
   }
@@ -7883,7 +7961,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
       const roleResult = await api.functions.invoke('jvfc-admin-packing-users', { body: { action: 'my_role' } });
       if (roleResult.error || roleResult.data?.error || !roleResult.data?.role) throw new Error(roleResult.data?.error || roleResult.error?.message || 'Server tidak mengembalikan informasi hak akses. Periksa Edge Function Admin Packing lalu coba lagi.');
       if (roleResult.data.role === 'super_admin') { sessionStorage.setItem('jv_admin_logged_in', 'true'); enterDashboard(); pullData(false, activeUser).then(() => subscribeRealtime()).catch(() => {}); }
-      else { await api.auth.signOut(); activeUser = null; throw new Error(roleResult.data.role === 'admin_packing' ? 'Akun ini khusus Admin Packing. Silakan gunakan alamat web Admin Packing.' : 'Akun tidak memiliki hak akses aplikasi.'); }
+      else { await api.auth.signOut({ scope: 'local' }); activeUser = null; throw new Error(roleResult.data.role === 'admin_packing' ? 'Akun ini khusus Admin Packing. Silakan gunakan alamat web Admin Packing.' : 'Akun tidak memiliki hak akses aplikasi.'); }
       showToast('Password baru berhasil disimpan.', 'success');
     } catch (err) {
       setFeedbackBox(
@@ -7929,7 +8007,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
         enterDashboard();
         pullData(false, data.user).then(() => { subscribeRealtime(); showToast('Data aplikasi berhasil dimuat.', 'success'); }).catch(err => setStatus('offline_fallback', 'Login berhasil, tetapi data cloud belum termuat. ' + (err.message || '')));
       } else {
-        await api.auth.signOut();
+        await api.auth.signOut({ scope: 'local' });
         activeUser = null;
         sessionStorage.removeItem('jv_admin_logged_in');
         throw new Error(roleResult.data.role === 'admin_packing'
@@ -7985,7 +8063,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
           sessionStorage.setItem('jv_admin_logged_in', 'true'); enterDashboard();
           pullData(false, session.user).then(() => subscribeRealtime()).catch(() => {});
         } else {
-          await api.auth.signOut();
+          await api.auth.signOut({ scope: 'local' });
           sessionStorage.removeItem('jv_admin_logged_in');
           $('main-app').classList.add('hidden');
           $('login-screen').classList.remove('hidden');
