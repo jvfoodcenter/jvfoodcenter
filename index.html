@@ -2379,7 +2379,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 <i class="fa-solid fa-chart-line text-amber-500"></i>
                             </div>
                             <h3 id="stock-kpi-gross-profit" class="text-xl font-extrabold text-amber-600 mt-2">Rp 0</h3>
-                            <p class="text-[11px] text-slate-400 mt-1">Sebelum potongan potongan harga nota</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Sebelum potongan harga nota</p>
                         </div>
 
                         <div class="bg-gradient-to-br from-brand-700 to-brand-900 text-white rounded-2xl p-5 shadow-md">
@@ -2388,17 +2388,18 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 <i class="fa-solid fa-sack-dollar text-brand-300"></i>
                             </div>
                             <h3 id="stock-kpi-net-profit" class="text-xl font-extrabold mt-2">Rp 0</h3>
-                            <p class="text-[11px] text-brand-200 mt-1">Laba bersih real setelah diskon</p>
+                            <p class="text-[11px] text-brand-200 mt-1">Laba kotor setelah dikurangi diskon nota</p>
                         </div>
                     </div>
 
+                    <p class="text-xs text-slate-500 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">Catatan: transaksi baru memakai harga modal yang tersimpan pada item nota. Nota lama yang belum memiliki harga modal historis dihitung memakai harga modal produk saat ini (perkiraan); jika harga modal produk juga tidak tersedia, laba untuk item tersebut belum dapat dipastikan.</p>
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                         <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="flex items-center gap-3">
                                 <div id="recap-stock-logo-box"></div>
                                 <div>
                                     <h2 class="font-bold text-slate-800">Laporan Rekapan Stok & Analisis Keuntungan</h2>
-                                    <p class="text-xs text-slate-500">Perhitungan otomatis kuantitas stok, terjual, modal, harga jual, dan laba setelah diskon</p>
+                                    <p class="text-xs text-slate-500">Perhitungan stok, penjualan, modal historis, alokasi diskon nota, dan laba setelah diskon</p>
                                 </div>
                             </div>
                             <button onclick="printStockReport()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-2 self-start">
@@ -6846,57 +6847,103 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         // ==================== 4. MENU REKAPAN STOK & KEUNTUNGAN ====================
         function calculateStockAnalytics() {
             const map = {};
-            appState.products.forEach(p => {
+            (appState.products || []).forEach(p => {
                 map[p.id] = {
                     id: p.id,
                     name: p.name,
-                    stockAvailable: p.stock,
-                    cost: p.cost,
-                    price: p.price,
+                    stockAvailable: Number(p.stock) || 0,
+                    cost: Math.max(0, Number(p.cost) || 0),
+                    price: Math.max(0, Number(p.price) || 0),
                     qtySold: 0,
                     grossRevenue: 0,
                     totalCostSold: 0,
-                    allocatedDiskon: 0
+                    allocatedDiskon: 0,
+                    estimatedCostLines: 0,
+                    missingCostLines: 0
                 };
             });
 
             (appState.orders || []).forEach(ord => {
                 const items = Array.isArray(ord.items) ? ord.items : [];
-                const orderSubtotal = items.reduce((s, it) => s + (Number(it.total) || 0), 0) || (Number(ord.subtotal) || 0);
+                if (!items.length) return;
+                const quantities = items.map(item => Math.max(0, Number(item.qty) || 0));
+                const lineRevenues = items.map((item, idx) => {
+                    const savedTotal = item.total ?? item.subtotal;
+                    if (savedTotal !== undefined && savedTotal !== null && savedTotal !== '' && Number.isFinite(Number(savedTotal))) {
+                        return Math.max(0, Number(savedTotal));
+                    }
+                    const unitPrice = Number(item.unitPrice ?? item.price ?? 0);
+                    return Math.max(0, unitPrice * quantities[idx]);
+                });
+                const lineRevenueSum = lineRevenues.reduce((sum, value) => sum + value, 0);
+                const storedSubtotal = Number(ord.subtotal);
+                const orderSubtotal = lineRevenueSum > 0
+                    ? lineRevenueSum
+                    : (Number.isFinite(storedSubtotal) && storedSubtotal > 0
+                        ? storedSubtotal
+                        : Math.max(0, (Number(ord.grandTotal) || 0) + (Number(ord.discountAmount) || 0)));
+
+                // Jika nota lama tidak menyimpan total per item, gunakan subtotal nota
+                // dan bagi berdasarkan kuantitas agar pendapatan/diskon tetap teralokasi.
+                if (lineRevenueSum <= 0 && orderSubtotal > 0) {
+                    const totalQty = quantities.reduce((sum, value) => sum + value, 0);
+                    if (totalQty > 0) {
+                        let assigned = 0;
+                        lineRevenues.forEach((_, idx) => {
+                            lineRevenues[idx] = idx === items.length - 1
+                                ? Math.max(0, orderSubtotal - assigned)
+                                : orderSubtotal * quantities[idx] / totalQty;
+                            assigned += lineRevenues[idx];
+                        });
+                    }
+                }
+
                 const orderDiskon = Math.min(orderSubtotal, Math.max(0, Number(ord.discountAmount) || 0));
+                const revenueBasis = lineRevenues.reduce((sum, value) => sum + value, 0);
                 let allocatedSoFar = 0;
+                let lastRevenueIndex = -1;
+                lineRevenues.forEach((value, idx) => { if (value > 0) lastRevenueIndex = idx; });
 
                 items.forEach((item, idx) => {
-                    if (!map[item.productId]) {
-                        map[item.productId] = {
-                            id: item.productId,
-                            name: item.productName,
+                    const productId = item.productId || `legacy-${String(item.productName || 'produk').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+                    if (!map[productId]) {
+                        map[productId] = {
+                            id: productId,
+                            name: item.productName || item.name || 'Produk tidak terdaftar',
                             stockAvailable: 0,
-                            cost: Number(item.costPrice) || 0,
-                            price: Number(item.unitPrice) || 0,
+                            cost: 0,
+                            price: Math.max(0, Number(item.unitPrice) || 0),
                             qtySold: 0,
                             grossRevenue: 0,
                             totalCostSold: 0,
-                            allocatedDiskon: 0
+                            allocatedDiskon: 0,
+                            estimatedCostLines: 0,
+                            missingCostLines: 0
                         };
                     }
-                    const rec = map[item.productId];
-                    const itemRev = Number(item.total) || 0;
-                    const resolvedUnitCost = Number.isFinite(Number(item.costPrice)) && Number(item.costPrice) > 0
-                        ? Number(item.costPrice)
-                        : (Number(rec.cost) || 0);
-                    const itemCost = resolvedUnitCost * (Number(item.qty) || 0);
+                    const rec = map[productId];
+                    const qty = quantities[idx];
+                    const itemRev = lineRevenues[idx];
+                    const hasHistoricalCost = item.costPrice !== undefined && item.costPrice !== null && item.costPrice !== '' && Number.isFinite(Number(item.costPrice)) && Number(item.costPrice) >= 0;
+                    const currentProductCost = Math.max(0, Number(rec.cost) || 0);
+                    const resolvedUnitCost = hasHistoricalCost ? Number(item.costPrice) : currentProductCost;
+                    const itemCost = resolvedUnitCost * qty;
+                    if (!hasHistoricalCost) {
+                        if (currentProductCost > 0) rec.estimatedCostLines += 1;
+                        else rec.missingCostLines += 1;
+                    }
+
                     let itemDiscShare = 0;
-                    if (orderSubtotal > 0 && orderDiskon > 0) {
-                        if (idx === items.length - 1) {
+                    if (orderDiskon > 0 && revenueBasis > 0 && itemRev > 0) {
+                        if (idx === lastRevenueIndex) {
                             itemDiscShare = Math.max(0, orderDiskon - allocatedSoFar);
                         } else {
-                            itemDiscShare = (itemRev / orderSubtotal) * orderDiskon;
+                            itemDiscShare = Math.floor((itemRev / revenueBasis) * orderDiskon);
                             allocatedSoFar += itemDiscShare;
                         }
                     }
 
-                    rec.qtySold += Number(item.qty) || 0;
+                    rec.qtySold += qty;
                     rec.grossRevenue += itemRev;
                     rec.totalCostSold += itemCost;
                     rec.allocatedDiskon += itemDiscShare;
@@ -6907,7 +6954,8 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 const profitBeforeDisc = r.grossRevenue - r.totalCostSold;
                 const profitAfterDisc = profitBeforeDisc - r.allocatedDiskon;
                 const stockAssetValue = r.stockAvailable * r.cost;
-                return { ...r, profitBeforeDisc, profitAfterDisc, stockAssetValue };
+                const displayUnitCost = r.qtySold > 0 ? r.totalCostSold / r.qtySold : r.cost;
+                return { ...r, displayUnitCost, profitBeforeDisc, profitAfterDisc, stockAssetValue };
             });
         }
 
@@ -6934,7 +6982,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-center font-semibold text-brand-700">${row.qtySold}</td>
-                        <td class="py-3.5 px-4 text-right text-slate-600">${formatRupiah(row.cost)}</td>
+                        <td class="py-3.5 px-4 text-right text-slate-600">${formatRupiah(row.displayUnitCost)}</td>
                         <td class="py-3.5 px-4 text-right text-slate-800 font-medium">${formatRupiah(row.price)}</td>
                         <td class="py-3.5 px-4 text-right font-bold text-amber-600">${formatRupiah(row.profitBeforeDisc)}</td>
                         <td class="py-3.5 px-4 text-right font-extrabold text-brand-700">${formatRupiah(row.profitAfterDisc)}</td>
