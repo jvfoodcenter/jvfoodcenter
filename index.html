@@ -1984,15 +1984,14 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                         <option value="">-- Data pelanggan terpilih --</option>
                                     </select>
                                 </div>
-                                <div class="rounded-2xl border border-indigo-100 bg-white p-4 space-y-3 min-w-0">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <div class="flex items-center gap-2"><i class="fa-solid fa-user-tag text-indigo-600"></i><h3 class="text-xs font-bold text-slate-800">Data Reseller</h3></div>
-                                        <button type="button" onclick="switchTab('setting-reseller')" class="text-[11px] font-semibold text-indigo-600 hover:underline whitespace-nowrap">+ Reseller Baru</button>
+                                <div class="min-w-0">
+                                    <div class="flex items-center justify-between mb-1 gap-2">
+                                        <label for="order-reseller-search" class="block text-xs font-semibold text-slate-600">Cari Nama Reseller (opsional)</label>
+                                        <button type="button" onclick="switchTab('setting-reseller')" class="text-[11px] text-brand-600 hover:underline font-semibold whitespace-nowrap">+ Reseller Baru</button>
                                     </div>
-                                    <div class="grid grid-cols-1 gap-3">
-                                        <div><label for="order-reseller-search" class="block text-[11px] font-semibold text-slate-600 mb-1">Cari reseller (opsional)</label><input type="search" id="order-reseller-search" onfocus="showOrderSuggestions('order-reseller-select','order-reseller-search')" oninput="filterOrderSelect('order-reseller-select','order-reseller-search');showOrderSuggestions('order-reseller-select','order-reseller-search')" placeholder="Cari nama reseller (opsional)..." autocomplete="off" class="w-full min-w-0 mb-2 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><select id="order-reseller-select" onchange="onSelectOrderReseller()" class="hidden"><option value="">-- Tanpa Reseller (Pelanggan Langsung) --</option></select></div>
-                                        <div><label for="order-reseller-contact" class="block text-[11px] font-semibold text-slate-600 mb-1">Kontak Reseller</label><input type="text" id="order-reseller-contact" readonly placeholder="Kontak otomatis dari data reseller" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 text-slate-600"></div>
-                                    </div>
+                                    <input type="search" id="order-reseller-search" onfocus="showOrderSuggestions('order-reseller-select','order-reseller-search')" oninput="filterOrderSelect('order-reseller-select','order-reseller-search');showOrderSuggestions('order-reseller-select','order-reseller-search')" placeholder="Ketik nama reseller..." autocomplete="off" class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                    <select id="order-reseller-select" onchange="onSelectOrderReseller()" class="hidden" style="display:none !important" aria-hidden="true" tabindex="-1"><option value="">-- Tanpa Reseller (Pelanggan Langsung) --</option></select>
+                                    <input type="hidden" id="order-reseller-contact" value="">
                                 </div>
                             </div>
 
@@ -2011,9 +2010,10 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end rounded-xl border border-indigo-100 bg-indigo-50/60 p-3">
-                                    <div class="sm:col-span-7 min-w-0">
-                                        <label for="order-bundle-select" class="block text-[11px] font-semibold text-indigo-800 mb-1">Tambah dari Paket Produk (opsional)</label>
-                                        <select id="order-bundle-select" class="w-full px-3 py-2.5 rounded-xl border border-indigo-200 text-sm bg-white"><option value="">-- Pilih paket --</option></select>
+                                    <div class="sm:col-span-5 min-w-0">
+                                        <label for="order-bundle-search" class="block text-[11px] font-semibold text-indigo-800 mb-1">Tambah dari Paket Produk (opsional)</label>
+                                        <input type="search" id="order-bundle-search" onfocus="showOrderSuggestions('order-bundle-select','order-bundle-search')" oninput="filterOrderSelect('order-bundle-select','order-bundle-search');showOrderSuggestions('order-bundle-select','order-bundle-search')" placeholder="Ketik nama paket..." autocomplete="off" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                        <select id="order-bundle-select" class="hidden" style="display:none !important" aria-hidden="true" tabindex="-1"><option value="">-- Pilih paket --</option></select>
                                     </div>
                                     <div class="sm:col-span-2 min-w-0">
                                         <label for="order-bundle-qty" class="block text-[11px] font-semibold text-indigo-800 mb-1">Jumlah paket</label>
@@ -3838,7 +3838,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 chooseOrderSuggestion(selectId, searchId, choice.dataset.searchValue || '');
                 return;
             }
-            if (!event.target.closest('#order-product-search, #order-customer-search, #order-reseller-search, #order-product-search-suggestions, #order-customer-search-suggestions, #order-reseller-search-suggestions')) {
+            if (!event.target.closest('#order-product-search, #order-customer-search, #order-reseller-search, #order-bundle-search, #order-product-search-suggestions, #order-customer-search-suggestions, #order-reseller-search-suggestions, #order-bundle-search-suggestions')) {
                 ['order-product-search','order-customer-search','order-reseller-search'].forEach(id => document.getElementById(id + '-suggestions')?.classList.add('hidden'));
             }
         });
@@ -4024,8 +4024,11 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             const select=document.getElementById('order-bundle-select'); if(!select)return;
             const mode=document.getElementById('order-fulfillment-mode')?.value==='preorder'?'preorder':'regular'; const previous=select.value;
             const bundles=(appState.productBundles||[]).filter(b=>b.active!==false && (b.usage==='both'||b.usage===mode));
-            select.innerHTML='<option value="">-- Pilih paket --</option>'+bundles.map(b=>`<option value="${escapeHTML(b.id)}">${escapeHTML(b.name)} (${(b.items||[]).length} jenis barang)</option>`).join('');
+            select.innerHTML='<option value="">-- Pilih paket --</option>'+bundles.map(b=>`<option value="${escapeHTML(b.id)}" data-search="${escapeHTML(b.name)}">${escapeHTML(b.name)} (${(b.items||[]).length} jenis barang)</option>`).join('');
             if(bundles.some(b=>String(b.id)===String(previous)))select.value=previous;
+            const search=document.getElementById('order-bundle-search');
+            if(search){const chosen=Array.from(select.options).find(o=>o.value===select.value); if(chosen)search.value=chosen.textContent; else if(!previous)search.value='';}
+            filterOrderSelect('order-bundle-select','order-bundle-search');
         }
         function addSelectedBundleToCart() {
             const id=document.getElementById('order-bundle-select')?.value; const bundle=(appState.productBundles||[]).find(b=>String(b.id)===String(id));
@@ -4248,7 +4251,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 
             filterOrderSelect('order-customer-select', 'order-customer-search');
             filterOrderSelect('order-reseller-select', 'order-reseller-search');
-            ['order-customer-search','order-reseller-search'].forEach(id => document.getElementById(id + '-suggestions')?.classList.add('hidden'));
+            ['order-customer-search','order-reseller-search','order-bundle-search'].forEach(id => document.getElementById(id + '-suggestions')?.classList.add('hidden'));
             document.getElementById('order-discount-type').value = order.discountType || 'nominal';
             const savedDiscountInput = Number(order.discountInput ?? order.discountAmount ?? 0) || 0;
             document.getElementById('order-discount-value').value = savedDiscountInput > 0 ? savedDiscountInput : '';
@@ -4271,10 +4274,11 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             const resellerContact = document.getElementById('order-reseller-contact');
             const orderNote = document.getElementById('order-note');
             if (resellerSelect) resellerSelect.value = '';
-            ['order-customer-search','order-product-search','order-reseller-search'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            ['order-customer-search','order-product-search','order-reseller-search','order-bundle-search'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
             filterOrderSelect('order-customer-select', 'order-customer-search');
             filterOrderSelect('order-product-select', 'order-product-search');
             filterOrderSelect('order-reseller-select', 'order-reseller-search');
+            filterOrderSelect('order-bundle-select', 'order-bundle-search');
             if (resellerContact) resellerContact.value = '';
             if (orderNote) orderNote.value = '';
             document.getElementById('order-unit-price').value = '';
@@ -7258,9 +7262,9 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         function onSelectOrderReseller() {
             const select = document.getElementById('order-reseller-select');
             const contact = document.getElementById('order-reseller-contact');
-            if (!select || !contact) return;
+            if (!select) return;
             const reseller = (appState.resellers || []).find(r => r.name === select.value);
-            contact.value = reseller ? (reseller.contact || '') : '';
+            if (contact) contact.value = reseller ? (reseller.contact || reseller.phone || reseller.whatsapp || '') : '';
         }
 
         function renderResellersTable() {
