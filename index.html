@@ -2009,18 +2009,18 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                     <button type="button" onclick="switchTab('setting-produk')" class="text-[11px] text-brand-700 hover:underline font-semibold">Kelola Stok Produk</button>
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end rounded-xl border border-indigo-100 bg-indigo-50/60 p-3">
-                                    <div class="sm:col-span-5 min-w-0">
+                                <div class="grid grid-cols-12 gap-2 sm:gap-3 items-end rounded-xl border border-indigo-100 bg-indigo-50/60 p-3">
+                                    <div class="col-span-12 sm:col-span-6 min-w-0">
                                         <label for="order-bundle-search" class="block text-[11px] font-semibold text-indigo-800 mb-1">Tambah dari Paket Produk</label>
                                         <input type="search" id="order-bundle-search" onfocus="showOrderSuggestions('order-bundle-select','order-bundle-search')" oninput="filterOrderSelect('order-bundle-select','order-bundle-search');showOrderSuggestions('order-bundle-select','order-bundle-search')" placeholder="Ketik nama paket produk..." autocomplete="off" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-indigo-200 text-sm bg-indigo-50/40 text-slate-800 placeholder:text-indigo-400 focus:ring-2 focus:ring-indigo-300 focus:outline-none">
-                                        <select id="order-bundle-select" class="hidden" style="display:none !important" aria-hidden="true" tabindex="-1"><option value="">-- Pilih paket --</option></select>
+                                        <select id="order-bundle-select" class="hidden" style="display:none !important" aria-hidden="true" tabindex="-1"><option value=""></option></select>
                                     </div>
-                                    <div class="sm:col-span-2 min-w-0">
+                                    <div class="col-span-4 sm:col-span-2 min-w-0">
                                         <label for="order-bundle-qty" class="block text-[11px] font-semibold text-indigo-800 mb-1">Jumlah paket</label>
                                         <input id="order-bundle-qty" type="number" min="1" step="1" value="" placeholder="" class="w-full px-3 py-2.5 rounded-xl border border-indigo-200 text-sm bg-white">
                                     </div>
-                                    <div class="sm:col-span-3"><button type="button" onclick="addSelectedBundleToCart()" class="w-full px-3 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700"><i class="fa-solid fa-layer-group mr-1"></i> Tambah Paket</button></div>
-                                    <p class="sm:col-span-12 text-[10px] text-indigo-700">Isi paket otomatis diuraikan menjadi produk satu per satu. Komposisi dapat disesuaikan lagi melalui keranjang.</p>
+                                    <div class="col-span-8 sm:col-span-4 min-w-0"><button type="button" onclick="addSelectedBundleToCart()" class="w-full px-3 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700"><i class="fa-solid fa-layer-group mr-1"></i> Tambah Paket</button></div>
+                                    <p class="col-span-12 text-[10px] text-indigo-700">Isi paket otomatis diuraikan menjadi produk satu per satu. Komposisi dapat disesuaikan lagi melalui keranjang.</p>
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end order-product-entry-grid">
@@ -4030,7 +4030,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             const select=document.getElementById('order-bundle-select'); if(!select)return;
             const mode=document.getElementById('order-fulfillment-mode')?.value==='preorder'?'preorder':'regular'; const previous=select.value;
             const bundles=(appState.productBundles||[]).filter(b=>b.active!==false && (b.usage==='both'||b.usage===mode));
-            select.innerHTML='<option value="">-- Pilih paket --</option>'+bundles.map(b=>`<option value="${escapeHTML(b.id)}" data-search="${escapeHTML(b.name)}">${escapeHTML(b.name)} (${(b.items||[]).length} jenis barang)</option>`).join('');
+            select.innerHTML='<option value=""></option>'+bundles.map(b=>`<option value="${escapeHTML(b.id)}" data-search="${escapeHTML(b.name)}">${escapeHTML(b.name)} (${(b.items||[]).length} jenis barang)</option>`).join('');
             if(bundles.some(b=>String(b.id)===String(previous)))select.value=previous;
             const search=document.getElementById('order-bundle-search');
             if(search){const chosen=Array.from(select.options).find(o=>o.value===select.value); if(chosen)search.value=chosen.textContent; else if(!previous)search.value='';}
