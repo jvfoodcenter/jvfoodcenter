@@ -741,7 +741,7 @@
         .shipping-recap-kpis { display:flex; flex-wrap:wrap; gap:3mm 5mm; font-size:8pt; margin:2mm 0 3mm; }
         .shipping-recap-document table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.5pt; }
         .shipping-recap-document th,.shipping-recap-document td { border:1px solid #64748b; padding:5px 6px; vertical-align:top; overflow-wrap:anywhere; }
-        .shipping-recap-document th { background:#26364b; color:#fff; font-size:8pt; text-align:center; }
+        .shipping-recap-document th { background:#26364b; background-color:#26364b; color:#fff; font-size:8pt; text-align:center; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
         .shipping-recap-document tbody tr:nth-child(even) { background:#f1f5f9; }
         .shipping-recap-document small { color:#475569; font-size:7.5pt; }
         .shipping-recap-footer { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-top:4mm; break-inside:avoid; page-break-inside:avoid; }
@@ -2006,7 +2006,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                                 <h2 class="font-bold text-slate-800"><i class="fa-solid fa-clipboard-check text-brand-600 mr-2"></i>Rekap Nota & Pengiriman</h2>
                                 <p class="text-xs text-slate-500 mt-1">Rekap langsung dari nota dan resi yang tersimpan, tanpa menggandakan transaksi.</p>
                             </div>
-                            <button onclick="printShippingRecapReport()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-print mr-2"></i>Cetak Laporan / Simpan PDF</button>
+                            <button onclick="printShippingRecapReport()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-print mr-2"></i>Cetak Rekap</button>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 ipad-safe-grid">
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cari Nota / Resi / Pelanggan / Reseller</label><input id="shipping-recap-search" oninput="renderShippingRecap()" placeholder="Ketik kata kunci..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm min-w-0 max-w-full box-border"></div>
@@ -3423,6 +3423,12 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                       body.print-shipping-recap #print-area > .shipping-recap-page { display:block!important; width:100%!important; margin:0!important; break-before:auto!important; page-break-before:auto!important; break-after:page!important; page-break-after:always!important; break-inside:avoid!important; page-break-inside:avoid!important; }
                       body.print-shipping-recap #print-area > .shipping-recap-page:last-child { break-after:auto!important; page-break-after:auto!important; }
                       body.print-shipping-recap .shipping-recap-page table thead { display:table-header-group!important; }
+                      body.print-shipping-recap .shipping-recap-document table thead { display:table-header-group!important; }
+                      body.print-shipping-recap .shipping-recap-document table thead th {
+                        background:#26364b!important; background-color:#26364b!important; color:#fff!important;
+                        -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important;
+                        background-clip:padding-box!important;
+                      }
                       body.print-shipping-recap .shipping-recap-page table tr { break-inside:avoid!important; page-break-inside:avoid!important; }
                       body.print-shipping-recap .shipping-recap-document,
                       body.print-sales-recap .sales-recap-document,
@@ -4401,9 +4407,9 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
             const now = new Date();
             const printDate = now.toLocaleString('id-ID', { day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
             const docNo = createPrintDocumentNumber('RKP', `${rows.map(r => `${r.order?.id || ''}:${r.receipt?.number || ''}`).sort().join('|')}|${period}|${statusFilter}|${search}`);
-            const appleMobilePrint = isAppleMobilePrintBrowser();
-            const pageSize = appleMobilePrint ? 7 : rows.length;
-            const pageCount = Math.ceil(rows.length / pageSize);
+            // Satu dokumen berkelanjutan: kop hanya sekali, THEAD tabel diulang Safari.
+            const pageSize = rows.length;
+            const pageCount = 1;
             const tableHead = `<colgroup><col style="width:4%"><col style="width:17%"><col style="width:24%"><col style="width:17%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tanggal</th><th>Pelanggan / Reseller</th><th>No. Resi</th><th>Status Pengiriman</th><th>Total Nota</th></tr></thead>`;
             const metaHTML = `<div class="shipping-recap-meta"><b>Periode:</b> ${escapeHTML(period)} &nbsp; <b>Status:</b> ${escapeHTML(statusFilter ? SHIPPING_STATUS_LABELS[statusFilter] : 'Semua Status')}<br><b>Pelanggan:</b> ${escapeHTML(customerFilter || 'Semua')} &nbsp; <b>Reseller:</b> ${escapeHTML(resellerFilter || 'Semua')} &nbsp; <b>Pencarian:</b> ${escapeHTML(search || '—')}</div>`;
             const kpiHTML = `<div class="shipping-recap-kpis"><b>Total Nota: ${rows.length}</b><b>Belum Ada Resi: ${statusCounts.belum_resi}</b><b>Resi Dibuat: ${statusCounts.resi_dibuat}</b><b>Sudah Dikirim: ${statusCounts.sudah_dikirim}</b><b>Sudah Diterima: ${statusCounts.sudah_diterima}</b></div>`;
@@ -4422,12 +4428,11 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
                 }).join('');
                 const isLast = pageIndex === pageCount - 1;
                 const signature = isLast ? `<div class="shipping-recap-footer"><div class="shipping-recap-note">Catatan: pembuatan resi tidak berarti barang sudah dikirim. Status pengiriman dicatat terpisah dari status nota.</div>${renderStandardDocumentSignature(company, 'shipping-recap-director-qrcode', {signatureClass:'shipping-recap-sign'})}</div>` : '';
-                return `<section class="shipping-recap-document${appleMobilePrint ? ' shipping-recap-page' : ''}">
+                return `<section class="shipping-recap-document">
                     ${renderStandardDocumentHeader(company, 'REKAP NOTA & PENGIRIMAN', docNo, printDate, {headerClass:'shipping-recap-header'})}
                     ${metaHTML}${kpiHTML}
                     <table>${tableHead}<tbody>${tableRows}</tbody></table>
                     ${signature}
-                    ${appleMobilePrint ? `<div class="shipping-recap-page-number">Halaman ${pageIndex + 1} dari ${pageCount}</div>` : ''}
                 </section>`;
             }).join('');
             document.body.classList.remove('sales-recap-preview-open');
