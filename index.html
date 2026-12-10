@@ -900,18 +900,7 @@
                 max-width: 100%;
                 overflow-wrap: anywhere;
             }
-            /* Form + daftar pada Data Master dan halaman dua panel ditumpuk.
-               Menangani breakpoint lg dan xl dengan satu aturan. */
-            #main-app .tab-section > .grid[class~="lg:grid-cols-12"],
-            #main-app .tab-section > .grid[class~="xl:grid-cols-12"] {
-                grid-template-columns: minmax(0, 1fr) !important;
-            }
-            #main-app .tab-section > .grid[class~="lg:grid-cols-12"] > [class*="lg:col-span-"],
-            #main-app .tab-section > .grid[class~="xl:grid-cols-12"] > [class*="xl:col-span-"] {
-                grid-column: 1 / -1 !important;
-                width: 100%;
-                min-width: 0;
-            }
+            /* Pertahankan grid dua kolom bawaan pada desktop; tablet/ponsel mengikuti grid-cols-1 dari markup. */
             #main-app .tab-section input,
             #main-app .tab-section select,
             #main-app .tab-section textarea,
@@ -1208,27 +1197,6 @@
         #tab-setting-paket-produk .bundle-products-table td:nth-child(2) { min-width:290px; white-space:normal; overflow-wrap:anywhere; line-height:1.55; }
         #tab-setting-paket-produk .bundle-products-table td:nth-child(1) { overflow-wrap:anywhere; }
         @media (min-width:1280px) { #tab-setting-paket-produk .bundle-products-table { min-width:0; } }
-
-
-        /* Lebar area konten aplikasi: padding responsif tanpa mengubah ukuran dokumen cetak. */
-        @media screen and (max-width: 639px) {
-            #main-app > .flex-1 > main {
-                width: 100% !important; max-width: 100% !important; min-width: 0 !important;
-                padding: 12px 12px 20px !important; box-sizing: border-box !important;
-            }
-        }
-        @media screen and (min-width: 640px) and (max-width: 1023px) {
-            #main-app > .flex-1 > main {
-                width: 100% !important; max-width: 100% !important; min-width: 0 !important;
-                padding: 12px 20px 24px !important; box-sizing: border-box !important;
-            }
-        }
-        @media screen and (min-width: 1024px) {
-            #main-app > .flex-1 > main {
-                width: 100% !important; max-width: 1600px !important; min-width: 0 !important;
-                padding: 12px 32px 32px !important; box-sizing: border-box !important;
-            }
-        }
 </style>
 
 
@@ -1691,6 +1659,47 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 }
 </style>
 
+
+    <style id="jv-responsive-layout-fix">
+      /* Lebar konten konsisten tanpa mengubah ukuran dokumen cetak. */
+      @media screen {
+        #main-app > .flex-1 > main {
+          width: 100%;
+          max-width: 1600px;
+          min-width: 0;
+          margin-left: auto;
+          margin-right: auto;
+          padding: 12px !important;
+          box-sizing: border-box;
+        }
+        #main-app .tab-section,
+        #main-app .tab-section > .grid,
+        #main-app .tab-section > .grid > * {
+          min-width: 0;
+          box-sizing: border-box;
+        }
+        #main-app .tab-section .overflow-x-auto {
+          max-width: 100%;
+          -webkit-overflow-scrolling: touch;
+        }
+        #main-app .tab-section input,
+        #main-app .tab-section select,
+        #main-app .tab-section textarea {
+          max-width: 100%;
+          min-width: 0;
+          box-sizing: border-box;
+        }
+      }
+      @media screen and (min-width: 640px) {
+        #main-app > .flex-1 > main { padding: 16px !important; }
+      }
+      @media screen and (min-width: 1024px) {
+        #main-app > .flex-1 > main { padding: 24px !important; }
+      }
+      @media screen and (min-width: 1440px) {
+        #main-app > .flex-1 > main { padding: 32px !important; }
+      }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -5225,15 +5234,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     print-color-adjust:exact !important;
   }
 }
-
-        /* Perbaikan jarak header ke konten: konsisten di semua menu dan ukuran layar.
-           Hanya mengubah ruang atas area konten; tidak mengubah jarak antar-komponen
-           di dalam halaman maupun aturan cetak. */
-        @media screen {
-            #main-app > .flex-1 > main {
-                padding-top: 12px !important;
-            }
-        }
 </style>
 </head><body class="print-shipping print-shipping-bulk"><div id="shipping-print-modal"><div><div id="shipping-print-area">${area.innerHTML}</div></div></div></body></html>`;
                     applePrintTab.document.open();
@@ -5895,6 +5895,9 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         };
 
         function switchTab(tabId) {
+            // Setiap menu dimulai dari bagian atas; posisi gulir menu sebelumnya tidak dibawa.
+            if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+            window.scrollTo(0, 0);
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
             const activeSection = document.getElementById(`tab-${tabId}`);
             if (activeSection) activeSection.classList.remove('hidden');
