@@ -1623,6 +1623,64 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 }
 </style>
 
+
+<style id="jv-layout-recovery-20261210">
+/* Layout recovery: prevent dashboard headings and controls from colliding
+   when tablet browsers use desktop-width viewports alongside the sidebar. */
+#main-app > .flex-1 { min-width:0; width:calc(100% - 264px); }
+#main-app > .flex-1 > header {
+  box-sizing:border-box; width:100%; min-width:0; min-height:76px;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  column-gap:16px; row-gap:8px;
+}
+#main-app > .flex-1 > header > div:first-child {
+  display:flex; align-items:center; flex:1 1 260px; min-width:0; gap:12px;
+}
+#main-app > .flex-1 > header > div:first-child > div { min-width:0; flex:1 1 auto; }
+#main-app > .flex-1 > header #page-title,
+#main-app > .flex-1 > header #page-subtitle {
+  max-width:100%; overflow-wrap:anywhere; word-break:normal;
+}
+#main-app > .flex-1 > header > div:last-child {
+  display:flex; align-items:center; justify-content:flex-end;
+  flex:0 1 auto; min-width:0; max-width:48%; gap:10px;
+}
+#main-app > .flex-1 > header > div:last-child .text-right { min-width:0; }
+#main-app > .flex-1 > header #header-director-name { overflow-wrap:anywhere; }
+#main-app > .flex-1 > main { width:100%; max-width:1600px; min-width:0; box-sizing:border-box; }
+#main-app .tab-section { min-width:0; width:100%; }
+#main-app .tab-section h1,
+#main-app .tab-section h2,
+#main-app .tab-section h3,
+#main-app .tab-section p,
+#main-app .tab-section label { overflow-wrap:anywhere; }
+#main-app .tab-section > .grid,
+#main-app .tab-section > .grid > *,
+#main-app .tab-section .rounded-2xl,
+#main-app .tab-section .flex { min-width:0; }
+#main-app .tab-section input,
+#main-app .tab-section select,
+#main-app .tab-section textarea { max-width:100%; box-sizing:border-box; }
+@media screen and (min-width:1024px) and (max-width:1599px) {
+  #main-app .tab-section > .grid[class~="xl:grid-cols-12"] {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  #main-app .tab-section > .grid[class~="xl:grid-cols-12"] > [class*="xl:col-span-"] {
+    grid-column:1 / -1 !important; min-width:0;
+  }
+}
+@media screen and (max-width:1023px) {
+  #main-app > .flex-1 { width:100%; }
+  #main-app > .flex-1 > header { flex-wrap:nowrap; }
+  #main-app > .flex-1 > header > div:last-child { max-width:44%; }
+}
+@media screen and (max-width:640px) {
+  #main-app > .flex-1 > header { align-items:flex-start; }
+  #main-app > .flex-1 > header > div:first-child { flex-basis:100%; }
+  #main-app > .flex-1 > header > div:last-child { display:none; }
+}
+</style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
