@@ -1623,64 +1623,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 }
 </style>
 
-
-<style id="jv-layout-recovery-20261210">
-/* Layout recovery: prevent dashboard headings and controls from colliding
-   when tablet browsers use desktop-width viewports alongside the sidebar. */
-#main-app > .flex-1 { min-width:0; width:calc(100% - 264px); }
-#main-app > .flex-1 > header {
-  box-sizing:border-box; width:100%; min-width:0; min-height:76px;
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
-  column-gap:16px; row-gap:8px;
-}
-#main-app > .flex-1 > header > div:first-child {
-  display:flex; align-items:center; flex:1 1 260px; min-width:0; gap:12px;
-}
-#main-app > .flex-1 > header > div:first-child > div { min-width:0; flex:1 1 auto; }
-#main-app > .flex-1 > header #page-title,
-#main-app > .flex-1 > header #page-subtitle {
-  max-width:100%; overflow-wrap:anywhere; word-break:normal;
-}
-#main-app > .flex-1 > header > div:last-child {
-  display:flex; align-items:center; justify-content:flex-end;
-  flex:0 1 auto; min-width:0; max-width:48%; gap:10px;
-}
-#main-app > .flex-1 > header > div:last-child .text-right { min-width:0; }
-#main-app > .flex-1 > header #header-director-name { overflow-wrap:anywhere; }
-#main-app > .flex-1 > main { width:100%; max-width:1600px; min-width:0; box-sizing:border-box; }
-#main-app .tab-section { min-width:0; width:100%; }
-#main-app .tab-section h1,
-#main-app .tab-section h2,
-#main-app .tab-section h3,
-#main-app .tab-section p,
-#main-app .tab-section label { overflow-wrap:anywhere; }
-#main-app .tab-section > .grid,
-#main-app .tab-section > .grid > *,
-#main-app .tab-section .rounded-2xl,
-#main-app .tab-section .flex { min-width:0; }
-#main-app .tab-section input,
-#main-app .tab-section select,
-#main-app .tab-section textarea { max-width:100%; box-sizing:border-box; }
-@media screen and (min-width:1024px) and (max-width:1599px) {
-  #main-app .tab-section > .grid[class~="xl:grid-cols-12"] {
-    grid-template-columns:minmax(0,1fr) !important;
-  }
-  #main-app .tab-section > .grid[class~="xl:grid-cols-12"] > [class*="xl:col-span-"] {
-    grid-column:1 / -1 !important; min-width:0;
-  }
-}
-@media screen and (max-width:1023px) {
-  #main-app > .flex-1 { width:100%; }
-  #main-app > .flex-1 > header { flex-wrap:nowrap; }
-  #main-app > .flex-1 > header > div:last-child { max-width:44%; }
-}
-@media screen and (max-width:640px) {
-  #main-app > .flex-1 > header { align-items:flex-start; }
-  #main-app > .flex-1 > header > div:first-child { flex-basis:100%; }
-  #main-app > .flex-1 > header > div:last-child { display:none; }
-}
-</style>
-
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -3578,57 +3520,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             return `<div class="${sizeClass} rounded-xl bg-brand-800 text-white flex items-center justify-center ${iconClass} font-bold shrink-0"><i class="fa-solid fa-utensils"></i></div>`;
         }
 
-        function sanitizePrintFilenamePart(value, maxLength = 64) {
-            return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                .replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ')
-                .replace(/[^\p{L}\p{N} ._-]+/gu, ' ')
-                .trim().replace(/[ .-]+/g, '_').replace(/_+/g, '_')
-                .replace(/^_+|_+$/g, '').slice(0, maxLength).replace(/_+$/g, '').toUpperCase();
-        }
-        function getPrintFilenameDate(root) {
-            const raw = String(root?.querySelector('.standard-doc-date')?.textContent || '').trim();
-            const iso = raw.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
-            if (iso) return `${iso[1]}-${String(iso[2]).padStart(2,'0')}-${String(iso[3]).padStart(2,'0')}`;
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-        }
-        function buildPrintDocumentFilename(root, mode = '') {
-            const pages = [...(root?.querySelectorAll?.('.reseller-bill-page') || [])];
-            const titleNode = root?.querySelector('.standard-doc-title h2');
-            let title = String(titleNode?.textContent || '').trim();
-            if (!title) {
-                title = mode === 'payment-recap' ? 'REKAP RIWAYAT PEMBAYARAN' :
-                    mode === 'payment-receipt' ? 'KWITANSI PEMBAYARAN' : 'DOKUMEN';
-            }
-            let party = '';
-            if (pages.length) {
-                const names = [...new Set(pages.map(x => x.getAttribute('data-bill-party') || '').filter(Boolean))];
-                party = names.length === 1 ? names[0] : names.length > 1 ? (names.length <= 3 ? names.join('_') : 'GABUNGAN') : '';
-            }
-            if (!party) party = String(root?.querySelector('.payment-receipt-party h2')?.textContent || '').trim();
-            if (!party) {
-                const partyBlocks = [...(root?.querySelectorAll?.('.invoice-parties > div') || [])];
-                const resellerBlock = partyBlocks.find(x => /reseller/i.test(x.textContent || ''));
-                const customerBlock = partyBlocks.find(x => /pelanggan/i.test(x.textContent || ''));
-                const chosen = resellerBlock || customerBlock;
-                party = String(chosen?.querySelector('p.text-sm')?.textContent || chosen?.querySelector('p')?.textContent || '').trim();
-            }
-            if (!party) party = String(root?.querySelector('.bill-party b')?.textContent || '').replace(/^Ditujukan kepada:\s*/i,'').trim();
-            const docNo = String(root?.querySelector('.standard-doc-number')?.textContent || '').trim();
-            const parts = [sanitizePrintFilenamePart(title,48), sanitizePrintFilenamePart(party,48), sanitizePrintFilenamePart(docNo,32), getPrintFilenameDate(root)].filter(Boolean);
-            return `${parts.join('_').replace(/_+/g,'_') || 'DOKUMEN'}.pdf`;
-        }
-        function setPrintDocumentTitle(root, mode = '') {
-            const previous = document.title;
-            const next = buildPrintDocumentFilename(root, mode).replace(/\.pdf$/i,'');
-            document.title = next;
-            let restored = false;
-            const restore = () => { if (restored) return; restored = true; document.title = previous; window.removeEventListener('afterprint', restore); };
-            window.addEventListener('afterprint', restore, {once:true});
-            setTimeout(restore, 120000);
-            return restore;
-        }
-
         function renderStandardDocumentHeader(company, title, documentNumber, documentDate, options = {}) {
             const c = company || {};
             const logo = renderCompanyLogoBadge(options.logoSize || 'w-14 h-14', options.logoIcon || 'text-xl');
@@ -3807,7 +3698,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 // Pada Safari iOS, dialog cetak harus dipanggil langsung dari klik pengguna.
                 document.body.classList.remove('print-invoice-a4');
                 document.body.classList.add('print-invoice-thermal');
-                setPrintDocumentTitle(area, 'invoice');
                 try { window.focus(); window.print(); }
                 catch (err) { document.body.classList.remove('print-invoice-thermal'); showToast('Safari tidak dapat membuka dialog cetak. Coba kembali dari tombol Cetak.', 'error'); }
                 setTimeout(() => document.body.classList.remove('print-invoice-thermal'), 120000);
@@ -3829,7 +3719,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             await new Promise(resolve => { const raf = window.requestAnimationFrame || (fn => setTimeout(fn, 16)); raf(() => raf(resolve)); });
             document.body.classList.remove('print-invoice-a4');
             document.body.classList.add('print-invoice-thermal');
-            setPrintDocumentTitle(area, 'invoice');
             try { window.print(); }
             finally { setTimeout(() => document.body.classList.remove('print-invoice-thermal'), 1200); }
         }
@@ -3851,7 +3740,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 return 'print-invoice-a4';
             };
             const printClass = detectPrintType();
-            setPrintDocumentTitle(area, printClass.replace(/^print-/,''));
             const allPrintClasses = ['print-invoice-thermal','print-invoice-a4','print-sales-recap','print-shipping-recap','print-stock-recap','print-procurement-recap','print-payment-recap','print-payment-receipt','print-financial-report','print-reseller-bills'];
             document.body.classList.remove(...allPrintClasses);
             document.body.classList.add(printClass);
@@ -6204,7 +6092,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 const newestDate=orders.length?formatDateID(orders[orders.length-1].date):'-';
                 const orderCards=orderDetails.map(({o,customerName,customerContact,customerAddress,paid,balance,total,payments},rowIndex)=>{
                     const paymentRows=payments.length?payments.map(pay=>`<div class="flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[11px]"><span>${escapeHTML(formatDateID(pay.date))} · ${escapeHTML(pay.method||'Metode tidak dicatat')}</span><b class="text-emerald-700 whitespace-nowrap">${formatRupiah(pay.amount)}</b></div>`).join(''):'<span class="text-slate-400">Belum ada pembayaran tercatat</span>';
-                    return `<article class="rounded-lg border border-slate-200 bg-white p-2.5 min-w-0"><div class="flex flex-wrap items-center justify-between gap-2"><div class="font-bold text-xs text-slate-800"><span class="inline-flex items-center justify-center rounded-md bg-slate-100 text-slate-600 w-5 h-5 mr-1">${rowIndex+1}</span>${escapeHTML(o.id)}</div><span class="text-[11px] text-slate-500">${escapeHTML(formatDateID(o.date))}</span></div><div class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px]"><div><span class="text-slate-500">Pelanggan</span><div class="font-semibold text-slate-800 break-words">${escapeHTML(customerName)}</div></div><div><span class="text-slate-500">Kontak</span><div class="text-slate-700 break-words">${escapeHTML(customerContact||'-')}</div></div><div class="sm:col-span-2"><span class="text-slate-500">Alamat</span><div class="text-slate-700 break-words">${escapeHTML(customerAddress||'-')}</div></div></div><div class="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]"><div class="rounded-md bg-slate-50 p-2"><span class="text-slate-500">Total nota</span><b class="block text-slate-800">${formatRupiah(total)}</b></div><div class="rounded-md bg-emerald-50 p-2"><span class="text-emerald-700">Sudah dibayar</span><b class="block text-emerald-800">${formatRupiah(paid)}</b></div><div class="rounded-md bg-rose-50 p-2 col-span-2 sm:col-span-1"><span class="text-rose-700">Sisa tagihan</span><b class="block text-rose-800">${formatRupiah(balance)}</b></div></div><div class="mt-2 border-t border-slate-100 pt-2"><div class="flex flex-wrap items-center justify-between gap-2 mb-1"><div class="text-[11px] font-semibold text-slate-600">Catatan & riwayat pembayaran</div><span class="text-[10px] text-slate-400">${payments.length} transaksi</span></div><div class="space-y-1">${paymentRows}</div><button type="button" onclick="openPaymentModal('${escapeJS(o.id)}')" class="mt-2 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold"><i class="fa-solid fa-circle-plus"></i> Catat Pembayaran Baru</button></div>${o.orderNote||o.notes||o.note?`<div class="mt-2 rounded-md bg-amber-50 px-2 py-1.5 text-[11px] text-amber-900"><b>Catatan nota:</b> ${escapeHTML(o.orderNote||o.notes||o.note)}</div>`:''}</article>`;
+                    return `<article class="rounded-lg border border-slate-200 bg-white p-2.5 min-w-0"><div class="flex flex-wrap items-center justify-between gap-2"><div class="font-bold text-xs text-slate-800"><span class="inline-flex items-center justify-center rounded-md bg-slate-100 text-slate-600 w-5 h-5 mr-1">${rowIndex+1}</span>${escapeHTML(o.id)}</div><span class="text-[11px] text-slate-500">${escapeHTML(formatDateID(o.date))}</span></div><div class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px]"><div><span class="text-slate-500">Pelanggan</span><div class="font-semibold text-slate-800 break-words">${escapeHTML(customerName)}</div></div><div><span class="text-slate-500">Kontak</span><div class="text-slate-700 break-words">${escapeHTML(customerContact||'-')}</div></div><div class="sm:col-span-2"><span class="text-slate-500">Alamat</span><div class="text-slate-700 break-words">${escapeHTML(customerAddress||'-')}</div></div></div><div class="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]"><div class="rounded-md bg-slate-50 p-2"><span class="text-slate-500">Total nota</span><b class="block text-slate-800">${formatRupiah(total)}</b></div><div class="rounded-md bg-emerald-50 p-2"><span class="text-emerald-700">Sudah dibayar</span><b class="block text-emerald-800">${formatRupiah(paid)}</b></div><div class="rounded-md bg-rose-50 p-2 col-span-2 sm:col-span-1"><span class="text-rose-700">Sisa tagihan</span><b class="block text-rose-800">${formatRupiah(balance)}</b></div></div><div class="mt-2 border-t border-slate-100 pt-2"><div class="text-[11px] font-semibold text-slate-600 mb-1">Riwayat pembayaran & metode</div><div class="space-y-1">${paymentRows}</div></div>${o.orderNote||o.notes||o.note?`<div class="mt-2 rounded-md bg-amber-50 px-2 py-1.5 text-[11px] text-amber-900"><b>Catatan nota:</b> ${escapeHTML(o.orderNote||o.notes||o.note)}</div>`:''}</article>`;
                 }).join('');
                 const printButton=`<button type="button" onclick="${view==='reseller'?'printResellerBill':'printCustomerBill'}('${escapeJS(g.name)}')" class="shrink-0 px-2.5 py-1.5 rounded-lg ${view==='reseller'?'bg-indigo-700 text-white':'bg-emerald-700 text-white'} text-[11px] font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Tagihan</button>`;
                 return `<section class="receivable-search-item border border-slate-200 rounded-xl p-3 bg-white min-w-0" data-search="${escapeHTML(searchText)}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><span class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg ${view==='reseller'?'bg-indigo-50 text-indigo-700':'bg-emerald-50 text-emerald-700'} text-xs font-extrabold">${index+1}</span><b class="text-sm text-slate-800 break-words">${escapeHTML(g.name)}</b></div>${printButton}</div><div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"><div class="rounded-lg bg-amber-50 p-2"><span class="text-amber-700">Nota belum lunas</span><b class="block text-amber-900">${orderCount} nota</b></div><div class="rounded-lg bg-slate-50 p-2"><span class="text-slate-500">Total nilai nota</span><b class="block text-slate-800">${formatRupiah(totalBilled)}</b></div><div class="rounded-lg bg-emerald-50 p-2"><span class="text-emerald-700">Total dibayar</span><b class="block text-emerald-800">${formatRupiah(totalPaid)}</b></div><div class="rounded-lg bg-rose-50 p-2"><span class="text-rose-700">Total sisa piutang</span><b class="block text-rose-800">${formatRupiah(outstandingTotal)}</b></div></div><div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-slate-500"><div><b>Kontak ${view==='reseller'?'reseller':'pelanggan'}:</b> ${escapeHTML(contact||'-')}</div><div><b>Alamat:</b> ${escapeHTML(address||'-')}</div><div><b>Periode nota:</b> ${escapeHTML(oldestDate)} s.d. ${escapeHTML(newestDate)}</div></div><div class="mt-3 grid grid-cols-1 xl:grid-cols-2 gap-2">${orderCards || '<p class="text-xs text-slate-500">Tidak ada nota yang masih memiliki sisa tagihan.</p>'}</div></section>`;
@@ -6549,7 +6437,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         }
 
         async function printBusinessDocumentIsolated(source,mode){
-            setPrintDocumentTitle(source, mode);
             /* Safari iOS/iPadOS harus dipanggil langsung dari event klik. Jangan await
                proses QR atau requestAnimationFrame sebelum window.print(). */
             if(isAppleMobilePrintBrowser()){
@@ -6680,7 +6567,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             document.body.appendChild(frame);
             const doc=frame.contentDocument;
             if(!doc) { frame.remove(); throw new Error('Frame cetak tidak dapat dibuat.'); }
-            doc.title = buildPrintDocumentFilename(source, mode).replace(/\.pdf$/i,'');
 
             const clone=source.cloneNode(true);
             clone.id='reseller-bill-print-area';
