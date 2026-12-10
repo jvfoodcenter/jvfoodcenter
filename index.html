@@ -1208,6 +1208,27 @@
         #tab-setting-paket-produk .bundle-products-table td:nth-child(2) { min-width:290px; white-space:normal; overflow-wrap:anywhere; line-height:1.55; }
         #tab-setting-paket-produk .bundle-products-table td:nth-child(1) { overflow-wrap:anywhere; }
         @media (min-width:1280px) { #tab-setting-paket-produk .bundle-products-table { min-width:0; } }
+
+
+        /* Lebar area konten aplikasi: padding responsif tanpa mengubah ukuran dokumen cetak. */
+        @media screen and (max-width: 639px) {
+            #main-app > .flex-1 > main {
+                width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+                padding: 12px 12px 20px !important; box-sizing: border-box !important;
+            }
+        }
+        @media screen and (min-width: 640px) and (max-width: 1023px) {
+            #main-app > .flex-1 > main {
+                width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+                padding: 12px 20px 24px !important; box-sizing: border-box !important;
+            }
+        }
+        @media screen and (min-width: 1024px) {
+            #main-app > .flex-1 > main {
+                width: 100% !important; max-width: 1600px !important; min-width: 0 !important;
+                padding: 12px 32px 32px !important; box-sizing: border-box !important;
+            }
+        }
 </style>
 
 
@@ -5204,6 +5225,15 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     print-color-adjust:exact !important;
   }
 }
+
+        /* Perbaikan jarak header ke konten: konsisten di semua menu dan ukuran layar.
+           Hanya mengubah ruang atas area konten; tidak mengubah jarak antar-komponen
+           di dalam halaman maupun aturan cetak. */
+        @media screen {
+            #main-app > .flex-1 > main {
+                padding-top: 12px !important;
+            }
+        }
 </style>
 </head><body class="print-shipping print-shipping-bulk"><div id="shipping-print-modal"><div><div id="shipping-print-area">${area.innerHTML}</div></div></div></body></html>`;
                     applePrintTab.document.open();
@@ -5856,7 +5886,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             'tagihan-piutang': { title: 'Tagihan & Piutang', subtitle: 'Kelola tagihan reseller, pelanggan langsung, dan riwayat pembayaran.' },
             'rekapan-stok': { title: 'Laporan Stok & Laba', subtitle: 'Pantau sisa stok, kuantitas terjual, modal, keuntungan kotor, dan keuntungan setelah diskon' },
             'setting-perusahaan': { title: 'Data Perusahaan', subtitle: 'Kelola profil perusahaan, logo, jabatan, catatan nota, tanda tangan QR, dan informasi perusahaan' },
-            'setting-cloud': { title: 'Pengaturan Cloud', subtitle: 'Kelola koneksi database, sinkronisasi, dan pencadangan data aplikasi.' },
             'admin-packing-users': { title: 'Manajemen Admin Packing', subtitle: 'Kelola akun petugas packing melalui Admin Utama' },
             'setting-pelanggan': { title: 'Data Pelanggan', subtitle: 'Kelola database pelanggan yang terhubung langsung dengan form orderan' },
             'setting-reseller': { title: 'Data Reseller', subtitle: 'Kelola data reseller untuk transaksi serta rekapan penjualan' },
