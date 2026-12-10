@@ -1883,11 +1883,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                         <span>Rekapan Penjualan</span>
                     </button>
 
-                    <button onclick="switchTab('laporan-keuangan')" id="nav-laporan-keuangan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-                        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
-                        <span>Laporan Keuangan</span>
-                    </button>
-
                     <button onclick="switchTab('rekapan-stok')" id="nav-rekapan-stok" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-boxes-stacked w-5 text-center"></i>
                         <span>Rekapan Stok & Laba</span>
@@ -2159,47 +2154,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                     </div>
                 </section>
 
-                <!-- ==================== MENU LAPORAN KEUANGAN ==================== -->
-                <section id="tab-laporan-keuangan" class="tab-section hidden space-y-6">
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
-                        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-100 pb-4">
-                            <div><h2 class="font-bold text-slate-800"><i class="fa-solid fa-chart-pie text-brand-600 mr-2"></i>Laporan Keuangan</h2><p class="text-xs text-slate-500 mt-1">Omzet, diskon, modal, laba, penerimaan pembayaran, piutang, dan biaya dalam satu periode.</p></div>
-                            <div class="flex flex-wrap gap-2"><button type="button" onclick="renderFinancialReport()" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-rotate mr-1"></i>Perbarui</button><button type="button" onclick="printFinancialReport()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Laporan</button></div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                            <label class="text-xs font-semibold text-slate-600">Dari tanggal<input id="finance-date-start" type="date" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"></label>
-                            <label class="text-xs font-semibold text-slate-600">Sampai tanggal<input id="finance-date-end" type="date" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"></label>
-                            <label class="text-xs font-semibold text-slate-600">Pelanggan<select id="finance-customer-filter" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><option value="">Semua pelanggan</option></select></label>
-                            <label class="text-xs font-semibold text-slate-600">Reseller<select id="finance-reseller-filter" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><option value="">Semua reseller</option></select></label>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" id="finance-kpi-grid">
-                            <div class="rounded-xl bg-slate-50 border border-slate-100 p-4"><div class="text-[11px] text-slate-500">Omzet</div><div id="finance-kpi-revenue" class="text-lg font-extrabold text-slate-800">Rp0</div></div>
-                            <div class="rounded-xl bg-slate-50 border border-slate-100 p-4"><div class="text-[11px] text-slate-500">Diskon</div><div id="finance-kpi-discount" class="text-lg font-extrabold text-slate-800">Rp0</div></div>
-                            <div class="rounded-xl bg-slate-50 border border-slate-100 p-4"><div class="text-[11px] text-slate-500">Penjualan Bersih</div><div id="finance-kpi-net" class="text-lg font-extrabold text-slate-800">Rp0</div></div>
-                            <div class="rounded-xl bg-slate-50 border border-slate-100 p-4"><div class="text-[11px] text-slate-500">Modal Barang Terjual</div><div id="finance-kpi-cogs" class="text-lg font-extrabold text-slate-800">Rp0</div></div>
-                            <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-4"><div class="text-[11px] text-emerald-700">Laba Kotor Setelah Diskon</div><div id="finance-kpi-gross" class="text-lg font-extrabold text-emerald-800">Rp0</div></div>
-                            <div class="rounded-xl bg-slate-50 border border-slate-100 p-4"><div class="text-[11px] text-slate-500">Biaya Operasional</div><div id="finance-kpi-expense" class="text-lg font-extrabold text-slate-800">Rp0</div></div>
-                            <div class="rounded-xl bg-indigo-50 border border-indigo-100 p-4"><div class="text-[11px] text-indigo-700">Pemasukan Lain</div><div id="finance-kpi-other-income" class="text-lg font-extrabold text-indigo-800">Rp0</div></div>
-                            <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-4"><div class="text-[11px] text-emerald-700">Laba Bersih Operasional*</div><div id="finance-kpi-net-profit" class="text-lg font-extrabold text-emerald-800">Rp0</div></div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div class="rounded-xl border border-slate-200 p-4 space-y-3">
-                                <h3 class="font-bold text-sm text-slate-800">Catat Biaya Operasional</h3>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="finance-expense-date" type="date" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><select id="finance-expense-category" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option>Listrik</option><option>Kemasan</option><option>Transportasi</option><option>Gaji / Tenaga Kerja</option><option>Sewa</option><option>Perawatan</option><option>Promosi</option><option>Lainnya</option></select></div>
-                                <input id="finance-expense-description" type="text" placeholder="Keterangan biaya" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-expense-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('expense')" class="w-full rounded-lg bg-rose-600 hover:bg-rose-700 text-white py-2.5 text-sm font-bold">Simpan Biaya</button>
-                            </div>
-                            <div class="rounded-xl border border-slate-200 p-4 space-y-3">
-                                <h3 class="font-bold text-sm text-slate-800">Catat Pemasukan Lain</h3>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="finance-income-date" type="date" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><select id="finance-income-category" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option>Pendapatan jasa</option><option>Pengembalian dana</option><option>Pendapatan lainnya</option></select></div>
-                                <input id="finance-income-description" type="text" placeholder="Keterangan pemasukan" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-income-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('income')" class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 text-sm font-bold">Simpan Pemasukan</button>
-                            </div>
-                        </div>
-                        <div class="rounded-xl border border-slate-200 overflow-hidden"><div class="p-4 border-b border-slate-100"><h3 class="font-bold text-sm text-slate-800">Riwayat Biaya & Pemasukan Lain</h3><p class="text-xs text-slate-500">Data ini tersimpan terpisah dari nota penjualan.</p></div><div class="overflow-x-auto"><table class="min-w-full text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 text-left">Tanggal</th><th class="p-3 text-left">Jenis</th><th class="p-3 text-left">Kategori / Keterangan</th><th class="p-3 text-right">Nominal</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="finance-entries-tbody"><tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan.</td></tr></tbody></table></div></div>
-                        <p class="text-[11px] text-slate-500">*Laba bersih operasional = laba kotor setelah diskon − biaya operasional + pemasukan lain. Ini bukan laporan arus kas atau laporan akuntansi lengkap. Pembayaran diterima dan piutang ditampilkan terpisah. Nota lama tanpa harga modal historis dapat memakai harga modal produk saat ini sebagai perkiraan.</p><p id="finance-cost-warning" class="text-[11px] font-semibold text-amber-700"></p>
-                        <div id="finance-cash-summary" class="rounded-xl bg-slate-50 border border-slate-100 p-4 text-sm text-slate-700">Pembayaran diterima: Rp0 · Piutang tersisa: Rp0</div>
-                    </div>
-                </section>
-
                 <!-- ==================== MENU TAGIHAN & PIUTANG ==================== -->
                 <section id="tab-tagihan-piutang" class="tab-section hidden space-y-6">
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
@@ -2425,7 +2379,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 <i class="fa-solid fa-chart-line text-amber-500"></i>
                             </div>
                             <h3 id="stock-kpi-gross-profit" class="text-xl font-extrabold text-amber-600 mt-2">Rp 0</h3>
-                            <p class="text-[11px] text-slate-400 mt-1">Sebelum potongan harga nota</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Sebelum potongan potongan harga nota</p>
                         </div>
 
                         <div class="bg-gradient-to-br from-brand-700 to-brand-900 text-white rounded-2xl p-5 shadow-md">
@@ -2434,18 +2388,17 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 <i class="fa-solid fa-sack-dollar text-brand-300"></i>
                             </div>
                             <h3 id="stock-kpi-net-profit" class="text-xl font-extrabold mt-2">Rp 0</h3>
-                            <p class="text-[11px] text-brand-200 mt-1">Laba kotor setelah dikurangi diskon nota</p>
+                            <p class="text-[11px] text-brand-200 mt-1">Laba bersih real setelah diskon</p>
                         </div>
                     </div>
 
-                    <p class="text-xs text-slate-500 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">Catatan: transaksi baru memakai harga modal yang tersimpan pada item nota. Nota lama yang belum memiliki harga modal historis dihitung memakai harga modal produk saat ini (perkiraan); jika harga modal produk juga tidak tersedia, laba untuk item tersebut belum dapat dipastikan.</p>
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                         <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="flex items-center gap-3">
                                 <div id="recap-stock-logo-box"></div>
                                 <div>
                                     <h2 class="font-bold text-slate-800">Laporan Rekapan Stok & Analisis Keuntungan</h2>
-                                    <p class="text-xs text-slate-500">Perhitungan stok, penjualan, modal historis, alokasi diskon nota, dan laba setelah diskon</p>
+                                    <p class="text-xs text-slate-500">Perhitungan otomatis kuantitas stok, terjual, modal, harga jual, dan laba setelah diskon</p>
                                 </div>
                             </div>
                             <button onclick="printStockReport()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-2 self-start">
@@ -3085,7 +3038,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 { id: 'PROD-5', name: 'Bebek Goreng Sambal Ijo Frozen', stock: 35, cost: 42000, price: 58000 }
             ],
             shippingReceipts: [],
-            financialEntries: [],
             couriers: [],
             orders: [
                 {
@@ -4124,18 +4076,8 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             const packageDiscountType = bundle.discountType || 'nominal';
             const packageDiscountValue = Math.max(0, Number(bundle.discountValue) || 0);
             const addedBundleDiscount = Math.min(desiredTotal, packageDiscountType === 'percent' ? desiredTotal * Math.min(100, packageDiscountValue) / 100 : packageDiscountValue * packQty);
-            // Diskon paket dimasukkan langsung ke kolom Potongan Harga agar
-            // pengguna dapat mengubah nominalnya secara manual. Gunakan nominal
-            // supaya diskon paket tidak tersembunyi atau terhitung dua kali.
-            const discountTypeEl = document.getElementById('order-discount-type');
-            const discountValueEl = document.getElementById('order-discount-value');
-            const currentSubtotal = currentCart.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
-            let currentDiscountInput = Math.max(0, Number(discountValueEl?.value) || 0);
-            if (discountTypeEl?.value === 'percent') currentDiscountInput = currentSubtotal * Math.min(100, currentDiscountInput) / 100;
-            if (discountTypeEl) discountTypeEl.value = 'nominal';
-            if (discountValueEl) discountValueEl.value = (currentDiscountInput + addedBundleDiscount).toFixed(0);
             const bundleDiscountEl = document.getElementById('order-bundle-discount-amount');
-            if (bundleDiscountEl) bundleDiscountEl.value = '0';
+            if (bundleDiscountEl) bundleDiscountEl.value = (Math.max(0, Number(bundleDiscountEl.value) || 0) + addedBundleDiscount).toFixed(2);
             let remaining=desiredTotal;
             lines.forEach((line,index)=>{
                 const base=getProductSellingPrice(line.product); const lineTotal=index===lines.length-1?remaining:(baseTotal>0?Math.round(desiredTotal*(base*line.qty/baseTotal)):0); remaining-=lineTotal;
@@ -4269,7 +4211,9 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 input = 100;
                 if (discInputEl) discInputEl.value = 100;
             }
-            const discount = Math.min(subtotal, type === 'percent' ? subtotal * input / 100 : input);
+            const notaDiscount = type === 'percent' ? subtotal * input / 100 : input;
+            const packageDiscount = Math.max(0, Number(document.getElementById('order-bundle-discount-amount')?.value) || 0);
+            const discount = Math.min(subtotal, notaDiscount + packageDiscount);
             const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
             set('order-subtotal-display', formatRupiah(subtotal));
             set('order-discount-amount-display', '- ' + formatRupiah(discount));
@@ -4361,19 +4305,11 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             filterOrderSelect('order-customer-select', 'order-customer-search');
             filterOrderSelect('order-reseller-select', 'order-reseller-search');
             ['order-customer-search','order-reseller-search','order-bundle-search'].forEach(id => document.getElementById(id + '-suggestions')?.classList.add('hidden'));
-            // Saat mengedit nota lama, gabungkan diskon paket tersimpan ke
-            // kolom diskon yang dapat diedit, tanpa mengubah nilai transaksi lama.
-            const savedType = order.discountType || 'nominal';
-            const savedBundleDiscountAmount = Math.max(0, Number(order.bundleDiscountAmount) || 0);
-            const savedDiscountInput = order.discountInput != null
-                ? (Number(order.discountInput) || 0)
-                : Math.max(0, (Number(order.discountAmount) || 0) - savedBundleDiscountAmount);
-            const savedSubtotal = Math.max(0, Number(order.subtotal) || 0);
-            const savedNotaDiscount = savedType === 'percent' ? savedSubtotal * Math.min(100, savedDiscountInput) / 100 : savedDiscountInput;
-            document.getElementById('order-discount-type').value = 'nominal';
-            document.getElementById('order-discount-value').value = (savedNotaDiscount + savedBundleDiscountAmount) > 0 ? (savedNotaDiscount + savedBundleDiscountAmount).toFixed(0) : '';
+            document.getElementById('order-discount-type').value = order.discountType || 'nominal';
+            const savedDiscountInput = Number(order.discountInput ?? order.discountAmount ?? 0) || 0;
+            document.getElementById('order-discount-value').value = savedDiscountInput > 0 ? savedDiscountInput : '';
             const savedBundleDiscount = document.getElementById('order-bundle-discount-amount');
-            if (savedBundleDiscount) savedBundleDiscount.value = '0';
+            if (savedBundleDiscount) savedBundleDiscount.value = Math.max(0, Number(order.bundleDiscountAmount) || 0);
 
             updateOrderEditModeUI();
             renderOrderCart();
@@ -4493,7 +4429,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 items: updatedItems, subtotal: totals.subtotal,
                 discountType: document.getElementById('order-discount-type').value,
                 discountInput: Number(document.getElementById('order-discount-value').value) || 0,
-                bundleDiscountAmount: 0,
+                bundleDiscountAmount: Math.max(0, Number(document.getElementById('order-bundle-discount-amount')?.value) || 0),
                 discountAmount: totals.discount, grandTotal: totals.grandTotal
             };
 
@@ -5444,86 +5380,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             });
         }
 
-        // ==================== LAPORAN KEUANGAN ====================
-        function initializeFinancialReportFilters() {
-            const today = new Date().toISOString().slice(0,10);
-            ['finance-expense-date','finance-income-date'].forEach(id => { const el=document.getElementById(id); if(el && !el.value) el.value=today; });
-            const customer=document.getElementById('finance-customer-filter'), reseller=document.getElementById('finance-reseller-filter');
-            if(customer){ const keep=customer.value; customer.innerHTML='<option value="">Semua pelanggan</option>'+(appState.customers||[]).map(x=>`<option value="${escapeHTML(String(x.id))}">${escapeHTML(x.name||'')}</option>`).join(''); customer.value=keep; }
-            if(reseller){ const keep=reseller.value; reseller.innerHTML='<option value="">Semua reseller</option>'+(appState.resellers||[]).map(x=>`<option value="${escapeHTML(x.name||x.id||'')}">${escapeHTML(x.name||'')}</option>`).join(''); reseller.value=keep; }
-            ['finance-date-start','finance-date-end','finance-customer-filter','finance-reseller-filter'].forEach(id=>{const el=document.getElementById(id); if(el && !el.dataset.bound){el.addEventListener('change',renderFinancialReport);el.dataset.bound='1';}});
-        }
-        function getFinancialPeriodData() {
-            const start=document.getElementById('finance-date-start')?.value||'';
-            const end=document.getElementById('finance-date-end')?.value||'';
-            const customer=document.getElementById('finance-customer-filter')?.value||'';
-            const reseller=document.getElementById('finance-reseller-filter')?.value||'';
-            const inPeriod=d=>{const v=String(d||'').slice(0,10);return (!start||v>=start)&&(!end||v<=end);};
-            const allOrders=(appState.orders||[]).filter(o=>(!customer||String(o.customerId||'')===customer)&&(!reseller||String(o.resellerName||o.orderByName||o.reseller||'')===reseller));
-            const orders=allOrders.filter(o=>inPeriod(o.date));
-            const entries=(appState.financialEntries||[]).filter(x=>inPeriod(x.date));
-            let revenue=0,discount=0,cogs=0,estimatedCostItems=0,missingCostItems=0,paid=0,receivables=0;
-            for(const o of orders){
-                const itemRevenue=(Array.isArray(o.items)?o.items:[]).reduce((a,it)=>a+Math.max(0,Number(it.total ?? it.subtotal ?? ((Number(it.unitPrice)||0)*(Number(it.qty)||0)))||0),0);
-                const sub=Math.max(0,Number(o.subtotal)||itemRevenue||Number(o.grandTotal)||0);
-                const rawDiscount=Number(o.discountAmount); const disc=Math.min(sub,Math.max(0,Number.isFinite(rawDiscount)?rawDiscount:(sub-Math.max(0,Number(o.grandTotal)||0))));
-                revenue+=sub; discount+=disc;
-                const items=Array.isArray(o.items)?o.items:[];
-                let lineBase=0, lineCost=0;
-                for(const it of items){
-                    const qty=Math.max(0,Number(it.qty)||0); if(!qty) continue;
-                    const unit=Number(it.costPrice);
-                    let cost;
-                    if(it.costPrice!==undefined && it.costPrice!==null && it.costPrice!=='' && Number.isFinite(unit) && unit>=0) cost=unit;
-                    else {const product=(appState.products||[]).find(p=>String(p.id)===String(it.productId)); if(product && Number.isFinite(Number(product.cost)) && Number(product.cost)>=0){cost=Number(product.cost);estimatedCostItems++;}else{cost=0;missingCostItems++;}}
-                    lineCost+=cost*qty;
-                    const amount=Number(it.total ?? it.subtotal ?? (Number(it.unitPrice||0)*qty)); lineBase+=Number.isFinite(amount)&&amount>0?amount:Math.max(0,Number(it.unitPrice)||0)*qty;
-                }
-                cogs+=lineCost;
-                const net=Math.max(0,Number(o.grandTotal)||0);
-                receivables+=Math.max(0,net-(Array.isArray(o.paymentHistory)?o.paymentHistory.reduce((a,p)=>a+Math.max(0,Number(p.amount)||0),0):0));
-            }
-            paid=allOrders.reduce((sum,o)=>sum+(Array.isArray(o.paymentHistory)?o.paymentHistory.filter(p=>inPeriod(p.date)).reduce((a,p)=>a+Math.max(0,Number(p.amount)||0),0):0),0);
-            const expenses=entries.filter(x=>x.type==='expense').reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
-            const otherIncome=entries.filter(x=>x.type==='income').reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
-            const netSales=Math.max(0,revenue-discount), gross=netSales-cogs, netProfit=gross-expenses+otherIncome;
-            return {orders,entries,revenue,discount,netSales,cogs,gross,expenses,otherIncome,netProfit,paid,receivables,estimatedCostItems,missingCostItems};
-        }
-        function renderFinancialReport() {
-            if(!document.getElementById('finance-kpi-revenue')) return;
-            const d=getFinancialPeriodData(), fmt=formatRupiah;
-            const values={revenue:d.revenue,discount:d.discount,net:d.netSales,cogs:d.cogs,gross:d.gross,expense:d.expenses,'other-income':d.otherIncome,'net-profit':d.netProfit};
-            Object.entries(values).forEach(([k,v])=>{const el=document.getElementById('finance-kpi-'+k);if(el)el.textContent=fmt(v);});
-            const cash=document.getElementById('finance-cash-summary'); if(cash) cash.textContent=`Pembayaran diterima pada periode: ${fmt(d.paid)} · Piutang tersisa dari nota terpilih: ${fmt(d.receivables)} · Nota: ${d.orders.length}`;
-            const body=document.getElementById('finance-entries-tbody');
-            if(body) body.innerHTML=d.entries.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(x=>`<tr class="border-t border-slate-100"><td class="p-3 whitespace-nowrap">${escapeHTML(formatDateID(x.date))}</td><td class="p-3">${x.type==='expense'?'<span class="text-rose-700 font-bold">Biaya</span>':'<span class="text-indigo-700 font-bold">Pemasukan</span>'}</td><td class="p-3">${escapeHTML(x.category||'')}${x.description?`<div class="text-slate-500">${escapeHTML(x.description)}</div>`:''}</td><td class="p-3 text-right font-semibold whitespace-nowrap">${fmt(x.amount)}</td><td class="p-3 text-center"><button type="button" onclick="deleteFinancialEntry('${String(x.id).replace(/'/g,"\'")}')" class="text-rose-600 font-bold">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan pada periode ini.</td></tr>';
-            let note=''; if(d.estimatedCostItems) note+=`${d.estimatedCostItems} baris produk memakai perkiraan modal produk saat ini. `; if(d.missingCostItems) note+=`${d.missingCostItems} baris produk tidak memiliki data modal; laba dapat lebih tinggi dari sebenarnya.`;
-            const noteEl=document.getElementById('finance-cost-warning'); if(noteEl) noteEl.textContent=note;
-        }
-        async function saveFinancialEntry(type) {
-            const prefix=type==='expense'?'finance-expense':'finance-income';
-            const date=document.getElementById(prefix+'-date')?.value;
-            const category=document.getElementById(prefix+'-category')?.value||'Lainnya';
-            const description=(document.getElementById(prefix+'-description')?.value||'').trim();
-            const amount=Number(document.getElementById(prefix+'-amount')?.value);
-            if(!date||!Number.isFinite(amount)||amount<=0) return showToast('Tanggal dan nominal lebih dari nol wajib diisi.','warning');
-            if(!Array.isArray(appState.financialEntries)) appState.financialEntries=[];
-            appState.financialEntries.push({id:'FIN-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),type,date,category,description,amount,createdAt:new Date().toISOString()});
-            if(await saveState(true)){document.getElementById(prefix+'-description').value='';document.getElementById(prefix+'-amount').value='';renderFinancialReport();showToast('Catatan keuangan tersimpan.','success');}
-        }
-        async function deleteFinancialEntry(id) {
-            if(!confirm('Hapus catatan keuangan ini?')) return;
-            appState.financialEntries=(appState.financialEntries||[]).filter(x=>String(x.id)!==String(id));
-            if(await saveState(true)){renderFinancialReport();showToast('Catatan dihapus.','success');}
-        }
-        function printFinancialReport() {
-            const d=getFinancialPeriodData(), c=appState.company||{}, fmt=formatRupiah;
-            const start=document.getElementById('finance-date-start')?.value||'Awal',end=document.getElementById('finance-date-end')?.value||'Sekarang';
-            const rows=[['Omzet penjualan',d.revenue],['Diskon',-d.discount],['Penjualan bersih',d.netSales],['Modal barang terjual',-d.cogs],['Laba kotor setelah diskon',d.gross],['Biaya operasional',-d.expenses],['Pemasukan lain',d.otherIncome],['Laba bersih operasional',d.netProfit],['Pembayaran diterima pada periode',d.paid],['Piutang tersisa',d.receivables]];
-            const html=`<div class="bg-white text-slate-900 p-6"><div class="text-center border-b pb-4 mb-4"><h1 class="text-xl font-extrabold">${escapeHTML(c.name||'JV FOOD CENTER')}</h1><div class="text-xs">${escapeHTML(c.address||'')}</div><h2 class="font-bold mt-3">LAPORAN KEUANGAN</h2><div class="text-xs">Periode ${escapeHTML(start)} s/d ${escapeHTML(end)}</div></div><table class="w-full text-sm"><tbody>${rows.map(([a,b])=>`<tr class="border-b"><td class="py-2">${a}</td><td class="py-2 text-right font-semibold">${fmt(b)}</td></tr>`).join('')}</tbody></table><p class="text-xs mt-4">Catatan: pembayaran diterima dan piutang merupakan informasi arus pembayaran, bukan penambah omzet. Laba bersih operasional belum termasuk pajak dan biaya yang belum dicatat.</p></div>`;
-            const area=document.getElementById('print-area'); if(!area) return; area.innerHTML=html; const title=document.getElementById('print-modal-title');if(title)title.textContent='Laporan Keuangan';const modal=document.getElementById('print-modal');modal.classList.remove('hidden');modal.classList.add('flex');
-        }
-
         // ==================== NAVIGASI TAB & SIDEBAR ====================
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('-translate-x-full');
@@ -5537,7 +5393,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             'resi-pengiriman': { title: 'Resi Pengiriman', subtitle: 'Buat resi dari nota tersimpan, kelola riwayat, dan cetak thermal 100 × 150 mm' },
             'rekap-nota-pengiriman': { title: 'Rekap Nota & Pengiriman', subtitle: 'Pantau nota, resi, dan status barang dari dibuat hingga diterima; cetak laporan' },
             'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
-            'laporan-keuangan': { title: 'Laporan Keuangan', subtitle: 'Pantau omzet, diskon, modal, laba, penerimaan pembayaran, piutang, dan biaya operasional.' },
             'tagihan-piutang': { title: 'Tagihan & Piutang', subtitle: 'Kelola tagihan reseller, pelanggan langsung, dan riwayat pembayaran.' },
             'rekapan-stok': { title: 'Laporan Stok & Laba', subtitle: 'Pantau sisa stok, kuantitas terjual, modal, keuntungan kotor, dan keuntungan setelah diskon' },
             'setting-perusahaan': { title: 'Data Perusahaan', subtitle: 'Kelola profil perusahaan, logo, jabatan, catatan nota, tanda tangan QR, dan informasi perusahaan' },
@@ -5589,9 +5444,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 renderCourierMaster();
             } else if (tabId === 'rekap-nota-pengiriman') {
                 renderShippingRecap();
-            } else if (tabId === 'laporan-keuangan') {
-                initializeFinancialReportFilters();
-                renderFinancialReport();
             } else if (tabId === 'tagihan-piutang') {
                 renderReceivablesMenu('reseller');
             } else if (tabId === 'rekapan-penjualan') {
@@ -6978,103 +6830,57 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         // ==================== 4. MENU REKAPAN STOK & KEUNTUNGAN ====================
         function calculateStockAnalytics() {
             const map = {};
-            (appState.products || []).forEach(p => {
+            appState.products.forEach(p => {
                 map[p.id] = {
                     id: p.id,
                     name: p.name,
-                    stockAvailable: Number(p.stock) || 0,
-                    cost: Math.max(0, Number(p.cost) || 0),
-                    price: Math.max(0, Number(p.price) || 0),
+                    stockAvailable: p.stock,
+                    cost: p.cost,
+                    price: p.price,
                     qtySold: 0,
                     grossRevenue: 0,
                     totalCostSold: 0,
-                    allocatedDiskon: 0,
-                    estimatedCostLines: 0,
-                    missingCostLines: 0
+                    allocatedDiskon: 0
                 };
             });
 
             (appState.orders || []).forEach(ord => {
                 const items = Array.isArray(ord.items) ? ord.items : [];
-                if (!items.length) return;
-                const quantities = items.map(item => Math.max(0, Number(item.qty) || 0));
-                const lineRevenues = items.map((item, idx) => {
-                    const savedTotal = item.total ?? item.subtotal;
-                    if (savedTotal !== undefined && savedTotal !== null && savedTotal !== '' && Number.isFinite(Number(savedTotal))) {
-                        return Math.max(0, Number(savedTotal));
-                    }
-                    const unitPrice = Number(item.unitPrice ?? item.price ?? 0);
-                    return Math.max(0, unitPrice * quantities[idx]);
-                });
-                const lineRevenueSum = lineRevenues.reduce((sum, value) => sum + value, 0);
-                const storedSubtotal = Number(ord.subtotal);
-                const orderSubtotal = lineRevenueSum > 0
-                    ? lineRevenueSum
-                    : (Number.isFinite(storedSubtotal) && storedSubtotal > 0
-                        ? storedSubtotal
-                        : Math.max(0, (Number(ord.grandTotal) || 0) + (Number(ord.discountAmount) || 0)));
-
-                // Jika nota lama tidak menyimpan total per item, gunakan subtotal nota
-                // dan bagi berdasarkan kuantitas agar pendapatan/diskon tetap teralokasi.
-                if (lineRevenueSum <= 0 && orderSubtotal > 0) {
-                    const totalQty = quantities.reduce((sum, value) => sum + value, 0);
-                    if (totalQty > 0) {
-                        let assigned = 0;
-                        lineRevenues.forEach((_, idx) => {
-                            lineRevenues[idx] = idx === items.length - 1
-                                ? Math.max(0, orderSubtotal - assigned)
-                                : orderSubtotal * quantities[idx] / totalQty;
-                            assigned += lineRevenues[idx];
-                        });
-                    }
-                }
-
+                const orderSubtotal = items.reduce((s, it) => s + (Number(it.total) || 0), 0) || (Number(ord.subtotal) || 0);
                 const orderDiskon = Math.min(orderSubtotal, Math.max(0, Number(ord.discountAmount) || 0));
-                const revenueBasis = lineRevenues.reduce((sum, value) => sum + value, 0);
                 let allocatedSoFar = 0;
-                let lastRevenueIndex = -1;
-                lineRevenues.forEach((value, idx) => { if (value > 0) lastRevenueIndex = idx; });
 
                 items.forEach((item, idx) => {
-                    const productId = item.productId || `legacy-${String(item.productName || 'produk').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-                    if (!map[productId]) {
-                        map[productId] = {
-                            id: productId,
-                            name: item.productName || item.name || 'Produk tidak terdaftar',
+                    if (!map[item.productId]) {
+                        map[item.productId] = {
+                            id: item.productId,
+                            name: item.productName,
                             stockAvailable: 0,
-                            cost: 0,
-                            price: Math.max(0, Number(item.unitPrice) || 0),
+                            cost: Number(item.costPrice) || 0,
+                            price: Number(item.unitPrice) || 0,
                             qtySold: 0,
                             grossRevenue: 0,
                             totalCostSold: 0,
-                            allocatedDiskon: 0,
-                            estimatedCostLines: 0,
-                            missingCostLines: 0
+                            allocatedDiskon: 0
                         };
                     }
-                    const rec = map[productId];
-                    const qty = quantities[idx];
-                    const itemRev = lineRevenues[idx];
-                    const hasHistoricalCost = item.costPrice !== undefined && item.costPrice !== null && item.costPrice !== '' && Number.isFinite(Number(item.costPrice)) && Number(item.costPrice) >= 0;
-                    const currentProductCost = Math.max(0, Number(rec.cost) || 0);
-                    const resolvedUnitCost = hasHistoricalCost ? Number(item.costPrice) : currentProductCost;
-                    const itemCost = resolvedUnitCost * qty;
-                    if (!hasHistoricalCost) {
-                        if (currentProductCost > 0) rec.estimatedCostLines += 1;
-                        else rec.missingCostLines += 1;
-                    }
-
+                    const rec = map[item.productId];
+                    const itemRev = Number(item.total) || 0;
+                    const resolvedUnitCost = Number.isFinite(Number(item.costPrice)) && Number(item.costPrice) > 0
+                        ? Number(item.costPrice)
+                        : (Number(rec.cost) || 0);
+                    const itemCost = resolvedUnitCost * (Number(item.qty) || 0);
                     let itemDiscShare = 0;
-                    if (orderDiskon > 0 && revenueBasis > 0 && itemRev > 0) {
-                        if (idx === lastRevenueIndex) {
+                    if (orderSubtotal > 0 && orderDiskon > 0) {
+                        if (idx === items.length - 1) {
                             itemDiscShare = Math.max(0, orderDiskon - allocatedSoFar);
                         } else {
-                            itemDiscShare = Math.floor((itemRev / revenueBasis) * orderDiskon);
+                            itemDiscShare = (itemRev / orderSubtotal) * orderDiskon;
                             allocatedSoFar += itemDiscShare;
                         }
                     }
 
-                    rec.qtySold += qty;
+                    rec.qtySold += Number(item.qty) || 0;
                     rec.grossRevenue += itemRev;
                     rec.totalCostSold += itemCost;
                     rec.allocatedDiskon += itemDiscShare;
@@ -7085,8 +6891,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 const profitBeforeDisc = r.grossRevenue - r.totalCostSold;
                 const profitAfterDisc = profitBeforeDisc - r.allocatedDiskon;
                 const stockAssetValue = r.stockAvailable * r.cost;
-                const displayUnitCost = r.qtySold > 0 ? r.totalCostSold / r.qtySold : r.cost;
-                return { ...r, displayUnitCost, profitBeforeDisc, profitAfterDisc, stockAssetValue };
+                return { ...r, profitBeforeDisc, profitAfterDisc, stockAssetValue };
             });
         }
 
@@ -7113,7 +6918,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-center font-semibold text-brand-700">${row.qtySold}</td>
-                        <td class="py-3.5 px-4 text-right text-slate-600">${formatRupiah(row.displayUnitCost)}</td>
+                        <td class="py-3.5 px-4 text-right text-slate-600">${formatRupiah(row.cost)}</td>
                         <td class="py-3.5 px-4 text-right text-slate-800 font-medium">${formatRupiah(row.price)}</td>
                         <td class="py-3.5 px-4 text-right font-bold text-amber-600">${formatRupiah(row.profitBeforeDisc)}</td>
                         <td class="py-3.5 px-4 text-right font-extrabold text-brand-700">${formatRupiah(row.profitAfterDisc)}</td>
@@ -7883,7 +7688,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
       writeLocalRecord('latestSnapshot', item).catch(e => console.warn('Snapshot lokal tidak dapat diarsipkan:', e));
     } catch (e) { console.warn('Snapshot lokal tidak dapat diarsipkan:', e); }
   }
-  const SYNC_COLLECTIONS = ['customers','resellers','products','productBundles','orders','shippingReceipts','financialEntries','couriers'];
+  const SYNC_COLLECTIONS = ['customers','resellers','products','productBundles','orders','shippingReceipts','couriers'];
   // Identitas perangkat stabil: satu ID per browser/perangkat, tidak berubah saat refresh.
   const DEVICE_ID_KEY = 'jv_food_center_device_id_v1';
   let registeredDeviceUserId = null;
@@ -8124,7 +7929,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         productBundles: Array.isArray(safePayload.productBundles) ? safePayload.productBundles : (appState.productBundles || []),
         orders: Array.isArray(safePayload.orders) ? safePayload.orders : appState.orders,
         shippingReceipts: Array.isArray(safePayload.shippingReceipts) ? safePayload.shippingReceipts : (appState.shippingReceipts || []),
-        financialEntries: Array.isArray(safePayload.financialEntries) ? safePayload.financialEntries : (appState.financialEntries || []),
         couriers: Array.isArray(safePayload.couriers) ? safePayload.couriers : (appState.couriers || [])
       };
       if (updatedAt) lastRemoteUpdatedAt = updatedAt;
@@ -8147,7 +7951,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
       safeUiRefresh('data produk', () => renderProductsTable());
       safeUiRefresh('rekap penjualan', () => renderSalesRecapTable());
       safeUiRefresh('rekap stok', () => renderStockRecapTable());
-      if (document.getElementById('finance-kpi-revenue')) safeUiRefresh('laporan keuangan', () => renderFinancialReport());
       if (document.getElementById('shipping-recap-tbody')) safeUiRefresh('rekap pengiriman', () => renderShippingRecap());
       if (document.getElementById('shipping-history')) safeUiRefresh('riwayat pengiriman', () => renderShippingHistory());
       if (document.getElementById('courier-master-list')) safeUiRefresh('master kurir', () => renderCourierMaster());
