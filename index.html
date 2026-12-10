@@ -723,13 +723,7 @@
 
 
         /* Reportes A4 landscape: la hoja impresa conserva el mismo ancho, tipografía y estructura del preview. */
-        .shipping-recap-page { width:100%; box-sizing:border-box; color:#111827; font:10pt/1.35 Arial,sans-serif; border:2px solid #1e293b; padding:5mm; background:#fff; }
-        .shipping-recap-page + .shipping-recap-page { margin-top:8mm; }
-        .shipping-recap-page-number { text-align:right; color:#64748b; font-size:7pt; margin-top:2mm; }
-        @media print {
-          body.print-shipping-recap .shipping-recap-page { margin:0!important; width:100%!important; max-width:none!important; break-after:page!important; page-break-after:always!important; break-inside:avoid!important; page-break-inside:avoid!important; }
-          body.print-shipping-recap .shipping-recap-page:last-child { break-after:auto!important; page-break-after:auto!important; }
-        }
+        .shipping-recap-document { width:100%; box-sizing:border-box; color:#111827; font:10pt/1.35 Arial,sans-serif; border:2px solid #1e293b; padding:5mm; background:#fff; }
         .shipping-recap-header { display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:2px solid #1e293b; padding-bottom:3mm; margin-bottom:3mm; }
         .shipping-recap-company { display:flex; align-items:center; gap:10px; min-width:0; }
         .shipping-recap-company h1 { font-size:16pt; font-weight:800; margin:0 0 2px; text-transform:uppercase; }
@@ -741,7 +735,7 @@
         .shipping-recap-kpis { display:flex; flex-wrap:wrap; gap:3mm 5mm; font-size:8pt; margin:2mm 0 3mm; }
         .shipping-recap-document table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.5pt; }
         .shipping-recap-document th,.shipping-recap-document td { border:1px solid #64748b; padding:5px 6px; vertical-align:top; overflow-wrap:anywhere; }
-        .shipping-recap-document th { background:#26364b; background-color:#26364b; color:#fff; font-size:8pt; text-align:center; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+        .shipping-recap-document th { background:#26364b; color:#fff; font-size:8pt; text-align:center; }
         .shipping-recap-document tbody tr:nth-child(even) { background:#f1f5f9; }
         .shipping-recap-document small { color:#475569; font-size:7.5pt; }
         .shipping-recap-footer { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-top:4mm; break-inside:avoid; page-break-inside:avoid; }
@@ -1130,21 +1124,6 @@
           body.print-invoice-thermal #print-area .standard-doc-signature-name { font-size:6.2pt!important; letter-spacing:-.25px!important; }
         }
 
-
-        /* Daftar Paket Produk: beri ruang lebih besar pada kolom Isi agar komposisi mudah dibaca di desktop/iPad. */
-        #tab-setting-paket-produk .bundle-list-scroll { width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-        #tab-setting-paket-produk .bundle-products-table { width:100%; min-width:790px; table-layout:fixed; border-collapse:collapse; }
-        #tab-setting-paket-produk .bundle-products-table .bundle-col-name { width:17%; }
-        #tab-setting-paket-produk .bundle-products-table .bundle-col-contents { width:35%; }
-        #tab-setting-paket-produk .bundle-products-table .bundle-col-usage { width:14%; }
-        #tab-setting-paket-produk .bundle-products-table .bundle-col-price-summary { width:24%; }
-        #tab-setting-paket-produk .bundle-products-table .bundle-col-actions { width:10%; }
-        #tab-setting-paket-produk .bundle-products-table th,
-        #tab-setting-paket-produk .bundle-products-table td { box-sizing:border-box; vertical-align:top; padding:12px 12px; }
-        #tab-setting-paket-produk .bundle-products-table th:nth-child(2),
-        #tab-setting-paket-produk .bundle-products-table td:nth-child(2) { min-width:290px; white-space:normal; overflow-wrap:anywhere; line-height:1.55; }
-        #tab-setting-paket-produk .bundle-products-table td:nth-child(1) { overflow-wrap:anywhere; }
-        @media (min-width:1280px) { #tab-setting-paket-produk .bundle-products-table { min-width:0; } }
 </style>
 
 
@@ -1254,7 +1233,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   body.ios-print-session #reseller-bill-print-area [style*="position: sticky"] {
     position:static!important; top:auto!important; bottom:auto!important;
   }
-  body.ios-print-session #print-area table { width:100%!important; border-collapse:collapse!important; table-layout:fixed!important; page-break-inside:auto!important; break-inside:auto!important; }
+  body.ios-print-session #print-area table { width:100%!important; border-collapse:collapse!important; table-layout:auto!important; page-break-inside:auto!important; break-inside:auto!important; }
   body.ios-print-session #print-area table thead { display:table-header-group!important; }
   body.ios-print-session #print-area table tfoot { display:table-row-group!important; }
   body.ios-print-session #print-area table tr { break-inside:avoid!important; page-break-inside:avoid!important; }
@@ -1283,8 +1262,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   body.ios-print-session .bill-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
   body.ios-print-session .shipping-recap-footer,
   body.ios-print-session .shipping-recap-sign,
-  body.ios-print-session .sales-recap-footer,
-  body.ios-print-session .standard-doc-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
+  body.ios-print-session .standard-doc-footer { break-inside:auto!important; page-break-inside:auto!important; }
   body.ios-print-session .shipping-bulk-label { break-after:page!important; page-break-after:always!important; }
   body.ios-print-session .shipping-bulk-label:last-child { break-after:auto!important; page-break-after:auto!important; }
 
@@ -1294,7 +1272,7 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
   body.ios-print-session .stock-recap-document table,
   body.ios-print-session .procurement-recap-document table {
     display:table!important; width:100%!important; max-width:100%!important;
-    border-collapse:collapse!important; table-layout:fixed!important;
+    border-collapse:collapse!important; table-layout:auto!important;
     page-break-inside:auto!important; break-inside:auto!important;
   }
   body.ios-print-session .shipping-recap-document thead,
@@ -1342,271 +1320,6 @@ body.print-payment-receipt .payment-receipt-signature .standard-doc-qr canvas,bo
 </style>
 
 <!-- iOS print revision v9: reset all inherited named-page contexts inside the active report print tree; retain v8 product-cart reset; preserve Android/Windows paths. -->
-
-<style id="final-report-print-pagination-fix">
-/* Penyelarasan akhir: laporan operasional A4 landscape, tanpa page-break paksa.
-   Kop dokumen tetap berada di luar tabel; hanya THEAD yang diulang browser. */
-@page report-landscape-final { size: A4 landscape; margin: 7mm; }
-@media print {
-  body.print-sales-recap,
-  body.print-shipping-recap,
-  body.print-stock-recap,
-  body.print-procurement-recap,
-  body.print-payment-recap,
-  body.print-reseller-bills:not(.print-payment-receipt) {
-    page: report-landscape-final !important;
-  }
-  body.print-sales-recap #print-modal,
-  body.print-shipping-recap #print-modal,
-  body.print-stock-recap #print-modal,
-  body.print-procurement-recap #print-modal,
-  body.print-payment-recap #bill-preview-modal,
-  body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) #bill-preview-modal,
-  body.print-sales-recap #print-area,
-  body.print-shipping-recap #print-area,
-  body.print-stock-recap #print-area,
-  body.print-procurement-recap #print-area,
-  body.print-payment-recap #reseller-bill-print-area,
-  body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) #reseller-bill-print-area,
-  body.print-sales-recap .sales-recap-document,
-  body.print-shipping-recap .shipping-recap-document,
-  body.print-stock-recap .stock-recap-document,
-  body.print-procurement-recap .procurement-recap-document,
-  body.print-payment-recap .payment-recap-page,
-  body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .reseller-bill-page {
-    page: report-landscape-final !important;
-    break-before: auto !important; page-break-before: auto !important;
-    break-after: auto !important; page-break-after: auto !important;
-    min-height: 0 !important; height: auto !important; max-height: none !important;
-    overflow: visible !important; box-sizing: border-box !important;
-  }
-  /* Hanya judul kolom tabel yang berulang; kop perusahaan tetap sekali di awal dokumen. */
-  body.print-sales-recap table thead,
-  body.print-shipping-recap table thead,
-  body.print-stock-recap table thead,
-  body.print-procurement-recap table thead,
-  body.print-payment-recap table thead,
-  body.print-reseller-bills:not(.print-payment-receipt) table thead {
-    display: table-header-group !important;
-  }
-  body.print-sales-recap table tfoot,
-  body.print-shipping-recap table tfoot,
-  body.print-stock-recap table tfoot,
-  body.print-procurement-recap table tfoot,
-  body.print-payment-recap table tfoot,
-  body.print-reseller-bills:not(.print-payment-receipt) table tfoot { display: table-row-group !important; }
-  body.print-sales-recap table,
-  body.print-shipping-recap table,
-  body.print-stock-recap table,
-  body.print-procurement-recap table,
-  body.print-payment-recap table,
-  body.print-reseller-bills:not(.print-payment-receipt) table {
-    width: 100% !important; max-width: 100% !important; border-collapse: collapse !important;
-    page-break-inside: auto !important; break-inside: auto !important;
-  }
-  body.print-sales-recap table tr,
-  body.print-shipping-recap table tr,
-  body.print-stock-recap table tr,
-  body.print-procurement-recap table tr,
-  body.print-payment-recap table tr,
-  body.print-reseller-bills:not(.print-payment-receipt) table tr {
-    break-inside: avoid !important; page-break-inside: avoid !important;
-  }
-  /* Hilangkan page-break paksa per kelompok/dokumen yang dapat menghasilkan lembar kosong. */
-  body.print-shipping-recap #print-area > .shipping-recap-page,
-  body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .reseller-bill-page,
-  body.print-payment-recap .payment-recap-page {
-    break-after: auto !important; page-break-after: auto !important;
-    break-inside: auto !important; page-break-inside: auto !important;
-  }
-  body.print-reseller-bills:not(.print-payment-recap):not(.print-payment-receipt) .bill-table thead,
-  body.print-payment-recap .payment-recap-page table thead { display: table-header-group !important; }
-  body.print-sales-recap .sales-recap-document,
-  body.print-shipping-recap .shipping-recap-document,
-  body.print-stock-recap .stock-recap-document,
-  body.print-procurement-recap .procurement-recap-document,
-  body.print-payment-recap .payment-recap-page {
-    break-inside: auto !important; page-break-inside: auto !important;
-  }
-}
-</style>
-
-
-<style id="shipping-recap-desktop-pagination-fix">
-/* Android, Windows, dan browser desktop: biarkan browser memecah SATU tabel
-   secara alami; satu baris tidak boleh terbelah di antara dua halaman. */
-.shipping-recap-document table {
-  width:100%;
-  max-width:100%;
-  border-collapse:collapse;
-  table-layout:fixed;
-}
-.shipping-recap-document table thead { display:table-header-group; }
-.shipping-recap-document table tbody { display:table-row-group; }
-.shipping-recap-document table tr {
-  break-inside:avoid;
-  page-break-inside:avoid;
-}
-.shipping-recap-document table th,
-.shipping-recap-document table td {
-  box-sizing:border-box;
-  min-width:0;
-  line-height:1.2;
-  overflow-wrap:break-word;
-  word-break:normal;
-}
-@media print {
-  @page shipping-recap-desktop {
-    size:A4 landscape;
-    margin:7mm;
-  }
-  body.print-shipping-recap:not(.ios-print-session) {
-    page:shipping-recap-desktop!important;
-  }
-  body.print-shipping-recap:not(.ios-print-session) #print-modal,
-  body.print-shipping-recap:not(.ios-print-session) #print-modal > div,
-  body.print-shipping-recap:not(.ios-print-session) #print-area {
-    position:static!important;
-    display:block!important;
-    width:100%!important;
-    max-width:none!important;
-    min-width:0!important;
-    height:auto!important;
-    min-height:0!important;
-    max-height:none!important;
-    margin:0!important;
-    padding:0!important;
-    overflow:visible!important;
-    transform:none!important;
-  }
-  body.print-shipping-recap:not(.ios-print-session) #print-area > .shipping-recap-document {
-    width:100%!important;
-    max-width:none!important;
-    height:auto!important;
-    min-height:0!important;
-    margin:0!important;
-    padding:5mm!important;
-    box-sizing:border-box!important;
-    overflow:visible!important;
-    break-before:auto!important;
-    page-break-before:auto!important;
-    break-after:auto!important;
-    page-break-after:auto!important;
-    break-inside:auto!important;
-    page-break-inside:auto!important;
-  }
-  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table {
-    display:table!important;
-    width:100%!important;
-    max-width:100%!important;
-    border-collapse:collapse!important;
-    table-layout:fixed!important;
-    break-inside:auto!important;
-    page-break-inside:auto!important;
-  }
-  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table thead {
-    display:table-header-group!important;
-  }
-  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table tbody {
-    display:table-row-group!important;
-  }
-  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table tr {
-    display:table-row!important;
-    break-inside:avoid!important;
-    page-break-inside:avoid!important;
-  }
-  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table th,
-  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table td {
-    padding:4px 5px!important;
-    font-size:8pt!important;
-    line-height:1.2!important;
-    min-width:0!important;
-    overflow-wrap:break-word!important;
-    word-break:normal!important;
-    vertical-align:top!important;
-  }
-  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-document table thead th {
-    background:#26364b!important;
-    background-color:#26364b!important;
-    color:#fff!important;
-    -webkit-print-color-adjust:exact!important;
-    print-color-adjust:exact!important;
-  }
-  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-footer,
-  body.print-shipping-recap:not(.ios-print-session) .shipping-recap-sign {
-    break-inside:avoid!important;
-    page-break-inside:avoid!important;
-  }
-}
-</style>
-
-<style id="shipping-recap-safari-final-fix">
-/* Khusus Safari iOS/iPadOS untuk cetak Rekap Nota & Pengiriman. */
-.shipping-recap-continuation{display:flex;justify-content:space-between;gap:8mm;align-items:center;border-bottom:2px solid #1e293b;padding:0 0 3mm;margin:0 0 4mm;font:9pt Arial,sans-serif;color:#111827}
-.shipping-recap-continuation span{font-size:8pt;color:#475569}
-.shipping-recap-page{box-sizing:border-box;background:#fff;color:#111827;width:100%;padding:5mm;border:1px solid #94a3b8}
-.shipping-recap-page table{width:100%;border-collapse:collapse;table-layout:fixed}
-.shipping-recap-page table thead{display:table-header-group}
-.shipping-recap-page table thead th{background:#26364b!important;background-color:#26364b!important;color:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-
-@media print{
-  @page shipping-recap-clean{size:A4 landscape;margin:7mm}
-  body.print-shipping-recap{page:shipping-recap-clean!important}
-  body.print-shipping-recap #print-modal,body.print-shipping-recap #print-modal>div,body.print-shipping-recap #print-area{position:static!important;display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important}
-  body.print-shipping-recap #print-area>.shipping-recap-page{display:block!important;position:static!important;float:none!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:5mm!important;overflow:visible!important;box-sizing:border-box!important;break-before:auto!important;page-break-before:auto!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important}
-  body.print-shipping-recap #print-area>.shipping-recap-page:last-child{break-after:auto!important;page-break-after:auto!important}
-  body.print-shipping-recap .shipping-recap-page table{display:table!important;width:100%!important;border-collapse:collapse!important;table-layout:fixed!important;break-inside:auto!important;page-break-inside:auto!important}
-  body.print-shipping-recap .shipping-recap-page table thead{display:table-header-group!important}
-  body.print-shipping-recap .shipping-recap-page table tbody{display:table-row-group!important}
-  body.print-shipping-recap .shipping-recap-page table tr{display:table-row!important;break-inside:avoid!important;page-break-inside:avoid!important}
-  body.print-shipping-recap .shipping-recap-page table th,body.print-shipping-recap .shipping-recap-page table td{padding:5px 6px!important;font-size:8.5pt!important;min-width:0!important;overflow-wrap:anywhere!important}
-  body.print-shipping-recap .shipping-recap-page table thead th{background:#26364b!important;background-color:#26364b!important;color:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-  body.print-shipping-recap .shipping-recap-footer,body.print-shipping-recap .shipping-recap-sign{break-inside:avoid!important;page-break-inside:avoid!important}
-  body.ios-print-session.print-shipping-recap .shipping-recap-sign #shipping-recap-director-qrcode{box-sizing:border-box!important;width:32mm!important;height:32mm!important;min-width:32mm!important;min-height:32mm!important;max-width:32mm!important;max-height:32mm!important;flex:0 0 32mm!important;margin:2mm auto!important;padding:2mm!important;overflow:hidden!important}
-  body.ios-print-session.print-shipping-recap .shipping-recap-sign #shipping-recap-director-qrcode canvas,body.ios-print-session.print-shipping-recap .shipping-recap-sign #shipping-recap-director-qrcode img{display:block!important;width:27mm!important;height:27mm!important;min-width:27mm!important;min-height:27mm!important;max-width:27mm!important;max-height:27mm!important;object-fit:contain!important;image-rendering:pixelated!important}
-}
-</style>
-
-
-<style id="shipping-recap-qr-size-fix">
-/* QR rekap: ukuran tetap pada pratinjau dan hasil cetak semua perangkat. */
-body.shipping-recap-preview-open #print-area .shipping-recap-sign #shipping-recap-director-qrcode,
-body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-director-qrcode {
-  box-sizing:border-box!important;
-  display:flex!important;
-  width:32mm!important;
-  height:32mm!important;
-  min-width:32mm!important;
-  min-height:32mm!important;
-  max-width:32mm!important;
-  max-height:32mm!important;
-  flex:0 0 32mm!important;
-  flex-shrink:0!important;
-  padding:2mm!important;
-  margin:2mm auto!important;
-  overflow:hidden!important;
-  align-items:center!important;
-  justify-content:center!important;
-  background:#fff!important;
-}
-body.shipping-recap-preview-open #print-area .shipping-recap-sign #shipping-recap-director-qrcode canvas,
-body.shipping-recap-preview-open #print-area .shipping-recap-sign #shipping-recap-director-qrcode img,
-body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-director-qrcode canvas,
-body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-director-qrcode img {
-  display:block!important;
-  width:27mm!important;
-  height:27mm!important;
-  min-width:27mm!important;
-  min-height:27mm!important;
-  max-width:27mm!important;
-  max-height:27mm!important;
-  flex:0 0 27mm!important;
-  flex-shrink:0!important;
-  object-fit:contain!important;
-  image-rendering:pixelated!important;
-}
-</style>
-
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -1860,12 +1573,12 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 
                     <button onclick="switchTab('orderan')" id="nav-orderan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-brand-600 text-white shadow-lg shadow-brand-600/20">
                         <i class="fa-solid fa-cart-plus w-5 text-center"></i>
-                        <span>Pesanan</span>
+                        <span>Menu Pesanan</span>
                     </button>
 
                     <button onclick="switchTab('resi-pengiriman')" id="nav-resi-pengiriman" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-truck-fast w-5 text-center"></i>
-                        <span>Resi Pengiriman</span>
+                        <span>Menu Resi Pengiriman</span>
                     </button>
 
                     <button onclick="switchTab('rekap-nota-pengiriman')" id="nav-rekap-nota-pengiriman" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
@@ -1894,7 +1607,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                     <div class="space-y-1 pl-2 border-l border-slate-800 ml-3">
                         <button onclick="switchTab('setting-perusahaan')" id="nav-setting-perusahaan" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-building w-4 text-center"></i><span>Data Perusahaan</span></button>
                         <button onclick="switchTab('setting-produk')" id="nav-setting-produk" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-bowl-food w-4 text-center"></i><span>Data Produk</span></button>
-                        <button onclick="switchTab('setting-paket-produk')" id="nav-setting-paket-produk" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-boxes-stacked w-4 text-center"></i><span>Data Paket Produk</span></button>
                         <button onclick="switchTab('setting-pelanggan')" id="nav-setting-pelanggan" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-users w-4 text-center"></i><span>Data Pelanggan</span></button>
                         <button onclick="switchTab('setting-reseller')" id="nav-setting-reseller" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-handshake w-4 text-center"></i><span>Data Reseller</span></button>
                         <button onclick="switchTab('setting-kurir')" id="nav-setting-kurir" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-motorcycle w-4 text-center"></i><span>Data Kurir</span></button>
@@ -1908,23 +1620,22 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                         <button onclick="switchTab('setting-admin')" id="nav-setting-admin" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-user-lock w-4 text-center"></i><span>Admin Utama</span></button>
                         <button onclick="switchTab('admin-packing-users')" id="nav-admin-packing-users" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition"><i class="fa-solid fa-user-shield w-4 text-center"></i><span>Admin Packing</span></button>
                     </div>
-
-                    <div class="mt-3 pt-3 border-t border-slate-700 space-y-2" id="sidebar-cloud-actions">
-                        <p class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Akses Cepat</p>
-                        <button onclick="syncWithCloud(true)" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-brand-400 text-xs font-semibold transition">
-                            <i id="sync-icon" class="fa-solid fa-cloud-arrow-up"></i>
-                            <span>Sinkronisasi Server Cloud</span>
-                        </button>
-                        <div class="flex items-center justify-between gap-3 px-2 text-[10px] text-slate-400">
-                            <span class="whitespace-nowrap">Antrean: <strong id="cloud-queue-count" class="text-slate-100">0</strong></span>
-                            <span class="text-right min-w-0"><span class="text-slate-500">Sinkron terakhir</span> <strong id="cloud-last-sync-short" class="block text-slate-200 font-semibold">Belum sinkron</strong></span>
-                        </div>
-                        <button onclick="logoutAdmin()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-600 text-red-400 hover:text-white text-xs font-semibold transition">
-                            <i class="fa-solid fa-right-from-bracket"></i>
-                            <span>Keluar (Logout Admin)</span>
-                        </button>
-                    </div>
                 </nav>
+            </div>
+
+            <div class="shrink-0 p-4 border-t border-slate-800 bg-slate-900 space-y-2 shadow-[0_-8px_18px_rgba(0,0,0,0.12)]">
+                <button onclick="syncWithCloud(true)" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-brand-400 text-xs font-semibold transition">
+                    <i id="sync-icon" class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Sinkronisasi Server Cloud</span>
+                </button>
+                <div class="flex items-center justify-between gap-3 px-2 text-[10px] text-slate-400">
+                    <span class="whitespace-nowrap">Antrean: <strong id="cloud-queue-count" class="text-slate-100">0</strong></span>
+                    <span class="text-right min-w-0"><span class="text-slate-500">Sinkron terakhir</span> <strong id="cloud-last-sync-short" class="block text-slate-200 font-semibold">Belum sinkron</strong></span>
+                </div>
+                <button onclick="logoutAdmin()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-600 text-red-400 hover:text-white text-xs font-semibold transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Keluar (Logout Admin)</span>
+                </button>
             </div>
         </aside>
 
@@ -1979,34 +1690,22 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Pesanan</label>
-                                    <select id="order-fulfillment-mode" onchange="refreshOrderBundleOptions()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                                    <select id="order-fulfillment-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                                         <option value="regular">Pesanan Stok Tersedia</option>
                                         <option value="preorder">Preorder (stok dapat dipenuhi kemudian)</option>
                                     </select>
                                     <p class="text-[10px] text-slate-500 mt-1">Kekurangan stok akan dicatat otomatis dalam laporan kebutuhan pembelian dan produksi.</p>
                                 </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 order-party-grid ipad-safe-grid items-start">
-                                <div class="min-w-0">
-                                    <div class="flex items-center justify-between mb-1 gap-2">
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
                                         <label for="order-customer-search" class="block text-xs font-semibold text-slate-600">Cari Nama Pelanggan</label>
-                                        <button type="button" onclick="switchTab('setting-pelanggan')" class="text-[11px] text-brand-600 hover:underline font-semibold whitespace-nowrap">+ Pelanggan Baru</button>
+                                        <button type="button" onclick="switchTab('setting-pelanggan')" class="text-[11px] text-brand-600 hover:underline font-semibold">+ Pelanggan Baru</button>
                                     </div>
-                                    <input type="search" id="order-customer-search" onfocus="showOrderSuggestions('order-customer-select','order-customer-search')" oninput="filterOrderSelect('order-customer-select','order-customer-search');showOrderSuggestions('order-customer-select','order-customer-search')" placeholder="Ketik nama pelanggan..." autocomplete="off" class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                    <input type="search" id="order-customer-search" onfocus="showOrderSuggestions('order-customer-select','order-customer-search')" oninput="filterOrderSelect('order-customer-select','order-customer-search');showOrderSuggestions('order-customer-select','order-customer-search')" placeholder="Ketik nama pelanggan..." autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     <!-- Select ini hanya menyimpan ID pelanggan untuk proses transaksi; jangan tampilkan sebagai kolom kedua. -->
                                     <select id="order-customer-select" onchange="onSelectOrderCustomer()" class="hidden" style="display:none !important" aria-hidden="true" tabindex="-1">
                                         <option value="">-- Data pelanggan terpilih --</option>
                                     </select>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex items-center justify-between mb-1 gap-2">
-                                        <label for="order-reseller-search" class="block text-xs font-semibold text-indigo-700">Cari Nama Reseller</label>
-                                        <button type="button" onclick="switchTab('setting-reseller')" class="text-[11px] text-brand-600 hover:underline font-semibold whitespace-nowrap">+ Reseller Baru</button>
-                                    </div>
-                                    <input type="search" id="order-reseller-search" onfocus="showOrderSuggestions('order-reseller-select','order-reseller-search')" oninput="filterOrderSelect('order-reseller-select','order-reseller-search');showOrderSuggestions('order-reseller-select','order-reseller-search')" placeholder="Ketik nama reseller (opsional)..." autocomplete="off" class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-indigo-200 text-sm bg-indigo-50/30 text-slate-800 placeholder:text-indigo-400 focus:ring-2 focus:ring-indigo-300 focus:outline-none">
-                                    <select id="order-reseller-select" onchange="onSelectOrderReseller()" class="hidden" style="display:none !important" aria-hidden="true" tabindex="-1"><option value="">-- Tanpa Reseller (Pelanggan Langsung) --</option></select>
-                                    <input type="hidden" id="order-reseller-contact" value="">
                                 </div>
                             </div>
 
@@ -2018,24 +1717,21 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 <p class="text-slate-500" id="cust-preview-address">-</p>
                             </div>
 
+                            <div class="rounded-2xl border border-indigo-100 bg-white p-4 space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2"><i class="fa-solid fa-user-tag text-indigo-600"></i><h3 class="text-xs font-bold text-slate-800">Data Reseller</h3></div>
+                                    <button type="button" onclick="switchTab('setting-reseller')" class="text-[11px] font-semibold text-indigo-600 hover:underline">+ Reseller Baru</button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div><label for="order-reseller-search" class="block text-[11px] font-semibold text-slate-600 mb-1">Cari reseller (opsional)</label><input type="search" id="order-reseller-search" onfocus="showOrderSuggestions('order-reseller-select','order-reseller-search')" oninput="filterOrderSelect('order-reseller-select','order-reseller-search');showOrderSuggestions('order-reseller-select','order-reseller-search')" placeholder="Cari nama reseller (opsional)..." autocomplete="off" class="w-full mb-2 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><select id="order-reseller-select" onchange="onSelectOrderReseller()" class="hidden"><option value="">-- Tanpa Reseller (Pelanggan Langsung) --</option></select></div>
+                                    <div><label for="order-reseller-contact" class="block text-[11px] font-semibold text-slate-600 mb-1">Kontak Reseller</label><input type="text" id="order-reseller-contact" readonly placeholder="Kontak otomatis dari data reseller" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 text-slate-600"></div>
+                                </div>
+                            </div>
+
                             <div class="bg-brand-50/60 border border-brand-200/70 rounded-2xl p-4 space-y-3">
                                 <div class="flex items-center justify-between">
                                     <h3 class="text-xs font-bold uppercase tracking-wider text-brand-800">Tambah Produk ke Keranjang</h3>
                                     <button type="button" onclick="switchTab('setting-produk')" class="text-[11px] text-brand-700 hover:underline font-semibold">Kelola Stok Produk</button>
-                                </div>
-
-                                <div class="grid grid-cols-12 gap-2 sm:gap-3 items-end rounded-xl border border-indigo-100 bg-indigo-50/60 p-3">
-                                    <div class="col-span-12 sm:col-span-6 min-w-0">
-                                        <label for="order-bundle-search" class="block text-[11px] font-semibold text-indigo-800 mb-1">Tambah dari Paket Produk</label>
-                                        <input type="search" id="order-bundle-search" onfocus="showOrderSuggestions('order-bundle-select','order-bundle-search')" oninput="filterOrderSelect('order-bundle-select','order-bundle-search');showOrderSuggestions('order-bundle-select','order-bundle-search')" placeholder="Ketik nama paket produk..." autocomplete="off" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-indigo-200 text-sm bg-indigo-50/40 text-slate-800 placeholder:text-indigo-400 focus:ring-2 focus:ring-indigo-300 focus:outline-none">
-                                        <select id="order-bundle-select" class="hidden" style="display:none !important" aria-hidden="true" tabindex="-1"><option value=""></option></select>
-                                    </div>
-                                    <div class="col-span-4 sm:col-span-2 min-w-0">
-                                        <label for="order-bundle-qty" class="block whitespace-nowrap text-[10px] sm:text-[11px] font-semibold text-indigo-800 mb-1">Jumlah paket</label>
-                                        <input id="order-bundle-qty" type="number" min="1" step="1" value="" placeholder="" class="w-full px-3 py-2.5 rounded-xl border border-indigo-200 text-sm bg-white">
-                                    </div>
-                                    <div class="col-span-8 sm:col-span-4 min-w-0"><button type="button" onclick="addSelectedBundleToCart()" class="w-full px-3 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700"><i class="fa-solid fa-layer-group mr-1"></i> Tambah Paket</button></div>
-                                    <p class="col-span-12 text-[10px] text-indigo-700">Isi paket otomatis diuraikan menjadi produk satu per satu. Komposisi dapat disesuaikan lagi melalui keranjang.</p>
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end order-product-entry-grid">
@@ -2088,7 +1784,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                             <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
                                 <label for="order-note" class="block text-xs font-semibold text-slate-700">Catatan Order <span class="font-normal text-slate-400">(Opsional)</span></label>
                                 <textarea id="order-note" rows="2" maxlength="1000" placeholder="Tambahkan catatan atau instruksi khusus untuk pesanan..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></textarea>
-                                <p class="text-[10px] text-slate-500">Nama paket akan ditambahkan otomatis dan tetap bisa Anda ubah atau hapus di kolom ini.</p>
                             </div>
 
                             <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
@@ -2097,7 +1792,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                     <span id="order-subtotal-display" class="font-bold text-slate-800">Rp 0</span>
                                 </div>
 
-                                <input type="hidden" id="order-bundle-discount-amount" value="0">
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
                                     <label class="text-sm font-semibold text-slate-700">Potongan Harga</label>
                                     <div class="flex items-center gap-2">
@@ -2215,7 +1909,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 <h2 class="font-bold text-slate-800"><i class="fa-solid fa-clipboard-check text-brand-600 mr-2"></i>Rekap Nota & Pengiriman</h2>
                                 <p class="text-xs text-slate-500 mt-1">Rekap langsung dari nota dan resi yang tersimpan, tanpa menggandakan transaksi.</p>
                             </div>
-                            <button onclick="printShippingRecapReport()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-print mr-2"></i>Cetak Rekap</button>
+                            <button onclick="printShippingRecapReport()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-print mr-2"></i>Cetak Laporan / Simpan PDF</button>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 ipad-safe-grid">
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cari Nota / Resi / Pelanggan / Reseller</label><input id="shipping-recap-search" oninput="renderShippingRecap()" placeholder="Ketik kata kunci..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm min-w-0 max-w-full box-border"></div>
@@ -2645,19 +2339,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 
                 <!-- TAB AKUN ADMIN UTAMA -->
                 <section id="tab-setting-admin" class="tab-section hidden space-y-6">
-                    <div class="max-w-3xl bg-white rounded-2xl shadow-sm border border-emerald-200 p-5 space-y-2">
-                        <div class="flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-lock"></i></div>
-                                <div class="min-w-0">
-                                    <h3 class="font-bold text-slate-800 text-sm">Logout Otomatis Saat Tab Ditutup</h3>
-                                    <p class="text-xs text-slate-500">Sesi login disimpan sementara pada tab ini, bukan sebagai sesi permanen di penyimpanan browser.</p>
-                                </div>
-                            </div>
-                            <span class="shrink-0 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">AKTIF</span>
-                        </div>
-                        <p class="text-[11px] text-slate-500 leading-relaxed">Jika tab aplikasi ditutup, sesi akan berakhir pada browser normal. Saat aplikasi dibuka kembali, Admin harus login lagi. Memuat ulang halaman tidak akan menghapus sesi. Data nota, pelanggan, reseller, produk, dan data cloud tidak ikut dihapus.</p>
-                    </div>
                     <div class="max-w-3xl bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
                         <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
                             <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></div>
@@ -2768,33 +2449,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                                 </table>
                             </div>
                         </div>
-                    </div>
-                </section>
-
-                <!-- ==================== MENU TAMBAHAN: MANAJEMEN PAKET PRODUK ==================== -->
-                <section id="tab-setting-paket-produk" class="tab-section hidden space-y-6">
-                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                        <form id="bundle-form" onsubmit="saveProductBundle(event)" class="xl:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4 h-fit">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-3"><h2 id="bundle-form-title" class="font-bold text-slate-800">Buat Paket Produk</h2><button type="button" onclick="resetProductBundleForm()" class="text-xs text-slate-500 hover:underline">Form Baru</button></div>
-                            <input type="hidden" id="bundle-id">
-                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama Paket</label><input id="bundle-name" required maxlength="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Contoh: Paket Sembako Hemat"></div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Digunakan untuk</label><select id="bundle-usage" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><option value="both">Penjualan & Pre-Order</option><option value="regular">Penjualan biasa</option><option value="preorder">Pre-Order saja</option></select></div>
-                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Komposisi</label><select id="bundle-flexibility" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><option value="fixed">Tetap</option><option value="flexible">Boleh diubah saat transaksi</option></select></div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Pengaturan Harga</label><select id="bundle-price-mode" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><option value="auto">Otomatis dari harga produk</option><option value="fixed">Harga paket tetap</option></select></div>
-                                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Harga Paket (Rp)</label><input id="bundle-price" type="number" min="0" step="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Isi jika harga tetap"></div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-amber-100 bg-amber-50/50 p-3">
-                                <div><label class="block text-xs font-semibold text-amber-800 mb-1">Jenis Diskon Paket</label><select id="bundle-discount-type" class="w-full px-3 py-2.5 rounded-xl border border-amber-200 text-sm bg-white"><option value="nominal">Nominal (Rp) per paket</option><option value="percent">Persen (%)</option></select></div>
-                                <div><label class="block text-xs font-semibold text-amber-800 mb-1">Diskon Paket</label><input id="bundle-discount-value" type="number" min="0" step="1" value="" class="w-full px-3 py-2.5 rounded-xl border border-amber-200 text-sm bg-white" placeholder="Kosong = tanpa diskon"></div>
-                            </div>
-                            <div class="border-t border-slate-100 pt-3 space-y-2"><div class="flex items-center justify-between"><h3 class="text-xs font-bold text-slate-700">Komposisi Produk</h3><button type="button" onclick="addBundleCompositionRow()" class="text-xs font-bold text-indigo-600">+ Tambah Barang</button></div><div id="bundle-composition-rows" class="space-y-2"></div></div>
-                            <label class="flex items-center gap-2 text-xs text-slate-600"><input id="bundle-active" type="checkbox" checked class="rounded"> Paket aktif dan dapat dipilih</label>
-                            <button type="submit" class="w-full px-4 py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Paket</button>
-                        </form>
-                        <div class="xl:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4"><div class="flex items-center justify-between"><h2 class="font-bold text-slate-800">Daftar Paket Produk</h2><span id="bundle-count" class="text-xs text-slate-500">0 paket</span></div><div class="overflow-x-auto bundle-list-scroll"><table class="bundle-products-table w-full text-sm"><colgroup><col class="bundle-col-name"><col class="bundle-col-contents"><col class="bundle-col-usage"><col class="bundle-col-price-summary"><col class="bundle-col-actions"></colgroup><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 text-left">Paket</th><th class="p-3 text-left">Isi</th><th class="p-3 text-left">Penggunaan</th><th class="p-3 text-right">Harga</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody id="bundle-list-body"><tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada paket.</td></tr></tbody></table></div><p class="text-[11px] text-slate-500">Paket hanya alat bantu input. Nota, PO, penyimpanan, laporan, dan printout tetap mencatat produk per item. Mengedit paket tidak mengubah transaksi yang sudah tersimpan.</p></div>
                     </div>
                 </section>
 
@@ -3029,7 +2683,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 { id: 'CUST-2', name: 'Katering Berkah Mandiri', contact: '0821-8899-1122', address: 'Komplek Griya Sejahtera Blok C4' },
                 { id: 'CUST-3', name: 'Toko Frozen Food Sehat', contact: '0852-6677-8899', address: 'Jl. Veteran No. 45, Ilir Timur' }
             ],
-            productBundles: [],
             products: [
                 { id: 'PROD-1', name: 'Ayam Ungkep Lengkuas (1 Ekor)', stock: 85, cost: 38000, price: 52000 },
                 { id: 'PROD-2', name: 'Daging Rendang Sapi Premium (500gr)', stock: 45, cost: 65000, price: 88000 },
@@ -3127,7 +2780,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 customers: Array.isArray(parsed?.customers) ? parsed.customers : defaultState.customers,
                 resellers: Array.isArray(parsed?.resellers) ? parsed.resellers : defaultState.resellers,
                 products: Array.isArray(parsed?.products) ? parsed.products : defaultState.products,
-                productBundles: Array.isArray(parsed?.productBundles) ? parsed.productBundles : [],
                 orders: Array.isArray(parsed?.orders) ? parsed.orders : defaultState.orders,
                 shippingReceipts: Array.isArray(parsed?.shippingReceipts) ? parsed.shippingReceipts : [],
                 couriers: Array.isArray(parsed?.couriers) ? parsed.couriers : []
@@ -3313,6 +2965,12 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             if (syncDetailEl) syncDetailEl.textContent = formattedLastSync;
         }
 
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try { return await fetch(url, { ...options, signal: controller.signal }); }
+            finally { clearTimeout(timer); }
+        }
 
         async function saveState(autoCloudSync = true) {
             try {
@@ -3658,24 +3316,14 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                       body.${printClass} #print-modal, body.${printClass} #print-modal > div,
                       body.${printClass} #print-area, body.${printClass} #print-area * { page:auto!important; }
                       body.${printClass} #print-area > * { box-sizing:border-box!important; page:auto!important; width:100%!important; max-width:none!important; height:auto!important; min-height:0!important; max-height:none!important; margin-top:0!important; margin-bottom:0!important; overflow:visible!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
-                      body.print-shipping-recap #print-area > .shipping-recap-page { display:block!important; width:100%!important; margin:0!important; break-before:auto!important; page-break-before:auto!important; break-after:page!important; page-break-after:always!important; break-inside:avoid!important; page-break-inside:avoid!important; }
-                      body.print-shipping-recap #print-area > .shipping-recap-page:last-child { break-after:auto!important; page-break-after:auto!important; }
-                      body.print-shipping-recap .shipping-recap-page table thead { display:table-header-group!important; }
-                      body.print-shipping-recap .shipping-recap-document table thead { display:table-header-group!important; }
-                      body.print-shipping-recap .shipping-recap-document table thead th {
-                        background:#26364b!important; background-color:#26364b!important; color:#fff!important;
-                        -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important;
-                        background-clip:padding-box!important;
-                      }
-                      body.print-shipping-recap .shipping-recap-page table tr { break-inside:avoid!important; page-break-inside:avoid!important; }
                       body.print-shipping-recap .shipping-recap-document,
                       body.print-sales-recap .sales-recap-document,
                       body.print-stock-recap .stock-recap-document,
                       body.print-procurement-recap .procurement-recap-document { page:auto!important; break-before:auto!important; page-break-before:auto!important; break-after:auto!important; page-break-after:auto!important; }
                       body.print-shipping-recap .shipping-recap-footer,
                       body.print-shipping-recap .shipping-recap-sign,
-                      body.print-sales-recap .sales-recap-footer { break-inside:avoid!important; page-break-inside:avoid!important; }
-                      body.${printClass} #print-area table { display:table!important; width:100%!important; max-width:100%!important; border-collapse:collapse!important; table-layout:fixed!important; page-break-inside:auto!important; break-inside:auto!important; }
+                      body.print-sales-recap .sales-recap-footer { break-inside:auto!important; page-break-inside:auto!important; }
+                      body.${printClass} #print-area table { display:table!important; width:100%!important; max-width:100%!important; border-collapse:collapse!important; page-break-inside:auto!important; break-inside:auto!important; }
                       body.${printClass} #print-area table thead { display:table-header-group!important; }
                       body.${printClass} #print-area table tfoot { display:table-row-group!important; }
                       body.${printClass} #print-area table tbody { display:table-row-group!important; }
@@ -3859,7 +3507,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 chooseOrderSuggestion(selectId, searchId, choice.dataset.searchValue || '');
                 return;
             }
-            if (!event.target.closest('#order-product-search, #order-customer-search, #order-reseller-search, #order-bundle-search, #order-product-search-suggestions, #order-customer-search-suggestions, #order-reseller-search-suggestions, #order-bundle-search-suggestions, .bundle-product-search, [id^=\"bundle-composition-\"][id$=\"-suggestions\"]')) {
+            if (!event.target.closest('#order-product-search, #order-customer-search, #order-reseller-search, #order-product-search-suggestions, #order-customer-search-suggestions, #order-reseller-search-suggestions')) {
                 ['order-product-search','order-customer-search','order-reseller-search'].forEach(id => document.getElementById(id + '-suggestions')?.classList.add('hidden'));
             }
         });
@@ -3912,7 +3560,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 priceInput.value = getProductSellingPrice(selectedProd);
             }
             updateProductStockHint();
-            refreshOrderBundleOptions();
             calcLinePreview();
         }
 
@@ -3983,128 +3630,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             if (preview) preview.textContent = formatRupiah(price * qty);
         }
 
-        // ==================== PAKET PRODUK: HANYA ALAT BANTU INPUT ====================
-        function addBundleCompositionRow(productId = '', qty = '') {
-            const host = document.getElementById('bundle-composition-rows');
-            if (!host) return;
-            const row = document.createElement('div');
-            row.className = 'grid grid-cols-12 gap-2 items-center bundle-composition-row';
-            const rowId = `bundle-composition-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
-            const options = (appState.products || []).map(p => `<option value="${escapeHTML(p.id)}" data-search="${escapeHTML(p.name)}" ${p.id === productId ? 'selected' : ''}>${escapeHTML(p.name)}</option>`).join('');
-            const selectedProduct = (appState.products || []).find(p => String(p.id) === String(productId));
-            row.innerHTML = `<div class="col-span-8 relative"><input type="search" id="${rowId}-search" class="bundle-product-search w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="Ketik nama produk..." autocomplete="off" value="${selectedProduct ? escapeHTML(selectedProduct.name) : ''}" onfocus="showOrderSuggestions('${rowId}-select','${rowId}-search')" oninput="filterOrderSelect('${rowId}-select','${rowId}-search');showOrderSuggestions('${rowId}-select','${rowId}-search')"><select id="${rowId}-select" class="bundle-product hidden" style="display:none !important" aria-hidden="true" tabindex="-1"><option value="">-- Pilih produk --</option>${options}</select></div><div class="col-span-3"><input class="bundle-qty w-full px-2 py-2 rounded-lg border border-slate-200 text-xs" type="number" min="1" step="1" value="${qty === '' || qty == null ? '' : Math.max(1, Number(qty)||1)}" placeholder="Kuantitas" aria-label="Jumlah produk"></div><div class="col-span-1 text-right"><button type="button" class="text-red-500 px-1" aria-label="Hapus barang" onclick="this.closest('.bundle-composition-row').remove()"><i class="fa-solid fa-trash"></i></button></div>`;
-            host.appendChild(row);
-            if (productId) {
-                const select = row.querySelector('.bundle-product');
-                if (select) select.value = productId;
-            }
-        }
-        function resetProductBundleForm() {
-            const form = document.getElementById('bundle-form');
-            if (!form) return;
-            form.reset();
-            document.getElementById('bundle-id').value = '';
-            document.getElementById('bundle-form-title').textContent = 'Buat Paket Produk';
-            document.getElementById('bundle-active').checked = true;
-            document.getElementById('bundle-composition-rows').innerHTML = '';
-            addBundleCompositionRow();
-        }
-        async function saveProductBundle(event) {
-            event.preventDefault();
-            const id = document.getElementById('bundle-id').value || `BND-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
-            const name = document.getElementById('bundle-name').value.trim();
-            const items = [...document.querySelectorAll('#bundle-composition-rows .bundle-composition-row')].map(row => ({productId:row.querySelector('.bundle-product')?.value || '', qty:Number(row.querySelector('.bundle-qty')?.value)||0})).filter(x => x.productId && Number.isInteger(x.qty) && x.qty > 0);
-            if (!name) return showToast('Nama paket wajib diisi.','warning');
-            if (!items.length) return showToast('Tambahkan minimal satu produk ke paket.','warning');
-            if (new Set(items.map(x=>x.productId)).size !== items.length) return showToast('Produk yang sama cukup dibuat satu baris; sesuaikan jumlahnya.','warning');
-            const priceMode = document.getElementById('bundle-price-mode').value;
-            const fixedPrice = Number(document.getElementById('bundle-price').value)||0;
-            if (priceMode === 'fixed' && fixedPrice <= 0) return showToast('Isi harga paket tetap lebih dari Rp0.','warning');
-            const discountType = document.getElementById('bundle-discount-type')?.value || 'nominal';
-            const discountValue = Math.max(0, Number(document.getElementById('bundle-discount-value')?.value) || 0);
-            if (discountType === 'percent' && discountValue > 100) return showToast('Diskon persen paket maksimal 100%.','warning');
-            const bundle = {id,name,items,usage:document.getElementById('bundle-usage').value,flexibility:document.getElementById('bundle-flexibility').value,priceMode,fixedPrice,discountType,discountValue,active:document.getElementById('bundle-active').checked,updatedAt:new Date().toISOString()};
-            const index = (appState.productBundles||[]).findIndex(x=>String(x.id)===String(id));
-            if (!Array.isArray(appState.productBundles)) appState.productBundles=[];
-            if (index>=0) appState.productBundles[index]=bundle; else appState.productBundles.unshift(bundle);
-            const saved = await saveState();
-            if (saved) { renderProductBundles(); refreshOrderDropdowns(); resetProductBundleForm(); showToast('Paket produk berhasil disimpan.','success'); }
-        }
-        function editProductBundle(id) {
-            const b=(appState.productBundles||[]).find(x=>String(x.id)===String(id)); if(!b)return;
-            document.getElementById('bundle-id').value=b.id; document.getElementById('bundle-name').value=b.name||'';
-            document.getElementById('bundle-usage').value=b.usage||'both'; document.getElementById('bundle-flexibility').value=b.flexibility||'fixed';
-            document.getElementById('bundle-price-mode').value=b.priceMode||'auto'; document.getElementById('bundle-price').value=b.fixedPrice||'';
-            document.getElementById('bundle-discount-type').value=b.discountType||'nominal'; document.getElementById('bundle-discount-value').value=Number(b.discountValue)||'';
-            document.getElementById('bundle-active').checked=b.active!==false; document.getElementById('bundle-form-title').textContent='Edit Paket Produk';
-            const host=document.getElementById('bundle-composition-rows'); host.innerHTML=''; (b.items||[]).forEach(x=>addBundleCompositionRow(x.productId,x.qty));
-            document.getElementById('bundle-name').focus();
-        }
-        async function deleteProductBundle(id) {
-            const b=(appState.productBundles||[]).find(x=>String(x.id)===String(id)); if(!b)return;
-            if(!confirm(`Hapus paket "${b.name}"? Transaksi yang sudah tersimpan tidak akan berubah.`))return;
-            appState.productBundles=appState.productBundles.filter(x=>String(x.id)!==String(id));
-            if(await saveState()){renderProductBundles();refreshOrderDropdowns();showToast('Paket dihapus.','success');}
-        }
-        function renderProductBundles() {
-            const body=document.getElementById('bundle-list-body'); if(!body)return;
-            const bundles=appState.productBundles||[]; const count=document.getElementById('bundle-count'); if(count)count.textContent=`${bundles.length} paket`;
-            body.innerHTML=bundles.length?bundles.map(b=>{const computedTotal=(b.items||[]).reduce((sum,i)=>{const p=(appState.products||[]).find(x=>String(x.id)===String(i.productId));return sum+(p?getProductSellingPrice(p)*(Number(i.qty)||0):0)},0);const displayPrice=b.priceMode==='fixed'?(Number(b.fixedPrice)||0):computedTotal;const rawDiscount=b.discountType==='percent'?displayPrice*(Number(b.discountValue)||0)/100:(Number(b.discountValue)||0);const actualDiscount=Math.min(displayPrice,Math.max(0,rawDiscount));const finalPrice=Math.max(0,displayPrice-actualDiscount);return `<tr class="border-t border-slate-100"><td class="p-3 font-semibold">${escapeHTML(b.name)}${b.active===false?'<span class="block text-[10px] text-red-500">Nonaktif</span>':''}</td><td class="p-3 text-xs">${(b.items||[]).map(i=>{const p=(appState.products||[]).find(x=>x.id===i.productId);return `${escapeHTML(p?.name||'Produk tidak ditemukan')} × ${Number(i.qty)||0}`}).join('<br>')}</td><td class="p-3 text-xs">${b.usage==='regular'?'Penjualan':b.usage==='preorder'?'Pre-Order':'Penjualan & PO'}<br>${b.flexibility==='flexible'?'Fleksibel':'Tetap'}</td><td class="p-3 text-right text-xs"><div class="flex flex-col items-end gap-1.5 leading-tight"><div class="w-full"><span class="block text-[10px] text-slate-500">Harga Paket</span><span class="block font-semibold text-slate-700 whitespace-nowrap">${formatRupiah(displayPrice)}</span></div><div class="w-full"><span class="block text-[10px] text-rose-600">Diskon</span><span class="block font-medium text-rose-600 whitespace-nowrap">${formatRupiah(actualDiscount)}</span></div><div class="w-full border-t border-slate-200 pt-1.5"><span class="block text-[10px] font-semibold text-emerald-700">Setelah Diskon</span><span class="block text-sm font-bold text-emerald-700 whitespace-nowrap">${formatRupiah(finalPrice)}</span></div><span class="block text-[10px] text-slate-500">${b.priceMode==='fixed'?'Harga tetap':'Estimasi otomatis'}</span></div></td><td class="p-3 text-right whitespace-nowrap"><button type="button" onclick="editProductBundle('${escapeHTML(b.id)}')" class="text-indigo-600 font-semibold mr-2">Edit</button><button type="button" onclick="deleteProductBundle('${escapeHTML(b.id)}')" class="text-red-600 font-semibold">Hapus</button></td></tr>`}).join(''):'<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada paket.</td></tr>';
-        }
-        function refreshOrderBundleOptions() {
-            const select=document.getElementById('order-bundle-select'); if(!select)return;
-            const mode=document.getElementById('order-fulfillment-mode')?.value==='preorder'?'preorder':'regular'; const previous=select.value;
-            const bundles=(appState.productBundles||[]).filter(b=>b.active!==false && (b.usage==='both'||b.usage===mode));
-            select.innerHTML='<option value=""></option>'+bundles.map(b=>`<option value="${escapeHTML(b.id)}" data-search="${escapeHTML(b.name)}">${escapeHTML(b.name)} (${(b.items||[]).length} jenis barang)</option>`).join('');
-            if(bundles.some(b=>String(b.id)===String(previous)))select.value=previous;
-            const search=document.getElementById('order-bundle-search');
-            if(search){const chosen=Array.from(select.options).find(o=>o.value===select.value); if(chosen)search.value=chosen.textContent; else if(!previous)search.value='';}
-            filterOrderSelect('order-bundle-select','order-bundle-search');
-        }
-        function addSelectedBundleToCart() {
-            const id=document.getElementById('order-bundle-select')?.value; const bundle=(appState.productBundles||[]).find(b=>String(b.id)===String(id));
-            const packQty=Number(document.getElementById('order-bundle-qty')?.value)||0;
-            if(!bundle)return showToast('Pilih paket terlebih dahulu.','warning');
-            if(!Number.isSafeInteger(packQty)||packQty<1)return showToast('Jumlah paket minimal 1.','warning');
-            const preorder=document.getElementById('order-fulfillment-mode')?.value==='preorder';
-            const lines=(bundle.items||[]).map(x=>({product:(appState.products||[]).find(p=>p.id===x.productId),qty:(Number(x.qty)||0)*packQty}));
-            if(lines.some(x=>!x.product||!Number.isSafeInteger(x.qty)||x.qty<1))return showToast('Ada produk paket yang sudah tidak tersedia di Data Produk. Periksa komposisi paket.','error');
-            for(const line of lines){const already=currentCart.filter(x=>x.productId===line.product.id).reduce((n,x)=>n+(Number(x.qty)||0),0);if(!preorder&&already+line.qty>getEffectiveAvailableStock(line.product.id))return showToast(`Stok ${line.product.name} tidak cukup. Paket tidak ditambahkan.`, 'warning');}
-            const baseTotal=lines.reduce((sum,x)=>sum+getProductSellingPrice(x.product)*x.qty,0);
-            const desiredTotal=bundle.priceMode==='fixed'?(Number(bundle.fixedPrice)||0)*packQty:baseTotal;
-            if(bundle.priceMode==='fixed'&&desiredTotal<=0)return showToast('Harga paket tetap belum valid.','error');
-            const packageDiscountType = bundle.discountType || 'nominal';
-            const packageDiscountValue = Math.max(0, Number(bundle.discountValue) || 0);
-            const addedBundleDiscount = Math.min(desiredTotal, packageDiscountType === 'percent' ? desiredTotal * Math.min(100, packageDiscountValue) / 100 : packageDiscountValue * packQty);
-            const bundleDiscountEl = document.getElementById('order-bundle-discount-amount');
-            if (bundleDiscountEl) bundleDiscountEl.value = (Math.max(0, Number(bundleDiscountEl.value) || 0) + addedBundleDiscount).toFixed(2);
-            let remaining=desiredTotal;
-            lines.forEach((line,index)=>{
-                const base=getProductSellingPrice(line.product); const lineTotal=index===lines.length-1?remaining:(baseTotal>0?Math.round(desiredTotal*(base*line.qty/baseTotal)):0); remaining-=lineTotal;
-                const unitPrice=lineTotal/line.qty;
-                currentCart.push({productId:line.product.id,productName:line.product.name,unitPrice,costPrice:Number(line.product.cost)||0,qty:line.qty,total:lineTotal});
-            });
-            renderOrderCart();
-            // Nama paket ditambahkan sebagai teks biasa agar pengguna bebas mengeditnya.
-            // Catatan manual dan catatan paket yang sudah diedit tetap dipertahankan.
-            const orderNoteEl=document.getElementById('order-note');
-            if(orderNoteEl){
-                const packageNote=String(bundle.name||'').trim();
-                const currentNote=String(orderNoteEl.value||'').trim();
-                const nextNote=currentNote?`${currentNote}\n${packageNote}`:packageNote;
-                if(nextNote.length<=1000){
-                    orderNoteEl.value=nextNote;
-                    orderNoteEl.dispatchEvent(new Event('input',{bubbles:true}));
-                }else{
-                    showToast('Paket berhasil ditambahkan, tetapi Catatan Order sudah mencapai batas 1.000 karakter. Nama paket belum masuk ke catatan.','warning');
-                }
-            }
-            const select=document.getElementById('order-bundle-select'); if(select)select.value='';
-            const search=document.getElementById('order-bundle-search'); if(search)search.value='';
-            const qty=document.getElementById('order-bundle-qty'); if(qty)qty.value='1';
-            showToast(`Paket \"${bundle.name}\" ditambahkan sebagai ${lines.length} produk per item.`, 'success');
-        }
-
         function addOrderItem() {
             const id = document.getElementById('order-product-select').value;
             const product = (appState.products || []).find(p => p.id === id);
@@ -4125,16 +3650,14 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             const enteredPriceText = String(priceInput?.value ?? '').trim();
             const enteredPrice = enteredPriceText === '' ? NaN : Number(enteredPriceText);
             const masterPrice = getProductSellingPrice(product);
-            // Harga Rp0 sah hanya jika memang harga master produk ditetapkan Rp0.
-            // Input kosong memakai harga master; input 0 tidak boleh menggantikan
-            // harga master positif, tetapi tetap sah untuk produk master berharga 0.
+            // Jika kolom harga kosong/tidak valid/0 akibat data harga lama,
+            // gunakan harga jual master agar item tidak masuk keranjang bernilai Rp0.
             const price = Number.isFinite(enteredPrice) && enteredPrice > 0
                 ? enteredPrice
                 : masterPrice;
-            const zeroPriceAllowed = masterPrice === 0 && price === 0;
-            if (priceInput && Number.isFinite(price) && price >= 0) priceInput.value = price;
-            if (!Number.isFinite(price) || price < 0 || (price === 0 && !zeroPriceAllowed)) {
-                return showToast('Harga jual produk belum tersedia. Harga Rp0 hanya diizinkan jika ditetapkan Rp0 pada Data Produk.', 'warning');
+            if (priceInput && price > 0) priceInput.value = price;
+            if (qty < 1 || !Number.isFinite(price) || price <= 0) {
+                return showToast('Harga jual produk belum tersedia atau masih 0. Periksa Harga Jual pada Data Produk.', 'warning');
             }
 
             const available = getEffectiveAvailableStock(id);
@@ -4144,7 +3667,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 return showToast(`Stok tidak cukup (${available}). Ubah jenis pesanan menjadi Preorder jika tetap ingin menerima pesanan.`, 'warning');
             }
 
-            const existing = currentCart.find(x => x.productId === id && Number(x.unitPrice) === Number(price));
+            const existing = currentCart.find(x => x.productId === id);
             if (existing) {
                 existing.qty += qty;
                 existing.unitPrice = price;
@@ -4211,9 +3734,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 input = 100;
                 if (discInputEl) discInputEl.value = 100;
             }
-            const notaDiscount = type === 'percent' ? subtotal * input / 100 : input;
-            const packageDiscount = Math.max(0, Number(document.getElementById('order-bundle-discount-amount')?.value) || 0);
-            const discount = Math.min(subtotal, notaDiscount + packageDiscount);
+            const discount = Math.min(subtotal, type === 'percent' ? subtotal * input / 100 : input);
             const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
             set('order-subtotal-display', formatRupiah(subtotal));
             set('order-discount-amount-display', '- ' + formatRupiah(discount));
@@ -4304,12 +3825,10 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 
             filterOrderSelect('order-customer-select', 'order-customer-search');
             filterOrderSelect('order-reseller-select', 'order-reseller-search');
-            ['order-customer-search','order-reseller-search','order-bundle-search'].forEach(id => document.getElementById(id + '-suggestions')?.classList.add('hidden'));
+            ['order-customer-search','order-reseller-search'].forEach(id => document.getElementById(id + '-suggestions')?.classList.add('hidden'));
             document.getElementById('order-discount-type').value = order.discountType || 'nominal';
             const savedDiscountInput = Number(order.discountInput ?? order.discountAmount ?? 0) || 0;
             document.getElementById('order-discount-value').value = savedDiscountInput > 0 ? savedDiscountInput : '';
-            const savedBundleDiscount = document.getElementById('order-bundle-discount-amount');
-            if (savedBundleDiscount) savedBundleDiscount.value = Math.max(0, Number(order.bundleDiscountAmount) || 0);
 
             updateOrderEditModeUI();
             renderOrderCart();
@@ -4329,19 +3848,16 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             const resellerContact = document.getElementById('order-reseller-contact');
             const orderNote = document.getElementById('order-note');
             if (resellerSelect) resellerSelect.value = '';
-            ['order-customer-search','order-product-search','order-reseller-search','order-bundle-search'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            ['order-customer-search','order-product-search','order-reseller-search'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
             filterOrderSelect('order-customer-select', 'order-customer-search');
             filterOrderSelect('order-product-select', 'order-product-search');
             filterOrderSelect('order-reseller-select', 'order-reseller-search');
-            filterOrderSelect('order-bundle-select', 'order-bundle-search');
             if (resellerContact) resellerContact.value = '';
             if (orderNote) orderNote.value = '';
             document.getElementById('order-unit-price').value = '';
             document.getElementById('order-qty').value = '';
             document.getElementById('order-discount-type').value = 'nominal';
             document.getElementById('order-discount-value').value = '';
-            const bundleDiscountInput = document.getElementById('order-bundle-discount-amount');
-            if (bundleDiscountInput) bundleDiscountInput.value = '0';
             const fulfillmentMode = document.getElementById('order-fulfillment-mode');
             if (fulfillmentMode) fulfillmentMode.value = 'regular';
             document.getElementById('order-customer-info').classList.add('hidden');
@@ -4429,7 +3945,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 items: updatedItems, subtotal: totals.subtotal,
                 discountType: document.getElementById('order-discount-type').value,
                 discountInput: Number(document.getElementById('order-discount-value').value) || 0,
-                bundleDiscountAmount: Math.max(0, Number(document.getElementById('order-bundle-discount-amount')?.value) || 0),
                 discountAmount: totals.discount, grandTotal: totals.grandTotal
             };
 
@@ -4776,47 +4291,29 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             const now = new Date();
             const printDate = now.toLocaleString('id-ID', { day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
             const docNo = createPrintDocumentNumber('RKP', `${rows.map(r => `${r.order?.id || ''}:${r.receipt?.number || ''}`).sort().join('|')}|${period}|${statusFilter}|${search}`);
-
-            // Pemisahan halaman manual hanya untuk Safari iOS/iPadOS.
-            // Android/browser lain kembali memakai satu tabel berkelanjutan seperti versi awal.
-            const appleMobilePrint = isAppleMobilePrintBrowser();
-            const pageSize = appleMobilePrint ? 5 : rows.length;
-            const pageCount = Math.ceil(rows.length / pageSize);
-            const tableHead = `<colgroup><col style="width:4%"><col style="width:17%"><col style="width:24%"><col style="width:17%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tanggal</th><th>Pelanggan / Reseller</th><th>No. Resi</th><th>Status Pengiriman</th><th>Total Nota</th></tr></thead>`;
-            const metaHTML = `<div class="shipping-recap-meta"><b>Periode:</b> ${escapeHTML(period)} &nbsp; <b>Status:</b> ${escapeHTML(statusFilter ? SHIPPING_STATUS_LABELS[statusFilter] : 'Semua Status')}<br><b>Pelanggan:</b> ${escapeHTML(customerFilter || 'Semua')} &nbsp; <b>Reseller:</b> ${escapeHTML(resellerFilter || 'Semua')} &nbsp; <b>Pencarian:</b> ${escapeHTML(search || '—')}</div>`;
-            const kpiHTML = `<div class="shipping-recap-kpis"><b>Total Nota: ${rows.length}</b><b>Belum Ada Resi: ${statusCounts.belum_resi}</b><b>Resi Dibuat: ${statusCounts.resi_dibuat}</b><b>Sudah Dikirim: ${statusCounts.sudah_dikirim}</b><b>Sudah Diterima: ${statusCounts.sudah_diterima}</b></div>`;
-            const pagesHTML = Array.from({length:pageCount}, (_,pageIndex) => {
-                const pageRows = rows.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize);
-                const tableRows = pageRows.map(({order,receipt,key},offset) => {
-                    const number = pageIndex * pageSize + offset + 1;
-                    return `<tr>
-                        <td style="text-align:center">${number}</td>
-                        <td><b>${escapeHTML(order.id || '-')}</b><br><small>${escapeHTML(formatDateID(order.date))}</small></td>
-                        <td>${escapeHTML(order.customerName || order.customer || '-')}<br><small>Reseller: ${escapeHTML(order.resellerName || order.orderByName || '-')}</small></td>
-                        <td>${escapeHTML(receipt?.number || '-')}</td>
-                        <td>${escapeHTML(SHIPPING_STATUS_LABELS[key] || 'Belum Ada Resi')}</td>
-                        <td style="text-align:right;white-space:nowrap">${formatRupiah(order.grandTotal || 0)}</td>
-                    </tr>`;
-                }).join('');
-                const isFirst = pageIndex === 0;
-                const isLast = pageIndex === pageCount - 1;
-                const firstPageHeader = !appleMobilePrint || isFirst
-                    ? `${renderStandardDocumentHeader(company, 'REKAP NOTA & PENGIRIMAN', docNo, printDate, {headerClass:'shipping-recap-header'})}${metaHTML}${kpiHTML}`
-                    : `<div class="shipping-recap-continuation"><b>REKAP NOTA & PENGIRIMAN — LANJUTAN</b><span>Dokumen: ${escapeHTML(docNo)} · Halaman ${pageIndex + 1} dari ${pageCount}</span></div>`;
-                const signature = isLast ? `<div class="shipping-recap-footer"><div class="shipping-recap-note">Catatan: pembuatan resi tidak berarti barang sudah dikirim. Status pengiriman dicatat terpisah dari status nota.</div>${renderStandardDocumentSignature(company, 'shipping-recap-director-qrcode', {signatureClass:'shipping-recap-sign'})}</div>` : '';
-                const pageClass = appleMobilePrint ? 'shipping-recap-page ' : '';
-                return `<section class="${pageClass}shipping-recap-document"${appleMobilePrint ? ` data-recap-page="${pageIndex + 1}"` : ''}>
-                    ${firstPageHeader}
-                    <table>${tableHead}<tbody>${tableRows}</tbody></table>
-                    ${signature}
-                </section>`;
-            }).join('');
+            const tableRows = rows.map(({order,receipt,key},i) => `<tr>
+                <td style="text-align:center">${i+1}</td>
+                <td><b>${escapeHTML(order.id || '-')}</b><br><small>${escapeHTML(formatDateID(order.date))}</small></td>
+                <td>${escapeHTML(order.customerName || order.customer || '-')}<br><small>Reseller: ${escapeHTML(order.resellerName || order.orderByName || '-')}</small></td>
+                <td>${escapeHTML(receipt?.number || '-')}</td>
+                <td>${escapeHTML(SHIPPING_STATUS_LABELS[key] || 'Belum Ada Resi')}</td>
+                <td style="text-align:right;white-space:nowrap">${formatRupiah(order.grandTotal || 0)}</td>
+            </tr>`).join('');
+            const roleTitle = company.directorTitle || getDirectorTitleLabel() || 'Penanggung Jawab';
+            const director = company.director || '________________________';
             document.body.classList.remove('sales-recap-preview-open');
             document.body.classList.add('shipping-recap-preview-open');
             const thermalBtn = document.getElementById('print-invoice-thermal-btn');
             if (thermalBtn) { thermalBtn.hidden = true; thermalBtn.style.display = 'none'; }
             document.getElementById('print-modal-title').textContent = 'Laporan Rekap Nota & Pengiriman';
-            document.getElementById('print-area').innerHTML = pagesHTML;
+            document.getElementById('print-area').innerHTML = `
+                <div class="shipping-recap-document">
+                    ${renderStandardDocumentHeader(company, 'REKAP NOTA & PENGIRIMAN', docNo, printDate, {headerClass:'shipping-recap-header'})}
+                    <div class="shipping-recap-meta"><b>Periode:</b> ${escapeHTML(period)} &nbsp; <b>Status:</b> ${escapeHTML(statusFilter ? SHIPPING_STATUS_LABELS[statusFilter] : 'Semua Status')}<br><b>Pelanggan:</b> ${escapeHTML(customerFilter || 'Semua')} &nbsp; <b>Reseller:</b> ${escapeHTML(resellerFilter || 'Semua')} &nbsp; <b>Pencarian:</b> ${escapeHTML(search || '—')}</div>
+                    <div class="shipping-recap-kpis"><b>Total Nota: ${rows.length}</b><b>Belum Ada Resi: ${statusCounts.belum_resi}</b><b>Resi Dibuat: ${statusCounts.resi_dibuat}</b><b>Sudah Dikirim: ${statusCounts.sudah_dikirim}</b><b>Sudah Diterima: ${statusCounts.sudah_diterima}</b></div>
+                    <table><colgroup><col style="width:4%"><col style="width:17%"><col style="width:24%"><col style="width:17%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tanggal</th><th>Pelanggan / Reseller</th><th>No. Resi</th><th>Status Pengiriman</th><th>Total Nota</th></tr></thead><tbody>${tableRows}</tbody></table>
+                    <div class="shipping-recap-footer"><div class="shipping-recap-note">Catatan: pembuatan resi tidak berarti barang sudah dikirim. Status pengiriman dicatat terpisah dari status nota.</div>${renderStandardDocumentSignature(company, 'shipping-recap-director-qrcode', {signatureClass:'shipping-recap-sign'})}</div>
+                </div>`;
             const qrPayload = buildDocumentVerificationPayload(company, docNo, 'REKAP NOTA & PENGIRIMAN');
             void renderHighContrastQRCode('shipping-recap-director-qrcode', qrPayload);
             const modal = document.getElementById('print-modal');
@@ -4925,59 +4422,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                 if (document.fonts && document.fonts.ready) await document.fonts.ready;
                 if (applePrintTab) {
-                    const printHTML = `<!doctype html><html lang="id"><head>${document.head.innerHTML}<style>@media print{@page shipping-thermal{size:100mm 150mm;margin:0}html,body{margin:0!important;padding:0!important}body{width:100mm!important}.shipping-bulk-label{page:shipping-thermal!important;display:block!important;width:100mm!important;min-height:150mm!important;box-sizing:border-box!important;break-after:page!important;page-break-after:always!important}.shipping-bulk-label:last-child{break-after:auto!important;page-break-after:auto!important}}</style>
-<style id="cross-device-print-table-headers">
-/* Header tabel diulang saat tabel berlanjut ke halaman berikutnya pada browser cetak. */
-@media print {
-  #print-area table,
-  #reseller-bill-print-area table,
-  #bill-preview-modal table {
-    border-collapse:collapse !important;
-    page-break-inside:auto !important;
-    break-inside:auto !important;
-  }
-  #print-area table thead,
-  #reseller-bill-print-area table thead,
-  #bill-preview-modal table thead {
-    display:table-header-group !important;
-  }
-  #print-area table tbody,
-  #reseller-bill-print-area table tbody,
-  #bill-preview-modal table tbody {
-    display:table-row-group !important;
-  }
-  #print-area table thead th,
-  #reseller-bill-print-area table thead th,
-  #bill-preview-modal table thead th {
-    -webkit-print-color-adjust:exact !important;
-    print-color-adjust:exact !important;
-    background-clip:padding-box !important;
-  }
-  #print-area table tr,
-  #reseller-bill-print-area table tr,
-  #bill-preview-modal table tr {
-    break-inside:avoid !important;
-    page-break-inside:avoid !important;
-  }
-}
-/* Safari iOS/iPadOS: pertahankan warna latar dan teks header pada setiap halaman. */
-@media print {
-  html.ios-print-session #print-area table thead,
-  body.ios-print-session #print-area table thead,
-  body.ios-print-session #reseller-bill-print-area table thead,
-  body.ios-print-session #bill-preview-modal table thead {
-    display:table-header-group !important;
-  }
-  html.ios-print-session #print-area table thead th,
-  body.ios-print-session #print-area table thead th,
-  body.ios-print-session #reseller-bill-print-area table thead th,
-  body.ios-print-session #bill-preview-modal table thead th {
-    -webkit-print-color-adjust:exact !important;
-    print-color-adjust:exact !important;
-  }
-}
-</style>
-</head><body class="print-shipping print-shipping-bulk"><div id="shipping-print-modal"><div><div id="shipping-print-area">${area.innerHTML}</div></div></div></body></html>`;
+                    const printHTML = `<!doctype html><html lang="id"><head>${document.head.innerHTML}<style>@media print{@page shipping-thermal{size:100mm 150mm;margin:0}html,body{margin:0!important;padding:0!important}body{width:100mm!important}.shipping-bulk-label{page:shipping-thermal!important;display:block!important;width:100mm!important;min-height:150mm!important;box-sizing:border-box!important;break-after:page!important;page-break-after:always!important}.shipping-bulk-label:last-child{break-after:auto!important;page-break-after:auto!important}}</style></head><body class="print-shipping print-shipping-bulk"><div id="shipping-print-modal"><div><div id="shipping-print-area">${area.innerHTML}</div></div></div></body></html>`;
                     applePrintTab.document.open();
                     applePrintTab.document.write(printHTML);
                     applePrintTab.document.close();
@@ -5386,11 +4831,14 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             document.getElementById('sidebar-overlay').classList.toggle('hidden');
         }
 
+        function toggleSettingSubmenu() {
+            document.getElementById('setting-submenu').classList.toggle('hidden');
+            document.getElementById('setting-chevron').classList.toggle('rotate-180');
+        }
 
         const tabMetadata = {
             'orderan': { title: 'Pesanan & Cetak Nota', subtitle: 'Kelola transaksi penjualan, atur potongan harga, dan cetak nota.' },
-            'setting-paket-produk': { title: 'Data Paket Produk', subtitle: 'Buat paket untuk mempercepat input penjualan dan Pre-Order; transaksi tetap tersimpan per item produk.' },
-            'resi-pengiriman': { title: 'Resi Pengiriman', subtitle: 'Buat resi dari nota tersimpan, kelola riwayat, dan cetak thermal 100 × 150 mm' },
+            'resi-pengiriman': { title: 'Menu Resi Pengiriman', subtitle: 'Buat resi dari nota tersimpan, kelola riwayat, dan cetak thermal 100 × 150 mm' },
             'rekap-nota-pengiriman': { title: 'Rekap Nota & Pengiriman', subtitle: 'Pantau nota, resi, dan status barang dari dibuat hingga diterima; cetak laporan' },
             'rekapan-penjualan': { title: 'Menu Rekapan Penjualan', subtitle: 'Filter transaksi berdasarkan tanggal, bulan, pelanggan, atau centang manual untuk rekapan' },
             'tagihan-piutang': { title: 'Tagihan & Piutang', subtitle: 'Kelola tagihan reseller, pelanggan langsung, dan riwayat pembayaran.' },
@@ -5437,9 +4885,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 populateShippingCourierSelect();
                 toggleShippingDeliveryFields();
                 renderShippingHistory();
-            } else if (tabId === 'setting-paket-produk') {
-                renderProductBundles();
-                resetProductBundleForm();
             } else if (tabId === 'setting-kurir') {
                 renderCourierMaster();
             } else if (tabId === 'rekap-nota-pengiriman') {
@@ -5671,6 +5116,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             });
             return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'id'));
         }
+        function showReceivablesSummary() { switchTab('tagihan-piutang'); }
         function filterReceivableItems(input, containerId) {
             const container = document.getElementById(containerId);
             if (!container) return;
@@ -5709,35 +5155,16 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 const master=getBillPartyMaster(g,firstOrder);
                 const contact=master.contact||master.phone||master.whatsapp||firstOrder.customerContact||firstOrder.resellerContact||firstOrder.orderByContact||'';
                 const address=master.address||firstOrder.customerAddress||firstOrder.resellerAddress||'';
-                const orders=[...(g.orders||[])].filter(o=>getOrderBalance(o)>0).sort(compareOrderInputTime);
-                const orderDetails=orders.map(o=>{
-                    const customerName=String(o.customerName||o.customer||'Pelanggan');
-                    const customerMaster=(appState.customers||[]).find(x=>String(x.id)===String(o.customerId))||(appState.customers||[]).find(x=>String(x.name||'').trim().toLowerCase()===customerName.trim().toLowerCase())||{};
-                    const customerContact=customerMaster.contact||customerMaster.phone||customerMaster.whatsapp||o.customerContact||'';
-                    const customerAddress=customerMaster.address||o.customerAddress||'';
-                    const paid=getOrderPaid(o), balance=getOrderBalance(o), total=Number(o.grandTotal)||0;
-                    const payments=Array.isArray(o.paymentHistory)?o.paymentHistory:[];
-                    return {o,customerName,customerContact,customerAddress,paid,balance,total,payments};
-                });
-                // Hitung ulang dari daftar nota yang benar-benar masih bersisa agar angka kartu,
-                // jumlah nota, dan rincian selalu memakai basis perhitungan yang sama.
-                const outstandingTotal=orderDetails.reduce((sum,x)=>sum+x.balance,0);
-                const totalBilled=orderDetails.reduce((sum,x)=>sum+x.total,0);
-                const totalPaid=orderDetails.reduce((sum,x)=>sum+x.paid,0);
-                const searchText=[g.name,contact,address,...orderDetails.flatMap(x=>[x.o.id,x.customerName,x.customerContact,x.customerAddress,...x.payments.map(p=>p.method)])].filter(Boolean).join(' ');
-                const orderCount=orderDetails.length;
+                const orders=[...(g.orders||[])].sort(compareOrderInputTime);
+                const searchText=[g.name,contact,address,...orders.map(o=>o.id)].filter(Boolean).join(' ');
+                const orderCount=orders.length;
                 const oldestDate=orders.length?formatDateID(orders[0].date):'-';
                 const newestDate=orders.length?formatDateID(orders[orders.length-1].date):'-';
-                const orderCards=orderDetails.map(({o,customerName,customerContact,customerAddress,paid,balance,total,payments},rowIndex)=>{
-                    const paymentRows=payments.length?payments.map(pay=>`<div class="flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[11px]"><span>${escapeHTML(formatDateID(pay.date))} · ${escapeHTML(pay.method||'Metode tidak dicatat')}</span><b class="text-emerald-700 whitespace-nowrap">${formatRupiah(pay.amount)}</b></div>`).join(''):'<span class="text-slate-400">Belum ada pembayaran tercatat</span>';
-                    return `<article class="rounded-lg border border-slate-200 bg-white p-2.5 min-w-0"><div class="flex flex-wrap items-center justify-between gap-2"><div class="font-bold text-xs text-slate-800"><span class="inline-flex items-center justify-center rounded-md bg-slate-100 text-slate-600 w-5 h-5 mr-1">${rowIndex+1}</span>${escapeHTML(o.id)}</div><span class="text-[11px] text-slate-500">${escapeHTML(formatDateID(o.date))}</span></div><div class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px]"><div><span class="text-slate-500">Pelanggan</span><div class="font-semibold text-slate-800 break-words">${escapeHTML(customerName)}</div></div><div><span class="text-slate-500">Kontak</span><div class="text-slate-700 break-words">${escapeHTML(customerContact||'-')}</div></div><div class="sm:col-span-2"><span class="text-slate-500">Alamat</span><div class="text-slate-700 break-words">${escapeHTML(customerAddress||'-')}</div></div></div><div class="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]"><div class="rounded-md bg-slate-50 p-2"><span class="text-slate-500">Total nota</span><b class="block text-slate-800">${formatRupiah(total)}</b></div><div class="rounded-md bg-emerald-50 p-2"><span class="text-emerald-700">Sudah dibayar</span><b class="block text-emerald-800">${formatRupiah(paid)}</b></div><div class="rounded-md bg-rose-50 p-2 col-span-2 sm:col-span-1"><span class="text-rose-700">Sisa tagihan</span><b class="block text-rose-800">${formatRupiah(balance)}</b></div></div><div class="mt-2 border-t border-slate-100 pt-2"><div class="text-[11px] font-semibold text-slate-600 mb-1">Riwayat pembayaran & metode</div><div class="space-y-1">${paymentRows}</div></div>${o.orderNote||o.notes||o.note?`<div class="mt-2 rounded-md bg-amber-50 px-2 py-1.5 text-[11px] text-amber-900"><b>Catatan nota:</b> ${escapeHTML(o.orderNote||o.notes||o.note)}</div>`:''}</article>`;
-                }).join('');
-                const printButton=`<button type="button" onclick="${view==='reseller'?'printResellerBill':'printCustomerBill'}('${escapeJS(g.name)}')" class="shrink-0 px-2.5 py-1.5 rounded-lg ${view==='reseller'?'bg-indigo-700 text-white':'bg-emerald-700 text-white'} text-[11px] font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Tagihan</button>`;
-                return `<section class="receivable-search-item border border-slate-200 rounded-xl p-3 bg-white min-w-0" data-search="${escapeHTML(searchText)}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><span class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg ${view==='reseller'?'bg-indigo-50 text-indigo-700':'bg-emerald-50 text-emerald-700'} text-xs font-extrabold">${index+1}</span><b class="text-sm text-slate-800 break-words">${escapeHTML(g.name)}</b></div>${printButton}</div><div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"><div class="rounded-lg bg-amber-50 p-2"><span class="text-amber-700">Nota belum lunas</span><b class="block text-amber-900">${orderCount} nota</b></div><div class="rounded-lg bg-slate-50 p-2"><span class="text-slate-500">Total nilai nota</span><b class="block text-slate-800">${formatRupiah(totalBilled)}</b></div><div class="rounded-lg bg-emerald-50 p-2"><span class="text-emerald-700">Total dibayar</span><b class="block text-emerald-800">${formatRupiah(totalPaid)}</b></div><div class="rounded-lg bg-rose-50 p-2"><span class="text-rose-700">Total sisa piutang</span><b class="block text-rose-800">${formatRupiah(outstandingTotal)}</b></div></div><div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-slate-500"><div><b>Kontak ${view==='reseller'?'reseller':'pelanggan'}:</b> ${escapeHTML(contact||'-')}</div><div><b>Alamat:</b> ${escapeHTML(address||'-')}</div><div><b>Periode nota:</b> ${escapeHTML(oldestDate)} s.d. ${escapeHTML(newestDate)}</div></div><div class="mt-3 grid grid-cols-1 xl:grid-cols-2 gap-2">${orderCards || '<p class="text-xs text-slate-500">Tidak ada nota yang masih memiliki sisa tagihan.</p>'}</div></section>`;
+                return `<div class="receivable-search-item border border-slate-200 rounded-xl p-3" data-search="${escapeHTML(searchText)}"><div class="flex items-start gap-2"><span class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg ${view==='reseller'?'bg-indigo-50 text-indigo-700':'bg-emerald-50 text-emerald-700'} text-xs font-extrabold">${index+1}</span><div class="min-w-0 flex-1"><div class="flex flex-col sm:flex-row sm:justify-between gap-1"><b class="text-sm">${escapeHTML(g.name)}</b><b class="text-sm ${view==='reseller'?'text-indigo-700':'text-emerald-700'}">${formatRupiah(g.total)}</b></div><div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500"><span><b>${orderCount}</b> nota belum lunas</span><span>Nota pertama: ${escapeHTML(oldestDate)}</span><span>Terakhir: ${escapeHTML(newestDate)}</span></div>${contact?`<div class="mt-1 text-xs text-slate-600"><b>Kontak:</b> ${escapeHTML(contact)}</div>`:''}${address?`<div class="text-xs text-slate-500"><b>Alamat:</b> ${escapeHTML(address)}</div>`:''}</div></div><div class="mt-2 rounded-lg bg-slate-50 p-2 space-y-1">${orders.map(o=>`<div class="flex justify-between gap-2 text-xs text-slate-600"><span class="min-w-0"><b>${escapeHTML(o.id)}</b> · ${escapeHTML(formatDateID(o.date))}</span><span class="shrink-0">Sisa <b>${formatRupiah(getOrderBalance(o))}</b></span></div>`).join('')}</div><button type="button" onclick="${view==='reseller'?'printResellerBill':'printCustomerBill'}('${escapeJS(g.name)}')" class="mt-3 px-3 py-2 rounded-lg ${view==='reseller'?'bg-indigo-50 text-indigo-700':'bg-emerald-50 text-emerald-700'} text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Tagihan ${view==='reseller'?'Reseller':'Pelanggan'}</button></div>`;
             }).join('');
-            const outstandingInvoices=groups.reduce((sum,g)=>sum+(g.orders||[]).filter(o=>getOrderBalance(o)>0).length,0);
-            const outstandingTotal=groups.reduce((sum,g)=>sum+(g.orders||[]).reduce((part,o)=>part+getOrderBalance(o),0),0);
-            body.innerHTML=`<div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-bold text-slate-800">${view==='reseller'?'Tagihan Reseller':'Tagihan Pelanggan Langsung'}</h3><p class="text-xs text-slate-500">${groups.length} ${typeLabel} · ${outstandingInvoices} nota belum lunas · Total sisa ${formatRupiah(outstandingTotal)}</p></div>${allBtn}</div><input type="search" oninput="filterReceivableItems(this,'receivable-outstanding-results')" placeholder="Cari nama reseller/pelanggan, kontak, alamat, atau nomor nota..." autocomplete="off" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><div id="receivable-outstanding-results" class="grid grid-cols-1 xl:grid-cols-2 gap-3">${cards || `<div class="border border-dashed border-slate-300 rounded-xl p-6 text-center text-sm text-slate-500">Tidak ada tagihan ${typeLabel} yang tersisa.</div>`}</div>`;
+            const outstandingInvoices=groups.reduce((sum,g)=>sum+(g.orders||[]).length,0);
+            const outstandingTotal=groups.reduce((sum,g)=>sum+(Number(g.total)||0),0);
+            body.innerHTML=`<div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-bold text-slate-800">${view==='reseller'?'Tagihan Reseller':'Tagihan Pelanggan Langsung'}</h3><p class="text-xs text-slate-500">${groups.length} ${typeLabel} · ${outstandingInvoices} nota belum lunas · Total sisa ${formatRupiah(outstandingTotal)}</p></div>${allBtn}</div><input type="search" oninput="filterReceivableItems(this,'receivable-outstanding-results')" placeholder="Cari nama, kontak, alamat, atau nomor nota..." autocomplete="off" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><div id="receivable-outstanding-results" class="space-y-3">${cards || `<div class="border border-dashed border-slate-300 rounded-xl p-6 text-center text-sm text-slate-500">Tidak ada tagihan ${typeLabel} yang tersisa.</div>`}</div>`;
         }
         function formatPaymentRecordedAt(value) {
             if (!value) return 'Tidak tersedia (catatan lama)';
@@ -6097,21 +5524,19 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 document.documentElement.classList.add('ios-print-session');
                 const mobilePrintStyle=document.createElement('style');
                 mobilePrintStyle.setAttribute('data-mobile-print-fix','true');
+                const billPageName = mode==='payment-receipt' ? 'ios-payment-receipt' : 'ios-bill-landscape';
                 const billPageSize = mode==='payment-receipt' ? 'A4 portrait' : 'A4 landscape';
                 const billPageMargin = mode==='payment-receipt' ? '10mm' : '7mm';
                 mobilePrintStyle.textContent=`
                     @media print {
-                      /* Satu konteks @page untuk Safari iOS; nonaktifkan page assignment bernama
-                         dari stylesheet lama hanya selama sesi cetak ini. */
-                      @page { size:${billPageSize}; margin:${billPageMargin}; }
+                      /* Named page konsisten untuk semua bagian; tidak ada @page global yang
+                         bertabrakan dengan aturan halaman dan memunculkan lembar kosong. */
+                      @page ${billPageName} { size:${billPageSize}; margin:${billPageMargin}; }
                       html,body { width:auto!important; min-width:0!important; max-width:none!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; position:static!important; }
-                      body.ios-print-session.print-reseller-bills,
-                      body.ios-print-session.print-reseller-bills #bill-preview-modal,
-                      body.ios-print-session.print-reseller-bills #bill-preview-modal>div,
-                      body.ios-print-session.print-reseller-bills #reseller-bill-print-area,
-                      body.ios-print-session.print-reseller-bills .reseller-bill-page,
-                      body.ios-print-session.print-payment-recap .payment-recap-page,
-                      body.ios-print-session.print-payment-receipt .payment-receipt-page { page:auto!important; }
+                      body.print-reseller-bills, body.print-reseller-bills #bill-preview-modal,
+                      body.print-reseller-bills #bill-preview-modal>div, body.print-reseller-bills #reseller-bill-print-area,
+                      body.print-reseller-bills .reseller-bill-page, body.print-payment-recap .payment-recap-page,
+                      body.print-payment-receipt .payment-receipt-page { page:${billPageName}!important; }
                       /* Hindari pola visibility:hidden bertingkat pada WebKit iOS; area lain diisolasi dengan display:none. */
                       body.ios-print-session.print-reseller-bills * { visibility:visible!important; }
                       body.print-reseller-bills > *:not(#bill-preview-modal) { display:none!important; }
@@ -7320,9 +6745,9 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         function onSelectOrderReseller() {
             const select = document.getElementById('order-reseller-select');
             const contact = document.getElementById('order-reseller-contact');
-            if (!select) return;
+            if (!select || !contact) return;
             const reseller = (appState.resellers || []).find(r => r.name === select.value);
-            if (contact) contact.value = reseller ? (reseller.contact || reseller.phone || reseller.whatsapp || '') : '';
+            contact.value = reseller ? (reseller.contact || '') : '';
         }
 
         function renderResellersTable() {
@@ -7588,8 +7013,11 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             await localStorageReady;
             applyCompanyBranding();
             updateCloudStatusUI();
-            // Dashboard hanya boleh dibuka setelah adapter Supabase memverifikasi
-            // sesi dan role akun. Penanda sessionStorage bukan bukti autentikasi.
+            if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+                if (sessionStorage.getItem('jv_admin_logged_in') === 'true') {
+                    enterDashboard();
+                }
+            }
         });
 
   
@@ -7613,15 +7041,12 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
   const CFG_KEY = 'jv_food_center_supabase_config_v1';
   const CENTRAL_SUPABASE_URL = 'https://lokregjqsmohzsxkkcoj.supabase.co';
   const CENTRAL_SUPABASE_KEY = 'sb_publishable_uxfE0h1fZ20GbkQzdqd9Rg_qorPVvAd';
-  // Hapus hanya token autentikasi lama yang tersimpan permanen oleh konfigurasi sebelumnya.
-  // Tidak menyentuh IndexedDB, localStorage data transaksi, atau data Supabase.
-  try { localStorage.removeItem('sb-lokregjqsmohzsxkkcoj-auth-token'); } catch (_) {}
   let sb = null, activeUser = null, realtimeChannel = null, saveTimer = null;
   let recoveryModeActive = false;
   window.__getActiveSupabaseUser = () => activeUser;
   window.__supabaseSignOut = async () => {
     if (!sb) { activeUser = null; return; }
-    const { error } = await sb.auth.signOut({ scope: 'local' });
+    const { error } = await sb.auth.signOut();
     if (error) throw error;
     activeUser = null;
     registeredDeviceUserId = null;
@@ -7645,6 +7070,14 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
   }).catch(() => {});
 
   const getConfig = () => ({ url: CENTRAL_SUPABASE_URL, key: CENTRAL_SUPABASE_KEY });
+  function setConfig() {
+    localStorage.setItem(CFG_KEY, JSON.stringify({ url: CENTRAL_SUPABASE_URL, key: CENTRAL_SUPABASE_KEY }));
+    appState.cloud.endpoint = CENTRAL_SUPABASE_URL;
+    appState.cloud.apiKey = CENTRAL_SUPABASE_KEY;
+    appState.cloud.lastLog = 'Koneksi database pusat JV FOOD CENTER digunakan.';
+    persistStateLocal();
+    sb = null;
+  }
 
   function client() {
     if (sb) return sb;
@@ -7652,15 +7085,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     if (!c.url || !c.key) throw new Error('Konfigurasi server belum diisi.');
     if (!window.supabase || !window.supabase.createClient) throw new Error('Komponen koneksi server belum termuat.');
     sb = window.supabase.createClient(c.url, c.key, {
-      auth: {
-        // Sesi hanya disimpan pada tab ini. Refresh tetap mempertahankan sesi,
-        // tetapi penutupan tab mengakhiri penyimpanan sesi pada browser normal.
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-        storage: window.sessionStorage,
-        storageKey: 'jv_food_center_auth_session_v1'
-      }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
     return sb;
   }
@@ -7688,7 +7113,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
       writeLocalRecord('latestSnapshot', item).catch(e => console.warn('Snapshot lokal tidak dapat diarsipkan:', e));
     } catch (e) { console.warn('Snapshot lokal tidak dapat diarsipkan:', e); }
   }
-  const SYNC_COLLECTIONS = ['customers','resellers','products','productBundles','orders','shippingReceipts','couriers'];
+  const SYNC_COLLECTIONS = ['customers','resellers','products','orders','shippingReceipts','couriers'];
   // Identitas perangkat stabil: satu ID per browser/perangkat, tidak berubah saat refresh.
   const DEVICE_ID_KEY = 'jv_food_center_device_id_v1';
   let registeredDeviceUserId = null;
@@ -7926,7 +7351,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         customers: Array.isArray(safePayload.customers) ? safePayload.customers : appState.customers,
         resellers: Array.isArray(safePayload.resellers) ? safePayload.resellers : (appState.resellers || []),
         products: Array.isArray(safePayload.products) ? safePayload.products : appState.products,
-        productBundles: Array.isArray(safePayload.productBundles) ? safePayload.productBundles : (appState.productBundles || []),
         orders: Array.isArray(safePayload.orders) ? safePayload.orders : appState.orders,
         shippingReceipts: Array.isArray(safePayload.shippingReceipts) ? safePayload.shippingReceipts : (appState.shippingReceipts || []),
         couriers: Array.isArray(safePayload.couriers) ? safePayload.couriers : (appState.couriers || [])
@@ -7944,7 +7368,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
       };
       safeUiRefresh('branding perusahaan', () => applyCompanyBranding());
       safeUiRefresh('pilihan form pesanan', () => refreshOrderDropdowns());
-      safeUiRefresh('daftar paket produk', () => renderProductBundles());
       safeUiRefresh('riwayat pesanan', () => renderRecentOrders());
       safeUiRefresh('data pelanggan', () => renderCustomersTable());
       safeUiRefresh('data reseller', () => renderResellersTable());
@@ -8457,7 +7880,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
       const roleResult = await api.functions.invoke('jvfc-admin-packing-users', { body: { action: 'my_role' } });
       if (roleResult.error || roleResult.data?.error || !roleResult.data?.role) throw new Error(roleResult.data?.error || roleResult.error?.message || 'Server tidak mengembalikan informasi hak akses. Periksa Edge Function Admin Packing lalu coba lagi.');
       if (roleResult.data.role === 'super_admin') { sessionStorage.setItem('jv_admin_logged_in', 'true'); enterDashboard(); pullData(false, activeUser).then(() => subscribeRealtime()).catch(() => {}); }
-      else { await api.auth.signOut({ scope: 'local' }); activeUser = null; throw new Error(roleResult.data.role === 'admin_packing' ? 'Akun ini khusus Admin Packing. Silakan gunakan alamat web Admin Packing.' : 'Akun tidak memiliki hak akses aplikasi.'); }
+      else { await api.auth.signOut(); activeUser = null; throw new Error(roleResult.data.role === 'admin_packing' ? 'Akun ini khusus Admin Packing. Silakan gunakan alamat web Admin Packing.' : 'Akun tidak memiliki hak akses aplikasi.'); }
       showToast('Password baru berhasil disimpan.', 'success');
     } catch (err) {
       setFeedbackBox(
@@ -8503,7 +7926,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         enterDashboard();
         pullData(false, data.user).then(() => { subscribeRealtime(); showToast('Data aplikasi berhasil dimuat.', 'success'); }).catch(err => setStatus('offline_fallback', 'Login berhasil, tetapi data cloud belum termuat. ' + (err.message || '')));
       } else {
-        await api.auth.signOut({ scope: 'local' });
+        await api.auth.signOut();
         activeUser = null;
         sessionStorage.removeItem('jv_admin_logged_in');
         throw new Error(roleResult.data.role === 'admin_packing'
@@ -8559,7 +7982,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
           sessionStorage.setItem('jv_admin_logged_in', 'true'); enterDashboard();
           pullData(false, session.user).then(() => subscribeRealtime()).catch(() => {});
         } else {
-          await api.auth.signOut({ scope: 'local' });
+          await api.auth.signOut();
           sessionStorage.removeItem('jv_admin_logged_in');
           $('main-app').classList.add('hidden');
           $('login-screen').classList.remove('hidden');
