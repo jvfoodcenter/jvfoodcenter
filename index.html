@@ -865,55 +865,19 @@
             #main-app textarea,
             #main-app button { min-width: 0; }
         }
-        /* Aturan responsif bersama: ruang konten dihitung setelah sidebar.
-           Berlaku untuk mouse, layar sentuh, tablet, dan laptop. */
-        @media screen and (min-width: 1024px) and (max-width: 1439px) {
-            #main-app > .flex-1,
-            #main-app > .flex-1 > main,
-            #main-app .tab-section,
-            #main-app .tab-section .grid,
-            #main-app .tab-section .rounded-2xl {
-                min-width: 0;
-                max-width: 100%;
-                box-sizing: border-box;
-            }
+        /* Pada laptop standar, dua kolom besar sering terlalu sempit karena sidebar.
+           Susun kartu utama vertikal agar form dan tabel tetap lega. */
+        @media (min-width: 1024px) and (max-width: 1439px) and (hover: hover) and (pointer: fine) {
             #main-app > .flex-1 > main { padding: 1.35rem !important; }
-            #main-app > .flex-1 > header {
-                min-width: 0;
-                width: 100%;
-                box-sizing: border-box;
-                flex-wrap: wrap;
-                gap: 0.5rem 1rem;
+            #main-app .tab-section > .grid[class~="xl:grid-cols-12"] {
+                grid-template-columns: minmax(0, 1fr) !important;
             }
-            #main-app > .flex-1 > header > div:first-child {
-                flex: 1 1 260px;
+            #main-app .tab-section > .grid[class~="xl:grid-cols-12"] > [class*="xl:col-span-"] {
+                grid-column: 1 / -1 !important;
                 min-width: 0;
             }
-            #main-app > .flex-1 > header > div:last-child {
-                flex: 0 1 auto;
-                min-width: 0;
-                max-width: 48%;
-            }
-            #main-app #page-title,
-            #main-app #page-subtitle,
-            #main-app #header-director-name {
-                max-width: 100%;
-                overflow-wrap: anywhere;
-            }
-            /* Pertahankan grid dua kolom bawaan pada desktop; tablet/ponsel mengikuti grid-cols-1 dari markup. */
-            #main-app .tab-section input,
-            #main-app .tab-section select,
-            #main-app .tab-section textarea,
-            #main-app .tab-section button {
-                min-width: 0;
-                max-width: 100%;
-                box-sizing: border-box;
-            }
-            #main-app .tab-section table { max-width: 100%; }
-            #main-app .tab-section .ipad-safe-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            }
-            #main-app .tab-section .ipad-safe-grid > * { min-width: 0; }
+            #main-app .tab-section > .grid { min-width: 0; }
+            #main-app .tab-section .rounded-2xl { min-width: 0; }
         }
         /* Monitor lebar: tambah ruang kerja, tanpa membesarkan komponen secara berlebihan. */
         @media (min-width: 1440px) and (hover: hover) and (pointer: fine) {
@@ -1660,46 +1624,23 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 </style>
 
 
-    <style id="jv-responsive-layout-fix">
-      /* Lebar konten konsisten tanpa mengubah ukuran dokumen cetak. */
-      @media screen {
-        #main-app > .flex-1 > main {
-          width: 100%;
-          max-width: 1600px;
-          min-width: 0;
-          margin-left: auto;
-          margin-right: auto;
-          padding: 12px !important;
-          box-sizing: border-box;
-        }
-        #main-app .tab-section,
-        #main-app .tab-section > .grid,
-        #main-app .tab-section > .grid > * {
-          min-width: 0;
-          box-sizing: border-box;
-        }
-        #main-app .tab-section .overflow-x-auto {
-          max-width: 100%;
-          -webkit-overflow-scrolling: touch;
-        }
-        #main-app .tab-section input,
-        #main-app .tab-section select,
-        #main-app .tab-section textarea {
-          max-width: 100%;
-          min-width: 0;
-          box-sizing: border-box;
-        }
-      }
-      @media screen and (min-width: 640px) {
-        #main-app > .flex-1 > main { padding: 16px !important; }
-      }
-      @media screen and (min-width: 1024px) {
-        #main-app > .flex-1 > main { padding: 24px !important; }
-      }
-      @media screen and (min-width: 1440px) {
-        #main-app > .flex-1 > main { padding: 32px !important; }
-      }
-    </style>
+<style id="jv-layout-recovery-20261210">
+#main-app>.flex-1{min-width:0}
+#main-app>.flex-1>header{box-sizing:border-box;width:100%;min-width:0;min-height:76px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+#main-app>.flex-1>header>div:first-child{display:flex;align-items:center;flex:1 1 260px;min-width:0;gap:12px}
+#main-app>.flex-1>header>div:first-child>div{min-width:0;flex:1 1 auto}
+#main-app>.flex-1>header #page-title,#main-app>.flex-1>header #page-subtitle{max-width:100%;overflow-wrap:anywhere}
+#main-app>.flex-1>header>div:last-child{display:flex;align-items:center;justify-content:flex-end;flex:0 1 auto;min-width:0;max-width:48%;gap:10px}
+#main-app>.flex-1>header>div:last-child .text-right{min-width:0}
+#main-app>.flex-1>header #header-director-name{overflow-wrap:anywhere}
+#main-app>.flex-1>main,#main-app .tab-section{width:100%;max-width:1600px;min-width:0;box-sizing:border-box}
+#main-app .tab-section>.grid,#main-app .tab-section>.grid>*,#main-app .tab-section .rounded-2xl{min-width:0}
+#main-app .tab-section input,#main-app .tab-section select,#main-app .tab-section textarea{max-width:100%;box-sizing:border-box}
+@media screen and (min-width:1024px) and (max-width:1599px){#main-app .tab-section>.grid[class~="xl:grid-cols-12"]{grid-template-columns:minmax(0,1fr)!important}#main-app .tab-section>.grid[class~="xl:grid-cols-12"]>[class*="xl:col-span-"]{grid-column:1/-1!important;min-width:0}}
+@media screen and (max-width:1023px){#main-app>.flex-1>header{flex-wrap:wrap}#main-app>.flex-1>header>div:last-child{max-width:44%}}
+@media screen and (max-width:640px){#main-app>.flex-1>header{align-items:flex-start}#main-app>.flex-1>header>div:first-child{flex-basis:100%}#main-app>.flex-1>header>div:last-child{display:none}}
+</style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
@@ -5895,9 +5836,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         };
 
         function switchTab(tabId) {
-            // Setiap menu dimulai dari bagian atas; posisi gulir menu sebelumnya tidak dibawa.
-            if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
-            window.scrollTo(0, 0);
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
             const activeSection = document.getElementById(`tab-${tabId}`);
             if (activeSection) activeSection.classList.remove('hidden');
