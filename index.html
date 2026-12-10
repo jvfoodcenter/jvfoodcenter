@@ -3520,6 +3520,57 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             return `<div class="${sizeClass} rounded-xl bg-brand-800 text-white flex items-center justify-center ${iconClass} font-bold shrink-0"><i class="fa-solid fa-utensils"></i></div>`;
         }
 
+        function sanitizePrintFilenamePart(value, maxLength = 64) {
+            return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ')
+                .replace(/[^\p{L}\p{N} ._-]+/gu, ' ')
+                .trim().replace(/[ .-]+/g, '_').replace(/_+/g, '_')
+                .replace(/^_+|_+$/g, '').slice(0, maxLength).replace(/_+$/g, '').toUpperCase();
+        }
+        function getPrintFilenameDate(root) {
+            const raw = String(root?.querySelector('.standard-doc-date')?.textContent || '').trim();
+            const iso = raw.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
+            if (iso) return `${iso[1]}-${String(iso[2]).padStart(2,'0')}-${String(iso[3]).padStart(2,'0')}`;
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+        function buildPrintDocumentFilename(root, mode = '') {
+            const pages = [...(root?.querySelectorAll?.('.reseller-bill-page') || [])];
+            const titleNode = root?.querySelector('.standard-doc-title h2');
+            let title = String(titleNode?.textContent || '').trim();
+            if (!title) {
+                title = mode === 'payment-recap' ? 'REKAP RIWAYAT PEMBAYARAN' :
+                    mode === 'payment-receipt' ? 'KWITANSI PEMBAYARAN' : 'DOKUMEN';
+            }
+            let party = '';
+            if (pages.length) {
+                const names = [...new Set(pages.map(x => x.getAttribute('data-bill-party') || '').filter(Boolean))];
+                party = names.length === 1 ? names[0] : names.length > 1 ? (names.length <= 3 ? names.join('_') : 'GABUNGAN') : '';
+            }
+            if (!party) party = String(root?.querySelector('.payment-receipt-party h2')?.textContent || '').trim();
+            if (!party) {
+                const partyBlocks = [...(root?.querySelectorAll?.('.invoice-parties > div') || [])];
+                const resellerBlock = partyBlocks.find(x => /reseller/i.test(x.textContent || ''));
+                const customerBlock = partyBlocks.find(x => /pelanggan/i.test(x.textContent || ''));
+                const chosen = resellerBlock || customerBlock;
+                party = String(chosen?.querySelector('p.text-sm')?.textContent || chosen?.querySelector('p')?.textContent || '').trim();
+            }
+            if (!party) party = String(root?.querySelector('.bill-party b')?.textContent || '').replace(/^Ditujukan kepada:\s*/i,'').trim();
+            const docNo = String(root?.querySelector('.standard-doc-number')?.textContent || '').trim();
+            const parts = [sanitizePrintFilenamePart(title,48), sanitizePrintFilenamePart(party,48), sanitizePrintFilenamePart(docNo,32), getPrintFilenameDate(root)].filter(Boolean);
+            return `${parts.join('_').replace(/_+/g,'_') || 'DOKUMEN'}.pdf`;
+        }
+        function setPrintDocumentTitle(root, mode = '') {
+            const previous = document.title;
+            const next = buildPrintDocumentFilename(root, mode).replace(/\.pdf$/i,'');
+            document.title = next;
+            let restored = false;
+            const restore = () => { if (restored) return; restored = true; document.title = previous; window.removeEventListener('afterprint', restore); };
+            window.addEventListener('afterprint', restore, {once:true});
+            setTimeout(restore, 120000);
+            return restore;
+        }
+
         function renderStandardDocumentHeader(company, title, documentNumber, documentDate, options = {}) {
             const c = company || {};
             const logo = renderCompanyLogoBadge(options.logoSize || 'w-14 h-14', options.logoIcon || 'text-xl');
@@ -3698,6 +3749,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 // Pada Safari iOS, dialog cetak harus dipanggil langsung dari klik pengguna.
                 document.body.classList.remove('print-invoice-a4');
                 document.body.classList.add('print-invoice-thermal');
+                setPrintDocumentTitle(area, 'invoice');
                 try { window.focus(); window.print(); }
                 catch (err) { document.body.classList.remove('print-invoice-thermal'); showToast('Safari tidak dapat membuka dialog cetak. Coba kembali dari tombol Cetak.', 'error'); }
                 setTimeout(() => document.body.classList.remove('print-invoice-thermal'), 120000);
@@ -3719,6 +3771,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             await new Promise(resolve => { const raf = window.requestAnimationFrame || (fn => setTimeout(fn, 16)); raf(() => raf(resolve)); });
             document.body.classList.remove('print-invoice-a4');
             document.body.classList.add('print-invoice-thermal');
+            setPrintDocumentTitle(area, 'invoice');
             try { window.print(); }
             finally { setTimeout(() => document.body.classList.remove('print-invoice-thermal'), 1200); }
         }
@@ -3740,6 +3793,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
                 return 'print-invoice-a4';
             };
             const printClass = detectPrintType();
+            setPrintDocumentTitle(area, printClass.replace(/^print-/,''));
             const allPrintClasses = ['print-invoice-thermal','print-invoice-a4','print-sales-recap','print-shipping-recap','print-stock-recap','print-procurement-recap','print-payment-recap','print-payment-receipt','print-financial-report','print-reseller-bills'];
             document.body.classList.remove(...allPrintClasses);
             document.body.classList.add(printClass);
@@ -6437,6 +6491,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         }
 
         async function printBusinessDocumentIsolated(source,mode){
+            setPrintDocumentTitle(source, mode);
             /* Safari iOS/iPadOS harus dipanggil langsung dari event klik. Jangan await
                proses QR atau requestAnimationFrame sebelum window.print(). */
             if(isAppleMobilePrintBrowser()){
@@ -6567,6 +6622,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
             document.body.appendChild(frame);
             const doc=frame.contentDocument;
             if(!doc) { frame.remove(); throw new Error('Frame cetak tidak dapat dibuat.'); }
+            doc.title = buildPrintDocumentFilename(source, mode).replace(/\.pdf$/i,'');
 
             const clone=source.cloneNode(true);
             clone.id='reseller-bill-print-area';
