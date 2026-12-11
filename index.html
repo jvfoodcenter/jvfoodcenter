@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-11-pesanan-pencarian-cetak">
+    <meta name="jv-release" content="2026-12-11-verifikasi-cetak">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -889,7 +889,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         .shipping-recap-footer > .shipping-recap-sign{margin-left:auto!important;flex:0 0 55mm;}
         .bill-footer{justify-content:flex-end!important;}
         .bill-footer > .bill-sign{margin-left:auto!important;flex:0 0 55mm;}
-        @media(max-width:640px){.standard-doc-header{align-items:flex-start}.standard-doc-company{gap:7px}.standard-doc-title{min-width:35mm;flex-basis:38%}.standard-doc-company h1{font-size:12pt}.standard-doc-company p{font-size:7pt}.standard-doc-title h2{font-size:9pt;padding:1.5mm 2mm}}
+        @media screen and (max-width:640px){.standard-doc-header{align-items:flex-start}.standard-doc-company{gap:7px}.standard-doc-title{min-width:35mm;flex-basis:38%}.standard-doc-company h1{font-size:12pt}.standard-doc-company p{font-size:7pt}.standard-doc-title h2{font-size:9pt;padding:1.5mm 2mm}}
 
         /* Laporan keuangan memakai kop, nomor dokumen, QR pratinjau, dan pengesahan standar. */
         .financial-report-document{width:100%;box-sizing:border-box;padding:2mm 0;color:#111827;font:10pt/1.4 Arial,sans-serif;background:#fff}
@@ -1158,6 +1158,8 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     body[data-print-view] [data-active-print] .print-hide { display: none !important; }
     body[data-print-view] .jv-print-stage { display: block !important; position: static !important; visibility: visible !important; }
     [data-active-print] .print-continuation { break-before: page; page-break-before: always; }
+    [data-active-print] :is(.print-page-table,.invoice-note-block) { break-inside: avoid; page-break-inside: avoid; }
+    [data-active-print] .print-page-table:has(.print-oversize-row) { break-inside: auto; page-break-inside: auto; }
     [data-active-print] :is(.reseller-bill-page,.shipping-bulk-label):not(:last-child) { break-after: page; page-break-after: always; }
     [data-active-print] .print-oversize-row { break-inside: auto; page-break-inside: auto; }
 }
@@ -1197,6 +1199,17 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         break-inside: avoid; page-break-inside: avoid;
     }
     [data-active-print] :is(.overflow-x-auto,.overflow-y-auto,.payment-invoice-group,.payment-receipt-details) { overflow: visible !important; }
+    [data-active-print] .invoice-parties { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    [data-active-print] .invoice-items-table :is(th,td):first-child { padding-inline: .5mm !important; }
+    body[data-print-view="thermal"] [data-active-print] .invoice-items-table thead tr:not(.print-heading-row) th { font-size: 6.5pt !important; }
+    [data-active-print] .stock-recap-document :is(th,td) { padding: 1.4mm 1mm; }
+    body[data-print-view="thermal"] [data-active-print] .invoice-print-document > :not(:first-child) { margin-top: 1.8mm; }
+    body[data-print-view="thermal"] [data-active-print] .invoice-order-type { padding: 1.2mm 1.5mm; }
+    body[data-print-view="thermal"] [data-active-print] .invoice-parties { gap: 1.2mm; }
+    body[data-print-view="thermal"] [data-active-print] .invoice-bottom-grid .invoice-note-block { margin-block: 1mm; padding: 1mm 1.3mm; }
+    body[data-print-view="thermal"] [data-active-print] .invoice-print-document :is(p,span,strong) { line-height: 1.18; }
+    body[data-print-view="thermal"] [data-active-print] .invoice-signatures { padding-top: 1.5mm; gap: 1.5mm; }
+    body[data-print-view="thermal"] [data-active-print] .invoice-signatures > div { max-width: 47%; }
     [data-active-print] :is(.sticky,[style*="position: sticky"]) { position: static !important; }
     [data-active-print] .standard-doc-qr canvas { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     body[data-print-view="thermal"] [data-active-print] :is(.invoice-print-document,.shipping-paper) {
@@ -1205,7 +1218,13 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         font-size: 8pt; line-height: 1.23; box-sizing: border-box; border: 0 !important;
     }
     body[data-print-view="thermal"] [data-active-print] .st-items { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; }
-    body[data-print-view="thermal"] [data-active-print] :is(.invoice-parties,.invoice-bottom-grid) { display: block !important; }
+    body[data-print-view="thermal"] [data-active-print] .invoice-bottom-grid {
+        display: grid !important; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1mm;
+    }
+    body[data-print-view="thermal"] [data-active-print] .invoice-bottom-grid > div { grid-column: auto; }
+    body[data-print-view="thermal"] [data-active-print] .invoice-bottom-grid > div:last-child > div {
+        flex-wrap: wrap; column-gap: 1mm;
+    }
     body[data-print-view="thermal"] [data-active-print] :is(.invoice-parties,.invoice-bottom-grid) > div { margin-block: 1mm; padding: 1.4mm !important; }
     body[data-print-view="thermal"] [data-active-print] .invoice-print-document :is(th, td) { font-size: 7pt !important; padding: .8mm .5mm !important; }
     body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-header { flex-wrap: wrap; margin-bottom: 1.5mm; padding-bottom: 1.5mm; }
@@ -1213,6 +1232,8 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-company :is(h1,p), 
     body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-title :is(h2,p) { font-size: 8pt !important; }
     body[data-print-view="thermal"] [data-active-print] .invoice-print-document .invoice-signatures p { margin-bottom: 3mm; }
+    body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-company > :first-child { width: 9mm; height: 9mm; flex-basis: 9mm; }
+    body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-signature-name { white-space: normal; overflow-wrap: anywhere; }
     body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-qr { width: 25mm !important; height: 25mm !important; min-width: 25mm !important; min-height: 25mm !important; }
     body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-qr :is(img,canvas) { width: 21mm !important; height: 21mm !important; flex-basis: 21mm !important; }
 .print-table-caption {
@@ -3933,7 +3954,7 @@ function getCustomerDocumentLink(doc) {
                       ref.searchParams.set('dokumen', String(meta.nomor || ''));
                       ref.searchParams.set('jenis', String(meta.dokumen || 'Dokumen'));
                       if (meta.nomor && meta.dokumen) await writeLocalRecord('simulationDocument:' + meta.dokumen + ':' + meta.nomor, true);
-                      qrText = location.protocol === 'file:' ? 'JV FOOD CENTER · SIMULASI · ' + String(meta.nomor || '') : ref.href;
+                      qrText = location.protocol === 'file:' ? 'JV FOOD CENTER - SIMULASI - ' + String(meta.nomor || '') : ref.href;
                     } else {
                         qrText = shareDocument
                             ? await getCustomerDocumentLink(shareDocument)
@@ -4029,13 +4050,15 @@ function addPrintTitleRow(table) {
 }
 
 function paginatePrintTables(stage, heightMM) {
-    const usableHeight = (heightMM - 7) * 96 / 25.4;
     let currentUnit = null, pageAnchor = null;
     for (const table of stage.querySelectorAll('table[data-print-table]')) {
         const unit = table.closest('.reseller-bill-page, .shipping-bulk-label') || stage;
         if (unit !== currentUnit) { currentUnit = unit; pageAnchor = unit; }
         const rows = [...table.tBodies].flatMap(body => [...body.rows]);
         if (!rows.length || rows.some(row => [...row.cells].some(cell => cell.rowSpan !== 1))) continue;
+        const keepFinalSection = table.closest('.reseller-bill-page, .payment-recap-page');
+        // Sisakan ruang tambahan pada laporan dengan rincian pembayaran yang padat.
+        const usableHeight = (heightMM - (keepFinalSection ? 23 : 7)) * 96 / 25.4;
         const headerHeight = table.tHead.getBoundingClientRect().height;
         if (headerHeight >= usableHeight) continue;
         const footerHeight = table.tFoot?.getBoundingClientRect().height || 0;
@@ -4043,11 +4066,18 @@ function paginatePrintTables(stage, heightMM) {
         const offset = Math.max(0, table.getBoundingClientRect().top - pageAnchor.getBoundingClientRect().top) % usableHeight;
         const heights = rows.map((row, i) => Math.ceil(row.getBoundingClientRect().height) + (i === rows.length - 1 ? footerHeight : 0));
         rows.forEach((row, i) => { if (heights[i] > fullBudget) row.classList.add('print-oversize-row'); });
+        const lastRow = heights.length - 1;
+        if (keepFinalSection && table.nextElementSibling) {
+            const bottom = keepFinalSection.lastElementChild.getBoundingClientRect().bottom;
+            const tail = Math.ceil(Math.max(0, bottom - table.getBoundingClientRect().bottom));
+            if (heights[lastRow] + tail <= fullBudget) heights[lastRow] += tail;
+        }
         const groups = printRowGroups(heights, fullBudget - offset, fullBudget);
         if (groups.length === 1 && !groups[0].startsOnPage) continue;
 
         const fragments = groups.map(({ start, end, startsOnPage }, index) => {
             const fragment = table.cloneNode(false);
+            fragment.classList.add('print-page-table');
             if (index) fragment.removeAttribute('id');
             for (const part of table.children) {
                 if (part.matches('colgroup, thead')) fragment.append(part.cloneNode(true));
@@ -6832,7 +6862,7 @@ function printShippingReceipt() {
                 <div data-order-id="${escapeHTML(order.id)}" class="invoice-print-document border-2 border-slate-800 p-6 rounded-xl space-y-5">
                     ${renderStandardDocumentHeader(c, 'NOTA PENJUALAN', order.id, formatDateID(order.date), {headerClass:'invoice-header',titleClass:'invoice-title-block'})}
 
-                    <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="invoice-order-type rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Jenis Pesanan</span>
                         <strong class="text-xs text-emerald-900">${escapeHTML(invoiceOrderType)}</strong>
                     </div>
@@ -6853,13 +6883,13 @@ function printShippingReceipt() {
                     </div>
 
                     <table data-print-table="Daftar Barang" class="invoice-items-table w-full border-collapse border border-slate-300" style="width:100%;table-layout:fixed"><caption class="print-table-caption">Daftar Barang</caption>
-                        <colgroup><col style="width:5%"><col style="width:39%"><col style="width:21%"><col style="width:12%"><col style="width:23%"></colgroup>
+                        <colgroup><col style="width:5%"><col style="width:40%"><col style="width:22%"><col style="width:10%"><col style="width:23%"></colgroup>
                         <thead>
                             <tr class="bg-slate-800 text-white text-xs uppercase">
                                 <th class="py-2.5 px-3 text-center w-10">No</th>
                                 <th class="py-2.5 px-3 text-left">Nama Produk</th>
                                 <th class="py-2.5 px-3 text-right">Harga Satuan</th>
-                                <th class="py-2.5 px-3 text-center">Kuantitas</th>
+                                <th class="py-2.5 px-3 text-center">Qty</th>
                                 <th class="py-2.5 px-3 text-right">Jumlah Harga</th>
                             </tr>
                         </thead>
@@ -6868,12 +6898,12 @@ function printShippingReceipt() {
 
                     <div class="invoice-bottom-grid grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
                         <div class="sm:col-span-7 space-y-3 text-xs">
-                            ${order.orderNote || order.notes ? `<div class="p-3 rounded-lg border border-indigo-200 bg-indigo-50/70"><p class="font-bold text-indigo-900 uppercase text-[10px] tracking-wider mb-1">Catatan Order:</p><p class="text-slate-700 whitespace-pre-line">${escapeHTML(order.orderNote || order.notes)}</p></div>` : ''}
-                            <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/70">
+                            ${order.orderNote || order.notes ? `<div class="invoice-note-block p-3 rounded-lg border border-indigo-200 bg-indigo-50/70"><p class="font-bold text-indigo-900 uppercase text-[10px] tracking-wider mb-1">Catatan Order:</p><p class="text-slate-700 whitespace-pre-line">${escapeHTML(order.orderNote || order.notes)}</p></div>` : ''}
+                            <div class="invoice-note-block p-3 rounded-lg border border-slate-200 bg-slate-50/70">
                                 <p class="font-bold text-slate-800 uppercase text-[10px] tracking-wider mb-1">Catatan Pembayaran:</p>
                                 <p class="text-slate-700 whitespace-pre-line">${escapeHTML(c.paymentNote || '-')}</p>
                             </div>
-                            <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/70">
+                            <div class="invoice-note-block p-3 rounded-lg border border-slate-200 bg-slate-50/70">
                                 <p class="font-bold text-slate-800 uppercase text-[10px] tracking-wider mb-1">Catatan Pembeli:</p>
                                 <p class="text-slate-700 whitespace-pre-line">${escapeHTML(c.buyerNote || '-')}</p>
                             </div>
@@ -7416,6 +7446,7 @@ function printShippingReceipt() {
                     <p class="text-xs"><strong>Modal Stok Belum Terjual:</strong> ${formatRupiah(totalStockValue)}</p>
 
                     <table data-print-table="Daftar Stok dan Laba" class="w-full border-collapse border border-slate-300"><caption class="print-table-caption">Daftar Stok dan Laba</caption>
+                        <colgroup><col style="width:4%"><col style="width:22%"><col style="width:7%"><col style="width:7%"><col style="width:11%"><col style="width:13%"><col style="width:11%"><col style="width:12%"><col style="width:13%"></colgroup>
                         <thead>
                             <tr class="bg-slate-800 text-white text-[10px] uppercase">
                                 <th class="py-2 px-2">No</th>
