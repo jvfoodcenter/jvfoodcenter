@@ -6,10 +6,8 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-11-dokumen-ios">
+    <meta name="jv-release" content="2026-12-11-pengaturan-admin">
     <script>
-const BACKEND_STORAGE_KEY = 'jv_supabase_connection_v1';
-
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
     const segments = value.split('.');
@@ -59,6 +57,8 @@ const productionBackend = location.origin === 'https://jvfoodcenter.vercel.app' 
     documentPreviewUrl: 'https://jvfoodcenter.vercel.app/api/document-preview',
     trackingUrl: 'https://jvfoodcenter.vercel.app/cek-resi.html'
 } : null;
+// Pengaturan dari versi yang menampilkan formulir di login tidak dipakai lagi di situs utama.
+const BACKEND_STORAGE_KEY = productionBackend ? 'jv_admin_supabase_connection_v2' : 'jv_supabase_connection_v1';
 const JV_BACKEND = (() => {
     try {
         const saved = localStorage.getItem(BACKEND_STORAGE_KEY);
@@ -1864,7 +1864,6 @@ License: bitstream-vera
                         </div>
                     </div>
 
-                    <button type="button" onclick="openBackendSettings()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 text-slate-700 font-bold">Pengaturan Server</button>
                     <div id="simulation-callout" class="simulation-callout" hidden>
                         <strong>Pratinjau privat · Data simulasi</strong>
                         <p>Perubahan tersimpan di browser ini. Pemulihan akun memakai kotak masuk simulasi di layar.</p>
@@ -7723,13 +7722,28 @@ function printShippingReceipt() {
 
   let sb = null, activeUser = null, realtimeChannel = null;
   let recoveryModeActive = false;
+  let dashboardAdminId = null;
   let verifiedRecoveryUserId = null;
   window.__getActiveSupabaseUser = () => activeUser;
+  window.__canManageBackendSettings = () => Boolean(dashboardAdminId && activeUser?.id === dashboardAdminId && !recoveryModeActive);
+
+  function enterAdminDashboard() {
+    dashboardAdminId = activeUser.id;
+    sessionStorage.setItem(IS_SIMULATION ? 'jv_demo_logged_in' : 'jv_admin_logged_in', 'true');
+    enterDashboard();
+  }
+
+  function clearDashboardAdmin() {
+    dashboardAdminId = null;
+    closeBackendSettings();
+  }
+
   window.__supabaseSignOut = async () => {
-    if (!sb) { activeUser = null; return; }
+    if (!sb) { activeUser = null; clearDashboardAdmin(); return; }
     const { error } = await sb.auth.signOut({ scope: 'local' });
     if (error) throw error;
     activeUser = null;
+    clearDashboardAdmin();
     deviceRegistrationPromise = null;
     recoveryModeActive = false;
     verifiedRecoveryUserId = null;
@@ -8522,7 +8536,7 @@ function printShippingReceipt() {
     try {
       const redirectTo = getResetRedirectUrl();
       if (!IS_SIMULATION && recoveryMethod === 'link' && !redirectTo) {
-        throw new Error('Atur URL aplikasi HTTPS di Pengaturan Server, atau pilih OTP untuk pemulihan di perangkat ini.');
+        throw new Error('Alamat pemulihan belum tersedia. Pilih OTP atau hubungi Admin Utama.');
       }
       const api = client();
       const options = IS_SIMULATION ? { simulationMethod: recoveryMethod } : (redirectTo ? { redirectTo } : undefined);
@@ -8632,7 +8646,11 @@ function printShippingReceipt() {
       verifiedRecoveryUserId = null;
       closeResetPasswordModal();
       const role = await getDashboardRole(api);
-      if (role === 'super_admin') { await restoreAccountCache(activeUser); sessionStorage.setItem((IS_SIMULATION ? 'jv_demo_logged_in' : 'jv_admin_logged_in'), 'true'); enterDashboard(); pullData(false, activeUser).then(() => subscribeRealtime()).catch(() => {}); }
+      if (role === 'super_admin') {
+        await restoreAccountCache(activeUser);
+        enterAdminDashboard();
+        pullData(false, activeUser).then(() => subscribeRealtime()).catch(() => {});
+      }
       else { await api.auth.signOut({ scope: 'local' }); activeUser = null; throw new Error(role === 'admin_packing' ? 'Akun ini khusus Admin Packing. Silakan gunakan alamat web Admin Packing.' : 'Akun tidak memiliki hak akses aplikasi.'); }
       showToast('Password baru berhasil disimpan.', 'success');
     } catch (err) {
@@ -8674,9 +8692,8 @@ function printShippingReceipt() {
       const role = await getDashboardRole(api);
       if (role === 'super_admin') {
         await restoreAccountCache(activeUser);
-        sessionStorage.setItem((IS_SIMULATION ? 'jv_demo_logged_in' : 'jv_admin_logged_in'), 'true');
         setStatus('offline_fallback', 'Login berhasil. Sedang memuat data terbaru dari database...');
-        enterDashboard();
+        enterAdminDashboard();
         pullData(false, data.user).then(() => { subscribeRealtime(); showToast('Data aplikasi berhasil dimuat.', 'success'); }).catch(err => setStatus('offline_fallback', 'Login berhasil, tetapi data cloud belum termuat. ' + (err.message || '')));
       } else {
         await api.auth.signOut({ scope: 'local' });
@@ -8694,6 +8711,7 @@ function printShippingReceipt() {
         try { await client().auth.signOut({ scope: 'local' }); } catch (_) {}
         activeUser = null;
       }
+      clearDashboardAdmin();
       sessionStorage.removeItem((IS_SIMULATION ? 'jv_demo_logged_in' : 'jv_admin_logged_in'));
       showToast('Gagal masuk: ' + (err.message || 'Periksa email, kata sandi, koneksi internet, dan konfigurasi server.'), 'error');
       if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalButtonHTML; }
@@ -8713,7 +8731,12 @@ function printShippingReceipt() {
     try {
       const api = client();
       api.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_OUT') {
+          activeUser = null;
+          clearDashboardAdmin();
+        }
         if (event === 'PASSWORD_RECOVERY') {
+          clearDashboardAdmin();
           activeUser = session?.user || null;
           verifiedRecoveryUserId = session?.user?.id || null;
           openResetPasswordModal(session?.user?.email || '');
@@ -8743,7 +8766,7 @@ function printShippingReceipt() {
         const role = await getDashboardRole(api);
         if (role === 'super_admin') {
           await restoreAccountCache(activeUser);
-          sessionStorage.setItem((IS_SIMULATION ? 'jv_demo_logged_in' : 'jv_admin_logged_in'), 'true'); enterDashboard();
+          enterAdminDashboard();
           pullData(false, session.user).then(() => subscribeRealtime()).catch(() => {});
         } else {
           await api.auth.signOut({ scope: 'local' });
@@ -9481,6 +9504,7 @@ function showWhatsAppDraft(title, recipients, shareDocument) {
 }
 
 function openBackendSettings() {
+    if (!window.__canManageBackendSettings?.()) return;
     const modal = document.getElementById('backend-modal');
     const feedback = document.getElementById('backend-feedback');
     const settings = JV_BACKEND || productionBackend;
@@ -9500,9 +9524,12 @@ function closeBackendSettings() {
     const modal = document.getElementById('backend-modal');
     modal.classList.add('hidden');
     modal.classList.remove('flex');
+    document.getElementById('backend-form').reset();
+    document.getElementById('backend-feedback').textContent = '';
 }
 
 function switchBackendConfig(config) {
+    if (!window.__canManageBackendSettings?.()) return;
     try {
         if (config) localStorage.setItem(BACKEND_STORAGE_KEY, JSON.stringify(config));
         else if (productionBackend) localStorage.setItem(BACKEND_STORAGE_KEY, 'simulation');
@@ -9528,17 +9555,18 @@ async function testBackendAuthConnection(config, fetcher = fetch) {
 }
 
 async function testSelectedBackend() {
+    if (!window.__canManageBackendSettings?.()) return;
     const button = document.getElementById('backend-test-auth');
     const feedback = document.getElementById('backend-feedback');
     if (!JV_BACKEND) {
-        feedback.textContent = 'Simpan server yang ingin diuji. Setelah halaman dimuat ulang, buka pengaturan dan pilih Uji Auth.';
+        feedback.textContent = 'Simpan server yang ingin diuji, lalu masuk kembali dan pilih Uji Auth.';
         return;
     }
     button.disabled = true;
     feedback.textContent = 'Memeriksa layanan Auth server yang aktif…';
     try {
         await testBackendAuthConnection(JV_BACKEND);
-        feedback.textContent = 'Layanan Supabase Auth dapat dijangkau. Setelah masuk, gunakan Tes Koneksi pada halaman Pengaturan Cloud untuk menguji akses data.';
+        feedback.textContent = 'Layanan Supabase Auth dapat dijangkau. Gunakan Tes Koneksi di Pengaturan Cloud untuk menguji akses data.';
     } catch (err) {
         feedback.textContent = err.name === 'TimeoutError' ? 'Waktu uji koneksi habis.' : (err.message || 'Layanan Auth tidak dapat dijangkau.');
     } finally {
@@ -9551,6 +9579,7 @@ function mountBackendSettings() {
     byId('backend-current').textContent = IS_SIMULATION ? 'Simulasi di browser' : new URL(JV_BACKEND.url).host;
     byId('backend-form').addEventListener('submit', event => {
         event.preventDefault();
+        if (!window.__canManageBackendSettings?.()) return;
         const form = new FormData(event.currentTarget);
         try {
             const config = normalizeBackendConfig(Object.fromEntries(form));
@@ -9567,6 +9596,7 @@ function mountBackendSettings() {
         }
     });
     byId('backend-use-demo').addEventListener('click', () => {
+        if (!window.__canManageBackendSettings?.()) return;
         closeBackendSettings();
         showConfirm('Buka mode simulasi', 'Mode ini memakai data contoh yang tersimpan secara terpisah di browser.',
             () => switchBackendConfig(null), openBackendSettings);
