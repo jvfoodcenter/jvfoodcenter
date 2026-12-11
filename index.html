@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-11-stok-keuangan-cetak">
+    <meta name="jv-release" content="2026-12-11-jarak-kolom-keuangan">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -1274,20 +1274,80 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         row-gap: .85rem !important;
     }
     .date-fields > * { min-width: 0; }
-    #tab-laporan-keuangan .finance-fields {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)) !important;
+    .stock-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+    #tab-laporan-keuangan :is(.finance-fields, .finance-entry-fields, .finance-entry-cards) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem 1.5rem;
         align-items: end;
     }
-    #tab-laporan-keuangan .finance-fields > label { display: block; }
-    .stock-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
-    #tab-laporan-keuangan .finance-fields :is(input,select) {
-        display: block;
-        inline-size: 100%;
-        max-inline-size: 100%;
+    #tab-laporan-keuangan .finance-entry-fields { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+    #tab-laporan-keuangan .finance-entry-cards { align-items: start; }
+    #tab-laporan-keuangan .finance-entry-cards.hidden { display: none; }
+    #tab-laporan-keuangan .finance-field {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: .4rem;
         min-inline-size: 0;
     }
-    #tab-laporan-keuangan .finance-fields input[type="date"]::-webkit-datetime-edit { min-width: 0; }
+    #tab-laporan-keuangan .finance-book-mode-field { grid-column: 1 / -1; max-inline-size: 32rem; }
+    #tab-laporan-keuangan :is(.finance-fields, .finance-entry-fields) :is(input, select) {
+        display: block;
+        inline-size: 100%;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+    #tab-laporan-keuangan .finance-field-control,
+    #tab-laporan-keuangan .finance-date-control {
+        box-sizing: border-box;
+        inline-size: 100%;
+        min-inline-size: 0;
+        block-size: 2.8rem;
+        margin: 0;
+        border: 1px solid #cbd5e1;
+        border-radius: .65rem;
+        background-color: #fff;
+        color: #0f172a;
+    }
+    #tab-laporan-keuangan .finance-field-control { padding-inline: .75rem; font-size: 1rem; font-weight: 500; }
+    #tab-laporan-keuangan .finance-date-control {
+        display: block;
+        overflow: hidden;
+        contain: paint;
+    }
+    #tab-laporan-keuangan .finance-date-control > input[type="date"] {
+        -webkit-appearance: none;
+        appearance: none;
+        box-sizing: border-box;
+        block-size: 100%;
+        min-height: 0;
+        padding: .55rem .75rem;
+        line-height: 1.25;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: inherit;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+    #tab-laporan-keuangan .finance-date-control > input[type="date"]:focus { outline: none; }
+    #tab-laporan-keuangan :is(.finance-date-control:focus-within, .finance-field-control:focus-visible) {
+        outline: 2px solid #059669;
+        outline-offset: 2px;
+    }
+    #tab-laporan-keuangan .finance-date-control > input::-webkit-date-and-time-value {
+        min-inline-size: 0;
+        margin: 0;
+        text-align: start;
+    }
     #tab-laporan-keuangan #finance-entries-tbody td:first-child { white-space: nowrap; }
+    @media (max-width: 767px) {
+        #tab-laporan-keuangan .finance-entry-cards { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 639px) {
+        #tab-laporan-keuangan .finance-fields { grid-template-columns: minmax(0, 1fr); }
+    }
     #main-app :is(input[type="date"], input[type="month"]), #payment-modal input[type="date"] {
         display: block;
         box-sizing: border-box;
@@ -2253,19 +2313,19 @@ License: bitstream-vera
                         </div>
                         <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
                             <div><h3 class="font-bold text-sm text-slate-800">Pengaturan Periode & Status Pembukuan</h3><p class="text-xs text-slate-600 mt-1">Pilih mode dan isi tanggal mulai pembukuan. Untuk Usaha Berbadan Hukum, masukkan tanggal resmi pendirian atau pengesahan.</p></div>
-                            <div class="grid finance-fields date-fields">
-                                <label class="text-xs font-semibold text-slate-600">Mode pembukuan<select id="finance-book-mode" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"><option value="business">Pembukuan Usaha Perseorangan</option><option value="pt">Pembukuan Berbadan Hukum</option></select></label>
-                                <label class="text-xs font-semibold text-slate-600">Tanggal mulai pembukuan usaha<input id="finance-book-start" type="date" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"></label>
-                                <label class="text-xs font-semibold text-slate-600">Tanggal pendirian atau pengesahan<input id="finance-pt-date" type="date" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"></label>
+                            <div class="finance-fields">
+                                <label class="finance-field finance-book-mode-field text-xs font-semibold text-slate-600">Mode pembukuan<select id="finance-book-mode" class="finance-field-control"><option value="business">Pembukuan Usaha Perseorangan</option><option value="pt">Pembukuan Berbadan Hukum</option></select></label>
+                                <label class="finance-field text-xs font-semibold text-slate-600">Tanggal mulai pembukuan usaha<span class="finance-date-control"><input id="finance-book-start" type="date"></span></label>
+                                <label class="finance-field text-xs font-semibold text-slate-600">Tanggal pendirian atau pengesahan<span class="finance-date-control"><input id="finance-pt-date" type="date"></span></label>
                             </div>
                             <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="saveFinancialBookSettings()" class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white">Simpan Pengaturan</button><span id="finance-book-status" class="text-xs text-slate-600">Pembukuan Usaha Perseorangan.</span></div>
                             <p class="text-[11px] text-slate-500">Catatan: tanggal mulai mengatur periode laporan, bukan mengubah tanggal transaksi. Catat saldo awal Usaha Berbadan Hukum dan pengalihan aset, piutang, serta stok berdasarkan bukti pendirian. Pengaturan ini menentukan periode laporan di aplikasi.</p>
                         </div>
-                        <div class="grid finance-fields date-fields">
-                            <label class="text-xs font-semibold text-slate-600">Dari tanggal<input id="finance-date-start" type="date" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"></label>
-                            <label class="text-xs font-semibold text-slate-600">Sampai tanggal<input id="finance-date-end" type="date" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"></label>
-                            <label class="text-xs font-semibold text-slate-600">Pelanggan<select id="finance-customer-filter" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><option value="">Semua pelanggan</option></select></label>
-                            <label class="text-xs font-semibold text-slate-600">Reseller<select id="finance-reseller-filter" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><option value="">Semua reseller</option></select></label>
+                        <div class="finance-fields">
+                            <label class="finance-field text-xs font-semibold text-slate-600">Dari tanggal<span class="finance-date-control"><input id="finance-date-start" type="date"></span></label>
+                            <label class="finance-field text-xs font-semibold text-slate-600">Sampai tanggal<span class="finance-date-control"><input id="finance-date-end" type="date"></span></label>
+                            <label class="finance-field text-xs font-semibold text-slate-600">Pelanggan<select id="finance-customer-filter" class="finance-field-control"><option value="">Semua pelanggan</option></select></label>
+                            <label class="finance-field text-xs font-semibold text-slate-600">Reseller<select id="finance-reseller-filter" class="finance-field-control"><option value="">Semua reseller</option></select></label>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" id="finance-kpi-grid">
                             <div class="rounded-xl bg-slate-50 border border-slate-100 p-4"><div class="text-[11px] text-slate-500">Omzet</div><div id="finance-kpi-revenue" class="text-lg font-extrabold text-slate-800">Rp0</div></div>
@@ -2290,11 +2350,11 @@ License: bitstream-vera
                         </div>
                         <div id="finance-pt-manual" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3">
                             <div><h3 class="font-bold text-sm text-slate-800">Pencatatan Keuangan Usaha Berbadan Hukum</h3><p class="text-xs text-slate-600">Catat transaksi selain nota dan pembayaran. Pembelian stok, transfer antar rekening, modal, dan penarikan pemilik dipisahkan agar tidak keliru dihitung sebagai beban atau omzet.</p></div>
-                            <div class="grid finance-fields date-fields">
-                                <input id="finance-pt-entry-date" type="date" aria-label="Tanggal pencatatan" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                                <select id="finance-pt-entry-kind" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option value="expense">Beban operasional</option><option value="purchase">Pembelian persediaan</option><option value="asset">Pembelian aset tetap</option><option value="capital">Setoran modal</option><option value="loan-in">Pinjaman diterima</option><option value="loan-out">Pembayaran pokok pinjaman</option><option value="payable">Utang pembelian</option><option value="owner-draw">Penarikan pemilik</option><option value="other-income">Pendapatan lain</option><option value="transfer">Transfer kas / bank</option></select>
+                            <div class="finance-fields">
+                                <label class="finance-field text-xs font-semibold text-slate-600">Tanggal pencatatan<span class="finance-date-control"><input id="finance-pt-entry-date" type="date"></span></label>
+                                <select id="finance-pt-entry-kind" class="finance-field-control"><option value="expense">Beban operasional</option><option value="purchase">Pembelian persediaan</option><option value="asset">Pembelian aset tetap</option><option value="capital">Setoran modal</option><option value="loan-in">Pinjaman diterima</option><option value="loan-out">Pembayaran pokok pinjaman</option><option value="payable">Utang pembelian</option><option value="owner-draw">Penarikan pemilik</option><option value="other-income">Pendapatan lain</option><option value="transfer">Transfer kas / bank</option></select>
                                 <input id="finance-pt-entry-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                                <select id="finance-pt-entry-account" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option value="cash">Kas</option><option value="bank">Bank</option><option value="payable">Utang / belum dibayar</option></select>
+                                <select id="finance-pt-entry-account" class="finance-field-control"><option value="cash">Kas</option><option value="bank">Bank</option><option value="payable">Utang / belum dibayar</option></select>
                                 <input id="finance-pt-entry-party" type="text" placeholder="Pemasok / penerima / sumber dana" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                                 <input id="finance-pt-entry-note" type="text" placeholder="Keterangan / nomor bukti" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                             </div>
@@ -2311,15 +2371,15 @@ License: bitstream-vera
                                 </div><button type="button" onclick="saveFinancialOpeningBalance()" class="mt-2 rounded-lg border border-indigo-300 bg-white px-4 py-2 text-xs font-bold text-indigo-800">Simpan Saldo Awal</button><p class="text-[11px] text-amber-700 mt-2">Saldo awal tersimpan terpisah. Neraca tetap diberi keterangan belum lengkap bila nilai belum direkonsiliasi; jangan memasukkan pembelian stok di sini jika sudah tercatat pada modul pembelian.</p>
                             </div>
                         </div>
-                        <div id="finance-legacy-entry-forms" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div id="finance-legacy-entry-forms" class="finance-entry-cards">
                             <div class="rounded-xl border border-slate-200 p-4 space-y-3">
                                 <h3 class="font-bold text-sm text-slate-800">Catat Biaya Operasional</h3>
-                                <div class="grid finance-fields date-fields"><input id="finance-expense-date" type="date" aria-label="Tanggal biaya" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><select id="finance-expense-category" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option>Listrik</option><option>Kemasan</option><option>Transportasi</option><option>Gaji / Tenaga Kerja</option><option>Sewa</option><option>Perawatan</option><option>Promosi</option><option>Lainnya</option></select></div>
+                                <div class="finance-entry-fields"><label class="finance-field text-xs font-semibold text-slate-600">Tanggal biaya<span class="finance-date-control"><input id="finance-expense-date" type="date"></span></label><label class="finance-field text-xs font-semibold text-slate-600">Kategori biaya<select id="finance-expense-category" class="finance-field-control"><option>Listrik</option><option>Kemasan</option><option>Transportasi</option><option>Gaji / Tenaga Kerja</option><option>Sewa</option><option>Perawatan</option><option>Promosi</option><option>Lainnya</option></select></label></div>
                                 <input id="finance-expense-description" type="text" placeholder="Keterangan biaya" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-expense-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('expense')" class="w-full rounded-lg bg-rose-600 hover:bg-rose-700 text-white py-2.5 text-sm font-bold">Simpan Biaya</button>
                             </div>
                             <div class="rounded-xl border border-slate-200 p-4 space-y-3">
                                 <h3 class="font-bold text-sm text-slate-800">Catat Pemasukan Lain</h3>
-                                <div class="grid finance-fields date-fields"><input id="finance-income-date" type="date" aria-label="Tanggal pemasukan" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><select id="finance-income-category" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option>Pendapatan jasa</option><option>Pengembalian dana</option><option>Pendapatan lainnya</option></select></div>
+                                <div class="finance-entry-fields"><label class="finance-field text-xs font-semibold text-slate-600">Tanggal pemasukan<span class="finance-date-control"><input id="finance-income-date" type="date"></span></label><label class="finance-field text-xs font-semibold text-slate-600">Kategori pemasukan<select id="finance-income-category" class="finance-field-control"><option>Pendapatan jasa</option><option>Pengembalian dana</option><option>Pendapatan lainnya</option></select></label></div>
                                 <input id="finance-income-description" type="text" placeholder="Keterangan pemasukan" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-income-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('income')" class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 text-sm font-bold">Simpan Pemasukan</button>
                             </div>
                         </div>
