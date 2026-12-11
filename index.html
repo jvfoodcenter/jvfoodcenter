@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-11-logo-dan-kinerja">
+    <meta name="jv-release" content="2026-12-11-pesanan-pencarian-cetak">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -780,13 +780,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         body.bill-preview-open #reseller-bill-print-area .bill-table td { overflow-wrap:anywhere !important; }
         body.bill-preview-open #reseller-bill-print-area .bill-footer,
         body.bill-preview-open #reseller-bill-print-area .bill-summary { break-inside:avoid !important; page-break-inside:avoid !important; }
-        /* Pratinjau rekap penjualan memakai ruang landscape agar serupa hasil cetak. */
-        body.sales-recap-preview-open #print-modal > div { width:min(96vw, 1400px) !important; max-width:1400px !important; }
-        body.sales-recap-preview-open #print-area { max-height:82vh !important; overflow:auto !important; padding:18px !important; }
-        body.sales-recap-preview-open .sales-recap-document { min-width:0; width:100%; box-sizing:border-box; font:10pt/1.35 Arial,sans-serif; }
-        body.sales-recap-preview-open .sales-recap-document table { width:100%; table-layout:fixed; border-collapse:collapse; }
-        body.sales-recap-preview-open .sales-recap-document th,
-        body.sales-recap-preview-open .sales-recap-document td { border:1px solid #64748b; padding:6px 5px; font-size:9pt; line-height:1.25; overflow-wrap:anywhere; }
+        .sales-recap-document th, .sales-recap-document td { border:1px solid #64748b; padding:6px 5px; }
 
         .payment-receipt-page { width:100%; max-width:132mm; margin:0 auto; box-sizing:border-box; color:#172033; font:10pt/1.4 Arial,sans-serif; }
         .payment-receipt-page .payment-receipt-amount { margin:8mm 0; padding:6mm; border:1.5px solid #334155; background:#f8fafc; text-align:center; font-size:17pt; font-weight:800; }
@@ -1037,17 +1031,6 @@ body:not(.print-invoice-thermal) .standard-doc-qr canvas,body:not(.print-invoice
 }
 </style>
 
-<style id="shipping-recap-safari-final-fix">
-/* Khusus Safari iOS/iPadOS untuk cetak Rekap Nota & Pengiriman. */
-.shipping-recap-continuation{display:flex;justify-content:space-between;gap:8mm;align-items:center;border-bottom:2px solid #1e293b;padding:0 0 3mm;margin:0 0 4mm;font:9pt Arial,sans-serif;color:#111827}
-.shipping-recap-continuation span{font-size:8pt;color:#475569}
-.shipping-recap-page{box-sizing:border-box;background:#fff;color:#111827;width:100%;padding:5mm;border:1px solid #94a3b8}
-.shipping-recap-page table{width:100%;border-collapse:collapse;table-layout:fixed}
-.shipping-recap-page table thead{display:table-header-group}
-.shipping-recap-page table thead th{background:#26364b!important;background-color:#26364b!important;color:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-</style>
-
-
 <style id="shipping-recap-qr-size-fix">
 /* QR rekap: ukuran tetap pada pratinjau dan hasil cetak semua perangkat. */
 body.shipping-recap-preview-open #print-area .shipping-recap-sign #shipping-recap-director-qrcode,
@@ -1173,7 +1156,15 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     body[data-print-view] > :not([data-active-print="true"]),
     body[data-print-view] [data-active-print] .no-print,
     body[data-print-view] [data-active-print] .print-hide { display: none !important; }
-    [data-active-print], [data-active-print] > div,
+    body[data-print-view] .jv-print-stage { display: block !important; position: static !important; visibility: visible !important; }
+    [data-active-print] .print-continuation { break-before: page; page-break-before: always; }
+    [data-active-print] :is(.reseller-bill-page,.shipping-bulk-label):not(:last-child) { break-after: page; page-break-after: always; }
+    [data-active-print] .print-oversize-row { break-inside: auto; page-break-inside: auto; }
+}
+@media screen {
+    .jv-print-stage { position: absolute; inset: 0 auto auto -20000px; visibility: hidden; width: var(--sheet-width); }
+}
+    [data-active-print] > div,
     [data-active-print] :is(#print-area, #reseller-bill-print-area, #shipping-print-area, [data-shipping-wrapper]) {
         display: block !important; position: static !important; width: 100% !important; height: auto !important;
         max-width: none !important; min-width: 0 !important; min-height: 0 !important; max-height: none !important;
@@ -1182,7 +1173,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         transform: none !important; backdrop-filter: none !important; float: none !important;
     }
     [data-active-print] :is(.invoice-print-document,.sales-recap-document,.shipping-recap-document,
-        .shipping-recap-page,.stock-recap-document,.procurement-recap-document,.financial-report-document,
+        .stock-recap-document,.procurement-recap-document,.financial-report-document,
         .payment-recap-page,.payment-receipt-page,.reseller-bill-page,.shipping-bulk-label) {
         display: block !important; width: 100% !important; height: auto !important; max-width: none !important;
         max-height: none !important; min-width: 0 !important; min-height: 0 !important; overflow: visible !important;
@@ -1205,13 +1196,11 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         .sales-recap-footer,.shipping-recap-footer,.payment-recap-footer,.st-item,.st-bottom) {
         break-inside: avoid; page-break-inside: avoid;
     }
-    [data-active-print] :is(.reseller-bill-page,.shipping-bulk-label):not(:last-child),
-    [data-active-print] .shipping-recap-page:not(:last-child) { break-after: page; page-break-after: always; }
+    [data-active-print] :is(.overflow-x-auto,.overflow-y-auto,.payment-invoice-group,.payment-receipt-details) { overflow: visible !important; }
     [data-active-print] :is(.sticky,[style*="position: sticky"]) { position: static !important; }
     [data-active-print] .standard-doc-qr canvas { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    body[data-print-view="thermal"] { width: 100mm !important; max-width: 100mm !important; }
     body[data-print-view="thermal"] [data-active-print] :is(.invoice-print-document,.shipping-paper) {
-        display: block !important; width: 100mm !important; max-width: 100mm !important; min-height: 0 !important;
+        display: block !important; width: 100% !important; max-width: 100mm !important; min-height: 0 !important;
         height: auto !important; max-height: none !important; padding: 3mm !important; overflow: visible !important;
         font-size: 8pt; line-height: 1.23; box-sizing: border-box; border: 0 !important;
     }
@@ -1226,9 +1215,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     body[data-print-view="thermal"] [data-active-print] .invoice-print-document .invoice-signatures p { margin-bottom: 3mm; }
     body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-qr { width: 25mm !important; height: 25mm !important; min-width: 25mm !important; min-height: 25mm !important; }
     body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-qr :is(img,canvas) { width: 21mm !important; height: 21mm !important; flex-basis: 21mm !important; }
-}
-
-
 .print-table-caption {
     caption-side: top;
     display: table-caption;
@@ -1247,6 +1233,37 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 .shipping-items-table :is(th, td) { padding: .9mm .65mm; border-bottom: 1px dotted #94a3b8; overflow-wrap: anywhere; }
 .shipping-items-table th { font-weight: 750; }
 .shipping-items-table :is(th, td):last-child { text-align: right; }
+
+@media screen {
+    #tab-orderan .order-product-entry-grid {
+        grid-template-columns: minmax(0, 1.5fr) minmax(7.5rem, 1fr) minmax(6rem, .65fr) max-content;
+        gap: .65rem;
+    }
+    #tab-orderan .order-product-entry-grid > div { grid-column: auto !important; min-width: 0; }
+    .order-line-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+    .order-line-actions button { white-space: nowrap; }
+    #recent-orders-list { max-height: none; overflow: visible; }
+    .date-fields {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.75rem), 1fr)) !important;
+        column-gap: 1rem !important;
+        row-gap: .85rem !important;
+    }
+    .date-fields > * { min-width: 0; }
+    #main-app :is(input[type="date"], input[type="month"]), #payment-modal input[type="date"] {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-inline-size: 0;
+        max-width: 100%;
+        margin-inline: 0;
+    }
+    :is(input[type="date"], input[type="month"])::-webkit-date-and-time-value { min-width: 0; text-align: start; }
+    @media (max-width: 767px) {
+        #tab-orderan .order-product-entry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #tab-orderan .order-product-entry-grid > :is(:first-child, :last-child) { grid-column: 1 / -1 !important; }
+    }
+}
 @media print {
     [data-active-print] :is(.overflow-x-auto,.overflow-y-auto) { overflow: visible !important; }
     [data-active-print] table[data-print-table] > thead {
@@ -1266,6 +1283,15 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         page-break-after: avoid;
     }
     body[data-print-view="thermal"] .print-table-caption { font-size: 7pt !important; }
+}
+
+[data-active-print] .print-caption-in-head > caption { display: none !important; }
+[data-active-print] tr.print-heading-row > th {
+    color: #172033 !important; background: #eef2f6 !important; text-align: left !important;
+    padding: 2mm 2.2mm !important; font: bold 9pt/1.2 Arial, sans-serif;
+}
+[data-active-print] :is(.sales-recap-document,.shipping-recap-document,.stock-recap-document,.procurement-recap-document,.financial-report-document,.payment-recap-page,.reseller-bill-page) :is(th,td) {
+    font-size: 8.5pt; line-height: 1.25;
 }
 
 @media screen {
@@ -2080,10 +2106,9 @@ License: bitstream-vera
                                         <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="order-qty">Kuantitas</label>
                                         <input type="number" id="order-qty" min="1" step="1" inputmode="numeric" value="" placeholder="Isi jumlah" oninput="calcLinePreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     </div>
-                                    <div class="sm:col-span-2">
-                                        <button type="button" onclick="addOrderItem()" class="w-full py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1">
-                                            <i class="fa-solid fa-plus"></i> Tambah
-                                        </button>
+                                    <div class="sm:col-span-2 order-line-actions">
+                                        <button type="button" id="order-line-submit" onclick="addOrderItem()" class="py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm shadow-sm transition">Tambah</button>
+                                        <button type="button" id="order-line-cancel" onclick="resetOrderLineEdit()" class="px-3 py-2 text-xs font-semibold text-slate-700 rounded-lg border bg-white" hidden>Batal Edit</button>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
@@ -2174,7 +2199,7 @@ License: bitstream-vera
                                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                                     <input id="recent-orders-search" type="search" oninput="renderRecentOrders()" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500" placeholder="Cari nomor invoice, pelanggan, reseller, produk, atau tanggal..." autocomplete="off" aria-label="Cari riwayat pesanan">
                                 </div>
-                                <div id="recent-orders-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+                                <div id="recent-orders-list" class="space-y-3"></div>
                             </div>
                         </div>
                     </div>
@@ -2468,7 +2493,7 @@ License: bitstream-vera
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                             <div class="flex items-center justify-between">
-                                <p class="text-xs font-semibold text-slate-500 uppercase">Nilai Aset Stok Tersedia</p>
+                                <p class="text-xs font-semibold text-slate-500 uppercase">Modal Stok Belum Terjual</p>
                                 <i class="fa-solid fa-warehouse text-slate-400"></i>
                             </div>
                             <h3 id="stock-kpi-asset" class="text-xl font-extrabold text-slate-800 mt-2">Rp 0</h3>
@@ -2526,6 +2551,7 @@ License: bitstream-vera
                                         <th class="py-3.5 px-4 text-center">Kuantitas Stok</th>
                                         <th class="py-3.5 px-4 text-center">Kuantitas Terjual</th>
                                         <th class="py-3.5 px-4 text-right">Harga Modal</th>
+                                        <th class="py-3.5 px-4 text-right">Modal Stok Tersisa</th>
                                         <th class="py-3.5 px-4 text-right">Harga Jual</th>
                                         <th class="py-3.5 px-4 text-right">Keuntungan</th>
                                         <th class="py-3.5 px-4 text-right">Laba Setelah Diskon</th>
@@ -2540,11 +2566,16 @@ License: bitstream-vera
                         <div class="p-5 border-b border-amber-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div>
                                 <h2 class="font-bold text-slate-800">Daftar Kebutuhan Pembelian & Produksi</h2>
-                                <p class="text-xs text-slate-500 mt-1">Daftar otomatis berdasarkan kebutuhan preorder dan batas minimum persediaan.</p>
+                                <p class="text-xs text-slate-500 mt-1">Kekurangan pre-order setelah memperhitungkan stok, serta kebutuhan mengisi stok minimum.</p>
                             </div>
                             <button type="button" onclick="printProcurementList()" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm">
                                 <i class="fa-solid fa-print mr-2"></i>Cetak Kebutuhan
                             </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 border-b border-amber-100" aria-label="Estimasi modal pre-order">
+                            <div class="rounded-xl bg-amber-50 p-3"><p class="text-xs font-semibold text-amber-900">Total Belanja Modal Pre-order</p><strong id="procurement-buy-total" class="block mt-1 text-xl text-amber-900">Rp 0</strong><p class="text-xs text-slate-600 mt-1">Kekurangan unit yang perlu dibeli × harga modal.</p></div>
+                            <div class="rounded-xl bg-violet-50 p-3"><p class="text-xs font-semibold text-violet-900">Estimasi Modal Produksi Pre-order</p><strong id="procurement-make-total" class="block mt-1 text-xl text-violet-900">Rp 0</strong><p class="text-xs text-slate-600 mt-1">Kekurangan unit yang perlu diproduksi × harga modal.</p></div>
+                            <p id="procurement-missing-cost" class="sm:col-span-2 text-xs text-amber-900" hidden></p>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-sm">
@@ -2556,6 +2587,7 @@ License: bitstream-vera
                                         <th class="py-3 px-4 text-center">Stok Saat Ini</th>
                                         <th class="py-3 px-4 text-center">Minimum Stok</th>
                                         <th class="py-3 px-4 text-center">Perlu Disiapkan</th>
+                                        <th class="py-3 px-4 text-right">Modal Pre-order</th>
                                         <th class="py-3 px-4">Catatan</th>
                                     </tr>
                                 </thead>
@@ -3391,6 +3423,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         let appState = loadState();
         const localStorageReady = initializeLocalDatabase();
         let currentCart = [];
+        let editingCartItem = null;
         let editingOrderId = null;
         let selectedRecapOrderIds = new Set();
         let savingOrder = false;
@@ -3770,9 +3803,11 @@ const shareDocumentStyle = `
     .customer-document td+td{text-align:right}
     .customer-document table:first-of-type th:first-child{width:32%}
     .customer-document .customer-document-download{display:inline-block;margin-top:1rem;background:#065f46;color:white;padding:.55rem .85rem;border-radius:.45rem;text-decoration:none}
+    .customer-document .customer-print-title{display:none}
     @media print{
       .customer-document{padding:0}
-      .customer-document caption{break-after:avoid;page-break-after:avoid}
+      .customer-document caption{display:none}
+      .customer-document .customer-print-title{display:table-row}
       .customer-document thead{display:table-header-group}
       .customer-document tr{break-inside:avoid;page-break-inside:avoid}
       .customer-document .no-print{display:none!important}
@@ -3821,12 +3856,13 @@ function buildCustomerDocumentHtml(details) {
     const cell = (tag, value) => '<' + tag + '>' + escapeHTML(String(value ?? '')) + '</' + tag + '>';
     const row = (tag, values) => '<tr>' + values.map(value => cell(tag, value)).join('') + '</tr>';
     const title = details.kind === 'invoice' ? 'Daftar Barang' : 'Rincian Tagihan';
+    const printTitle = (label, columns) => `<tr class="customer-print-title"><th colspan="${columns}">${escapeHTML(label)}</th></tr>`;
     return `<article class="customer-document">
       <header><p>${escapeHTML(details.brand)}</p><h1>${escapeHTML(details.title)}</h1><p>${escapeHTML(details.number)} · ${escapeHTML(details.date)}</p></header>
       <p><strong>Penerima</strong> ${escapeHTML(details.recipient)}</p>
-      <table data-print-table="${title}"><caption>${title}</caption><thead>${row('th', details.columns)}</thead>
+      <table data-print-table="${title}"><caption>${title}</caption><thead>${printTitle(title, details.columns.length)}${row('th', details.columns)}</thead>
       <tbody>${details.rows.map(values => row('td', values)).join('')}</tbody></table>
-      <table data-print-table="Ringkasan Pembayaran"><caption>Ringkasan Pembayaran</caption><tbody>
+      <table data-print-table="Ringkasan Pembayaran"><caption>Ringkasan Pembayaran</caption><thead>${printTitle('Ringkasan Pembayaran', 2)}</thead><tbody>
       ${details.summary.map(([label, value]) => '<tr><th scope="row">' + escapeHTML(label) + '</th>' + cell('td', value) + '</tr>').join('')}
       </tbody></table>
       ${details.notes.map(note => '<p>' + escapeHTML(String(note)) + '</p>').join('')}
@@ -3956,10 +3992,110 @@ function isAppleMobilePrintBrowser() {
 }
 
 const printFormats = {
-    portrait: { size: 'A4 portrait', margin: '8mm' },
-    landscape: { size: 'A4 landscape', margin: '7mm' },
-    thermal: { size: '100mm 150mm', margin: '0' }
+    portrait: { size: 'A4 portrait', margin: '8mm', widthMM: 194, heightMM: 281 },
+    landscape: { size: 'A4 landscape', margin: '7mm', widthMM: 283, heightMM: 196 },
+    thermal: { size: '100mm 150mm', margin: '0', widthMM: 100, heightMM: 150 }
 };
+
+function printRowGroups(heights, firstBudget, pageBudget) {
+    const groups = [];
+    let start = 0, used = 0, budget = firstBudget, startsOnPage = false;
+    for (let index = 0; index < heights.length; index++) {
+        const height = heights[index];
+        if (used + height > budget) {
+            if (index > start) groups.push({ start, end: index, startsOnPage });
+            start = index;
+            used = 0;
+            budget = pageBudget;
+            startsOnPage = true;
+        }
+        used += height;
+    }
+    if (start < heights.length) groups.push({ start, end: heights.length, startsOnPage });
+    return groups;
+}
+
+function addPrintTitleRow(table) {
+    const suppliedHeader = table.tHead;
+    const widest = Math.max(1, ...[...(suppliedHeader?.rows || []), ...[...table.tBodies].map(body => body.rows[0]).filter(Boolean)]
+        .map(row => [...row.cells].reduce((width, cell) => width + cell.colSpan, 0)));
+    const heading = table.createTHead().insertRow(0);
+    heading.className = 'print-heading-row';
+    const cell = document.createElement('th');
+    cell.colSpan = widest;
+    cell.textContent = table.caption?.textContent || table.dataset.printTable;
+    heading.append(cell);
+    table.classList.add('print-caption-in-head');
+}
+
+function paginatePrintTables(stage, heightMM) {
+    const usableHeight = (heightMM - 7) * 96 / 25.4;
+    let currentUnit = null, pageAnchor = null;
+    for (const table of stage.querySelectorAll('table[data-print-table]')) {
+        const unit = table.closest('.reseller-bill-page, .shipping-bulk-label') || stage;
+        if (unit !== currentUnit) { currentUnit = unit; pageAnchor = unit; }
+        const rows = [...table.tBodies].flatMap(body => [...body.rows]);
+        if (!rows.length || rows.some(row => [...row.cells].some(cell => cell.rowSpan !== 1))) continue;
+        const headerHeight = table.tHead.getBoundingClientRect().height;
+        if (headerHeight >= usableHeight) continue;
+        const footerHeight = table.tFoot?.getBoundingClientRect().height || 0;
+        const fullBudget = usableHeight - headerHeight;
+        const offset = Math.max(0, table.getBoundingClientRect().top - pageAnchor.getBoundingClientRect().top) % usableHeight;
+        const heights = rows.map((row, i) => Math.ceil(row.getBoundingClientRect().height) + (i === rows.length - 1 ? footerHeight : 0));
+        rows.forEach((row, i) => { if (heights[i] > fullBudget) row.classList.add('print-oversize-row'); });
+        const groups = printRowGroups(heights, fullBudget - offset, fullBudget);
+        if (groups.length === 1 && !groups[0].startsOnPage) continue;
+
+        const fragments = groups.map(({ start, end, startsOnPage }, index) => {
+            const fragment = table.cloneNode(false);
+            if (index) fragment.removeAttribute('id');
+            for (const part of table.children) {
+                if (part.matches('colgroup, thead')) fragment.append(part.cloneNode(true));
+            }
+            let sourceBody = null, partBody = null;
+            for (const row of rows.slice(start, end)) {
+                if (row.parentElement !== sourceBody) {
+                    sourceBody = row.parentElement;
+                    partBody = sourceBody.cloneNode(false);
+                    fragment.append(partBody);
+                }
+                partBody.append(row.cloneNode(true));
+            }
+            if (end === rows.length && table.tFoot) fragment.append(table.tFoot.cloneNode(true));
+            if (!startsOnPage) return fragment;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'print-continuation';
+            wrapper.append(fragment);
+            pageAnchor = wrapper;
+            return wrapper;
+        });
+        table.replaceWith(...fragments);
+    }
+}
+
+function createPrintStage(area, format) {
+    const stage = document.createElement('div');
+    stage.className = 'jv-print-stage';
+    stage.dataset.activePrint = 'true';
+    stage.style.setProperty('--sheet-width', format.widthMM + 'mm');
+    const copy = area.cloneNode(true);
+    copy.removeAttribute('id');
+    const originals = area.querySelectorAll('canvas');
+    copy.querySelectorAll('canvas').forEach((canvas, index) => {
+        if (canvas.width && canvas.height) canvas.getContext('2d')?.drawImage(originals[index], 0, 0);
+    });
+    copy.querySelectorAll('.no-print, .print-hide').forEach(element => element.remove());
+    stage.append(copy);
+    document.body.append(stage);
+    try {
+        stage.querySelectorAll('table[data-print-table]').forEach(addPrintTitleRow);
+        paginatePrintTables(stage, format.heightMM);
+        return stage;
+    } catch (error) {
+        stage.remove();
+        throw error;
+    }
+}
 
 let finishCurrentPrint;
 function printPreparedView(area, formatName, documentMode) {
@@ -3988,15 +4124,15 @@ function printPreparedView(area, formatName, documentMode) {
     const previousTitle = document.title;
     document.title = buildPrintDocumentFilename(area, documentMode).replace(/\.pdf$/i, '');
     document.body.dataset.printView = formatName;
-    modal.dataset.activePrint = 'true';
+    let stage;
     const cleanup = () => {
         if (finishCurrentPrint !== cleanup) return;
         clearTimeout(timer);
         window.removeEventListener('afterprint', cleanup);
         page.remove();
+        stage?.remove();
         document.title = previousTitle;
         delete document.body.dataset.printView;
-        delete modal.dataset.activePrint;
         finishCurrentPrint = null;
     };
     finishCurrentPrint = cleanup;
@@ -4005,6 +4141,7 @@ function printPreparedView(area, formatName, documentMode) {
     // Pertahankan area cetak sampai pengguna menutup dokumen.
     if (!isAppleMobilePrintBrowser()) window.addEventListener('afterprint', cleanup, { once: true });
     try {
+        stage = createPrintStage(area, format);
         window.print();
     } catch (err) {
         cleanup();
@@ -4093,6 +4230,75 @@ function printShippingReceipt() {
             const haystack = String(text || '').toLocaleLowerCase('id-ID');
             const terms = String(query || '').trim().toLocaleLowerCase('id-ID').split(/\s+/).filter(Boolean);
             return terms.every(term => haystack.includes(term));
+        }
+
+        function mountWorkspaceFilters() {
+            const targets = [
+                ['products-tbody', 'Cari produk', 'Nama atau keterangan produk'],
+                ['bundle-list-body', 'Cari paket produk', 'Nama paket atau barang di dalamnya'],
+                ['customers-tbody', 'Cari pelanggan', 'Nama, nomor, atau alamat'],
+                ['resellers-tbody', 'Cari reseller', 'Nama, nomor, atau alamat'],
+                ['shipping-history', 'Cari riwayat resi', 'Nomor resi, nomor nota, penerima, atau kurir'],
+                ['stock-recap-tbody', 'Cari stok', 'Nama produk'],
+                ['procurement-tbody', 'Cari kebutuhan belanja', 'Nama produk atau metode pengadaan']
+            ];
+            for (const [id, label, hint] of targets) {
+                const list = document.getElementById(id);
+                if (!list) continue;
+                const anchor = list.closest('table')?.parentElement || list;
+                addWorkspaceSearch(anchor, label, hint, query => {
+                    let matches = 0;
+                    for (const row of list.children) {
+                        // Pesan daftar kosong memakai satu sel gabungan atau tanpa kontrol.
+                        const record = row.tagName === 'TR' ? row.cells.length > 1 : !!row.querySelector('button, input');
+                        row.hidden = !!query && (!record || !searchTermsMatch(row.textContent, query));
+                        if (record && !row.hidden) matches++;
+                    }
+                    return matches;
+                }, list);
+            }
+            const profile = document.getElementById('company-setting-form');
+            const fields = [...profile.querySelectorAll('label[for]')].map(label => [
+                label.textContent, label.htmlFor === 'company-logo-input' ? label.closest('.bg-slate-50') : label.parentElement
+            ]).filter(([, field]) => field);
+            addWorkspaceSearch(profile.children[1], 'Cari pengaturan profil', 'Logo, alamat, kontak, atau catatan', query => {
+                let matches = 0;
+                for (const [name, field] of fields) {
+                    field.hidden = !searchTermsMatch(name, query);
+                    if (!field.hidden) matches++;
+                }
+                return matches;
+            });
+
+            for (const input of document.querySelectorAll('#main-app input:is([type="date"], [type="month"])')) {
+                input.closest('.grid')?.classList.add('date-fields');
+            }
+        }
+
+        function addWorkspaceSearch(anchor, title, placeholder, filter, observed = null) {
+            const panel = document.createElement('div');
+            panel.className = 'px-4 py-2 space-y-1';
+            const label = document.createElement('label');
+            label.className = 'block text-xs font-semibold text-slate-700';
+            label.textContent = title;
+            const input = document.createElement('input');
+            input.type = 'search';
+            input.placeholder = placeholder;
+            input.autocomplete = 'off';
+            input.className = 'mt-1 block w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white';
+            const result = document.createElement('p');
+            result.className = 'text-xs text-slate-500';
+            result.setAttribute('role', 'status');
+            const update = () => {
+                const query = input.value.trim();
+                const matches = filter(query);
+                result.textContent = query ? (matches ? `${matches} hasil` : 'Tidak ada hasil yang cocok.') : '';
+            };
+            input.addEventListener('input', update);
+            label.append(input);
+            panel.append(label, result);
+            anchor.before(panel);
+            if (observed) new MutationObserver(update).observe(observed, { childList: true });
         }
 
         function filterOrderSelect(selectId, searchId) {
@@ -4412,6 +4618,8 @@ function printShippingReceipt() {
         function addOrderItem() {
             const id = document.getElementById('order-product-select').value;
             const product = (appState.products || []).find(p => p.id === id);
+            const editedItem = currentCart.includes(editingCartItem) ? editingCartItem : null;
+            const sameProduct = editedItem?.productId === id;
             const qtyInput = document.getElementById('order-qty');
             const qtyText = String(qtyInput?.value ?? '').trim();
             if (!qtyText) {
@@ -4432,24 +4640,29 @@ function printShippingReceipt() {
             // Harga Rp0 sah hanya jika memang harga master produk ditetapkan Rp0.
             // Input kosong memakai harga master; input 0 tidak boleh menggantikan
             // harga master positif, tetapi tetap sah untuk produk master berharga 0.
-            const price = Number.isFinite(enteredPrice) && enteredPrice > 0
+            const price = Number.isFinite(enteredPrice) && (enteredPrice > 0 || (sameProduct && enteredPrice === Number(editedItem.unitPrice)))
                 ? enteredPrice
                 : masterPrice;
-            const zeroPriceAllowed = masterPrice === 0 && price === 0;
+            const zeroPriceAllowed = price === 0 && (masterPrice === 0 || (sameProduct && Number(editedItem.unitPrice) === 0));
             if (priceInput && Number.isFinite(price) && price >= 0) priceInput.value = price;
             if (!Number.isFinite(price) || price < 0 || (price === 0 && !zeroPriceAllowed)) {
                 return showToast('Harga jual produk belum tersedia. Harga Rp0 hanya diizinkan jika ditetapkan Rp0 pada Data Produk.', 'warning');
             }
 
             const available = getEffectiveAvailableStock(id);
-            const already = currentCart.filter(x => x.productId === id).reduce((n, x) => n + x.qty, 0);
+            const already = currentCart.filter(x => x !== editedItem && x.productId === id).reduce((n, x) => n + (Number(x.qty) || 0), 0);
             const preorderMode = document.getElementById('order-fulfillment-mode')?.value === 'preorder';
             if (qty + already > available && !preorderMode) {
                 return showToast(`Stok tidak cukup (${available}). Ubah jenis pesanan menjadi Preorder jika tetap ingin menerima pesanan.`, 'warning');
             }
 
             const existing = currentCart.find(x => x.productId === id && Number(x.unitPrice) === Number(price));
-            if (existing) {
+            if (editedItem) {
+                Object.assign(editedItem, {
+                    productId: id, productName: product.name, unitPrice: price, qty, total: price * qty,
+                    costPrice: sameProduct ? (editedItem.costPrice ?? (Number(product.cost) || 0)) : (Number(product.cost) || 0)
+                });
+            } else if (existing) {
                 existing.qty += qty;
                 existing.unitPrice = price;
                 existing.total = existing.qty * price;
@@ -4463,25 +4676,37 @@ function printShippingReceipt() {
                     total: price * qty
                 });
             }
+            resetOrderLineEdit();
             renderOrderCart();
+        }
 
-            // Kosongkan input produk dan kuantitas agar siap untuk pencarian berikutnya.
-            const productSearch = document.getElementById('order-product-search');
-            const productSelect = document.getElementById('order-product-select');
-            const productSuggestions = document.getElementById('order-product-search-suggestions');
-            const qtyInputAfterAdd = document.getElementById('order-qty');
-            if (productSearch) productSearch.value = '';
-            if (productSelect) productSelect.value = '';
-            if (productSuggestions) productSuggestions.classList.add('hidden');
-            if (qtyInputAfterAdd) qtyInputAfterAdd.value = '';
-            // Harga satuan adalah bagian dari input produk yang baru ditambahkan.
-            // Kosongkan juga agar tidak terbawa ke produk berikutnya.
-            if (priceInput) priceInput.value = '';
+        function resetOrderLineEdit() {
+            editingCartItem = null;
+            for (const id of ['order-product-search', 'order-product-select', 'order-qty', 'order-unit-price']) {
+                document.getElementById(id).value = '';
+            }
+            document.getElementById('order-product-search-suggestions')?.classList.add('hidden');
+            document.getElementById('order-line-submit').textContent = 'Tambah';
+            document.getElementById('order-line-cancel').hidden = true;
             updateProductStockHint();
-
-            // Jangan hapus catatan order saat menambahkan item berikutnya.
-            // Catatan hanya dikosongkan melalui reset form setelah transaksi selesai.
             calcLinePreview();
+        }
+
+        function editOrderItem(index) {
+            const item = currentCart[index];
+            if (!item) return;
+            resetOrderLineEdit();
+            editingCartItem = item;
+            document.getElementById('order-product-select').value = item.productId;
+            document.getElementById('order-product-search').value = item.productName;
+            document.getElementById('order-unit-price').value = item.unitPrice;
+            const qty = document.getElementById('order-qty');
+            qty.value = item.qty;
+            document.getElementById('order-line-submit').textContent = 'Simpan Item';
+            document.getElementById('order-line-cancel').hidden = false;
+            updateProductStockHint();
+            calcLinePreview();
+            qty.focus();
         }
 
         function renderOrderCart() {
@@ -4495,13 +4720,17 @@ function printShippingReceipt() {
                     <td class="py-3 px-3 text-right">${formatRupiah(item.unitPrice)}</td>
                     <td class="py-3 px-3 text-center">${item.qty}</td>
                     <td class="py-3 px-3 text-right font-bold">${formatRupiah(item.total)}</td>
-                    <td class="py-3 px-3 text-center"><button type="button" onclick="removeOrderItem(${i})" class="text-red-600" aria-label="Hapus item"><i class="fa-solid fa-trash"></i></button></td>
+                    <td class="py-3 px-3"><div class="flex flex-wrap justify-center gap-1.5">
+                        <button type="button" onclick="editOrderItem(${i})" class="rounded-lg bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800" aria-label="Edit ${escapeHTML(item.productName)}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</button>
+                        <button type="button" onclick="removeOrderItem(${i})" class="rounded-lg bg-red-50 px-2 py-1 text-red-700" aria-label="Hapus ${escapeHTML(item.productName)}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                    </div></td>
                 </tr>`).join('');
             }
             recalculateOrderTotals();
         }
 
         function removeOrderItem(index) {
+            if (currentCart[index] === editingCartItem) resetOrderLineEdit();
             currentCart.splice(index, 1);
             renderOrderCart();
         }
@@ -4546,6 +4775,7 @@ function printShippingReceipt() {
             const order = (appState.orders || []).find(o => o.id === orderId);
             if (!order) return showToast('Data nota tidak ditemukan.', 'error');
 
+            resetOrderLineEdit();
             editingOrderId = order.id;
             currentCart = (order.items || []).map(item => ({ ...item }));
 
@@ -4631,6 +4861,7 @@ function printShippingReceipt() {
         function resetOrderForm() {
             editingOrderId = null;
             currentCart = [];
+            resetOrderLineEdit();
             const customer = document.getElementById('order-customer-select');
             const product = document.getElementById('order-product-select');
             if (customer) customer.value = '';
@@ -4666,6 +4897,7 @@ function printShippingReceipt() {
         }
 
         async function saveOrderAndPreview(printAfterSave = false) {
+            if (editingCartItem) return showToast('Simpan item yang sedang diedit atau batalkan edit sebelum menyimpan pesanan.', 'warning');
             if (savingOrder) return;
             const customerId = document.getElementById('order-customer-select').value;
             const customer = (appState.customers || []).find(c => c.id === customerId);
@@ -5108,40 +5340,26 @@ function printShippingReceipt() {
             const printDate = now.toLocaleString('id-ID', { day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
             const docNo = createPrintDocumentNumber('RKP', `${rows.map(r => `${r.order?.id || ''}:${r.receipt?.number || ''}`).sort().join('|')}|${period}|${statusFilter}|${search}`);
 
-            // Pemisahan halaman manual hanya untuk Safari iOS/iPadOS.
-            // Android/browser lain kembali memakai satu tabel berkelanjutan seperti versi awal.
-            const appleMobilePrint = isAppleMobilePrintBrowser();
-            const pageSize = appleMobilePrint ? 5 : rows.length;
-            const pageCount = Math.ceil(rows.length / pageSize);
             const tableHead = `<colgroup><col style="width:4%"><col style="width:17%"><col style="width:24%"><col style="width:17%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tanggal</th><th>Pelanggan / Reseller</th><th>No. Resi</th><th>Status Pengiriman</th><th>Total Nota</th></tr></thead>`;
             const metaHTML = `<div class="shipping-recap-meta"><b>Periode:</b> ${escapeHTML(period)} &nbsp; <b>Status:</b> ${escapeHTML(statusFilter ? SHIPPING_STATUS_LABELS[statusFilter] : 'Semua Status')}<br><b>Pelanggan:</b> ${escapeHTML(customerFilter || 'Semua')} &nbsp; <b>Reseller:</b> ${escapeHTML(resellerFilter || 'Semua')} &nbsp; <b>Pencarian:</b> ${escapeHTML(search || '—')}</div>`;
             const kpiHTML = `<div class="shipping-recap-kpis"><b>Total Nota: ${rows.length}</b><b>Belum Ada Resi: ${statusCounts.belum_resi}</b><b>Resi Dibuat: ${statusCounts.resi_dibuat}</b><b>Sudah Dikirim: ${statusCounts.sudah_dikirim}</b><b>Sudah Diterima: ${statusCounts.sudah_diterima}</b></div>`;
-            const pagesHTML = Array.from({length:pageCount}, (_,pageIndex) => {
-                const pageRows = rows.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize);
-                const tableRows = pageRows.map(({order,receipt,key},offset) => {
-                    const number = pageIndex * pageSize + offset + 1;
-                    return `<tr>
-                        <td style="text-align:center">${number}</td>
-                        <td><b>${escapeHTML(order.id || '-')}</b><br><small>${escapeHTML(formatDateID(order.date))}</small></td>
-                        <td>${escapeHTML(order.customerName || order.customer || '-')}<br><small>Reseller: ${escapeHTML(order.resellerName || order.orderByName || '-')}</small></td>
-                        <td>${escapeHTML(receipt?.number || '-')}</td>
-                        <td>${escapeHTML(SHIPPING_STATUS_LABELS[key] || 'Belum Ada Resi')}</td>
-                        <td style="text-align:right;white-space:nowrap">${formatRupiah(order.grandTotal || 0)}</td>
-                    </tr>`;
-                }).join('');
-                const isFirst = pageIndex === 0;
-                const isLast = pageIndex === pageCount - 1;
-                const firstPageHeader = !appleMobilePrint || isFirst
-                    ? `${renderStandardDocumentHeader(company, 'REKAP NOTA & PENGIRIMAN', docNo, printDate, {headerClass:'shipping-recap-header'})}${metaHTML}${kpiHTML}`
-                    : `<div class="shipping-recap-continuation"><b>REKAP NOTA & PENGIRIMAN — LANJUTAN</b><span>Dokumen: ${escapeHTML(docNo)} · Halaman ${pageIndex + 1} dari ${pageCount}</span></div>`;
-                const signature = isLast ? `<div class="shipping-recap-footer"><div class="shipping-recap-note">Catatan: pembuatan resi tidak berarti barang sudah dikirim. Status pengiriman dicatat terpisah dari status nota.</div>${renderStandardDocumentSignature(company, 'shipping-recap-director-qrcode', {signatureClass:'shipping-recap-sign'})}</div>` : '';
-                const pageClass = appleMobilePrint ? 'shipping-recap-page ' : '';
-                return `<section class="${pageClass}shipping-recap-document"${appleMobilePrint ? ` data-recap-page="${pageIndex + 1}"` : ''}>
-                    ${firstPageHeader}
-                    <table data-print-table="Daftar Nota dan Status Pengiriman"><caption class="print-table-caption">Daftar Nota dan Status Pengiriman</caption>${tableHead}<tbody>${tableRows}</tbody></table>
-                    ${signature}
-                </section>`;
+            const tableRows = rows.map(({order,receipt,key},offset) => {
+                const number = offset + 1;
+                return `<tr>
+                    <td style="text-align:center">${number}</td>
+                    <td><b>${escapeHTML(order.id || '-')}</b><br><small>${escapeHTML(formatDateID(order.date))}</small></td>
+                    <td>${escapeHTML(order.customerName || order.customer || '-')}<br><small>Reseller: ${escapeHTML(order.resellerName || order.orderByName || '-')}</small></td>
+                    <td>${escapeHTML(receipt?.number || '-')}</td>
+                    <td>${escapeHTML(SHIPPING_STATUS_LABELS[key] || 'Belum Ada Resi')}</td>
+                    <td style="text-align:right;white-space:nowrap">${formatRupiah(order.grandTotal || 0)}</td>
+                </tr>`;
             }).join('');
+            const signature = `<div class="shipping-recap-footer"><div class="shipping-recap-note">Catatan: pembuatan resi tidak berarti barang sudah dikirim. Status pengiriman dicatat terpisah dari status nota.</div>${renderStandardDocumentSignature(company, 'shipping-recap-director-qrcode', {signatureClass:'shipping-recap-sign'})}</div>`;
+            const pagesHTML = `<section class="shipping-recap-document">
+                ${renderStandardDocumentHeader(company, 'REKAP NOTA & PENGIRIMAN', docNo, printDate, {headerClass:'shipping-recap-header'})}${metaHTML}${kpiHTML}
+                <table data-print-table="Daftar Nota dan Status Pengiriman"><caption class="print-table-caption">Daftar Nota dan Status Pengiriman</caption>${tableHead}<tbody>${tableRows}</tbody></table>
+                ${signature}
+            </section>`;
             document.body.classList.remove('sales-recap-preview-open');
             document.body.classList.add('shipping-recap-preview-open');
             const thermalBtn = document.getElementById('print-invoice-thermal-btn');
@@ -5174,7 +5392,11 @@ function printShippingReceipt() {
             }).join('');
         }
 
-        function toggleAllShippingSelections(checked) { document.querySelectorAll('.shipping-bulk-check').forEach(el => { el.checked = Boolean(checked); }); }
+        function toggleAllShippingSelections(checked) {
+            document.querySelectorAll('.shipping-bulk-check').forEach(el => {
+                if (!checked || !el.closest('[hidden]')) el.checked = Boolean(checked);
+            });
+        }
 
         let preparingBulkShipping = false;
         async function printSelectedShippingReceipts() {
@@ -6868,7 +7090,7 @@ function printShippingReceipt() {
                     <table data-print-table="Daftar Transaksi Penjualan" class="w-full border-collapse border border-slate-300"><caption class="print-table-caption">Daftar Transaksi Penjualan</caption><colgroup><col style="width:3%"><col style="width:10%"><col style="width:8%"><col style="width:12%"><col style="width:11%"><col style="width:17%"><col style="width:15%"><col style="width:8%"><col style="width:7%"><col style="width:9%"></colgroup>
                         <thead><tr class="bg-slate-800 text-white text-[10px] uppercase"><th>No.</th><th>No. Nota</th><th>Tanggal</th><th>Nama Pelanggan</th><th>Reseller</th><th>Item Barang</th><th>Catatan Nota</th><th>Subtotal</th><th>Diskon</th><th>Total Akhir</th></tr></thead>
                         <tbody>${rowsHtml}</tbody>
-                        <tbody class="sales-recap-total-row"><tr class="bg-slate-100 font-extrabold text-[10px] border-t-2 border-slate-800"><td colspan="7" style="text-align:right">TOTAL REKAP (${checkedOrders.length} TRANSAKSI)</td><td style="text-align:right">${formatRupiah(sumSub)}</td><td style="text-align:right">${formatRupiah(sumDisc)}</td><td style="text-align:right">${formatRupiah(sumTotal)}</td></tr></tbody>
+                        <tfoot class="sales-recap-total-row"><tr class="bg-slate-100 font-extrabold text-[10px] border-t-2 border-slate-800"><td colspan="7" style="text-align:right">TOTAL REKAP (${checkedOrders.length} TRANSAKSI)</td><td style="text-align:right">${formatRupiah(sumSub)}</td><td style="text-align:right">${formatRupiah(sumDisc)}</td><td style="text-align:right">${formatRupiah(sumTotal)}</td></tr></tfoot>
                     </table>
                     <div class="sales-recap-footer"><div class="text-[9px] text-slate-500">Dokumen dibuat dari data transaksi dan profil perusahaan.</div>${renderStandardDocumentSignature(c, 'recap-director-qrcode', {signatureClass:'sales-recap-sign'})}</div>
                 </div>`;
@@ -6887,7 +7109,7 @@ function printShippingReceipt() {
                 map[p.id] = {
                     id: p.id,
                     name: p.name,
-                    stockAvailable: Number(p.stock) || 0,
+                    stockAvailable: Math.max(0, Number(p.stock) || 0),
                     cost: Math.max(0, Number(p.cost) || 0),
                     price: Math.max(0, Number(p.price) || 0),
                     qtySold: 0,
@@ -7017,6 +7239,7 @@ function printShippingReceipt() {
                         </td>
                         <td class="py-3.5 px-4 text-center font-semibold text-brand-700">${row.qtySold}</td>
                         <td class="py-3.5 px-4 text-right text-slate-600">${formatRupiah(row.displayUnitCost)}</td>
+                        <td class="py-3.5 px-4 text-right text-slate-800 font-semibold">${formatRupiah(row.stockAssetValue)}</td>
                         <td class="py-3.5 px-4 text-right text-slate-800 font-medium">${formatRupiah(row.price)}</td>
                         <td class="py-3.5 px-4 text-right font-bold text-amber-600">${formatRupiah(row.profitBeforeDisc)}</td>
                         <td class="py-3.5 px-4 text-right font-extrabold text-brand-700">${formatRupiah(row.profitAfterDisc)}</td>
@@ -7034,31 +7257,56 @@ function printShippingReceipt() {
         function getProcurementRows() {
             const products = appState.products || [];
             const preorderByProduct = new Map();
+            const fulfilled = new Set((appState.shippingReceipts || [])
+                .filter(receipt => ['sudah_dikirim', 'sudah_diterima'].includes(receipt.deliveryStatus))
+                .map(receipt => String(receipt.orderId)));
             for (const order of appState.orders || []) {
+                if (fulfilled.has(String(order.id))) continue;
                 for (const item of order.items || []) {
+                    if (item.productId == null) continue;
                     const id = String(item.productId);
-                    const pending = Math.max(0, Number(item.preorderQty) || 0);
+                    const recorded = item.preorderQty ?? (item.stockAllocated == null ? 0 : Number(item.qty) - Number(item.stockAllocated));
+                    const pending = Math.min(Math.max(0, Number(item.qty) || 0), Math.max(0, Number(recorded) || 0));
                     preorderByProduct.set(id, (preorderByProduct.get(id) || 0) + pending);
                 }
             }
             return products.map(p => {
-                const pendingPreorder = preorderByProduct.get(String(p.id)) || 0;
+                const waiting = preorderByProduct.get(String(p.id)) || 0;
                 const stock = Math.max(0, Number(p.stock) || 0);
                 const minStock = Math.max(0, Number(p.minStock) || 0);
-                const needed = pendingPreorder + Math.max(0, minStock - stock);
+                const pendingPreorder = Math.max(0, waiting - stock);
+                const needed = pendingPreorder + Math.max(0, minStock - Math.max(0, stock - waiting));
                 if (!needed) return null;
+                const unitCost = Math.max(0, Number(p.cost) || 0);
                 return {
                     name: p.name, make: p.procurementMethod === 'make',
                     pendingPreorder, stock, minStock, needed,
+                    preorderCost: pendingPreorder * unitCost,
+                    missingCost: pendingPreorder > 0 && unitCost === 0,
                     note: pendingPreorder ? 'Pemenuhan pesanan preorder' : 'Pemenuhan batas minimum stok'
                 };
             }).filter(Boolean);
         }
 
+        function summarizeProcurement(rows) {
+            return rows.reduce((summary, row) => {
+                summary[row.make ? 'produce' : 'buy'] += row.preorderCost;
+                summary.missing += Number(row.missingCost);
+                return summary;
+            }, { buy: 0, produce: 0, missing: 0 });
+        }
+
         function renderProcurementList() {
             const tbody = document.getElementById('procurement-tbody');
             if (!tbody) return;
-            const rows = getProcurementRows().map(row => {
+            const pending = getProcurementRows();
+            const summary = summarizeProcurement(pending);
+            document.getElementById('procurement-buy-total').textContent = formatRupiah(summary.buy);
+            document.getElementById('procurement-make-total').textContent = formatRupiah(summary.produce);
+            const warning = document.getElementById('procurement-missing-cost');
+            warning.hidden = !summary.missing;
+            warning.textContent = `${summary.missing} produk pre-order berharga modal Rp 0. Periksa harga modal di Data Produk agar estimasi lengkap.`;
+            const rows = pending.map(row => {
 
                 const { pendingPreorder, stock, minStock, needed, name, make, note } = row;
                 const method = make ? 'Buat / Produksi' : 'Beli';
@@ -7069,11 +7317,12 @@ function printShippingReceipt() {
                     <td class="py-3 px-4 text-center">${stock}</td>
                     <td class="py-3 px-4 text-center">${minStock}</td>
                     <td class="py-3 px-4 text-center font-extrabold text-amber-700">${needed}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">${formatRupiah(row.preorderCost)}</td>
                     <td class="py-3 px-4 text-xs text-slate-500">${escapeHTML(note)}</td>
                 </tr>`;
             }).filter(Boolean);
             tbody.innerHTML = rows.length ? rows.join('') :
-                '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Belum ada produk yang perlu dibeli atau dibuat.</td></tr>';
+                '<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs">Belum ada produk yang perlu dibeli atau dibuat.</td></tr>';
         }
 
 
@@ -7090,6 +7339,7 @@ function printShippingReceipt() {
             const reportDate = printedAt.toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
             const reportCode = 'KBT-' + printedAt.getFullYear() + String(printedAt.getMonth()+1).padStart(2,'0') + String(printedAt.getDate()).padStart(2,'0') + '-' + String(printedAt.getHours()).padStart(2,'0') + String(printedAt.getMinutes()).padStart(2,'0');
             const totalNeeded = rows.reduce((sum, row) => sum + row.needed, 0);
+            const summary = summarizeProcurement(rows);
             const cellStyle = 'border:1px solid #64748b;padding:7px 6px;vertical-align:middle;';
             const rowsHtml = rows.map((row, index) => `<tr style="page-break-inside:avoid">
                 <td style="${cellStyle}text-align:center">${index + 1}</td>
@@ -7099,6 +7349,7 @@ function printShippingReceipt() {
                 <td style="${cellStyle}text-align:center">${row.stock}</td>
                 <td style="${cellStyle}text-align:center">${row.minStock}</td>
                 <td style="${cellStyle}text-align:center;font-weight:800">${row.needed}</td>
+                <td style="${cellStyle}text-align:right">${formatRupiah(row.preorderCost)}</td>
                 <td style="${cellStyle}">${escapeHTML(row.note)}</td>
             </tr>`).join('');
             document.getElementById('print-modal-title').textContent = 'Cetak Kebutuhan Pembelian & Produksi';
@@ -7110,16 +7361,17 @@ function printShippingReceipt() {
                         <div style="flex:1;border:1px solid #cbd5e1;border-radius:7px;padding:9px"><div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700">Jumlah produk</div><b style="font-size:12px">${rows.length} item</b></div>
                         <div style="flex:1;border:1px solid #cbd5e1;border-radius:7px;padding:9px"><div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700">Total unit disiapkan</div><b style="font-size:12px">${totalNeeded} unit</b></div>
                     </div>
+                    <p><b>Belanja Modal Pre-order:</b> ${formatRupiah(summary.buy)} &nbsp; <b>Modal Produksi Pre-order:</b> ${formatRupiah(summary.produce)}${summary.missing ? ` · ${summary.missing} produk perlu diperiksa harga modalnya.` : ''}</p>
                     <table data-print-table="Daftar Kebutuhan Pembelian dan Produksi" style="width:100%;border-collapse:collapse;border:1.5px solid #334155;table-layout:fixed;font-size:10px"><caption class="print-table-caption">Daftar Kebutuhan Pembelian dan Produksi</caption>
-                        <colgroup><col style="width:5%"><col style="width:23%"><col style="width:12%"><col style="width:12%"><col style="width:10%"><col style="width:10%"><col style="width:13%"><col style="width:15%"></colgroup>
+                        <colgroup><col style="width:4%"><col style="width:19%"><col style="width:10%"><col style="width:10%"><col style="width:8%"><col style="width:8%"><col style="width:10%"><col style="width:13%"><col style="width:18%"></colgroup>
                         <thead><tr style="background:#e2e8f0;border:1px solid #64748b">
                             <th style="border:1px solid #94a3b8;padding:7px">No.</th><th style="border:1px solid #94a3b8;padding:7px;text-align:left">Nama Produk</th>
                             <th style="border:1px solid #94a3b8;padding:7px">Tindakan</th><th style="border:1px solid #94a3b8;padding:7px">Kebutuhan Preorder</th>
                             <th style="border:1px solid #94a3b8;padding:7px">Stok Saat Ini</th><th style="border:1px solid #94a3b8;padding:7px">Minimum Stok</th>
-                            <th style="border:1px solid #94a3b8;padding:7px">Jumlah Disiapkan</th><th style="border:1px solid #94a3b8;padding:7px;text-align:left">Keterangan</th>
+                            <th style="border:1px solid #94a3b8;padding:7px">Jumlah Disiapkan</th><th style="border:1px solid #94a3b8;padding:7px">Modal Pre-order</th><th style="border:1px solid #94a3b8;padding:7px;text-align:left">Keterangan</th>
                         </tr></thead>
                         <tbody>${rowsHtml}</tbody>
-                        <tfoot><tr style="font-weight:800;background:#f1f5f9"><td colspan="6" style="border:1px solid #94a3b8;padding:8px;text-align:right">TOTAL KEBUTUHAN</td><td style="border:1px solid #94a3b8;padding:8px;text-align:center">${totalNeeded}</td><td style="border:1px solid #94a3b8;padding:8px">Unit</td></tr></tfoot>
+                        <tfoot><tr style="font-weight:800;background:#f1f5f9"><td colspan="6" style="border:1px solid #94a3b8;padding:8px;text-align:right">TOTAL KEBUTUHAN</td><td style="border:1px solid #94a3b8;padding:8px;text-align:center">${totalNeeded} unit</td><td colspan="2" style="border:1px solid #94a3b8;padding:8px">${formatRupiah(summary.buy + summary.produce)}</td></tr></tfoot>
                     </table>
                     <div style="margin-top:12px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;font-size:9px;color:#475569">
                         <b>Catatan:</b> Laporan ini disusun otomatis berdasarkan jumlah preorder yang belum terpenuhi dan kebutuhan pengisian stok minimum pada saat dokumen dicetak. Periksa kembali jumlah aktual sebelum pembelian atau produksi dilakukan.
@@ -7141,6 +7393,7 @@ function printShippingReceipt() {
             const stockPrintDate = new Date().toLocaleString('id-ID', {day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
             const totalGross = analytics.reduce((s, r) => s + r.profitBeforeDisc, 0);
             const totalNet = analytics.reduce((s, r) => s + r.profitAfterDisc, 0);
+            const totalStockValue = analytics.reduce((s, r) => s + r.stockAssetValue, 0);
 
             const rows = analytics.map((r, i) => `
                 <tr class="border-b border-slate-200 text-xs">
@@ -7149,6 +7402,7 @@ function printShippingReceipt() {
                     <td class="py-2 px-2 text-center">${r.stockAvailable}</td>
                     <td class="py-2 px-2 text-center">${r.qtySold}</td>
                     <td class="py-2 px-2 text-right">${formatRupiah(r.cost)}</td>
+                    <td class="py-2 px-2 text-right">${formatRupiah(r.stockAssetValue)}</td>
                     <td class="py-2 px-2 text-right">${formatRupiah(r.price)}</td>
                     <td class="py-2 px-2 text-right font-bold">${formatRupiah(r.profitBeforeDisc)}</td>
                     <td class="py-2 px-2 text-right font-extrabold text-brand-800">${formatRupiah(r.profitAfterDisc)}</td>
@@ -7159,6 +7413,7 @@ function printShippingReceipt() {
             document.getElementById('print-area').innerHTML = `
                 <div class="stock-recap-document border-2 border-slate-800 p-6 rounded-xl space-y-6">
                     ${renderStandardDocumentHeader(c, 'LAPORAN STOK & LABA', stockDocNo, stockPrintDate)}
+                    <p class="text-xs"><strong>Modal Stok Belum Terjual:</strong> ${formatRupiah(totalStockValue)}</p>
 
                     <table data-print-table="Daftar Stok dan Laba" class="w-full border-collapse border border-slate-300"><caption class="print-table-caption">Daftar Stok dan Laba</caption>
                         <thead>
@@ -7168,6 +7423,7 @@ function printShippingReceipt() {
                                 <th class="py-2 px-2 text-center">Stok Sisa</th>
                                 <th class="py-2 px-2 text-center">Terjual</th>
                                 <th class="py-2 px-2 text-right">Harga Modal</th>
+                                <th class="py-2 px-2 text-right">Modal Stok Tersisa</th>
                                 <th class="py-2 px-2 text-right">Harga Jual</th>
                                 <th class="py-2 px-2 text-right">Keuntungan</th>
                                 <th class="py-2 px-2 text-right">Laba Setelah Diskon</th>
@@ -7176,7 +7432,7 @@ function printShippingReceipt() {
                         <tbody>${rows}</tbody>
                         <tfoot>
                             <tr class="bg-slate-100 font-extrabold text-xs border-t-2 border-slate-800">
-                                <td colspan="6" class="py-2.5 px-3 text-right">TOTAL KEUNTUNGAN:</td>
+                                <td colspan="7" class="py-2.5 px-3 text-right">TOTAL KEUNTUNGAN:</td>
                                 <td class="py-2.5 px-2 text-right">${formatRupiah(totalGross)}</td>
                                 <td class="py-2.5 px-2 text-right text-brand-800">${formatRupiah(totalNet)}</td>
                             </tr>
@@ -9142,6 +9398,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     mountBackendSettings();
+    mountWorkspaceFilters();
 
     const dialogInfo = {
         'backend-modal': ['Pengaturan Server', () => closeBackendSettings()],
@@ -9701,6 +9958,7 @@ function createBusinessPdf(kind, data, details = getBusinessPdfData(kind, data))
     });
     pdf.autoTable({
         ...tableOptions, startY: pdf.lastAutoTable.finalY + 4, body: rows(details.summary),
+        head: [[{content: 'Ringkasan Pembayaran', colSpan: 2, styles: {halign: 'left'}}]],
         styles: { ...tableOptions.styles, fontStyle: 'bold' },
         columnStyles: { 1: { halign: 'right', cellWidth: 50 } }
     });
