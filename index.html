@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-11-verifikasi-cetak-v2">
+    <meta name="jv-release" content="2026-12-11-stok-keuangan-cetak">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -1274,6 +1274,20 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         row-gap: .85rem !important;
     }
     .date-fields > * { min-width: 0; }
+    #tab-laporan-keuangan .finance-fields {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)) !important;
+        align-items: end;
+    }
+    #tab-laporan-keuangan .finance-fields > label { display: block; }
+    .stock-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+    #tab-laporan-keuangan .finance-fields :is(input,select) {
+        display: block;
+        inline-size: 100%;
+        max-inline-size: 100%;
+        min-inline-size: 0;
+    }
+    #tab-laporan-keuangan .finance-fields input[type="date"]::-webkit-datetime-edit { min-width: 0; }
+    #tab-laporan-keuangan #finance-entries-tbody td:first-child { white-space: nowrap; }
     #main-app :is(input[type="date"], input[type="month"]), #payment-modal input[type="date"] {
         display: block;
         box-sizing: border-box;
@@ -2238,16 +2252,16 @@ License: bitstream-vera
                             <div class="flex flex-wrap gap-2"><button type="button" id="finance-refresh-btn" onclick="refreshFinancialReportNow(this)" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-cloud-arrow-down mr-1"></i>Perbarui Data</button><button type="button" onclick="printFinancialReport()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Laporan</button></div>
                         </div>
                         <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
-                            <div><h3 class="font-bold text-sm text-slate-800">Pengaturan Periode & Status Pembukuan</h3><p class="text-xs text-slate-600 mt-1">Mulai catat keuangan usaha sekarang. Saat PT Perorangan resmi berdiri, aktifkan mode PT dan masukkan tanggal sertifikat. Pengaturan ini tidak mengubah nota lama.</p></div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                                <label class="text-xs font-semibold text-slate-600">Mode pembukuan<select id="finance-book-mode" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"><option value="business">Pembukuan Usaha Saat Ini</option><option value="pt">Pembukuan PT Perorangan</option></select></label>
+                            <div><h3 class="font-bold text-sm text-slate-800">Pengaturan Periode & Status Pembukuan</h3><p class="text-xs text-slate-600 mt-1">Pilih mode dan isi tanggal mulai pembukuan. Untuk Usaha Berbadan Hukum, masukkan tanggal resmi pendirian atau pengesahan.</p></div>
+                            <div class="grid finance-fields date-fields">
+                                <label class="text-xs font-semibold text-slate-600">Mode pembukuan<select id="finance-book-mode" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"><option value="business">Pembukuan Usaha Perseorangan</option><option value="pt">Pembukuan Berbadan Hukum</option></select></label>
                                 <label class="text-xs font-semibold text-slate-600">Tanggal mulai pembukuan usaha<input id="finance-book-start" type="date" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"></label>
-                                <label class="text-xs font-semibold text-slate-600">Tanggal sertifikat PT (diisi setelah terbit)<input id="finance-pt-date" type="date" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"></label>
+                                <label class="text-xs font-semibold text-slate-600">Tanggal pendirian atau pengesahan<input id="finance-pt-date" type="date" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"></label>
                             </div>
-                            <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="saveFinancialBookSettings()" class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white">Simpan Pengaturan</button><span id="finance-book-status" class="text-xs text-slate-600">Pembukuan usaha berjalan.</span></div>
-                            <p class="text-[11px] text-slate-500">Catatan: tanggal mulai mengatur periode laporan, bukan mengubah tanggal transaksi. Saldo awal PT dan pengalihan aset/piutang/stok perlu dicatat terpisah berdasarkan bukti saat PT berdiri. Fitur ini belum menggantikan pemeriksaan akuntan atau pengiriman laporan ke AHU.</p>
+                            <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="saveFinancialBookSettings()" class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white">Simpan Pengaturan</button><span id="finance-book-status" class="text-xs text-slate-600">Pembukuan Usaha Perseorangan.</span></div>
+                            <p class="text-[11px] text-slate-500">Catatan: tanggal mulai mengatur periode laporan, bukan mengubah tanggal transaksi. Catat saldo awal Usaha Berbadan Hukum dan pengalihan aset, piutang, serta stok berdasarkan bukti pendirian. Pengaturan ini menentukan periode laporan di aplikasi.</p>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="grid finance-fields date-fields">
                             <label class="text-xs font-semibold text-slate-600">Dari tanggal<input id="finance-date-start" type="date" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"></label>
                             <label class="text-xs font-semibold text-slate-600">Sampai tanggal<input id="finance-date-end" type="date" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"></label>
                             <label class="text-xs font-semibold text-slate-600">Pelanggan<select id="finance-customer-filter" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><option value="">Semua pelanggan</option></select></label>
@@ -2275,17 +2289,17 @@ License: bitstream-vera
                         <div id="finance-statement-content" class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-sm text-slate-600">Pilih salah satu bagian laporan di atas.</div>
                         </div>
                         <div id="finance-pt-manual" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3">
-                            <div><h3 class="font-bold text-sm text-slate-800">Pencatatan Keuangan PT Perorangan</h3><p class="text-xs text-slate-600">Catat transaksi selain nota dan pembayaran. Pembelian stok, transfer antar rekening, modal, dan penarikan pemilik dipisahkan agar tidak keliru dihitung sebagai beban atau omzet.</p></div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                                <input id="finance-pt-entry-date" type="date" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                            <div><h3 class="font-bold text-sm text-slate-800">Pencatatan Keuangan Usaha Berbadan Hukum</h3><p class="text-xs text-slate-600">Catat transaksi selain nota dan pembayaran. Pembelian stok, transfer antar rekening, modal, dan penarikan pemilik dipisahkan agar tidak keliru dihitung sebagai beban atau omzet.</p></div>
+                            <div class="grid finance-fields date-fields">
+                                <input id="finance-pt-entry-date" type="date" aria-label="Tanggal pencatatan" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                                 <select id="finance-pt-entry-kind" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option value="expense">Beban operasional</option><option value="purchase">Pembelian persediaan</option><option value="asset">Pembelian aset tetap</option><option value="capital">Setoran modal</option><option value="loan-in">Pinjaman diterima</option><option value="loan-out">Pembayaran pokok pinjaman</option><option value="payable">Utang pembelian</option><option value="owner-draw">Penarikan pemilik</option><option value="other-income">Pendapatan lain</option><option value="transfer">Transfer kas / bank</option></select>
                                 <input id="finance-pt-entry-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                                 <select id="finance-pt-entry-account" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option value="cash">Kas</option><option value="bank">Bank</option><option value="payable">Utang / belum dibayar</option></select>
                                 <input id="finance-pt-entry-party" type="text" placeholder="Pemasok / penerima / sumber dana" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                                 <input id="finance-pt-entry-note" type="text" placeholder="Keterangan / nomor bukti" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                             </div>
-                            <button type="button" onclick="savePTFinancialEntry()" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white">Simpan Pencatatan PT</button>
-                            <div class="border-t border-indigo-100 pt-3"><h4 class="font-bold text-sm">Saldo Awal PT (diisi satu kali pada tanggal PT berdiri)</h4><p class="text-xs text-slate-600 mb-2">Isi berdasarkan bukti dan kondisi saat PT mulai beroperasi. Jangan masukkan omzet; saldo awal bukan pendapatan.</p>
+                            <button type="button" onclick="savePTFinancialEntry()" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white">Simpan Pencatatan</button>
+                            <div class="border-t border-indigo-100 pt-3"><h4 class="font-bold text-sm">Saldo Awal Usaha Berbadan Hukum</h4><p class="text-xs text-slate-600 mb-2">Isi berdasarkan bukti pada awal kegiatan Usaha Berbadan Hukum. Jangan masukkan omzet; saldo awal bukan pendapatan.</p>
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                     <input id="finance-open-cash" type="number" min="0" placeholder="Kas awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                                     <input id="finance-open-bank" type="number" min="0" placeholder="Bank awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
@@ -2300,12 +2314,12 @@ License: bitstream-vera
                         <div id="finance-legacy-entry-forms" class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div class="rounded-xl border border-slate-200 p-4 space-y-3">
                                 <h3 class="font-bold text-sm text-slate-800">Catat Biaya Operasional</h3>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="finance-expense-date" type="date" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><select id="finance-expense-category" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option>Listrik</option><option>Kemasan</option><option>Transportasi</option><option>Gaji / Tenaga Kerja</option><option>Sewa</option><option>Perawatan</option><option>Promosi</option><option>Lainnya</option></select></div>
+                                <div class="grid finance-fields date-fields"><input id="finance-expense-date" type="date" aria-label="Tanggal biaya" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><select id="finance-expense-category" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option>Listrik</option><option>Kemasan</option><option>Transportasi</option><option>Gaji / Tenaga Kerja</option><option>Sewa</option><option>Perawatan</option><option>Promosi</option><option>Lainnya</option></select></div>
                                 <input id="finance-expense-description" type="text" placeholder="Keterangan biaya" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-expense-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('expense')" class="w-full rounded-lg bg-rose-600 hover:bg-rose-700 text-white py-2.5 text-sm font-bold">Simpan Biaya</button>
                             </div>
                             <div class="rounded-xl border border-slate-200 p-4 space-y-3">
                                 <h3 class="font-bold text-sm text-slate-800">Catat Pemasukan Lain</h3>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="finance-income-date" type="date" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><select id="finance-income-category" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option>Pendapatan jasa</option><option>Pengembalian dana</option><option>Pendapatan lainnya</option></select></div>
+                                <div class="grid finance-fields date-fields"><input id="finance-income-date" type="date" aria-label="Tanggal pemasukan" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><select id="finance-income-category" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><option>Pendapatan jasa</option><option>Pengembalian dana</option><option>Pendapatan lainnya</option></select></div>
                                 <input id="finance-income-description" type="text" placeholder="Keterangan pemasukan" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-income-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('income')" class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 text-sm font-bold">Simpan Pemasukan</button>
                             </div>
                         </div>
@@ -2515,7 +2529,7 @@ License: bitstream-vera
 
                 <!-- ==================== TAB 3: MENU REKAPAN STOK & KEUNTUNGAN ==================== -->
                 <section id="tab-rekapan-stok" class="tab-section hidden space-y-6">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="grid stock-kpi-grid gap-4">
                         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                             <div class="flex items-center justify-between">
                                 <p class="text-xs font-semibold text-slate-500 uppercase">Modal Stok Belum Terjual</p>
@@ -2532,6 +2546,15 @@ License: bitstream-vera
                             </div>
                             <h3 id="stock-kpi-sold" class="text-xl font-extrabold text-slate-800 mt-2">0 Unit</h3>
                             <p class="text-[11px] text-slate-400 mt-1">Akumulasi seluruh transaksi</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-xs font-semibold text-slate-500 uppercase">Total Harga Item Terjual</p>
+                                <i class="fa-solid fa-receipt text-brand-500" aria-hidden="true"></i>
+                            </div>
+                            <h3 id="stock-kpi-sales-value" class="text-xl font-extrabold text-slate-800 mt-2 break-words">Rp 0</h3>
+                            <p class="text-[11px] text-slate-400 mt-1">Nilai item pada nota sebelum diskon</p>
                         </div>
 
                         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
@@ -2578,6 +2601,7 @@ License: bitstream-vera
                                         <th class="py-3.5 px-4 text-right">Harga Modal</th>
                                         <th class="py-3.5 px-4 text-right">Modal Stok Tersisa</th>
                                         <th class="py-3.5 px-4 text-right">Harga Jual</th>
+                                        <th scope="col" class="py-3.5 px-4 text-right">Total Harga Terjual</th>
                                         <th class="py-3.5 px-4 text-right">Keuntungan</th>
                                         <th class="py-3.5 px-4 text-right">Laba Setelah Diskon</th>
                                     </tr>
@@ -4037,6 +4061,22 @@ function printRowGroups(heights, firstBudget, pageBudget) {
         used += height;
     }
     if (start < heights.length) groups.push({ start, end: heights.length, startsOnPage });
+    if (groups.length < 2) return groups;
+
+    const last = groups.at(-1);
+    const previous = groups.at(-2);
+    let lastHeight = used;
+    let previousHeight = heights.slice(previous.start, previous.end).reduce((sum, height) => sum + height, 0);
+    while (previous.end - previous.start > 1) {
+        const height = heights[previous.end - 1];
+        if (lastHeight + height > pageBudget || lastHeight + height > previousHeight) break;
+        const imbalance = Math.abs(previousHeight - lastHeight);
+        if (Math.abs(previousHeight - lastHeight - 2 * height) >= imbalance) break;
+        previousHeight -= height;
+        lastHeight += height;
+        previous.end--;
+        last.start--;
+    }
     return groups;
 }
 
@@ -4060,21 +4100,24 @@ function paginatePrintTables(stage, heightMM) {
         if (unit !== currentUnit) { currentUnit = unit; pageAnchor = unit; }
         const rows = [...table.tBodies].flatMap(body => [...body.rows]);
         if (!rows.length || rows.some(row => [...row.cells].some(cell => cell.rowSpan !== 1))) continue;
-        const keepFinalSection = table.closest('.reseller-bill-page, .payment-recap-page');
-        // Sisakan ruang tambahan pada laporan dengan rincian pembayaran yang padat.
-        const usableHeight = (heightMM - (keepFinalSection ? 23 : 7)) * 96 / 25.4;
+        const denseTable = table.closest('.reseller-bill-page, .payment-recap-page');
+        const sheetHeight = heightMM * 96 / 25.4;
+        // Rincian pembayaran membutuhkan toleransi tambahan untuk ukuran baris di mesin cetak.
+        const usableHeight = sheetHeight - (denseTable ? 23 : 7) * 96 / 25.4;
         const headerHeight = table.tHead.getBoundingClientRect().height;
         if (headerHeight >= usableHeight) continue;
         const footerHeight = table.tFoot?.getBoundingClientRect().height || 0;
         const fullBudget = usableHeight - headerHeight;
-        const offset = Math.max(0, table.getBoundingClientRect().top - pageAnchor.getBoundingClientRect().top) % usableHeight;
-        const heights = rows.map((row, i) => Math.ceil(row.getBoundingClientRect().height) + (i === rows.length - 1 ? footerHeight : 0));
+        const offset = Math.max(0, table.getBoundingClientRect().top - pageAnchor.getBoundingClientRect().top) % sheetHeight;
+        const heights = rows.map(row => row.getBoundingClientRect().height);
         rows.forEach((row, i) => { if (heights[i] > fullBudget) row.classList.add('print-oversize-row'); });
         const lastRow = heights.length - 1;
-        if (keepFinalSection && table.nextElementSibling) {
-            const bottom = keepFinalSection.lastElementChild.getBoundingClientRect().bottom;
-            const tail = Math.ceil(Math.max(0, bottom - table.getBoundingClientRect().bottom));
-            if (heights[lastRow] + tail <= fullBudget) heights[lastRow] += tail;
+        heights[lastRow] += footerHeight;
+        const report = table.closest('.sales-recap-document, .shipping-recap-document, .stock-recap-document, .procurement-recap-document');
+        const tailSection = denseTable || report;
+        if (tailSection && table.nextElementSibling) {
+            const tailHeight = Math.max(0, tailSection.lastElementChild.getBoundingClientRect().bottom - table.getBoundingClientRect().bottom);
+            if (heights[lastRow] + tailHeight <= fullBudget) heights[lastRow] += tailHeight;
         }
         const groups = printRowGroups(heights, fullBudget - offset, fullBudget);
         if (groups.length === 1 && !groups[0].startsOnPage) continue;
@@ -5828,7 +5871,7 @@ function printShippingReceipt() {
             if(start) start.value=cfg.startDate||businessDate();
             if(pt) pt.value=cfg.ptDate||'';
             const status=document.getElementById('finance-book-status');
-            if(status) status.textContent=cfg.mode==='pt' ? `Mode PT Perorangan · mulai ${cfg.ptDate||'tanggal PT belum diisi'}` : `Mode usaha saat ini · mulai ${cfg.startDate||'-'}`;
+            if(status) status.textContent=cfg.mode==='pt' ? `Pembukuan Berbadan Hukum · mulai ${cfg.ptDate||'tanggal pendirian belum diisi'}` : `Pembukuan Usaha Perseorangan · mulai ${cfg.startDate||'-'}`;
             const modeSelect=document.getElementById('finance-book-mode'); if(modeSelect&&!modeSelect.dataset.boundMode){modeSelect.addEventListener('change',()=>{setFinancialModeUI();renderFinancialReport();});modeSelect.dataset.boundMode='1';}
             loadFinancialOpeningBalanceForm();
         }
@@ -5837,8 +5880,8 @@ function printShippingReceipt() {
             const startDate=document.getElementById('finance-book-start')?.value||'';
             const ptDate=document.getElementById('finance-pt-date')?.value||'';
             if(!startDate) return showToast('Tanggal mulai pembukuan wajib diisi.','warning');
-            if(mode==='pt'&&!ptDate) return showToast('Isi tanggal sertifikat PT Perorangan terlebih dahulu.','warning');
-            if(mode==='pt'&&ptDate<startDate) return showToast('Tanggal PT tidak boleh lebih awal dari tanggal mulai usaha pada pengaturan ini.','warning');
+            if(mode==='pt'&&!ptDate) return showToast('Isi tanggal pendirian atau pengesahan Usaha Berbadan Hukum terlebih dahulu.','warning');
+            if(mode==='pt'&&ptDate<startDate) return showToast('Tanggal pendirian atau pengesahan harus sama dengan atau setelah tanggal mulai usaha.','warning');
             if(!Array.isArray(appState.financialEntries)) appState.financialEntries=[];
             const old=appState.financialEntries.find(x=>x && x.type==='book-settings');
             const cfg={id:old?.id||'FIN-BOOK-SETTINGS',type:'book-settings',mode,startDate,ptDate,updatedAt:new Date().toISOString()};
@@ -5918,13 +5961,13 @@ function printShippingReceipt() {
                 const net=rows.reduce((a,r)=>a+r[1],0); rows.push(['Arus kas bersih dari data yang tersedia',net]);
                 el.innerHTML='<h4 class="font-bold mb-2">3. Laporan Arus Kas</h4>'+table(rows)+'<p class="text-xs text-amber-700 mt-2">Transfer kas/bank dan pembelian yang dicatat sebagai utang tidak dihitung sebagai arus kas bersih. Klasifikasi operasi/investasi/pendanaan dan saldo awal/akhir perlu direkonsiliasi.</p>';
             } else if(kind==='notes') {
-                const mode=getFinancialBookSettings().mode==='pt'?'PT Perorangan':'Usaha Saat Ini';
+                const mode=getFinancialBookSettings().mode==='pt'?'Usaha Berbadan Hukum':'Usaha Perseorangan';
                 el.innerHTML=`<h4 class="font-bold mb-2">4. Catatan atas Laporan Keuangan</h4><div class="space-y-2 text-xs"><p><b>Entitas/pembukuan:</b> ${mode}</p><p><b>Dasar data:</b> nota tersimpan, riwayat pembayaran, serta catatan biaya dan pemasukan lain pada aplikasi.</p><p><b>Pengakuan penjualan:</b> penjualan dihitung dari nota pada tanggal transaksi; pembayaran dicatat terpisah sebagai arus kas dan pengurang piutang.</p><p><b>Persediaan dan HPP:</b> biaya historis pada item digunakan bila tersedia; biaya produk saat ini hanya perkiraan untuk transaksi lama yang tidak menyimpan biaya historis.</p><p><b>Keterbatasan:</b> saldo kas/bank, persediaan akhir, aset tetap, penyusutan, utang, pajak, dan modal perlu dilengkapi serta direkonsiliasi sebelum laporan final.</p></div>`;
             } else if(kind==='journal') {
                 const rows=[];
                 for(const o of d.orders){const gross=Number(o.grandTotal)||Number(o.subtotal)||0; rows.push([`${esc(String(o.date||'').slice(0,10))} · Penjualan ${esc(o.invoiceNumber||o.invoice||o.id||'nota')}`,gross]); for(const pay of (o.paymentHistory||[])){if(pay.date && String(pay.date).slice(0,10)>=(d.start||'')&&String(pay.date).slice(0,10)<=(d.end||'9999-12-31')) rows.push([`${esc(String(pay.date).slice(0,10))} · Penerimaan pembayaran ${esc(o.invoiceNumber||o.id||'nota')}`,Number(pay.amount)||0]);}}
                 for(const x of d.entries.filter(x=>x.type==='expense'||x.type==='income')) rows.push([`${esc(String(x.date||'').slice(0,10))} · ${x.type==='expense'?'Beban':'Pendapatan lain'} · ${esc(x.category||'')} ${esc(x.description||'')}`,x.type==='expense'?-(Number(x.amount)||0):(Number(x.amount)||0)]);
-                for(const x of d.entries.filter(x=>x.type==='pt-manual')) rows.push([`${esc(String(x.date||'').slice(0,10))} · ${esc(x.subtype||'Transaksi PT')} · ${esc(x.party||'')} ${esc(x.description||'')} [${esc(x.account||'')}]`,(x.subtype==='expense'||x.subtype==='purchase'||x.subtype==='asset'||x.subtype==='loan-out'||x.subtype==='owner-draw')?-(Number(x.amount)||0):(Number(x.amount)||0)]);
+                for(const x of d.entries.filter(x=>x.type==='pt-manual')) rows.push([`${esc(String(x.date||'').slice(0,10))} · ${esc(x.subtype||'Transaksi Usaha Berbadan Hukum')} · ${esc(x.party||'')} ${esc(x.description||'')} [${esc(x.account||'')}]`,(x.subtype==='expense'||x.subtype==='purchase'||x.subtype==='asset'||x.subtype==='loan-out'||x.subtype==='owner-draw')?-(Number(x.amount)||0):(Number(x.amount)||0)]);
                 el.innerHTML='<h4 class="font-bold mb-2">5. Jurnal dan Buku Besar (ringkasan)</h4>'+table(rows.sort((a,b)=>String(a[0]).localeCompare(String(b[0]))))+'<p class="text-xs text-amber-700 mt-2">Ini daftar transaksi sumber, belum merupakan jurnal debit-kredit lengkap. Pemetaan akun dan saldo awal perlu diselesaikan sebelum pembukuan dinyatakan lengkap.</p>';
             }
         }
@@ -5953,8 +5996,8 @@ function printShippingReceipt() {
             const isPT=getFinancialBookSettings().mode==='pt';
             const pt=document.getElementById('finance-pt-statements'), manual=document.getElementById('finance-pt-manual'), legacy=document.getElementById('finance-legacy-entry-forms');
             if(pt) pt.classList.toggle('hidden',!isPT); if(manual) manual.classList.toggle('hidden',!isPT); if(legacy) legacy.classList.toggle('hidden',isPT);
-            const heading=document.querySelector('#tab-laporan-keuangan h2'); if(heading) heading.innerHTML='<i class="fa-solid fa-chart-pie text-brand-600 mr-2"></i>'+(isPT?'Ringkasan Keuangan PT Perorangan':'Ringkasan Keuangan');
-            const desc=document.querySelector('#tab-laporan-keuangan h2 + p'); if(desc) desc.textContent=isPT?'Laporan PT berdasarkan nota, pembayaran, saldo awal, dan pencatatan keuangan PT.':'Omzet, diskon, modal, laba, penerimaan pembayaran, piutang, dan biaya dalam satu periode.';
+            const heading=document.querySelector('#tab-laporan-keuangan h2'); if(heading) heading.innerHTML='<i class="fa-solid fa-chart-pie text-brand-600 mr-2"></i>'+(isPT?'Ringkasan Keuangan Usaha Berbadan Hukum':'Ringkasan Keuangan');
+            const desc=document.querySelector('#tab-laporan-keuangan h2 + p'); if(desc) desc.textContent=isPT?'Laporan Usaha Berbadan Hukum berdasarkan nota, pembayaran, saldo awal, dan catatan keuangan.':'Omzet, diskon, modal, laba, penerimaan pembayaran, piutang, dan biaya dalam satu periode.';
         }
         function renderFinancialReport() {
             if(!document.getElementById('finance-kpi-revenue')) return;
@@ -5964,7 +6007,7 @@ function printShippingReceipt() {
             Object.entries(values).forEach(([k,v])=>{const el=document.getElementById('finance-kpi-'+k);if(el)el.textContent=fmt(v);});
             const cash=document.getElementById('finance-cash-summary'); if(cash) cash.textContent=`Pembayaran diterima pada periode: ${fmt(d.paid)} · Piutang tersisa dari nota terpilih: ${fmt(d.receivables)} · Nota: ${d.orders.length}`;
             const body=document.getElementById('finance-entries-tbody');
-            if(body) body.innerHTML=d.entries.filter(x=>x.type==='expense'||x.type==='income'||x.type==='pt-manual').slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(x=>`<tr class="border-t border-slate-100"><td class="p-3 whitespace-nowrap">${escapeHTML(formatDateID(x.date))}</td><td class="p-3">${(x.type==='expense'||(x.type==='pt-manual'&&x.subtype==='expense'))?'<span class="text-rose-700 font-bold">Biaya</span>':(x.type==='pt-manual'?'<span class="text-indigo-700 font-bold">'+escapeHTML(x.subtype||'PT')+'</span>':'<span class="text-indigo-700 font-bold">Pemasukan</span>')}</td><td class="p-3">${escapeHTML(x.category||x.party||x.account||'')}${x.description?`<div class="text-slate-500">${escapeHTML(x.description)}</div>`:''}</td><td class="p-3 text-right font-semibold whitespace-nowrap">${fmt(x.amount)}</td><td class="p-3 text-center"><button type="button" onclick="deleteFinancialEntry('${String(x.id).replace(/'/g,"\'")}')" class="text-rose-600 font-bold">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan pada periode ini.</td></tr>';
+            if(body) body.innerHTML=d.entries.filter(x=>x.type==='expense'||x.type==='income'||x.type==='pt-manual').slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(x=>`<tr class="border-t border-slate-100"><td class="p-3 whitespace-nowrap">${escapeHTML(formatDateID(x.date))}</td><td class="p-3">${(x.type==='expense'||(x.type==='pt-manual'&&x.subtype==='expense'))?'<span class="text-rose-700 font-bold">Biaya</span>':(x.type==='pt-manual'?'<span class="text-indigo-700 font-bold">'+escapeHTML(x.subtype||'Usaha Berbadan Hukum')+'</span>':'<span class="text-indigo-700 font-bold">Pemasukan</span>')}</td><td class="p-3">${escapeHTML(x.category||x.party||x.account||'')}${x.description?`<div class="text-slate-500">${escapeHTML(x.description)}</div>`:''}</td><td class="p-3 text-right font-semibold whitespace-nowrap">${fmt(x.amount)}</td><td class="p-3 text-center"><button type="button" onclick="deleteFinancialEntry('${String(x.id).replace(/'/g,"\'")}')" class="text-rose-600 font-bold">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan pada periode ini.</td></tr>';
             let note=''; if(d.estimatedCostItems) note+=`${d.estimatedCostItems} baris produk memakai perkiraan modal produk saat ini. `; if(d.missingCostItems) note+=`${d.missingCostItems} baris produk tidak memiliki data modal; laba dapat lebih tinggi dari sebenarnya.`;
             const noteEl=document.getElementById('finance-cost-warning'); if(noteEl) noteEl.textContent=note;
             const statement=document.getElementById('finance-statement-content'); if(statement && !statement.dataset.initialized){showFinancialStatement('income');statement.dataset.initialized='1';}
@@ -5986,7 +6029,7 @@ function printShippingReceipt() {
             if(await saveState(true)){renderFinancialReport();showToast('Catatan dihapus.','success');}
         }
         async function savePTFinancialEntry() {
-            if(getFinancialBookSettings().mode!=='pt') return showToast('Pilih mode Pembukuan PT Perorangan terlebih dahulu.','warning');
+            if(getFinancialBookSettings().mode!=='pt') return showToast('Pilih mode Pembukuan Berbadan Hukum terlebih dahulu.','warning');
             const date=document.getElementById('finance-pt-entry-date')?.value||businessDate();
             const kind=document.getElementById('finance-pt-entry-kind')?.value||'expense';
             const amount=Number(document.getElementById('finance-pt-entry-amount')?.value);
@@ -5997,17 +6040,17 @@ function printShippingReceipt() {
             const subtype=kind==='expense'?'expense':kind==='other-income'?'other-income':kind;
             if(!Array.isArray(appState.financialEntries)) appState.financialEntries=[];
             appState.financialEntries.push({id:'FIN-PT-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),type:'pt-manual',subtype,date,amount,account,party,description:note,bookMode:'pt',createdAt:new Date().toISOString()});
-            if(await saveState(true)){document.getElementById('finance-pt-entry-amount').value='';document.getElementById('finance-pt-entry-party').value='';document.getElementById('finance-pt-entry-note').value='';renderFinancialReport();showToast('Pencatatan PT tersimpan dan disinkronkan.','success');}
+            if(await saveState(true)){document.getElementById('finance-pt-entry-amount').value='';document.getElementById('finance-pt-entry-party').value='';document.getElementById('finance-pt-entry-note').value='';renderFinancialReport();showToast('Pencatatan Usaha Berbadan Hukum tersimpan dan disinkronkan.','success');}
         }
         async function saveFinancialOpeningBalance() {
-            if(getFinancialBookSettings().mode!=='pt') return showToast('Saldo awal ini khusus mode PT Perorangan.','warning');
+            if(getFinancialBookSettings().mode!=='pt') return showToast('Pilih Pembukuan Berbadan Hukum untuk mengisi saldo awal.','warning');
             const ids={cash:'finance-open-cash',bank:'finance-open-bank',inventory:'finance-open-inventory',receivables:'finance-open-receivables',fixedAssets:'finance-open-fixed',liabilities:'finance-open-liabilities',equity:'finance-open-equity'};
             const values={}; for(const [key,id] of Object.entries(ids)){const raw=document.getElementById(id)?.value;const n=raw===''||raw==null?0:Number(raw);if(!Number.isFinite(n)||n<0)return showToast('Saldo awal harus berupa angka nol atau lebih.','warning');values[key]=n;}
             const existing=(appState.financialEntries||[]).find(x=>x&&x.type==='opening-balance'&&x.bookMode==='pt');
             if(!Array.isArray(appState.financialEntries)) appState.financialEntries=[];
             appState.financialEntries=appState.financialEntries.filter(x=>!(x&&x.type==='opening-balance'&&x.bookMode==='pt'));
             appState.financialEntries.push({id:existing?.id||'FIN-PT-OPENING',type:'opening-balance',bookMode:'pt',date:getFinancialBookSettings().ptDate||getFinancialBookSettings().startDate,...values,updatedAt:new Date().toISOString()});
-            if(await saveState(true)){renderFinancialReport();showToast('Saldo awal PT tersimpan. Pastikan nilainya sesuai bukti dan tidak dicatat ganda.','success');}
+            if(await saveState(true)){renderFinancialReport();showToast('Saldo awal Usaha Berbadan Hukum tersimpan. Pastikan nilainya sesuai bukti dan tidak dicatat ganda.','success');}
         }
         function loadFinancialOpeningBalanceForm() {
             const open=(appState.financialEntries||[]).find(x=>x&&x.type==='opening-balance'&&x.bookMode==='pt')||{};
@@ -6025,7 +6068,7 @@ function printShippingReceipt() {
             const rows=[['Omzet penjualan',d.revenue],['Diskon',-d.discount],['Penjualan bersih',d.netSales],['Modal barang terjual',-d.cogs],['Laba kotor setelah diskon',d.gross],['Biaya operasional',-d.expenses],['Pemasukan lain',d.otherIncome],['Laba bersih operasional',d.netProfit],['Pembayaran diterima pada periode',d.paid],['Piutang tersisa',d.receivables]];
             const rowHTML=rows.map(([label,value],i)=>`<tr${i===7?' class="financial-report-total"':''}><td>${escapeHTML(label)}</td><td class="financial-report-amount">${value<0?'(':''}${fmt(Math.abs(value))}${value<0?')':''}</td></tr>`).join('');
             const isPT=getFinancialBookSettings().mode==='pt';
-            const modeLabel=isPT?'Pembukuan PT Perorangan':'Pembukuan Usaha Saat Ini';
+            const modeLabel=isPT?'Pembukuan Berbadan Hukum':'Pembukuan Usaha Perseorangan';
             const note=`Laporan ini merupakan ringkasan berdasarkan data yang tersimpan pada aplikasi untuk periode terpilih. Pembayaran diterima dan piutang ditampilkan sebagai informasi penerimaan/tagihan, bukan penambah omzet. Laba bersih operasional belum termasuk pajak dan biaya yang belum dicatat. Laporan ini belum menggantikan laporan keuangan lengkap sesuai SAK EMKM.`;
             const html=`<section class="financial-report-document bg-white text-slate-900">
                 ${renderStandardDocumentHeader(c,'LAPORAN KEUANGAN',docNo,printDate,{headerClass:'financial-report-header'})}
@@ -6033,7 +6076,7 @@ function printShippingReceipt() {
                 ${isPT ? `                <h3 style="font-weight:700;margin:6mm 0 2mm">1. Laporan Laba Rugi</h3>
                 <table data-print-table="Laporan Laba Rugi" class="financial-report-table"><caption class="print-table-caption">Laporan Laba Rugi</caption><thead><tr><th>Uraian</th><th>Jumlah (Rp)</th></tr></thead><tbody>${rowHTML}</tbody></table>
                 <h3 style="font-weight:700;margin:6mm 0 2mm">2. Neraca / Posisi Keuangan</h3>
-                <p class="financial-report-note">Saldo awal PT (bila sudah diisi): kas ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.cash||0)}, bank ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.bank||0)}, persediaan ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.inventory||0)}, piutang ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.receivables||0)}, aset tetap ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.fixedAssets||0)}, utang ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.liabilities||0)}, modal ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.equity||0)}. Neraca belum final sampai saldo berjalan, penyusutan, dan rekonsiliasi diverifikasi. Piutang berjalan dari nota: ${fmt(d.receivables)}.</p>
+                <p class="financial-report-note">Saldo awal Usaha Berbadan Hukum: kas ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.cash||0)}, bank ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.bank||0)}, persediaan ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.inventory||0)}, piutang ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.receivables||0)}, aset tetap ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.fixedAssets||0)}, utang ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.liabilities||0)}, modal ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.equity||0)}. Neraca belum final sampai saldo berjalan, penyusutan, dan rekonsiliasi diverifikasi. Piutang berjalan dari nota: ${fmt(d.receivables)}.</p>
                 <h3 style="font-weight:700;margin:6mm 0 2mm">3. Laporan Arus Kas (data tersedia)</h3>
                 <table data-print-table="Laporan Arus Kas" class="financial-report-table"><caption class="print-table-caption">Laporan Arus Kas</caption><thead><tr><th scope="col">Arus Kas</th><th scope="col">Jumlah (Rp)</th></tr></thead><tbody><tr><td>Penerimaan pembayaran nota</td><td>${fmt(d.paid)}</td></tr><tr><td>Pemasukan lain tercatat</td><td>${fmt(d.otherIncome)}</td></tr><tr><td>Pengeluaran operasional tercatat</td><td>(${fmt(d.expenses)})</td></tr><tr class="financial-report-total"><td>Arus kas bersih dari data tersedia</td><td>${fmt(d.paid+d.otherIncome-d.expenses)}</td></tr></tbody></table>
                 <h3 style="font-weight:700;margin:6mm 0 2mm">4. Catatan atas Laporan Keuangan</h3>
@@ -7255,11 +7298,12 @@ function printShippingReceipt() {
             const analytics = calculateStockAnalytics();
             const tbody = document.getElementById('stock-recap-tbody');
 
-            let totalAsset = 0, totalSoldQty = 0, totalGrossProfit = 0, totalNetProfit = 0;
+            let totalAsset = 0, totalSoldQty = 0, totalSalesValue = 0, totalGrossProfit = 0, totalNetProfit = 0;
 
             tbody.innerHTML = analytics.map(row => {
                 totalAsset += row.stockAssetValue;
                 totalSoldQty += row.qtySold;
+                totalSalesValue += row.grossRevenue;
                 totalGrossProfit += row.profitBeforeDisc;
                 totalNetProfit += row.profitAfterDisc;
 
@@ -7275,6 +7319,7 @@ function printShippingReceipt() {
                         <td class="py-3.5 px-4 text-right text-slate-600">${formatRupiah(row.displayUnitCost)}</td>
                         <td class="py-3.5 px-4 text-right text-slate-800 font-semibold">${formatRupiah(row.stockAssetValue)}</td>
                         <td class="py-3.5 px-4 text-right text-slate-800 font-medium">${formatRupiah(row.price)}</td>
+                        <td class="py-3.5 px-4 text-right font-semibold text-slate-800 whitespace-nowrap">${formatRupiah(row.grossRevenue)}</td>
                         <td class="py-3.5 px-4 text-right font-bold text-amber-600">${formatRupiah(row.profitBeforeDisc)}</td>
                         <td class="py-3.5 px-4 text-right font-extrabold text-brand-700">${formatRupiah(row.profitAfterDisc)}</td>
                     </tr>
@@ -7283,6 +7328,7 @@ function printShippingReceipt() {
 
             document.getElementById('stock-kpi-asset').textContent = formatRupiah(totalAsset);
             document.getElementById('stock-kpi-sold').textContent = `${totalSoldQty} Unit`;
+            document.getElementById('stock-kpi-sales-value').textContent = formatRupiah(totalSalesValue);
             document.getElementById('stock-kpi-gross-profit').textContent = formatRupiah(totalGrossProfit);
             document.getElementById('stock-kpi-net-profit').textContent = formatRupiah(totalNetProfit);
             renderProcurementList();
@@ -7428,6 +7474,7 @@ function printShippingReceipt() {
             const totalGross = analytics.reduce((s, r) => s + r.profitBeforeDisc, 0);
             const totalNet = analytics.reduce((s, r) => s + r.profitAfterDisc, 0);
             const totalStockValue = analytics.reduce((s, r) => s + r.stockAssetValue, 0);
+            const totalSalesValue = analytics.reduce((s, r) => s + r.grossRevenue, 0);
 
             const rows = analytics.map((r, i) => `
                 <tr class="border-b border-slate-200 text-xs">
@@ -7438,6 +7485,7 @@ function printShippingReceipt() {
                     <td class="py-2 px-2 text-right">${formatRupiah(r.cost)}</td>
                     <td class="py-2 px-2 text-right">${formatRupiah(r.stockAssetValue)}</td>
                     <td class="py-2 px-2 text-right">${formatRupiah(r.price)}</td>
+                    <td class="py-2 px-2 text-right font-semibold">${formatRupiah(r.grossRevenue)}</td>
                     <td class="py-2 px-2 text-right font-bold">${formatRupiah(r.profitBeforeDisc)}</td>
                     <td class="py-2 px-2 text-right font-extrabold text-brand-800">${formatRupiah(r.profitAfterDisc)}</td>
                 </tr>
@@ -7447,10 +7495,11 @@ function printShippingReceipt() {
             document.getElementById('print-area').innerHTML = `
                 <div class="stock-recap-document border-2 border-slate-800 p-6 rounded-xl space-y-6">
                     ${renderStandardDocumentHeader(c, 'LAPORAN STOK & LABA', stockDocNo, stockPrintDate)}
-                    <p class="text-xs"><strong>Modal Stok Belum Terjual:</strong> ${formatRupiah(totalStockValue)}</p>
+                    <p class="text-xs"><strong>Modal Stok Belum Terjual:</strong> ${formatRupiah(totalStockValue)}<br>
+                        <strong>Total Harga Item Terjual Sebelum Diskon:</strong> ${formatRupiah(totalSalesValue)}</p>
 
                     <table data-print-table="Daftar Stok dan Laba" class="w-full border-collapse border border-slate-300"><caption class="print-table-caption">Daftar Stok dan Laba</caption>
-                        <colgroup><col style="width:4%"><col style="width:22%"><col style="width:7%"><col style="width:7%"><col style="width:11%"><col style="width:13%"><col style="width:11%"><col style="width:12%"><col style="width:13%"></colgroup>
+                        <colgroup><col style="width:3%"><col style="width:19%"><col style="width:6%"><col style="width:6%"><col style="width:10%"><col style="width:11%"><col style="width:10%"><col style="width:12%"><col style="width:11%"><col style="width:12%"></colgroup>
                         <thead>
                             <tr class="bg-slate-800 text-white text-[10px] uppercase">
                                 <th class="py-2 px-2">No</th>
@@ -7460,6 +7509,7 @@ function printShippingReceipt() {
                                 <th class="py-2 px-2 text-right">Harga Modal</th>
                                 <th class="py-2 px-2 text-right">Modal Stok Tersisa</th>
                                 <th class="py-2 px-2 text-right">Harga Jual</th>
+                                <th scope="col" class="py-2 px-2 text-right">Total Harga Terjual</th>
                                 <th class="py-2 px-2 text-right">Keuntungan</th>
                                 <th class="py-2 px-2 text-right">Laba Setelah Diskon</th>
                             </tr>
@@ -7467,7 +7517,8 @@ function printShippingReceipt() {
                         <tbody>${rows}</tbody>
                         <tfoot>
                             <tr class="bg-slate-100 font-extrabold text-xs border-t-2 border-slate-800">
-                                <td colspan="7" class="py-2.5 px-3 text-right">TOTAL KEUNTUNGAN:</td>
+                                <td colspan="7" class="py-2.5 px-3 text-right">TOTAL PENJUALAN DAN LABA</td>
+                                <td class="py-2.5 px-3 text-right">${formatRupiah(totalSalesValue)}</td>
                                 <td class="py-2.5 px-2 text-right">${formatRupiah(totalGross)}</td>
                                 <td class="py-2.5 px-2 text-right text-brand-800">${formatRupiah(totalNet)}</td>
                             </tr>
