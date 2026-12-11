@@ -6,6 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="jv-release" content="2026-12-11-dokumen-ios">
     <script>
 const BACKEND_STORAGE_KEY = 'jv_supabase_connection_v1';
 
@@ -50,12 +51,21 @@ function normalizeBackendConfig(input) {
     };
 }
 
+const productionBackend = location.origin === 'https://jvfoodcenter.vercel.app' ? {
+    url: 'https://lokregjqsmohzsxkkcoj.supabase.co',
+    publishableKey: "sb_publishable_uxfE0h1fZ20GbkQzdqd9Rg_qorPVvAd",
+    mode: 'legacy',
+    redirectUrl: 'https://jvfoodcenter.vercel.app/',
+    documentPreviewUrl: 'https://jvfoodcenter.vercel.app/api/document-preview',
+    trackingUrl: 'https://jvfoodcenter.vercel.app/cek-resi.html'
+} : null;
 const JV_BACKEND = (() => {
     try {
         const saved = localStorage.getItem(BACKEND_STORAGE_KEY);
-        return saved ? normalizeBackendConfig(JSON.parse(saved)) : null;
+        if (saved === 'simulation') return null;
+        return saved ? normalizeBackendConfig(JSON.parse(saved)) : productionBackend;
     } catch (_) {
-        return null;
+        return productionBackend;
     }
 })();
 const IS_SIMULATION = JV_BACKEND === null;
@@ -1218,7 +1228,21 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-qr :is(img,canvas) { width: 21mm !important; height: 21mm !important; flex-basis: 21mm !important; }
 }
 
-.print-table-title { display: none; }
+
+.print-table-caption {
+    caption-side: top;
+    display: table-caption;
+    visibility: visible;
+    padding: .38em .62em;
+    border: 1px solid #94a3b8;
+    border-bottom: 0;
+    background: #e2e8f0;
+    color: #0f172a;
+    font: 700 .9rem/1.23 Arial, sans-serif;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
 .shipping-items-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9em; line-height: 1.3; }
 .shipping-items-table :is(th, td) { padding: .9mm .65mm; border-bottom: 1px dotted #94a3b8; overflow-wrap: anywhere; }
 .shipping-items-table th { font-weight: 750; }
@@ -1231,17 +1255,17 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         break-after: avoid;
         page-break-after: avoid;
     }
-    [data-active-print] table[data-print-table] .print-table-title > th {
-        padding: 1.1mm 1.4mm !important;
-        border: 1px solid #94a3b8;
-        background: #e2e8f0 !important;
-        color: #0f172a !important;
-        text-align: left !important;
+    table[data-print-table] > .print-table-caption {
+        display: table-caption !important;
+        visibility: visible !important;
+        position: static !important;
+        color: #111 !important;
+        background: #fff !important;
         font-size: 9pt;
-        font-weight: 750;
-        line-height: 1.18;
+        break-after: avoid;
+        page-break-after: avoid;
     }
-    body[data-print-view="thermal"] [data-active-print] .print-table-title > th { font-size: 7pt !important; }
+    body[data-print-view="thermal"] .print-table-caption { font-size: 7pt !important; }
 }
 
 @media screen {
@@ -3045,6 +3069,7 @@ License: bitstream-vera
             </div>
             <div class="whatsapp-actions justify-end">
                 <button type="button" id="whatsapp-copy" class="whatsapp-button">Salin Pesan</button>
+                <button type="button" id="whatsapp-include-link" class="whatsapp-button" hidden>Sertakan Tautan Dokumen</button>
                 <button type="button" id="whatsapp-pdf-download" class="whatsapp-button" disabled>Unduh PDF</button>
                 <button type="button" id="whatsapp-pdf-share" class="whatsapp-button whatsapp-launch" hidden>Bagikan dengan PDF</button>
                 <a id="whatsapp-open" role="link" tabindex="0" target="_blank" rel="noopener noreferrer" aria-disabled="true" class="whatsapp-button whatsapp-launch">Buka WhatsApp</a>
@@ -3737,7 +3762,121 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
                 bodyClasses: [...document.body.classList].filter(x => /^(print-|invoice-|bill-|payment-|sales-|shipping-)/.test(x))
             };
         }
-        async function renderHighContrastQRCode(containerId, payloadText) {
+const shareDocumentCache = new Map();
+const shareDocumentStyle = `
+    .customer-document{padding:clamp(12px,4vw,32px);color:#182330;overflow-wrap:anywhere}
+    .customer-document h1{color:#064e3b;font-size:1.45rem;font-weight:bold;margin:0 0 .25rem}
+    .customer-document header{border-bottom:2px solid #047857;margin-bottom:1rem;padding-bottom:.55rem}
+    .customer-document p{margin:.35rem 0}
+    .customer-document table{width:100%;table-layout:fixed;border-collapse:collapse;margin:1rem 0}
+    .customer-document caption{text-align:left;font-weight:bold;color:#111;background:#e2e8f0;padding:.45rem;border:1px solid #94a3b8}
+    .customer-document th,.customer-document td{font-size:clamp(.68rem,2.65vw,.92rem);border:1px solid #94a3b8;padding:.45rem;overflow-wrap:anywhere}
+    .customer-document th{background:#f1f5f9;color:#111;text-align:left}
+    .customer-document td+td{text-align:right}
+    .customer-document table:first-of-type th:first-child{width:32%}
+    .customer-document .customer-document-download{display:inline-block;margin-top:1rem;background:#065f46;color:white;padding:.55rem .85rem;border-radius:.45rem;text-decoration:none}
+    @media print{
+      .customer-document{padding:0}
+      .customer-document caption{break-after:avoid;page-break-after:avoid}
+      .customer-document thead{display:table-header-group}
+      .customer-document tr{break-inside:avoid;page-break-inside:avoid}
+      .customer-document .no-print{display:none!important}
+    }`;
+
+async function createDocumentPreviewUrl(meta, snapshot, limited = false) {
+    const api = window.__getSupabaseClient?.();
+    if (!api?.functions?.invoke) throw new Error('Sesi server belum siap. Silakan masuk kembali.');
+    const { data, error } = await api.functions.invoke('document-preview', {
+        body: {
+            title: String(meta.dokumen || 'DOKUMEN'),
+            documentNumber: String(meta.nomor || ''),
+            companyName: String(meta.perusahaan || ''),
+            ...snapshot,
+            customerShare: limited
+        }
+    });
+    if (error || !/^[A-Za-z0-9_-]{40,60}$/.test(data?.token || '')) {
+        throw new Error(error?.message || 'Server tidak dapat membuat tautan dokumen.');
+    }
+    if (limited && !(Date.parse(data.expiresAt || '') > Date.now())) {
+        throw new Error('Server belum mendukung masa berlaku tautan. Gunakan opsi PDF.');
+    }
+    const preview = new URL(JV_BACKEND.documentPreviewUrl || '/api/document-preview', location.origin);
+    if (preview.protocol !== 'https:') throw new Error('Alamat pratinjau dokumen harus memakai HTTPS.');
+    preview.search = '';
+    preview.hash = '';
+    preview.searchParams.set('token', data.token);
+    return preview.href;
+}
+
+function canLinkCustomerDocument() {
+    return !IS_SIMULATION && (!IS_STANDARD_BACKEND || !!JV_BACKEND.documentPreviewUrl);
+}
+
+function getCustomerDocumentDetails(doc) {
+    const order = doc.data.order;
+    const details = order
+        ? getBusinessPdfData('invoice', { order, recipient: order.customerName || order.customer || 'Pelanggan' })
+        : getBusinessPdfData('bill', doc.data);
+    details.notes = [order && details.company.buyerNote, details.company.paymentNote].filter(Boolean);
+    return details;
+}
+
+function buildCustomerDocumentHtml(details) {
+    const cell = (tag, value) => '<' + tag + '>' + escapeHTML(String(value ?? '')) + '</' + tag + '>';
+    const row = (tag, values) => '<tr>' + values.map(value => cell(tag, value)).join('') + '</tr>';
+    const title = details.kind === 'invoice' ? 'Daftar Barang' : 'Rincian Tagihan';
+    return `<article class="customer-document">
+      <header><p>${escapeHTML(details.brand)}</p><h1>${escapeHTML(details.title)}</h1><p>${escapeHTML(details.number)} · ${escapeHTML(details.date)}</p></header>
+      <p><strong>Penerima</strong> ${escapeHTML(details.recipient)}</p>
+      <table data-print-table="${title}"><caption>${title}</caption><thead>${row('th', details.columns)}</thead>
+      <tbody>${details.rows.map(values => row('td', values)).join('')}</tbody></table>
+      <table data-print-table="Ringkasan Pembayaran"><caption>Ringkasan Pembayaran</caption><tbody>
+      ${details.summary.map(([label, value]) => '<tr><th scope="row">' + escapeHTML(label) + '</th>' + cell('td', value) + '</tr>').join('')}
+      </tbody></table>
+      ${details.notes.map(note => '<p>' + escapeHTML(String(note)) + '</p>').join('')}
+    </article>`;
+}
+
+function makeCustomerPdfLink(file) {
+    if (file.size > 900 * 1024) return Promise.resolve('');
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(reader.error);
+        reader.onload = () => {
+            const url = String(reader.result || '');
+            if (!/^data:application\/pdf;base64,[A-Za-z0-9+/]+=*$/.test(url)) {
+                reject(new Error('Format PDF tidak valid.'));
+                return;
+            }
+            resolve(`<p class="no-print"><a class="customer-document-download" download="${escapeHTML(file.name)}" href="${url}">Unduh PDF</a></p>`);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function getCustomerDocumentLink(doc) {
+    const details = getCustomerDocumentDetails(doc);
+    const html = buildCustomerDocumentHtml(details);
+    const key = html;
+    const cached = shareDocumentCache.get(key);
+    if (cached && cached.until > Date.now()) return cached.request;
+
+    const request = (async () => {
+        const pdf = await Promise.resolve().then(() => makeCustomerPdfLink(createBusinessPdf(doc.kind, doc.data, details))).catch(() => '');
+        const snapshot = { html: html.replace('</article>', pdf + '</article>'), css: shareDocumentStyle, stylesheets: [], bodyClasses: [] };
+        return await createDocumentPreviewUrl({ dokumen: details.title, nomor: details.number, perusahaan: details.brand }, snapshot, true);
+    })();
+    const entry = { request, until: Date.now() + 20 * 60 * 1000 };
+    shareDocumentCache.set(key, entry);
+    if (shareDocumentCache.size > 50) shareDocumentCache.delete(shareDocumentCache.keys().next().value);
+    request.catch(() => { if (shareDocumentCache.get(key) === entry) shareDocumentCache.delete(key); });
+    return request;
+}
+
+
+
+        async function renderHighContrastQRCode(containerId, payloadText, shareDocument) {
             const box = document.getElementById(containerId);
             if (!box) return false;
             box.replaceChildren();
@@ -3765,25 +3904,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
                       if (meta.nomor && meta.dokumen) await writeLocalRecord('simulationDocument:' + meta.dokumen + ':' + meta.nomor, true);
                       qrText = location.protocol === 'file:' ? 'JV FOOD CENTER · SIMULASI · ' + String(meta.nomor || '') : ref.href;
                     } else {
-                    const snapshot = buildDocumentPreviewSnapshot(box);
-                    const sbClient = window.__getSupabaseClient?.();
-                    if (!sbClient?.functions?.invoke) throw new Error('Koneksi server belum siap. Login dan sinkronkan aplikasi, lalu buka ulang dokumen.');
-                    const { data, error } = await sbClient.functions.invoke('document-preview', {
-                        body: {
-                            title: String(meta.dokumen || 'DOKUMEN'),
-                            documentNumber: String(meta.nomor || ''),
-                            companyName: String(meta.perusahaan || ''),
-                            ...snapshot
-                        }
-                    });
-                    if (error) throw new Error(error.message || 'Gagal membuat tautan verifikasi dokumen.');
-                    if (!data?.token) throw new Error('Server tidak mengembalikan token verifikasi.');
-                    // QR dokumen melewati Vercel API agar HTML tetap dirender
-                    // walaupun gateway Supabase mengirim MIME yang keliru.
-                    const previewUrl = new URL(JV_BACKEND.documentPreviewUrl || '/api/document-preview', window.location.origin);
-                    previewUrl.searchParams.set('token', String(data.token));
-                    qrText = previewUrl.toString();
-                    if (!/^https:\/\/[^\s]+\?token=[A-Za-z0-9_-]{40,60}$/.test(qrText)) throw new Error('Tautan QR tidak valid; QR tidak dicetak.');
+                        qrText = shareDocument
+                            ? await getCustomerDocumentLink(shareDocument)
+                            : await createDocumentPreviewUrl(meta, buildDocumentPreviewSnapshot(box));
                     }
                     box.dataset.qrUrl = qrText;
                     box.replaceChildren();
@@ -3820,26 +3943,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             return ok;
         }
 
+
 function preparePrintTableHeaders(root) {
     for (const table of root?.querySelectorAll('table[data-print-table]') || []) {
-        const head = table.tHead;
-        if (!head || !head.rows.length || head.querySelector('.print-table-title')) continue;
-
-        const title = table.dataset.printTable;
-        const titleRow = document.createElement('tr');
-        titleRow.className = 'print-table-title';
-        const cell = document.createElement('th');
-        const columns = Array.from(head.rows[0].cells);
-        cell.colSpan = columns.reduce((total, column) => total + column.colSpan, 0);
+        const caption = table.caption;
+        if (!caption) continue;
         const record = table.closest('[data-order-id], .shipping-paper');
         const reference = record?.dataset.orderId || record?.querySelector('.st-number')?.textContent?.trim();
-        cell.textContent = reference ? title + ' · ' + reference : title;
-        titleRow.append(cell);
-        head.prepend(titleRow);
-        table.setAttribute('aria-label', title);
-        for (const column of columns) {
-            if (column.tagName === 'TH' && !column.scope) column.scope = 'col';
-        }
+        caption.textContent = reference ? table.dataset.printTable + ' · ' + reference : table.dataset.printTable;
+        for (const cell of table.tHead?.querySelectorAll('th:not([scope])') || []) cell.scope = 'col';
     }
 }
 
@@ -3869,7 +3981,9 @@ function printPreparedView(area, formatName, documentMode) {
         return;
     }
     preparePrintTableHeaders(area);
+
     const modal = area.closest('[id$="-modal"]');
+    if (!modal) return;
     const format = printFormats[formatName];
     finishCurrentPrint?.();
     const page = document.createElement('style');
@@ -3892,9 +4006,10 @@ function printPreparedView(area, formatName, documentMode) {
     };
     finishCurrentPrint = cleanup;
     const timer = setTimeout(cleanup, 120000);
-    window.addEventListener('afterprint', cleanup, { once: true });
+    // Safari pada iPhone dan iPad dapat memicu afterprint sebelum pratinjau siap.
+    // Pertahankan area cetak sampai pengguna menutup dokumen.
+    if (!isAppleMobilePrintBrowser()) window.addEventListener('afterprint', cleanup, { once: true });
     try {
-        // Safari iOS/iPadOS memerlukan panggilan langsung dalam klik pengguna.
         window.print();
     } catch (err) {
         cleanup();
@@ -5028,7 +5143,7 @@ function printShippingReceipt() {
                 const pageClass = appleMobilePrint ? 'shipping-recap-page ' : '';
                 return `<section class="${pageClass}shipping-recap-document"${appleMobilePrint ? ` data-recap-page="${pageIndex + 1}"` : ''}>
                     ${firstPageHeader}
-                    <table data-print-table="Daftar Nota dan Status Pengiriman">${tableHead}<tbody>${tableRows}</tbody></table>
+                    <table data-print-table="Daftar Nota dan Status Pengiriman"><caption class="print-table-caption">Daftar Nota dan Status Pengiriman</caption>${tableHead}<tbody>${tableRows}</tbody></table>
                     ${signature}
                 </section>`;
             }).join('');
@@ -5273,7 +5388,7 @@ function printShippingReceipt() {
                 ${address ? `<div class="st-address">${escapeHTML(address)}</div>` : (isPickupReceipt ? '<div class="st-address">Diambil sendiri oleh pelanggan</div>' : '')}
                 <div class="st-rule"></div>
                 <div class="st-items">
-                    <table class="shipping-items-table" data-print-table="Daftar Barang Resi">
+                    <table class="shipping-items-table" data-print-table="Daftar Barang Resi"><caption class="print-table-caption">Daftar Barang Resi</caption>
                         <colgroup><col style="width:78%"><col style="width:22%"></colgroup>
                         <thead><tr><th scope="col">Barang</th><th scope="col">Jumlah</th></tr></thead>
                         <tbody>${itemRows}</tbody>
@@ -5347,6 +5462,7 @@ function printShippingReceipt() {
         }
 
         function closeShippingPrint() {
+            finishCurrentPrint?.();
             const modal = document.getElementById('shipping-print-modal');
             modal.classList.add('hidden'); modal.classList.remove('flex');
         }
@@ -5664,17 +5780,17 @@ function printShippingReceipt() {
                 ${renderStandardDocumentHeader(c,'LAPORAN KEUANGAN',docNo,printDate,{headerClass:'financial-report-header'})}
                 <div class="financial-report-period"><b>Periode laporan:</b> ${escapeHTML(startLabel)} s/d ${escapeHTML(endLabel)}<br><b>Mode pembukuan:</b> ${escapeHTML(modeLabel)}<br><b>Jumlah nota:</b> ${d.orders.length} &nbsp; <b>Catatan keuangan:</b> ${d.entries.filter(x=>x.type==='expense'||x.type==='income').length}</div>
                 ${isPT ? `                <h3 style="font-weight:700;margin:6mm 0 2mm">1. Laporan Laba Rugi</h3>
-                <table data-print-table="Laporan Laba Rugi" class="financial-report-table"><thead><tr><th>Uraian</th><th>Jumlah (Rp)</th></tr></thead><tbody>${rowHTML}</tbody></table>
+                <table data-print-table="Laporan Laba Rugi" class="financial-report-table"><caption class="print-table-caption">Laporan Laba Rugi</caption><thead><tr><th>Uraian</th><th>Jumlah (Rp)</th></tr></thead><tbody>${rowHTML}</tbody></table>
                 <h3 style="font-weight:700;margin:6mm 0 2mm">2. Neraca / Posisi Keuangan</h3>
                 <p class="financial-report-note">Saldo awal PT (bila sudah diisi): kas ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.cash||0)}, bank ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.bank||0)}, persediaan ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.inventory||0)}, piutang ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.receivables||0)}, aset tetap ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.fixedAssets||0)}, utang ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.liabilities||0)}, modal ${fmt((appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode==='pt')?.equity||0)}. Neraca belum final sampai saldo berjalan, penyusutan, dan rekonsiliasi diverifikasi. Piutang berjalan dari nota: ${fmt(d.receivables)}.</p>
                 <h3 style="font-weight:700;margin:6mm 0 2mm">3. Laporan Arus Kas (data tersedia)</h3>
-                <table data-print-table="Laporan Arus Kas" class="financial-report-table"><thead><tr><th scope="col">Arus Kas</th><th scope="col">Jumlah (Rp)</th></tr></thead><tbody><tr><td>Penerimaan pembayaran nota</td><td>${fmt(d.paid)}</td></tr><tr><td>Pemasukan lain tercatat</td><td>${fmt(d.otherIncome)}</td></tr><tr><td>Pengeluaran operasional tercatat</td><td>(${fmt(d.expenses)})</td></tr><tr class="financial-report-total"><td>Arus kas bersih dari data tersedia</td><td>${fmt(d.paid+d.otherIncome-d.expenses)}</td></tr></tbody></table>
+                <table data-print-table="Laporan Arus Kas" class="financial-report-table"><caption class="print-table-caption">Laporan Arus Kas</caption><thead><tr><th scope="col">Arus Kas</th><th scope="col">Jumlah (Rp)</th></tr></thead><tbody><tr><td>Penerimaan pembayaran nota</td><td>${fmt(d.paid)}</td></tr><tr><td>Pemasukan lain tercatat</td><td>${fmt(d.otherIncome)}</td></tr><tr><td>Pengeluaran operasional tercatat</td><td>(${fmt(d.expenses)})</td></tr><tr class="financial-report-total"><td>Arus kas bersih dari data tersedia</td><td>${fmt(d.paid+d.otherIncome-d.expenses)}</td></tr></tbody></table>
                 <h3 style="font-weight:700;margin:6mm 0 2mm">4. Catatan atas Laporan Keuangan</h3>
                 <p class="financial-report-note">Penjualan diakui berdasarkan nota; pembayaran dicatat terpisah sebagai penerimaan kas dan pengurang piutang. Biaya historis item dipakai jika tersedia. Biaya produk saat ini hanya perkiraan untuk item lama tanpa biaya historis. Saldo persediaan akhir, aset, utang, modal, pajak, dan penyesuaian lain perlu dilengkapi.</p>
                 <h3 style="font-weight:700;margin:6mm 0 2mm">5. Jurnal dan Buku Besar (ringkasan sumber)</h3>
-                <table data-print-table="Ringkasan Jurnal dan Buku Besar" class="financial-report-table"><thead><tr><th scope="col">Sumber Catatan</th><th scope="col">Jumlah Catatan</th></tr></thead><tbody><tr><td>Nota penjualan pada periode</td><td>${d.orders.length}</td></tr><tr><td>Catatan biaya/pemasukan lain</td><td>${d.entries.filter(x=>x.type==='expense'||x.type==='income').length}</td></tr><tr><td>Transaksi penerimaan pembayaran</td><td>${d.orders.reduce((n,o)=>n+(o.paymentHistory||[]).filter(p=>p.date&&String(p.date).slice(0,10)>=(d.start||'')&&String(p.date).slice(0,10)<=(d.end||'9999-12-31')).length,0)}</td></tr></tbody></table>
+                <table data-print-table="Ringkasan Jurnal dan Buku Besar" class="financial-report-table"><caption class="print-table-caption">Ringkasan Jurnal dan Buku Besar</caption><thead><tr><th scope="col">Sumber Catatan</th><th scope="col">Jumlah Catatan</th></tr></thead><tbody><tr><td>Nota penjualan pada periode</td><td>${d.orders.length}</td></tr><tr><td>Catatan biaya/pemasukan lain</td><td>${d.entries.filter(x=>x.type==='expense'||x.type==='income').length}</td></tr><tr><td>Transaksi penerimaan pembayaran</td><td>${d.orders.reduce((n,o)=>n+(o.paymentHistory||[]).filter(p=>p.date&&String(p.date).slice(0,10)>=(d.start||'')&&String(p.date).slice(0,10)<=(d.end||'9999-12-31')).length,0)}</td></tr></tbody></table>
                 <p class="financial-report-note">Jurnal debit-kredit lengkap dan buku besar per akun belum dapat difinalkan sebelum saldo awal serta pemetaan akun dilengkapi. ${escapeHTML(note)}</p>
-` : `<h3 style="font-weight:700;margin:6mm 0 2mm">Ringkasan Keuangan Usaha</h3><table data-print-table="Ringkasan Keuangan Usaha" class="financial-report-table"><thead><tr><th>Uraian</th><th>Jumlah (Rp)</th></tr></thead><tbody>${rowHTML}</tbody></table><p class="financial-report-note">Pembayaran diterima dan piutang ditampilkan terpisah. Ini ringkasan usaha, bukan laporan akuntansi lengkap.</p>`}
+` : `<h3 style="font-weight:700;margin:6mm 0 2mm">Ringkasan Keuangan Usaha</h3><table data-print-table="Ringkasan Keuangan Usaha" class="financial-report-table"><caption class="print-table-caption">Ringkasan Keuangan Usaha</caption><thead><tr><th>Uraian</th><th>Jumlah (Rp)</th></tr></thead><tbody>${rowHTML}</tbody></table><p class="financial-report-note">Pembayaran diterima dan piutang ditampilkan terpisah. Ini ringkasan usaha, bukan laporan akuntansi lengkap.</p>`}
                                 ${renderStandardDocumentSignature(c,qrId,{signatureClass:'financial-report-signature'})}
             </section>`;
             const area=document.getElementById('print-area'); if(!area) return; area.innerHTML=html;
@@ -6155,7 +6271,7 @@ function printShippingReceipt() {
                 }).join('');
                 const qrId='payment-recap-director-qr';
                 const area=document.getElementById('reseller-bill-print-area');
-                area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode transaksi:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method||'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search||'Semua data')}<br><b>Jumlah transaksi pembayaran:</b> ${freshRows.length}</div><table data-print-table="Daftar Riwayat Pembayaran" class="payment-history-table" style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col style="width:2%"><col style="width:11%"><col style="width:15%"><col style="width:15%"><col style="width:13%"><col style="width:8%"><col style="width:11%"><col style="width:17%"><col style="width:8%"></colgroup><thead><tr><th>No.</th><th>Nota / Tanggal Nota</th><th>Tanggal &amp; Waktu Pembayaran</th><th>Tanggal &amp; Waktu Dicatat</th><th>Pelanggan / Reseller</th><th>Metode</th><th>Referensi</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>${paymentRows}</tbody><tfoot><tr><th colspan="8" style="text-align:right">TOTAL PEMBAYARAN PADA FILTER</th><th>${formatRupiah(total)}</th></tr></tfoot></table><div class="payment-recap-footer"><div>Setiap baris merupakan satu transaksi pembayaran. Urutan berdasarkan tanggal dan waktu pembayaran, lalu tanggal dan waktu pencatatan. Tidak ada pengelompokan berdasarkan nota.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
+                area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode transaksi:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method||'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search||'Semua data')}<br><b>Jumlah transaksi pembayaran:</b> ${freshRows.length}</div><table data-print-table="Daftar Riwayat Pembayaran" class="payment-history-table" style="width:100%;border-collapse:collapse;table-layout:fixed"><caption class="print-table-caption">Daftar Riwayat Pembayaran</caption><colgroup><col style="width:2%"><col style="width:11%"><col style="width:15%"><col style="width:15%"><col style="width:13%"><col style="width:8%"><col style="width:11%"><col style="width:17%"><col style="width:8%"></colgroup><thead><tr><th>No.</th><th>Nota / Tanggal Nota</th><th>Tanggal &amp; Waktu Pembayaran</th><th>Tanggal &amp; Waktu Dicatat</th><th>Pelanggan / Reseller</th><th>Metode</th><th>Referensi</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>${paymentRows}</tbody><tfoot><tr><th colspan="8" style="text-align:right">TOTAL PEMBAYARAN PADA FILTER</th><th>${formatRupiah(total)}</th></tr></tfoot></table><div class="payment-recap-footer"><div>Setiap baris merupakan satu transaksi pembayaran. Urutan berdasarkan tanggal dan waktu pembayaran, lalu tanggal dan waktu pencatatan. Tidak ada pengelompokan berdasarkan nota.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
                 const payload=buildDocumentVerificationPayload(c,docNo,'REKAP RIWAYAT PEMBAYARAN');
                 void renderHighContrastQRCode(qrId,payload);
                 const titleEl=document.getElementById('bill-preview-title'); if(titleEl) titleEl.textContent='Pratinjau Rekap Riwayat Pembayaran';
@@ -6197,7 +6313,7 @@ function printShippingReceipt() {
                 const qrId='payment-receipt-qr';
                 const area=document.getElementById('reseller-bill-print-area');
                 if(!area) return showToast('Area pratinjau kwitansi tidak ditemukan.','error');
-                area.innerHTML=`<section class="payment-receipt-page">${renderStandardDocumentHeader(company,'KWITANSI PEMBAYARAN',docNo,new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}))}<div class="payment-receipt-party"><div class="payment-receipt-label">Telah Terima Dari</div><div class="payment-receipt-customer-label">Pelanggan</div><h2>${escapeHTML(customer)}</h2>${reseller?`<p><b>Reseller:</b> ${escapeHTML(reseller)}</p>`:''}</div><div class="payment-receipt-amount"><div class="payment-receipt-amount-label">Jumlah diterima</div><strong>${formatRupiah(amount)}</strong><div class="payment-receipt-words"><b>Terbilang:</b> ${escapeHTML(terbilangRupiah(amount))}</div></div><table data-print-table="Rincian Pembayaran" class="payment-receipt-details"><thead><tr><th scope="col">Keterangan</th><th scope="col">Rincian</th></tr></thead><tbody><tr><td>Nomor Nota</td><td><b>${escapeHTML(order.id)}</b></td></tr><tr><td>Tanggal Nota</td><td>${escapeHTML(formatDateID(order.date))}</td></tr><tr><td>Tanggal Transaksi Pembayaran</td><td>${escapeHTML(dateText)}</td></tr><tr><td>Dicatat Pada (Tanggal & Jam)</td><td>${escapeHTML(formatPaymentRecordedAt(pay.createdAt))}</td></tr><tr><td>Metode Pembayaran</td><td>${escapeHTML(pay.method||'Pembayaran')}</td></tr><tr><td>No. Referensi / ID Transaksi</td><td>${escapeHTML(pay.reference||pay.referenceNo||pay.transactionId||'-')}</td></tr><tr><td>Catatan Pembayaran</td><td>${escapeHTML(pay.note||'-')}</td></tr></tbody></table><p class="payment-receipt-confirmation">Kwitansi ini memverifikasi catatan pembayaran yang tersimpan pada aplikasi. Referensi transaksi perlu dicocokkan dengan mutasi rekening atau riwayat penyedia pembayaran.</p><div class="payment-receipt-sign">${renderStandardDocumentSignature(company,qrId,{signatureClass:'payment-receipt-signature'})}</div></section>`;
+                area.innerHTML=`<section class="payment-receipt-page">${renderStandardDocumentHeader(company,'KWITANSI PEMBAYARAN',docNo,new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}))}<div class="payment-receipt-party"><div class="payment-receipt-label">Telah Terima Dari</div><div class="payment-receipt-customer-label">Pelanggan</div><h2>${escapeHTML(customer)}</h2>${reseller?`<p><b>Reseller:</b> ${escapeHTML(reseller)}</p>`:''}</div><div class="payment-receipt-amount"><div class="payment-receipt-amount-label">Jumlah diterima</div><strong>${formatRupiah(amount)}</strong><div class="payment-receipt-words"><b>Terbilang:</b> ${escapeHTML(terbilangRupiah(amount))}</div></div><table data-print-table="Rincian Pembayaran" class="payment-receipt-details"><caption class="print-table-caption">Rincian Pembayaran</caption><thead><tr><th scope="col">Keterangan</th><th scope="col">Rincian</th></tr></thead><tbody><tr><td>Nomor Nota</td><td><b>${escapeHTML(order.id)}</b></td></tr><tr><td>Tanggal Nota</td><td>${escapeHTML(formatDateID(order.date))}</td></tr><tr><td>Tanggal Transaksi Pembayaran</td><td>${escapeHTML(dateText)}</td></tr><tr><td>Dicatat Pada (Tanggal & Jam)</td><td>${escapeHTML(formatPaymentRecordedAt(pay.createdAt))}</td></tr><tr><td>Metode Pembayaran</td><td>${escapeHTML(pay.method||'Pembayaran')}</td></tr><tr><td>No. Referensi / ID Transaksi</td><td>${escapeHTML(pay.reference||pay.referenceNo||pay.transactionId||'-')}</td></tr><tr><td>Catatan Pembayaran</td><td>${escapeHTML(pay.note||'-')}</td></tr></tbody></table><p class="payment-receipt-confirmation">Kwitansi ini memverifikasi catatan pembayaran yang tersimpan pada aplikasi. Referensi transaksi perlu dicocokkan dengan mutasi rekening atau riwayat penyedia pembayaran.</p><div class="payment-receipt-sign">${renderStandardDocumentSignature(company,qrId,{signatureClass:'payment-receipt-signature'})}</div></section>`;
                 const payload=buildDocumentVerificationPayload(company, docNo, 'KWITANSI PEMBAYARAN');
                 // Tampilkan pratinjau segera; proses simpan snapshot dan QR berjalan di latar.
                 void renderHighContrastQRCode(qrId,payload);
@@ -6252,7 +6368,7 @@ function printShippingReceipt() {
             const totalBilled=billOrders.reduce((sum,o)=>sum+(Number(o.grandTotal)||0),0);
             const totalPaid=billOrders.reduce((sum,o)=>sum+getOrderPaid(o),0);
             const qrId = `bill-director-qr-${index}`;
-            return `<section class="reseller-bill-page" data-bill-kind="${escapeHTML(group.kind||'reseller')}" data-bill-party="${escapeHTML(group.name||'')}">${renderStandardDocumentHeader(c, title, documentNumber, printDate, {logoSize:'w-14 h-14',logoIcon:'text-xl',headerClass:'bill-header'})}<div class="bill-party"><b>Ditujukan kepada: ${escapeHTML(group.name)}</b><div class="bill-muted">Alamat: ${escapeHTML(address || '-')}</div><div class="bill-muted">Kontak: ${escapeHTML(contact || '-')}</div></div><p class="bill-muted">Rincian nota dan sisa tagihan berdasarkan data transaksi.</p><table data-print-table="Rincian Tagihan" class="bill-table"><colgroup><col style="width:4%"><col style="width:13%"><col style="width:14%"><col style="width:25%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:10%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tanggal</th><th>Nama Pelanggan</th><th>Item Barang</th><th>Catatan Nota</th><th>Total Nota</th><th>Sudah Dibayar</th><th>Sisa</th></tr></thead><tbody>${invoiceRows}</tbody></table><div class="bill-summary"><div>Total nilai nota: <b>${formatRupiah(totalBilled)}</b></div><div>Total pembayaran diterima: <b>${formatRupiah(totalPaid)}</b></div><div class="bill-outstanding">TOTAL SISA TAGIHAN: ${formatRupiah(group.total)}</div></div><div class="bill-footer"><div>Mohon melakukan pembayaran sesuai sisa tagihan tersebut. Terima kasih atas kerja sama Anda.</div>${renderStandardDocumentSignature(c, qrId, {signatureClass:'bill-sign',qrClass:'bill-sign-qr'})}</div></section>`;
+            return `<section class="reseller-bill-page" data-bill-kind="${escapeHTML(group.kind||'reseller')}" data-bill-party="${escapeHTML(group.name||'')}">${renderStandardDocumentHeader(c, title, documentNumber, printDate, {logoSize:'w-14 h-14',logoIcon:'text-xl',headerClass:'bill-header'})}<div class="bill-party"><b>Ditujukan kepada: ${escapeHTML(group.name)}</b><div class="bill-muted">Alamat: ${escapeHTML(address || '-')}</div><div class="bill-muted">Kontak: ${escapeHTML(contact || '-')}</div></div><p class="bill-muted">Rincian nota dan sisa tagihan berdasarkan data transaksi.</p><table data-print-table="Rincian Tagihan" class="bill-table"><caption class="print-table-caption">Rincian Tagihan</caption><colgroup><col style="width:4%"><col style="width:13%"><col style="width:14%"><col style="width:25%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:10%"></colgroup><thead><tr><th>No.</th><th>No. Nota / Tanggal</th><th>Nama Pelanggan</th><th>Item Barang</th><th>Catatan Nota</th><th>Total Nota</th><th>Sudah Dibayar</th><th>Sisa</th></tr></thead><tbody>${invoiceRows}</tbody></table><div class="bill-summary"><div>Total nilai nota: <b>${formatRupiah(totalBilled)}</b></div><div>Total pembayaran diterima: <b>${formatRupiah(totalPaid)}</b></div><div class="bill-outstanding">TOTAL SISA TAGIHAN: ${formatRupiah(group.total)}</div></div><div class="bill-footer"><div>Mohon melakukan pembayaran sesuai sisa tagihan tersebut. Terima kasih atas kerja sama Anda.</div>${renderStandardDocumentSignature(c, qrId, {signatureClass:'bill-sign',qrClass:'bill-sign-qr'})}</div></section>`;
         }
         async function printResellerBills(groups) {
             const target=document.getElementById('reseller-bill-print-area');
@@ -6273,7 +6389,7 @@ function printShippingReceipt() {
                 freshGroups.forEach((group,index)=>{
                     const id='bill-director-qr-'+index;
                     const compactPayload=buildDocumentVerificationPayload(appState.company, docNumbers[index], group.kind==='customer'?'TAGIHAN PELANGGAN':'TAGIHAN RESELLER');
-                    void renderHighContrastQRCode(id,compactPayload);
+                    void renderHighContrastQRCode(id, compactPayload, { kind: 'bill', data: group });
                 });
                 const title=freshGroups.length>1?'Pratinjau Semua Tagihan':'Pratinjau Tagihan';
                 const titleEl=document.getElementById('bill-preview-title');
@@ -6288,6 +6404,7 @@ function printShippingReceipt() {
             }
         }
         function closeBillPreview(){
+            finishCurrentPrint?.();
             const modal = document.getElementById('bill-preview-modal');
             modal.classList.remove('flex');
             modal.classList.add('hidden');
@@ -6507,7 +6624,7 @@ function printShippingReceipt() {
                         </div>
                     </div>
 
-                    <table data-print-table="Daftar Barang" class="invoice-items-table w-full border-collapse border border-slate-300" style="width:100%;table-layout:fixed">
+                    <table data-print-table="Daftar Barang" class="invoice-items-table w-full border-collapse border border-slate-300" style="width:100%;table-layout:fixed"><caption class="print-table-caption">Daftar Barang</caption>
                         <colgroup><col style="width:5%"><col style="width:39%"><col style="width:21%"><col style="width:12%"><col style="width:23%"></colgroup>
                         <thead>
                             <tr class="bg-slate-800 text-white text-xs uppercase">
@@ -6565,7 +6682,8 @@ function printShippingReceipt() {
             // Cetak tersedia setelah QR siap.
             void renderHighContrastQRCode(
                 'invoice-director-qrcode',
-                buildDocumentVerificationPayload(c, String(order.id||''), 'NOTA PENJUALAN')
+                buildDocumentVerificationPayload(c, String(order.id||''), 'NOTA PENJUALAN'),
+                { kind: 'invoice', data: { order } }
             );
 
             const modal = document.getElementById('print-modal');
@@ -6574,6 +6692,7 @@ function printShippingReceipt() {
         }
 
         function closePrintModal() {
+            finishCurrentPrint?.();
             const modal = document.getElementById('print-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -6742,7 +6861,7 @@ function printShippingReceipt() {
                 <div class="sales-recap-document border-2 border-slate-800 p-5 rounded-xl space-y-4">
                     ${renderStandardDocumentHeader(c, 'REKAP PENJUALAN', documentNumber, printDate, {logoSize:'w-14 h-14',logoIcon:'text-xl'})}
                     <div class="recap-meta border-b border-slate-300 pb-2"><b>Filter diterapkan:</b> ${escapeHTML(filterLabel)}</div>
-                    <table data-print-table="Daftar Transaksi Penjualan" class="w-full border-collapse border border-slate-300"><colgroup><col style="width:3%"><col style="width:10%"><col style="width:8%"><col style="width:12%"><col style="width:11%"><col style="width:17%"><col style="width:15%"><col style="width:8%"><col style="width:7%"><col style="width:9%"></colgroup>
+                    <table data-print-table="Daftar Transaksi Penjualan" class="w-full border-collapse border border-slate-300"><caption class="print-table-caption">Daftar Transaksi Penjualan</caption><colgroup><col style="width:3%"><col style="width:10%"><col style="width:8%"><col style="width:12%"><col style="width:11%"><col style="width:17%"><col style="width:15%"><col style="width:8%"><col style="width:7%"><col style="width:9%"></colgroup>
                         <thead><tr class="bg-slate-800 text-white text-[10px] uppercase"><th>No.</th><th>No. Nota</th><th>Tanggal</th><th>Nama Pelanggan</th><th>Reseller</th><th>Item Barang</th><th>Catatan Nota</th><th>Subtotal</th><th>Diskon</th><th>Total Akhir</th></tr></thead>
                         <tbody>${rowsHtml}</tbody>
                         <tbody class="sales-recap-total-row"><tr class="bg-slate-100 font-extrabold text-[10px] border-t-2 border-slate-800"><td colspan="7" style="text-align:right">TOTAL REKAP (${checkedOrders.length} TRANSAKSI)</td><td style="text-align:right">${formatRupiah(sumSub)}</td><td style="text-align:right">${formatRupiah(sumDisc)}</td><td style="text-align:right">${formatRupiah(sumTotal)}</td></tr></tbody>
@@ -6989,7 +7108,7 @@ function printShippingReceipt() {
                         <div style="flex:1;border:1px solid #cbd5e1;border-radius:7px;padding:9px"><div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700">Jumlah produk</div><b style="font-size:12px">${rows.length} item</b></div>
                         <div style="flex:1;border:1px solid #cbd5e1;border-radius:7px;padding:9px"><div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700">Total unit disiapkan</div><b style="font-size:12px">${totalNeeded} unit</b></div>
                     </div>
-                    <table data-print-table="Daftar Kebutuhan Pembelian dan Produksi" style="width:100%;border-collapse:collapse;border:1.5px solid #334155;table-layout:fixed;font-size:10px">
+                    <table data-print-table="Daftar Kebutuhan Pembelian dan Produksi" style="width:100%;border-collapse:collapse;border:1.5px solid #334155;table-layout:fixed;font-size:10px"><caption class="print-table-caption">Daftar Kebutuhan Pembelian dan Produksi</caption>
                         <colgroup><col style="width:5%"><col style="width:23%"><col style="width:12%"><col style="width:12%"><col style="width:10%"><col style="width:10%"><col style="width:13%"><col style="width:15%"></colgroup>
                         <thead><tr style="background:#e2e8f0;border:1px solid #64748b">
                             <th style="border:1px solid #94a3b8;padding:7px">No.</th><th style="border:1px solid #94a3b8;padding:7px;text-align:left">Nama Produk</th>
@@ -7039,7 +7158,7 @@ function printShippingReceipt() {
                 <div class="stock-recap-document border-2 border-slate-800 p-6 rounded-xl space-y-6">
                     ${renderStandardDocumentHeader(c, 'LAPORAN STOK & LABA', stockDocNo, stockPrintDate)}
 
-                    <table data-print-table="Daftar Stok dan Laba" class="w-full border-collapse border border-slate-300">
+                    <table data-print-table="Daftar Stok dan Laba" class="w-full border-collapse border border-slate-300"><caption class="print-table-caption">Daftar Stok dan Laba</caption>
                         <thead>
                             <tr class="bg-slate-800 text-white text-[10px] uppercase">
                                 <th class="py-2 px-2">No</th>
@@ -9204,7 +9323,7 @@ function openInvoiceWhatsApp(orderId) {
             pdf: () => createBusinessPdf('invoice', { order, recipient: resellerName })
         });
     }
-    showWhatsAppDraft('Kirim Nota ke WA', recipients);
+    showWhatsAppDraft('Kirim Nota ke WA', recipients, { kind: 'invoice', data: { order } });
 }
 
 function openPreviewInvoiceWhatsApp() {
@@ -9227,7 +9346,7 @@ function openBillWhatsApp(kind, name) {
         phone: getWhatsAppNumber(getBillPartyMaster(group, firstOrder), fallback),
         draft: composeBillWhatsApp(group),
         pdf: () => createBusinessPdf('bill', group)
-    }]);
+    }], { kind: 'bill', data: group });
 }
 
 function closeWhatsAppDraft() {
@@ -9236,7 +9355,7 @@ function closeWhatsAppDraft() {
     modal.classList.remove('flex');
 }
 
-function showWhatsAppDraft(title, recipients) {
+function showWhatsAppDraft(title, recipients, shareDocument) {
     const modal = document.getElementById('whatsapp-modal');
     const byId = id => document.getElementById(id);
     const picker = byId('whatsapp-recipient');
@@ -9248,6 +9367,10 @@ function showWhatsAppDraft(title, recipients) {
     const download = byId('whatsapp-pdf-download');
     const share = byId('whatsapp-pdf-share');
     const pdfHint = byId('whatsapp-pdf-help');
+    const attachLink = byId('whatsapp-include-link');
+    const canLink = Boolean(shareDocument) && canLinkCustomerDocument();
+    attachLink.hidden = !canLink;
+    attachLink.disabled = false;
     let attachment = null;
     let version = 0;
 
@@ -9289,6 +9412,22 @@ function showWhatsAppDraft(title, recipients) {
     }
 
     picker.replaceChildren(...recipients.map((recipient, index) => new Option(recipient.name, String(index))));
+    attachLink.onclick = async () => {
+        attachLink.disabled = true;
+        feedback.textContent = 'Menyiapkan tautan pratinjau…';
+        try {
+            const url = await getCustomerDocumentLink(shareDocument);
+            if (modal.classList.contains('hidden') || attachLink.onclick !== attachHandler) return;
+            if (!message.value.includes(url)) message.value = message.value.trim() + '\n\nPratinjau dokumen: ' + url;
+            refreshLink();
+            feedback.textContent = 'Tautan siap dikirim. Berlaku 7 hari.';
+        } catch (error) {
+            if (attachLink.onclick === attachHandler) feedback.textContent = 'Tautan belum dapat dibuat. Gunakan pilihan PDF atau coba lagi.';
+        } finally {
+            if (attachLink.onclick === attachHandler) attachLink.disabled = false;
+        }
+    };
+    const attachHandler = attachLink.onclick;
     picker.onchange = setRecipient;
     phone.oninput = refreshLink;
     message.oninput = refreshLink;
@@ -9333,7 +9472,9 @@ function showWhatsAppDraft(title, recipients) {
     byId('whatsapp-title').textContent = title;
     byId('whatsapp-hint').textContent = IS_SIMULATION
         ? 'Draf simulasi. Nomor contoh terisi dari data penerima dan dapat diganti dengan nomor uji Anda.'
-        : 'Nomor terisi dari data penerima. Periksa nomor dan pesan sebelum membuka WhatsApp.';
+        : canLink
+            ? 'Periksa nomor penerima. Pilih Sertakan Tautan Dokumen untuk mengirim pratinjau melalui WhatsApp.'
+            : 'Nomor terisi dari data penerima. Periksa nomor dan pesan sebelum membuka WhatsApp.';
     setRecipient();
     modal.classList.remove('hidden');
     modal.classList.add('flex');
@@ -9342,12 +9483,13 @@ function showWhatsAppDraft(title, recipients) {
 function openBackendSettings() {
     const modal = document.getElementById('backend-modal');
     const feedback = document.getElementById('backend-feedback');
-    document.getElementById('backend-endpoint').value = JV_BACKEND?.url || '';
-    document.getElementById('backend-key').value = JV_BACKEND?.publishableKey || '';
-    document.getElementById('backend-mode').value = JV_BACKEND?.mode || 'standard';
-    document.getElementById('backend-redirect').value = JV_BACKEND?.redirectUrl || '';
-    document.getElementById('backend-preview-url').value = JV_BACKEND?.documentPreviewUrl || '';
-    document.getElementById('backend-tracking-url').value = JV_BACKEND?.trackingUrl || '';
+    const settings = JV_BACKEND || productionBackend;
+    document.getElementById('backend-endpoint').value = settings?.url || '';
+    document.getElementById('backend-key').value = settings?.publishableKey || '';
+    document.getElementById('backend-mode').value = settings?.mode || 'standard';
+    document.getElementById('backend-redirect').value = settings?.redirectUrl || '';
+    document.getElementById('backend-preview-url').value = settings?.documentPreviewUrl || '';
+    document.getElementById('backend-tracking-url').value = settings?.trackingUrl || '';
     document.getElementById('backend-use-demo').hidden = IS_SIMULATION;
     feedback.textContent = '';
     modal.classList.remove('hidden');
@@ -9363,6 +9505,7 @@ function closeBackendSettings() {
 function switchBackendConfig(config) {
     try {
         if (config) localStorage.setItem(BACKEND_STORAGE_KEY, JSON.stringify(config));
+        else if (productionBackend) localStorage.setItem(BACKEND_STORAGE_KEY, 'simulation');
         else localStorage.removeItem(BACKEND_STORAGE_KEY);
         const here = new URL(location.href);
         here.search = '';
@@ -9472,8 +9615,7 @@ function getBusinessPdfData(kind, data) {
     };
 }
 
-function createBusinessPdf(kind, data) {
-    const details = getBusinessPdfData(kind, data);
+function createBusinessPdf(kind, data, details = getBusinessPdfData(kind, data)) {
     const PDF = window.jspdf?.jsPDF;
     if (!PDF) throw new Error('Komponen PDF belum siap.');
     const pdf = new PDF({ unit: 'mm', format: 'a4', compress: true });
@@ -9513,7 +9655,7 @@ function createBusinessPdf(kind, data) {
     }
     pdf.autoTable({
         ...tableOptions, startY: pdf.lastAutoTable.finalY + 5,
-        head: rows([details.columns]),
+        head: [[{content: kind === 'invoice' ? 'Daftar Barang' : 'Rincian Tagihan', colSpan: details.columns.length, styles: {halign: 'left'}}], ...rows([details.columns])],
         body: rows(details.rows),
         columnStyles: alignRight
     });
