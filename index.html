@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-11-verifikasi-cetak">
+    <meta name="jv-release" content="2026-12-11-verifikasi-cetak-v2">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -1203,6 +1203,10 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     [data-active-print] .invoice-items-table :is(th,td):first-child { padding-inline: .5mm !important; }
     body[data-print-view="thermal"] [data-active-print] .invoice-items-table thead tr:not(.print-heading-row) th { font-size: 6.5pt !important; }
     [data-active-print] .stock-recap-document :is(th,td) { padding: 1.4mm 1mm; }
+    [data-active-print] .sales-recap-document tr:not(.print-heading-row) > :is(th,td):first-child { padding-inline: .8mm; }
+    [data-active-print] .sales-recap-document :is(tbody,tfoot) td:nth-last-child(-n+3) {
+        padding-inline: 1mm; overflow-wrap: normal !important;
+    }
     body[data-print-view="thermal"] [data-active-print] .invoice-print-document > :not(:first-child) { margin-top: 1.8mm; }
     body[data-print-view="thermal"] [data-active-print] .invoice-order-type { padding: 1.2mm 1.5mm; }
     body[data-print-view="thermal"] [data-active-print] .invoice-parties { gap: 1.2mm; }
