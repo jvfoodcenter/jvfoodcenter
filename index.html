@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-12-dialog-cetak-nota-resi">
+    <meta name="jv-release" content="2026-12-12-label-resi-ringkas">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -4234,12 +4234,15 @@ function paginateNativePrint(stage, pageHeight) {
     for (const table of stage.querySelectorAll('table[data-print-table]')) {
         const rows = [...table.tBodies].flatMap(body => [...body.rows]);
         if (!rows.length) continue;
-        const title = table.createTHead().insertRow(0);
-        title.className = 'print-heading-row';
-        const label = document.createElement('th');
-        label.colSpan = [...rows[0].cells].reduce((count, cell) => count + cell.colSpan, 0);
-        label.textContent = table.caption?.textContent || table.dataset.printTable;
-        title.append(label);
+        const heading = table.caption?.textContent.trim() || table.dataset.printTable;
+        if (heading) {
+            const title = table.createTHead().insertRow(0);
+            title.className = 'print-heading-row';
+            const label = document.createElement('th');
+            label.colSpan = [...rows[0].cells].reduce((count, cell) => count + cell.colSpan, 0);
+            label.textContent = heading;
+            title.append(label);
+        }
         const unit = table.closest('.shipping-paper, .invoice-print-document') || stage;
         table.caption?.remove();
         const headHeight = table.tHead.getBoundingClientRect().height;
@@ -5734,7 +5737,7 @@ function printShippingReceipt(download = false) {
                 ${address ? `<div class="st-address">${escapeHTML(address)}</div>` : (isPickupReceipt ? '<div class="st-address">Diambil sendiri oleh pelanggan</div>' : '')}
                 <div class="st-rule"></div>
                 <div class="st-items">
-                    <table class="shipping-items-table" data-print-table="Daftar Barang Resi"><caption class="print-table-caption">Daftar Barang Resi</caption>
+                    <table class="shipping-items-table" data-print-table aria-label="Isi paket">
                         <colgroup><col style="width:78%"><col style="width:22%"></colgroup>
                         <thead><tr><th scope="col">Barang</th><th scope="col">Jumlah</th></tr></thead>
                         <tbody>${itemRows}</tbody>
@@ -10433,7 +10436,7 @@ function createPreparedDocumentPdf(area, format, mode) {
                 showFoot: 'lastPage',
                 rowPageBreak: 'avoid',
                 columnStyles,
-                head: [title, ...head],
+                head: heading ? [title, ...head] : head,
                 body,
                 foot,
                 didDrawCell(data) {
