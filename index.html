@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-12-semua-dokumen-pdf">
+    <meta name="jv-release" content="2026-12-12-kop-halaman-pertama">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -9929,17 +9929,17 @@ function createPreparedDocumentPdf(area, format, mode) {
         const brandY = thermal ? 7 : 13;
         font(thermal ? 9 : 11, 'bold', [6, 78, 59]);
         const nameLines = pdf.splitTextToSize(brand, right - brandX);
-        font(thermal ? 7 : 8);
+        font(thermal ? 6.5 : 8);
         const detailLines = details ? pdf.splitTextToSize(details, right - brandX) : [];
         const orderLines = pdf.splitTextToSize([number, date].filter(Boolean).join(' | '), usable);
         const detailY = brandY + nameLines.length * (thermal ? 3.5 : 4.3);
         const titleY = Math.max(detailY + detailLines.length * 3.15 + 2, left + (logoBox?.height || 0) + 4);
-        const top = titleY + 7 + orderLines.length * 3.25;
+        const top = titleY + (thermal ? 5.5 : 7) + orderLines.length * 3.25;
         let cursor = top;
 
         const nextPage = () => {
             pdf.addPage();
-            cursor = top;
+            cursor = left;
         };
 
         const prepareBlock = element => {
@@ -10012,7 +10012,7 @@ function createPreparedDocumentPdf(area, format, mode) {
         };
 
         const writeBlock = block => {
-            if (block.lines && block.height > paperBottom - top) {
+            if (block.lines && block.height > paperBottom - left) {
                 for (const line of block.lines) {
                     if (cursor + block.lineHeight > paperBottom) nextPage();
                     drawBlock({ ...block, lines: [line] }, cursor);
@@ -10078,7 +10078,7 @@ function createPreparedDocumentPdf(area, format, mode) {
             }
             const tableOptions = {
                 startY: cursor,
-                margin: { top, bottom: height - paperBottom, left, right: left },
+                margin: { top: left, bottom: height - paperBottom, left, right: left },
                 theme: 'grid',
                 styles: { font: 'JVDocument', fontSize: thermal ? 7 : 7.8, cellPadding: thermal ? 1.05 : 1.55, overflow: 'linebreak', valign: 'middle' },
                 headStyles: { fillColor: [30, 48, 65], textColor: 255 },
@@ -10104,26 +10104,28 @@ function createPreparedDocumentPdf(area, format, mode) {
             if (keepTail) break;
         }
 
-        pageHeaders.push({ firstPage, lastPage: pdf.getNumberOfPages(), brandX, brandY, brandLines: nameLines,
+        pageHeaders.push({ firstPage, brandX, brandY, brandLines: nameLines,
             title, titleY, detailY, detailLines, orderLines, logo, logoBox });
     });
 
     const pages = pdf.getNumberOfPages();
     for (const header of pageHeaders) {
-        for (let page = header.firstPage; page <= header.lastPage; page++) {
-            pdf.setPage(page);
-            if (header.logoBox) {
-                const { format, width, height } = header.logoBox;
-                pdf.addImage(header.logo, format, left, left, width, height, 'document-logo-' + header.firstPage);
-            }
-            font(thermal ? 9 : 11, 'bold', [6, 78, 59]);
-            pdf.text(header.brandLines, header.brandX, header.brandY);
-            pdf.text(header.title, left, header.titleY);
-            font(thermal ? 7 : 8, 'normal', [51, 65, 85]);
-            if (header.detailLines.length) pdf.text(header.detailLines, header.brandX, header.detailY);
-            pdf.text(header.orderLines, left, header.titleY + 4.3);
-            pdf.text(page + ' / ' + pages, right, height - (thermal ? 3.5 : 8), { align: 'right' });
+        pdf.setPage(header.firstPage);
+        if (header.logoBox) {
+            const { format, width, height } = header.logoBox;
+            pdf.addImage(header.logo, format, left, left, width, height, 'document-logo-' + header.firstPage);
         }
+        font(thermal ? 9 : 11, 'bold', [6, 78, 59]);
+        pdf.text(header.brandLines, header.brandX, header.brandY);
+        pdf.text(header.title, left, header.titleY);
+        font(thermal ? 6.5 : 8, 'normal', [51, 65, 85]);
+        if (header.detailLines.length) pdf.text(header.detailLines, header.brandX, header.detailY);
+        pdf.text(header.orderLines, left, header.titleY + 4.3);
+    }
+    font(thermal ? 7 : 8, 'normal', [51, 65, 85]);
+    for (let page = 1; page <= pages; page++) {
+        pdf.setPage(page);
+        pdf.text(page + ' / ' + pages, right, height - (thermal ? 3.5 : 8), { align: 'right' });
     }
 
     const filename = buildPrintDocumentFilename(area, mode);
@@ -10222,7 +10224,7 @@ function createSalesRecapPdf(report, orientation) {
     const contactLines = contact ? pdf.splitTextToSize(contact, brandWidth) : [];
     const filterLines = pdf.splitTextToSize(filter, right - left);
     const contactY = 17 + (brandLines.length - 1) * 4.5;
-    const titleY = contactY + Math.max(logoBox ? 8 : 6, contactLines.length * 3.25 + 4);
+    const titleY = Math.max(contactY + Math.max(6, contactLines.length * 3.25 + 4), logoBox ? left + logoBox.height + 4.5 : 0);
     const filterY = titleY + 10;
     const tableTop = filterY + filterLines.length * 3.25 + 1;
     const header = portrait
@@ -10251,7 +10253,7 @@ function createSalesRecapPdf(report, orientation) {
     const directorLines = pdf.splitTextToSize(director, signatureWidth);
     const signatureHeight = 32 + (roleLines.length + directorLines.length) * 3.3;
     const tableOptions = {
-        margin: { left, right: left, top: tableTop, bottom: 15 },
+        margin: { left, right: left, top: left, bottom: 15 },
         startY: tableTop,
         theme: 'grid',
         columnStyles,
@@ -10294,21 +10296,23 @@ function createSalesRecapPdf(report, orientation) {
 
     drawFixedPdfTable(pdf, tableOptions);
 
+    pdf.setPage(1);
+    if (logoBox) pdf.addImage(logo, logoBox.format, left, 10, logoBox.width, logoBox.height, 'company-logo');
+    pdf.setTextColor(6, 78, 59);
+    pdf.setFont('JVDocument', 'bold');
+    pdf.setFontSize(11);
+    pdf.text(brandLines, brandX, 13);
+    pdf.text(reportTitle, left, titleY);
+    pdf.setFont('JVDocument', 'normal');
+    pdf.setTextColor(51, 65, 85);
+    pdf.setFontSize(8);
+    if (contactLines.length) pdf.text(contactLines, brandX, contactY);
+    pdf.text(number + ' | ' + date, left, titleY + 4.5);
+    pdf.text(filterLines, left, filterY);
+
     const pages = pdf.getNumberOfPages();
     for (let page = 1; page <= pages; page++) {
         pdf.setPage(page);
-        if (logoBox) pdf.addImage(logo, logoBox.format, left, 10, logoBox.width, logoBox.height, 'company-logo');
-        pdf.setTextColor(6, 78, 59);
-        pdf.setFont('JVDocument', 'bold');
-        pdf.setFontSize(11);
-        pdf.text(brandLines, brandX, 13);
-        pdf.text(reportTitle, left, titleY);
-        pdf.setFont('JVDocument', 'normal');
-        pdf.setTextColor(51, 65, 85);
-        pdf.setFontSize(8);
-        if (contactLines.length) pdf.text(contactLines, brandX, contactY);
-        pdf.text(number + ' | ' + date, left, titleY + 4.5);
-        pdf.text(filterLines, left, filterY);
         pdf.text(page + ' / ' + pages, right, height - 9, { align: 'right' });
     }
 
@@ -10325,9 +10329,9 @@ function createBusinessPdf(kind, data, details = getBusinessPdfData(kind, data))
     const usable = width - 2 * left;
     const safeText = pdfDocumentText;
     const rows = list => list.map(row => row.map(safeText));
-    const margins = { left, right: left, top: 38, bottom: 16 };
+    const margins = { left, right: left, top: left, bottom: 16 };
     const logo = details.company.logo;
-    let useLogo = /^data:image\/(?:png|jpeg);base64,/i.test(String(logo || ''));
+    const useLogo = /^data:image\/(?:png|jpeg);base64,/i.test(String(logo || ''));
     const brandX = useLogo ? 34 : left;
     const brandWidth = width - brandX - left;
     const tableOptions = {
@@ -10341,7 +10345,7 @@ function createBusinessPdf(kind, data, details = getBusinessPdfData(kind, data))
 
     pdf.autoTable({
         ...tableOptions,
-        startY: margins.top,
+        startY: 38,
         body: rows([['Penerima', details.recipient], ['Tanggal', details.date]]),
         columnStyles: { 0: { fontStyle: 'bold', cellWidth: 32 } }
     });
@@ -10368,26 +10372,28 @@ function createBusinessPdf(kind, data, details = getBusinessPdfData(kind, data))
         });
     }
 
+    pdf.setPage(1);
+    if (useLogo) {
+        try { pdf.addImage(logo, /^data:image\/png/i.test(logo) ? 'PNG' : 'JPEG', left, 11, 17, 17, 'company-logo'); }
+        catch (_) { /* Nama perusahaan tetap dicetak jika logo gagal dibaca. */ }
+    }
+    pdf.setTextColor(6, 78, 59);
+    pdf.setFont('JVDocument', 'bold');
+    pdf.setFontSize(12);
+    pdf.text(pdf.splitTextToSize(safeText(details.brand), brandWidth)[0] || '', brandX, 15);
+    pdf.setFontSize(11);
+    pdf.text(safeText(details.title) + '  ' + safeText(details.number), brandX, 22, { maxWidth: brandWidth });
+    pdf.setFont('JVDocument', 'normal');
+    pdf.setFontSize(8);
+    const contact = IS_SIMULATION ? 'DOKUMEN SIMULASI' : [details.company.contact, details.company.address].filter(Boolean).join(' | ');
+    if (contact) pdf.text(pdf.splitTextToSize(safeText(contact), brandWidth).slice(0, 2), brandX, 27);
+    pdf.setDrawColor(6, 95, 70);
+    pdf.line(left, 34, left + usable, 34);
+    pdf.setTextColor(71, 85, 105);
+
     const pageCount = pdf.getNumberOfPages();
     for (let page = 1; page <= pageCount; page++) {
         pdf.setPage(page);
-        if (useLogo) {
-            try { pdf.addImage(logo, /^data:image\/png/i.test(logo) ? 'PNG' : 'JPEG', left, 11, 17, 17, 'company-logo'); }
-            catch (_) { useLogo = false; }
-        }
-        pdf.setTextColor(6, 78, 59);
-        pdf.setFont('JVDocument', 'bold');
-        pdf.setFontSize(12);
-        pdf.text(pdf.splitTextToSize(safeText(details.brand), brandWidth)[0] || '', brandX, 15);
-        pdf.setFontSize(11);
-        pdf.text(safeText(details.title) + '  ' + safeText(details.number), brandX, 22, { maxWidth: brandWidth });
-        pdf.setFont('JVDocument', 'normal');
-        pdf.setFontSize(8);
-        const contact = IS_SIMULATION ? 'DOKUMEN SIMULASI' : [details.company.contact, details.company.address].filter(Boolean).join(' | ');
-        if (contact) pdf.text(pdf.splitTextToSize(safeText(contact), brandWidth).slice(0, 2), brandX, 27);
-        pdf.setDrawColor(6, 95, 70);
-        pdf.line(left, 34, left + usable, 34);
-        pdf.setTextColor(71, 85, 105);
         pdf.text(page + ' / ' + pageCount, left + usable, height - 8, { align: 'right' });
     }
 
