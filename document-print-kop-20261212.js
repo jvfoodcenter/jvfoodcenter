@@ -431,7 +431,7 @@ function sanitizePrintFilenamePart(value, maxLength = 64) {
             return `${parts.join('_').replace(/_+/g,'_') || 'DOKUMEN'}.pdf`;
         }
 
-function printRowGroups(heights, firstBudget, pageBudget) {
+function printRowGroups(heights, firstBudget, pageBudget, balanceLastPages = true) {
     const groups = [];
     let start = 0, used = 0, budget = firstBudget, startsOnPage = false;
     for (let index = 0; index < heights.length; index++) {
@@ -446,7 +446,7 @@ function printRowGroups(heights, firstBudget, pageBudget) {
         used += height;
     }
     if (start < heights.length) groups.push({ start, end: heights.length, startsOnPage });
-    if (groups.length < 2) return groups;
+    if (!balanceLastPages || groups.length < 2) return groups;
 
     const last = groups.at(-1);
     const previous = groups.at(-2);
@@ -463,6 +463,124 @@ function printRowGroups(heights, firstBudget, pageBudget) {
         last.start--;
     }
     return groups;
+}
+
+// Gambar halaman dialog cetak dari koordinat yang dipakai untuk membuat PDF.
+function recordReportPages(pdf) {
+    const pages = [];
+    const namespace = 'http://www.w3.org/2000/svg';
+    const draw = (name, attrs, text) => {
+        const index = pdf.internal.getCurrentPageInfo().pageNumber - 1;
+        let page = pages[index];
+        if (!page) {
+            page = document.createElementNS(namespace, 'svg');
+            page.setAttribute('viewBox', `0 0 ${pdf.internal.pageSize.getWidth()} ${pdf.internal.pageSize.getHeight()}`);
+            pages[index] = page;
+        }
+        const node = document.createElementNS(namespace, name);
+        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+        if (text !== undefined) node.textContent = text;
+        page.append(node);
+    };
+
+    function mirror(method, paint) {
+        const original = pdf[method];
+        pdf[method] = function (...args) {
+            const result = original.apply(this, args);
+            paint(...args);
+            return result;
+        };
+    }
+
+    const stroke = () => ({stroke: pdf.getDrawColor(), 'stroke-width': pdf.getLineWidth()});
+    const boxColors = style => ({
+        fill: style?.includes('F') ? pdf.getFillColor() : 'none',
+        ...(!style || style.includes('S') || style.includes('D') ? stroke() : {})
+    });
+
+    mirror('rect', (x, y, width, height, style) => {
+        draw('rect', {x, y, width, height, ...boxColors(style)});
+    });
+    mirror('roundedRect', (x, y, width, height, rx, ry, style) => {
+        draw('rect', {x, y, width, height, rx, ry, ...boxColors(style)});
+    });
+    mirror('line', (x1, y1, x2, y2) => draw('line', {x1, y1, x2, y2, ...stroke()}));
+    mirror('addImage', (href, _format, x, y, width, height) => {
+        if (typeof href === 'string' && /^data:image\//i.test(href)) {
+            draw('image', {href, x, y, width, height, preserveAspectRatio:'none'});
+        }
+    });
+    mirror('text', (value, x, y, options = {}) => {
+        const size = pdf.getFontSize() / pdf.internal.scaleFactor;
+        const step = size * (options.lineHeightFactor || pdf.getLineHeightFactor());
+        const lines = Array.isArray(value) ? value.flatMap(line => String(line).split('\n')) : String(value).split('\n');
+        const anchor = options.align === 'right' ? 'end' : options.align === 'center' ? 'middle' : 'start';
+        const weight = pdf.getFont().fontStyle.includes('bold') ? '700' : '400';
+        lines.forEach((line, index) => {
+            if (!line) return;
+            draw('text', {
+                x, y:y + index * step, fill:pdf.getTextColor(), 'font-size':size,
+                'font-weight':weight, 'text-anchor':anchor, 'xml:space':'preserve'
+            }, line);
+        });
+    });
+    return pages;
+}
+
+let finishReportPrint;
+
+function showReportPrint({pages, filename}, orientation) {
+    if (!pages.length) throw new Error('Halaman untuk dialog cetak kosong.');
+    finishReportPrint?.();
+    const view = document.createElement('div');
+    view.className = 'report-print-pages';
+    view.hidden = true;
+    view.append(...pages);
+    const style = document.createElement('style');
+    style.textContent = `
+        @font-face {font-family:JVReportPrint; src:url(data:font/ttf;base64,${BUSINESS_PDF_FONTS.regular}); font-weight:400;}
+        @font-face {font-family:JVReportPrint; src:url(data:font/ttf;base64,${BUSINESS_PDF_FONTS.bold}); font-weight:700;}
+        @page { size:A4 ${orientation === 'landscape' ? 'landscape' : 'portrait'}; margin:0; }
+        @media print {
+            html, body[data-report-print] { margin:0!important; padding:0!important; height:auto!important; min-height:0!important; overflow:visible!important; background:white!important; }
+            body[data-report-print] > :not(.report-print-pages) { display:none!important; }
+            body[data-report-print] > #document-scroll { display:none!important; }
+            body[data-report-print] .report-print-pages { display:block!important; margin:0!important; padding:0!important; }
+            .report-print-pages > svg { display:block; width:calc(100% - .6mm); height:auto; margin:0 auto; font-family:JVReportPrint,Arial,sans-serif;
+                break-inside:avoid; page-break-inside:avoid; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+            .report-print-pages > svg + svg { break-before:page; page-break-before:always; }
+        }`;
+
+    const previousTitle = document.title;
+    const cleanup = () => {
+        if (finishReportPrint !== cleanup) return;
+        clearTimeout(timer);
+        window.removeEventListener('afterprint', cleanup);
+        style.remove();
+        view.remove();
+        delete document.body.dataset.reportPrint;
+        document.title = previousTitle;
+        finishReportPrint = null;
+    };
+    finishReportPrint = cleanup;
+    const timer = setTimeout(cleanup, 120000);
+    const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!appleMobile) window.addEventListener('afterprint', cleanup, {once:true});
+    try {
+        document.head.append(style);
+        document.body.append(view);
+        document.body.dataset.reportPrint = orientation;
+        document.title = filename.replace(/\.pdf$/i, '');
+        window.print();
+    } catch (error) {
+        cleanup();
+        throw error;
+    }
+}
+
+function finishReportOutput(pdf, filename, pages) {
+    return pages ? {pages, filename} : new File([pdf.output('arraybuffer')], filename, {type:'application/pdf'});
 }
 
 function createJvPdf(orientation = 'portrait', format = 'a4') {
@@ -622,15 +740,16 @@ function drawPdfLetterhead(pdf, {brand, lines = [], logo, title, number, date}, 
     return ruleY + (compact ? 2.7 : 4);
 }
 
-function createPreparedDocumentPdf(area, format, mode) {
+function createPreparedDocumentPdf(area, format, mode, forPrint = false) {
     const thermal = format === 'thermal';
     const pdf = createJvPdf(thermal ? 'portrait' : format, thermal ? [100, 150] : 'a4');
+    const printPages = forPrint ? recordReportPages(pdf) : null;
     const width = pdf.internal.pageSize.getWidth();
     const height = pdf.internal.pageSize.getHeight();
     const left = thermal ? 4 : 10;
     const right = width - left;
     const usable = right - left;
-    const paperBottom = height - (thermal ? 8 : 14);
+    const paperBottom = height - (thermal ? 8 : area.querySelector('.invoice-print-document') ? 14 : 12);
     const fontSize = thermal ? 7.5 : 8.5;
     const units = area.querySelector('.shipping-bulk-label')
         ? [...area.querySelectorAll('.shipping-bulk-label .shipping-paper')]
@@ -682,6 +801,7 @@ function createPreparedDocumentPdf(area, format, mode) {
     units.forEach((unit, unitIndex) => {
         if (unitIndex) pdf.addPage();
         const shipping = unit.classList.contains('shipping-paper');
+        const balanceLastPages = shipping || unit.classList.contains('invoice-print-document');
         const number = shipping ? text(unit, '.st-number') : '';
         const top = shipping ? drawShippingHeader(unit, number) : drawPdfLetterhead(pdf, readPdfLetterhead(unit), left, thermal);
         let cursor = top;
@@ -691,7 +811,7 @@ function createPreparedDocumentPdf(area, format, mode) {
             cursor = left;
         };
 
-        const prepareBlock = element => {
+        const prepareBlock = (element, textWidth = usable) => {
             if (element.matches('.invoice-signatures, .standard-doc-signature, .st-qr')) {
                 const image = element.querySelector('img')?.getAttribute('src');
                 if (!image) element = element.querySelector('.standard-doc-qr') || element;
@@ -747,7 +867,7 @@ function createPreparedDocumentPdf(area, format, mode) {
             if (!content) return null;
             const weight = element.matches('h2, h3, h4, .payment-receipt-amount') ? 'bold' : 'normal';
             font(fontSize, weight);
-            const lines = pdf.splitTextToSize(content, usable - 1);
+            const lines = pdf.splitTextToSize(content, textWidth - 1);
             const lineHeight = thermal ? 3.15 : 3.65;
             return { height: lines.length * lineHeight + 2.4, lines, lineHeight, weight };
         };
@@ -806,9 +926,11 @@ function createPreparedDocumentPdf(area, format, mode) {
             const columnStyles = {};
             const columns = [...element.querySelectorAll('colgroup col')];
             if (columns.length === columnCount && columns.every(col => col.style.width.endsWith('%'))) {
-                const shares = bill ? [3, 12, 9, 27, 10, 8, 23, 8] : columns.map(col => parseFloat(col.style.width));
+                const shares = bill
+                    ? format === 'portrait' ? [4.5, 12, 9, 27, 10, 8, 23, 8.5] : [4, 12, 10, 27, 9, 8, 22, 8]
+                    : columns.map(col => parseFloat(col.style.width));
                 if (/^No\.?$/i.test(head[0]?.[0]?.content || '')) {
-                    shares[0] = Math.max(shares[0], thermal ? 7 : 3);
+                    shares[0] = Math.max(shares[0], thermal ? 7 : balanceLastPages ? 3 : 4.5);
                 }
                 const total = shares.reduce((sum, share) => sum + share, 0);
                 shares.forEach((share, i) => { columnStyles[i] = { cellWidth: usable * share / total }; });
@@ -824,7 +946,25 @@ function createPreparedDocumentPdf(area, format, mode) {
             const title = [{ content: pdfDocumentText(heading), colSpan: columnCount,
                 styles: { halign: 'left', fillColor: [219, 235, 230], textColor: [6, 78, 59] } }];
             const afterTable = index === lastTable ? elements.slice(index + 1) : [];
-            const tail = afterTable.map(prepareBlock).filter(Boolean);
+            let tail = afterTable.map(element => prepareBlock(element)).filter(Boolean);
+            const signature = afterTable.at(-1);
+            if (!balanceLastPages && afterTable.length > 1 && signature.matches('.standard-doc-signature')) {
+                const rightBlock = prepareBlock(signature);
+                const leftBlocks = afterTable.slice(0, -1).map(element => prepareBlock(element, usable - 70)).filter(Boolean);
+                const leftHeight = leftBlocks.reduce((sum, block) => sum + block.height, 0);
+                if (rightBlock?.draw && leftBlocks.every(block => !block.draw)) {
+                    tail = [{
+                        height: Math.max(leftHeight, rightBlock.height),
+                        draw(y) {
+                            rightBlock.draw(y);
+                            for (const block of leftBlocks) {
+                                drawBlock(block, y);
+                                y += block.height;
+                            }
+                        }
+                    }];
+                }
+            }
             const tailHeight = tail.reduce((sum, block) => sum + block.height, 0);
             // Sisakan ruang untuk setidaknya satu baris data di halaman terakhir.
             const keepTail = tail.length > 0 && tailHeight <= (paperBottom - top) * (thermal ? .65 : .5);
@@ -837,14 +977,14 @@ function createPreparedDocumentPdf(area, format, mode) {
                 startY: cursor,
                 margin: { top: left, bottom: height - paperBottom, left, right: left },
                 theme: 'grid',
-                styles: { font: 'JVDocument', fontSize: thermal ? 7 : 7.8, cellPadding: thermal ? 1.05 : 1.55, overflow: 'linebreak', valign: bill ? 'top' : 'middle' },
+                styles: { font: 'JVDocument', fontSize: thermal ? 7 : 7.8, cellPadding: thermal ? 1.05 : bill && format === 'portrait' ? 1.2 : unit.matches('.payment-recap-page') && format === 'landscape' ? 1.35 : 1.55, overflow: 'linebreak', valign: bill ? 'top' : 'middle' },
                 headStyles: { fillColor: [30, 48, 65], textColor: 255 },
                 footStyles: { fillColor: [234, 241, 246], textColor: [15, 23, 42] },
                 showHead: 'everyPage',
                 showFoot: 'lastPage',
                 rowPageBreak: 'avoid',
                 columnStyles,
-                head: [title, ...head],
+                head: heading ? [title, ...head] : head,
                 body,
                 foot,
                 didDrawCell(data) {
@@ -867,7 +1007,7 @@ function createPreparedDocumentPdf(area, format, mode) {
                             drawBlock(tracking, cell.y + 2);
                         }
                     };
-                    drawFixedPdfTable(pdf, tableOptions, {keepFirstRow: index === firstTable});
+                    drawFixedPdfTable(pdf, tableOptions, {keepFirstRow: index === firstTable, balanceLastPages});
                     cursor = pdf.lastAutoTable.finalY + 3;
                     for (const element of afterTable.filter(block => !block.matches('.st-qr'))) {
                         const block = prepareBlock(element);
@@ -876,7 +1016,7 @@ function createPreparedDocumentPdf(area, format, mode) {
                     break;
                 }
             }
-            drawFixedPdfTable(pdf, tableOptions, {bill, keepFirstRow: index === firstTable});
+            drawFixedPdfTable(pdf, tableOptions, {bill, keepFirstRow: index === firstTable, balanceLastPages});
             cursor = pdf.lastAutoTable.finalY + 3;
             if (keepTail) break;
         }
@@ -892,10 +1032,10 @@ function createPreparedDocumentPdf(area, format, mode) {
 
     const filename = buildPrintDocumentFilename(area, mode);
     pdf.setProperties({ title: filename.replace(/\.pdf$/i, '') });
-    return new File([pdf.output('arraybuffer')], filename, { type: 'application/pdf' });
+    return finishReportOutput(pdf, filename, printPages);
 }
 
-function splitTallPrintRows(pdf, table, options, firstBudget, pageBudget, footerHeight, bill) {
+function splitTallPrintRows(pdf, table, options, firstBudget, pageBudget, footerHeight, bill, balanceLastPages) {
     const lineHeight = options.styles.fontSize * pdf.getLineHeightFactor() / pdf.internal.scaleFactor;
     const capacityFor = budget => Math.floor((budget - 2 * options.styles.cellPadding - .8) / lineHeight);
     const fullLimit = Math.max(1, capacityFor(pageBudget));
@@ -923,9 +1063,11 @@ function splitTallPrintRows(pdf, table, options, firstBudget, pageBudget, footer
             const capacity = part === 0 ? firstLimit : remainingParts ? fullLimit : lastLimit;
             const laterCapacity = remainingParts ? (remainingParts - 1) * fullLimit + lastLimit : 0;
             const remainingLines = lineCount - start;
-            const end = start + Math.min(capacity, Math.max(
-                Math.ceil(remainingLines / (remainingParts + 1)), remainingLines - laterCapacity
-            ));
+            const minimum = remainingLines - laterCapacity;
+            const rowsToKeep = balanceLastPages
+                ? Math.max(Math.ceil(remainingLines / (remainingParts + 1)), minimum)
+                : remainingLines - remainingParts;
+            const end = start + Math.min(capacity, rowsToKeep);
             const cells = original.map((value, col) => {
                 const lines = wrapped[col].slice(start, end);
                 if (bill && part && col === 1 && !lines.length) lines.push('Lanjutan baris ' + original[0].content);
@@ -937,7 +1079,7 @@ function splitTallPrintRows(pdf, table, options, firstBudget, pageBudget, footer
     });
 }
 
-function drawFixedPdfTable(pdf, options, {bill = false, keepFirstRow = true} = {}) {
+function drawFixedPdfTable(pdf, options, {bill = false, keepFirstRow = true, balanceLastPages = false} = {}) {
     let measured = window.__createTable?.(pdf, options);
     if (!measured || !measured.body.length || measured.body.some(row => row.hasRowSpan(measured.columns))) {
         pdf.autoTable(options);
@@ -951,7 +1093,7 @@ function drawFixedPdfTable(pdf, options, {bill = false, keepFirstRow = true} = {
     const columnStyles = Object.fromEntries(measured.columns.map(column => [
         column.dataKey, { ...options.columnStyles?.[column.dataKey], cellWidth: column.width }
     ]));
-    const body = splitTallPrintRows(pdf, measured, options, keepFirstRow ? firstBudget : 0, pageBudget, footerHeight, bill);
+    const body = splitTallPrintRows(pdf, measured, options, keepFirstRow ? firstBudget : 0, pageBudget, footerHeight, bill, balanceLastPages);
     if (body.length !== options.body.length) {
         options = { ...options, body, columnStyles };
         measured = window.__createTable(pdf, options);
@@ -962,7 +1104,7 @@ function drawFixedPdfTable(pdf, options, {bill = false, keepFirstRow = true} = {
         pdf.autoTable(options);
         return;
     }
-    const groups = printRowGroups(heights, firstBudget, pageBudget);
+    const groups = printRowGroups(heights, firstBudget, pageBudget, balanceLastPages);
     groups.forEach(({start, end, startsOnPage}, index) => {
         if (startsOnPage) pdf.addPage();
         pdf.autoTable({ ...options, columnStyles, startY: startsOnPage ? options.margin.top : options.startY,
@@ -970,9 +1112,10 @@ function drawFixedPdfTable(pdf, options, {bill = false, keepFirstRow = true} = {
     });
 }
 
-function createSalesRecapPdf(report, orientation) {
+function createSalesRecapPdf(report, orientation, forPrint = false) {
     const portrait = orientation === 'portrait';
     const pdf = createJvPdf(portrait ? 'portrait' : 'landscape');
+    const printPages = forPrint ? recordReportPages(pdf) : null;
     const width = pdf.internal.pageSize.getWidth();
     const height = pdf.internal.pageSize.getHeight();
     const left = 10;
@@ -1075,11 +1218,12 @@ function createSalesRecapPdf(report, orientation) {
 
     pdf.setProperties({ title: reportTitle + ' ' + number, author: brand });
     const filename = sanitizePrintFilenamePart(number) + (portrait ? '_A4_Potret.pdf' : '_A4_Lanskap.pdf');
-    return new File([pdf.output('arraybuffer')], filename, { type: 'application/pdf' });
+    return finishReportOutput(pdf, filename, printPages);
 }
 
-function createCustomerDetailsPdf(details, orientation = 'portrait') {
+function createCustomerDetailsPdf(details, orientation = 'portrait', forPrint = false) {
     const pdf = createJvPdf(orientation);
+    const printPages = forPrint ? recordReportPages(pdf) : null;
     const width = pdf.internal.pageSize.getWidth();
     const height = pdf.internal.pageSize.getHeight();
     const left = 10;
@@ -1102,7 +1246,7 @@ function createCustomerDetailsPdf(details, orientation = 'portrait') {
         startY: tableTop,
         body: safeRows([['Penerima', details.recipient], ['Tanggal', details.date]]),
         columnStyles: { 0: { fontStyle: 'bold', cellWidth: 32 } }
-    });
+    }, {balanceLastPages:details.kind === 'invoice'});
 
     const columnCount = details.columns.length;
     const caption = details.kind === 'invoice' ? 'Daftar Barang' : 'Rincian Tagihan';
@@ -1138,12 +1282,12 @@ function createCustomerDetailsPdf(details, orientation = 'portrait') {
         foot: summary,
         footStyles: { fillColor: [232, 242, 238], textColor: [15, 23, 42] },
         columnStyles: align
-    });
+    }, {balanceLastPages:details.kind === 'invoice'});
     if (notes.length && !keepNotes) {
         drawFixedPdfTable(pdf, {
             ...tableOptions, startY: pdf.lastAutoTable.finalY + 4,
             head: [['Catatan']], body: notes.map(note => [note])
-        }, { keepFirstRow: false });
+        }, { keepFirstRow: false, balanceLastPages:details.kind === 'invoice' });
     }
 
     pdf.setFont('JVDocument', 'normal');
@@ -1157,7 +1301,7 @@ function createCustomerDetailsPdf(details, orientation = 'portrait') {
 
     pdf.setProperties({ title: details.title + ' ' + details.number, author: details.brand });
     const filename = [sanitizePrintFilenamePart(details.title), sanitizePrintFilenamePart(details.number)].filter(Boolean).join('_');
-    return new File([pdf.output('arraybuffer')], (filename || 'DOKUMEN') + '.pdf', { type: 'application/pdf' });
+    return finishReportOutput(pdf, (filename || 'DOKUMEN') + '.pdf', printPages);
 }
 
 function customerDetailsFromPreview(article) {
@@ -1219,20 +1363,26 @@ function mountDocumentPreviewPrint() {
             console.error('QR verifikasi gagal dibuat:', error);
         }
     }
+    const customerTitle = (customer?.querySelector('.standard-doc-title h2') || customer?.querySelector('header h1'))?.textContent || '';
+    const invoice = /nota/i.test(customerTitle) || Boolean(area.querySelector('.invoice-print-document'));
+    if (!invoice) print.textContent = 'Cetak';
     const cached = new Map();
     const run = save => {
         status.textContent = '';
         try {
             const orientation = select.value;
-            if (!cached.has(orientation)) {
-                const file = sales ? createSalesRecapPdf(sales, orientation) :
-                    customer ? createCustomerDetailsPdf(customerDetailsFromPreview(customer), orientation) :
-                    createPreparedDocumentPdf(area, orientation, 'document');
-                cached.set(orientation, file);
+            const build = forPrint => sales ? createSalesRecapPdf(sales, orientation, forPrint) :
+                customer ? createCustomerDetailsPdf(customerDetailsFromPreview(customer), orientation, forPrint) :
+                createPreparedDocumentPdf(area, orientation, 'document', forPrint);
+            if (!save && !invoice) {
+                showReportPrint(build(true), orientation);
+                return;
             }
+            if (!cached.has(orientation)) cached.set(orientation, build(false));
             deliverDocumentPdf(cached.get(orientation), save);
         } catch (error) {
-            status.textContent = 'PDF gagal dibuat. Muat ulang tautan dan coba kembali.';
+            status.textContent = save || invoice ? 'PDF gagal dibuat. Muat ulang tautan dan coba kembali.' :
+                'Dialog cetak gagal dibuka. Coba lagi atau pilih Unduh PDF.';
             console.error('Tidak dapat menyiapkan PDF tautan:', error);
         }
     };
