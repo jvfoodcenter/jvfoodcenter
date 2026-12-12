@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-12-tagihan-resi-cetak">
+    <meta name="jv-release" content="2026-12-12-cetak-terpadu">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -3816,6 +3816,7 @@ const shareDocumentStyle = `
     .customer-document{padding:clamp(12px,4vw,32px);color:#182330;overflow-wrap:anywhere}
     .customer-document h1{color:#064e3b;font-size:1.45rem;font-weight:bold;margin:0 0 .25rem}
     .customer-document header{border-bottom:2px solid #047857;margin-bottom:1rem;padding-bottom:.55rem}
+    .customer-document header img{float:right;width:3rem;height:3rem;object-fit:contain;margin:0 0 .4rem .6rem}
     .customer-document p{margin:.35rem 0}
     .customer-document table{width:100%;table-layout:fixed;border-collapse:collapse;margin:1rem 0}
     .customer-document caption{text-align:left;font-weight:bold;color:#111;background:#e2e8f0;padding:.45rem;border:1px solid #94a3b8}
@@ -3878,8 +3879,10 @@ function buildCustomerDocumentHtml(details) {
     const row = (tag, values) => '<tr>' + values.map(value => cell(tag, value)).join('') + '</tr>';
     const title = details.kind === 'invoice' ? 'Daftar Barang' : 'Rincian Tagihan';
     const printTitle = (label, columns) => `<tr class="customer-print-title"><th colspan="${columns}">${escapeHTML(label)}</th></tr>`;
+    const logo = /^data:image\/(?:png|jpe?g|webp);base64,/i.test(details.company.logo || '')
+        ? `<img src="${escapeHTML(details.company.logo)}" alt="Logo perusahaan">` : '';
     return `<article class="customer-document">
-      <header><p>${escapeHTML(details.brand)}</p><h1>${escapeHTML(details.title)}</h1><p>${escapeHTML(details.number)} · ${escapeHTML(details.date)}</p></header>
+      <header>${logo}<p>${escapeHTML(details.brand)}</p><h1>${escapeHTML(details.title)}</h1><p>${escapeHTML(details.number)} · ${escapeHTML(details.date)}</p></header>
       <p><strong>Penerima</strong> ${escapeHTML(details.recipient)}</p>
       <table data-print-table="${title}"><caption>${title}</caption><thead>${printTitle(title, details.columns.length)}${row('th', details.columns)}</thead>
       <tbody>${details.rows.map(values => row('td', values)).join('')}</tbody></table>
@@ -7285,7 +7288,7 @@ function printShippingReceipt(download = false) {
                     <div style="margin-top:12px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;font-size:9px;color:#475569">
                         <b>Catatan:</b> Laporan ini disusun otomatis berdasarkan jumlah preorder yang belum terpenuhi dan kebutuhan pengisian stok minimum pada saat dokumen dicetak. Periksa kembali jumlah aktual sebelum pembelian atau produksi dilakukan.
                     </div>
-                    <div class="standard-doc-footer"><div style="flex:1;font-size:9px;color:#475569;align-self:flex-end">Catatan: Periksa kembali jumlah aktual sebelum pembelian atau produksi dilakukan.</div>${renderStandardDocumentSignature(company, 'procurement-report-qrcode')}</div>
+                    <div class="standard-doc-footer">${renderStandardDocumentSignature(company, 'procurement-report-qrcode')}</div>
                 </div>`;
             void renderHighContrastQRCode('procurement-report-qrcode', buildDocumentVerificationPayload(company, reportCode, 'KEBUTUHAN STOK'));
             const modal = document.getElementById('print-modal');
@@ -10013,7 +10016,12 @@ function createPreparedDocumentPdf(area, format, mode) {
         const writeBlock = block => {
             if (block.lines && block.height > paperBottom - left) {
                 for (const line of block.lines) {
-                    if (cursor + block.lineHeight > paperBottom) nextPage();
+                    if (cursor + block.lineHeight > paperBottom) {
+                        nextPage();
+                        font(fontSize, 'bold');
+                        pdf.text('Catatan (lanjutan)', left, cursor + 2.7);
+                        cursor += block.lineHeight + 1;
+                    }
                     drawBlock({ ...block, lines: [line] }, cursor);
                     cursor += block.lineHeight;
                 }
@@ -10027,6 +10035,7 @@ function createPreparedDocumentPdf(area, format, mode) {
 
         const bill = unit.matches('.reseller-bill-page');
         const elements = getPdfDocumentBlocks(unit);
+        const firstTable = elements.findIndex(element => element.matches('table[data-print-table]'));
         const lastTable = elements.findLastIndex(element => element.matches('table[data-print-table]'));
         for (let index = 0; index < elements.length; index++) {
             const element = elements[index];
@@ -10067,7 +10076,8 @@ function createPreparedDocumentPdf(area, format, mode) {
             const heading = sectionTitle.includes(caption) ? sectionTitle : [sectionTitle, caption].filter(Boolean).join('\n');
             const title = [{ content: pdfDocumentText(heading), colSpan: columnCount,
                 styles: { halign: 'left', fillColor: [219, 235, 230], textColor: [6, 78, 59] } }];
-            const tail = index === lastTable ? elements.slice(index + 1).map(prepareBlock).filter(Boolean) : [];
+            const afterTable = index === lastTable ? elements.slice(index + 1) : [];
+            const tail = afterTable.map(prepareBlock).filter(Boolean);
             const tailHeight = tail.reduce((sum, block) => sum + block.height, 0);
             // Sisakan ruang untuk setidaknya satu baris data di halaman terakhir.
             const keepTail = tail.length > 0 && tailHeight <= (paperBottom - top) * (thermal ? .65 : .5);
@@ -10099,7 +10109,27 @@ function createPreparedDocumentPdf(area, format, mode) {
                     }
                 }
             };
-            drawFixedPdfTable(pdf, tableOptions, bill);
+            if (thermal && !keepTail && afterTable.some(block => block.matches('.st-qr'))) {
+                const tracking = prepareBlock(afterTable.find(block => block.matches('.st-qr')));
+                if (tracking) {
+                    const trackingIndex = foot.length;
+                    foot.push([{ content: '', colSpan: columnCount,
+                        styles: { minCellHeight: tracking.height + 2, fillColor: 255, lineWidth: 0 } }]);
+                    tableOptions.didDrawCell = ({section, row, column, cell}) => {
+                        if (section === 'foot' && row.index === trackingIndex && column.index === 0) {
+                            drawBlock(tracking, cell.y + 2);
+                        }
+                    };
+                    drawFixedPdfTable(pdf, tableOptions, {keepFirstRow: index === firstTable});
+                    cursor = pdf.lastAutoTable.finalY + 3;
+                    for (const element of afterTable.filter(block => !block.matches('.st-qr'))) {
+                        const block = prepareBlock(element);
+                        if (block) writeBlock(block);
+                    }
+                    break;
+                }
+            }
+            drawFixedPdfTable(pdf, tableOptions, {bill, keepFirstRow: index === firstTable});
             cursor = pdf.lastAutoTable.finalY + 3;
             if (keepTail) break;
         }
@@ -10133,22 +10163,27 @@ function createPreparedDocumentPdf(area, format, mode) {
     return new File([pdf.output('arraybuffer')], filename, { type: 'application/pdf' });
 }
 
-function splitTallBillRows(pdf, table, options, firstBudget, pageBudget, footerHeight) {
+function splitTallPrintRows(pdf, table, options, firstBudget, pageBudget, footerHeight, bill) {
     const lineHeight = options.styles.fontSize * pdf.getLineHeightFactor() / pdf.internal.scaleFactor;
-    const linesThatFit = budget => Math.max(1, Math.floor((budget - 2 * options.styles.cellPadding - .6) / lineHeight));
-    const fullLimit = linesThatFit(pageBudget);
+    const capacityFor = budget => Math.floor((budget - 2 * options.styles.cellPadding - .8) / lineHeight);
+    const fullLimit = Math.max(1, capacityFor(pageBudget));
     return table.body.flatMap((row, index) => {
-        const first = index === 0;
+        const first = index === 0 && capacityFor(firstBudget) >= 3;
         const last = index === table.body.length - 1;
         const rowBudget = (first ? firstBudget : pageBudget) - (last ? footerHeight : 0);
         const original = options.body[index];
         if (row.height <= rowBudget) return [original];
 
-        // Pakai baris teks yang sudah dibungkus untuk lebar kolom PDF.
-        const wrapped = table.columns.map(column => row.cells[column.dataKey].text);
+        let column = 0;
+        const wrapped = original.map(value => {
+            const lines = row.cells[column].text;
+            column += value?.colSpan || 1;
+            return lines;
+        });
         const lineCount = Math.max(...wrapped.map(lines => lines.length));
-        const firstLimit = first ? linesThatFit(firstBudget) : fullLimit;
-        const lastLimit = last ? linesThatFit(pageBudget - footerHeight) : fullLimit;
+        if (lineCount < 2) return [original];
+        const firstLimit = first ? capacityFor(firstBudget) : fullLimit;
+        const lastLimit = last ? Math.max(1, capacityFor(pageBudget - footerHeight)) : fullLimit;
         const partCount = Math.max(2, 2 + Math.ceil((lineCount - firstLimit - lastLimit) / fullLimit));
         let start = 0;
         return Array.from({ length: partCount }, (_, part) => {
@@ -10156,14 +10191,13 @@ function splitTallBillRows(pdf, table, options, firstBudget, pageBudget, footerH
             const capacity = part === 0 ? firstLimit : remainingParts ? fullLimit : lastLimit;
             const laterCapacity = remainingParts ? (remainingParts - 1) * fullLimit + lastLimit : 0;
             const remainingLines = lineCount - start;
-            const take = Math.min(capacity, Math.max(
+            const end = start + Math.min(capacity, Math.max(
                 Math.ceil(remainingLines / (remainingParts + 1)), remainingLines - laterCapacity
             ));
-            const end = start + take;
-            const cells = original.map((cell, column) => {
-                const lines = wrapped[column].slice(start, end);
-                if (part && column === 1) lines.unshift('Lanjutan baris ' + original[0].content);
-                return { ...cell, content: lines.join('\n') };
+            const cells = original.map((value, col) => {
+                const lines = wrapped[col].slice(start, end);
+                if (bill && part && col === 1 && !lines.length) lines.push('Lanjutan baris ' + original[0].content);
+                return { ...(value && typeof value === 'object' ? value : {}), content: lines.join('\n') };
             });
             start = end;
             return cells;
@@ -10171,7 +10205,7 @@ function splitTallBillRows(pdf, table, options, firstBudget, pageBudget, footerH
     });
 }
 
-function drawFixedPdfTable(pdf, options, bill = false) {
+function drawFixedPdfTable(pdf, options, {bill = false, keepFirstRow = true} = {}) {
     let measured = window.__createTable?.(pdf, options);
     if (!measured || !measured.body.length || measured.body.some(row => row.hasRowSpan(measured.columns))) {
         pdf.autoTable(options);
@@ -10179,18 +10213,16 @@ function drawFixedPdfTable(pdf, options, bill = false) {
     }
     const headerHeight = measured.getHeadHeight(measured.columns);
     const paperBottom = pdf.internal.pageSize.getHeight() - options.margin.bottom;
-    const pageBudget = paperBottom - options.margin.top - headerHeight - .5;
-    const firstBudget = paperBottom - options.startY - headerHeight - .5;
+    const pageBudget = paperBottom - options.margin.top - headerHeight - .6;
+    const firstBudget = paperBottom - options.startY - headerHeight - .6;
     const footerHeight = measured.getFootHeight(measured.columns);
     const columnStyles = Object.fromEntries(measured.columns.map(column => [
-        column.dataKey, { ...options.columnStyles[column.dataKey], cellWidth: column.width }
+        column.dataKey, { ...options.columnStyles?.[column.dataKey], cellWidth: column.width }
     ]));
-    if (bill) {
-        const body = splitTallBillRows(pdf, measured, options, Math.max(firstBudget, 10), pageBudget, footerHeight);
-        if (body.length !== options.body.length) {
-            options = { ...options, body, columnStyles };
-            measured = window.__createTable(pdf, options);
-        }
+    const body = splitTallPrintRows(pdf, measured, options, keepFirstRow ? firstBudget : 0, pageBudget, footerHeight, bill);
+    if (body.length !== options.body.length) {
+        options = { ...options, body, columnStyles };
+        measured = window.__createTable(pdf, options);
     }
     const heights = measured.body.map(row => row.height);
     heights[heights.length - 1] += footerHeight;
@@ -10198,11 +10230,7 @@ function drawFixedPdfTable(pdf, options, bill = false) {
         pdf.autoTable(options);
         return;
     }
-    const height = heights.reduce((sum, rowHeight) => sum + rowHeight, 0);
-    const fitsOnePage = !bill && heights.length <= 4 && height > firstBudget && height <= pageBudget;
-    const groups = fitsOnePage
-        ? [{start: 0, end: heights.length, startsOnPage: true}]
-        : printRowGroups(heights, firstBudget, pageBudget);
+    const groups = printRowGroups(heights, firstBudget, pageBudget);
     groups.forEach(({start, end, startsOnPage}, index) => {
         if (startsOnPage) pdf.addPage();
         pdf.autoTable({ ...options, columnStyles, startY: startsOnPage ? options.margin.top : options.startY,
@@ -10368,84 +10396,128 @@ function createSalesRecapPdf(report, orientation) {
 }
 
 function createBusinessPdf(kind, data, details = getBusinessPdfData(kind, data)) {
-    const pdf = createJvPdf();
+    const company = details.company;
+    const contact = IS_SIMULATION
+        ? 'DOKUMEN SIMULASI'
+        : [company.contact, company.address].filter(Boolean).join(' | ');
+    return createCustomerDetailsPdf({ ...details, contact, logo: company.logo });
+}
+
+function createCustomerDetailsPdf(details, orientation = 'portrait') {
+    const pdf = createJvPdf(orientation);
     const width = pdf.internal.pageSize.getWidth();
     const height = pdf.internal.pageSize.getHeight();
     const left = 13;
     const usable = width - 2 * left;
-    const safeText = pdfDocumentText;
-    const rows = list => list.map(row => row.map(safeText));
+    const safeRows = list => list.map(row => row.map(pdfDocumentText));
     const margins = { left, right: left, top: left, bottom: 16 };
-    const logo = details.company.logo;
-    const useLogo = /^data:image\/(?:png|jpeg);base64,/i.test(String(logo || ''));
-    const brandX = useLogo ? 34 : left;
-    const brandWidth = width - brandX - left;
+    let logoWidth = 0;
+    if (/^data:image\/(?:png|jpe?g|webp);base64,/i.test(details.logo || '')) {
+        try {
+            const logo = pdf.getImageProperties(details.logo);
+            const scale = 17 / Math.max(logo.width, logo.height);
+            pdf.addImage(details.logo, logo.fileType, left, 11, logo.width * scale, logo.height * scale);
+            logoWidth = logo.width * scale;
+        } catch (_) {
+            // Tetap cetak identitas usaha jika gambar tidak valid.
+        }
+    }
+    const brandX = logoWidth ? left + logoWidth + 4 : left;
+    const brandWidth = width - left - brandX;
+    let cursor = 15;
+    const writeHeading = (content, size, style) => {
+        if (!content) return;
+        pdf.setFont('JVDocument', style);
+        pdf.setFontSize(size);
+        const lineHeight = size * pdf.getLineHeightFactor() / pdf.internal.scaleFactor;
+        for (const line of pdf.splitTextToSize(pdfDocumentText(content), brandWidth)) {
+            if (cursor + lineHeight > height - 16) {
+                pdf.addPage();
+                cursor = 16;
+            }
+            pdf.text(line, brandX, cursor);
+            cursor += lineHeight;
+        }
+        cursor += 1.5;
+    };
+    pdf.setTextColor(6, 78, 59);
+    writeHeading(details.brand, 12, 'bold');
+    writeHeading([details.title, details.number].filter(Boolean).join('  '), 11, 'bold');
+    writeHeading(details.contact, 8, 'normal');
+    cursor = Math.max(30, cursor + 1);
+    pdf.setDrawColor(6, 95, 70);
+    pdf.line(left, cursor, width - left, cursor);
+
     const tableOptions = {
         margin: margins,
         theme: 'grid',
-        styles: { font: 'JVDocument', fontSize: 9, cellPadding: 2.4, overflow: 'linebreak' },
+        styles: { font: 'JVDocument', fontSize: 9, cellPadding: 2.1, overflow: 'linebreak' },
         headStyles: { fillColor: [6, 95, 70], textColor: 255 },
         showHead: 'everyPage',
+        showFoot: 'lastPage',
         rowPageBreak: 'avoid'
     };
-
-    pdf.autoTable({
+    drawFixedPdfTable(pdf, {
         ...tableOptions,
-        startY: 38,
-        body: rows([['Penerima', details.recipient], ['Tanggal', details.date]]),
+        startY: cursor + 4,
+        body: safeRows([['Penerima', details.recipient], ['Tanggal', details.date]]),
         columnStyles: { 0: { fontStyle: 'bold', cellWidth: 32 } }
     });
-    const alignRight = {};
-    for (let index = 1; index < details.columns.length; index++) {
-        if (index > 1 || kind === 'invoice') alignRight[index] = { halign: 'right' };
+
+    const columnCount = details.columns.length;
+    const caption = details.kind === 'invoice' ? 'Daftar Barang' : 'Rincian Tagihan';
+    const amountColumn = { halign: 'right' };
+    const align = Object.fromEntries(details.columns.map((_, index) => [
+        index, { halign: index > 1 || (index === 1 && details.kind === 'invoice') ? 'right' : 'left' }
+    ]));
+    const summary = details.summary.length ? [
+        [{content: 'Ringkasan Pembayaran', colSpan: columnCount, styles: {halign: 'left', fillColor: [6, 95, 70], textColor: 255}}],
+        ...safeRows(details.summary).map(([label, value]) => [
+            {content: label, colSpan: columnCount - 1, styles: {halign: 'left'}},
+            {content: value, styles: amountColumn}
+        ])
+    ] : [];
+    const notes = details.notes.map(pdfDocumentText);
+    pdf.setFont('JVDocument', 'normal');
+    pdf.setFontSize(tableOptions.styles.fontSize);
+    const noteLines = notes.reduce((count, note) => count + pdf.splitTextToSize(note, usable - 4.2).length, 0);
+    const keepNotes = noteLines > 0 && noteLines <= 8;
+    if (keepNotes) {
+        summary.push(
+            [{content: 'Catatan', colSpan: columnCount, styles: {fillColor: [6, 95, 70], textColor: 255}}],
+            ...notes.map(content => [{content, colSpan: columnCount, styles: {fontStyle: 'normal', fillColor: 255}}])
+        );
     }
-    pdf.autoTable({
-        ...tableOptions, startY: pdf.lastAutoTable.finalY + 5,
-        head: [[{content: kind === 'invoice' ? 'Daftar Barang' : 'Rincian Tagihan', colSpan: details.columns.length, styles: {halign: 'left'}}], ...rows([details.columns])],
-        body: rows(details.rows),
-        columnStyles: alignRight
+    const body = safeRows(details.rows);
+    if (!body.length) body.push([{content: 'Tidak ada rincian.', colSpan: columnCount}]);
+    drawFixedPdfTable(pdf, {
+        ...tableOptions,
+        startY: pdf.lastAutoTable.finalY + 5,
+        head: [[{content: caption, colSpan: columnCount, styles: {halign: 'left'}}], ...safeRows([details.columns])],
+        body,
+        foot: summary,
+        footStyles: { fillColor: [232, 242, 238], textColor: [15, 23, 42] },
+        columnStyles: align
     });
-    pdf.autoTable({
-        ...tableOptions, startY: pdf.lastAutoTable.finalY + 4, body: rows(details.summary),
-        head: [[{content: 'Ringkasan Pembayaran', colSpan: 2, styles: {halign: 'left'}}]],
-        styles: { ...tableOptions.styles, fontStyle: 'bold' },
-        columnStyles: { 1: { halign: 'right', cellWidth: 50 } }
-    });
-    if (details.notes.length) {
-        pdf.autoTable({
+    if (notes.length && !keepNotes) {
+        drawFixedPdfTable(pdf, {
             ...tableOptions, startY: pdf.lastAutoTable.finalY + 4,
-            head: [['Catatan']], body: details.notes.map(note => [safeText(note)])
-        });
+            head: [['Catatan']], body: notes.map(note => [note])
+        }, { keepFirstRow: false });
     }
 
-    pdf.setPage(1);
-    if (useLogo) {
-        try { pdf.addImage(logo, /^data:image\/png/i.test(logo) ? 'PNG' : 'JPEG', left, 11, 17, 17, 'company-logo'); }
-        catch (_) { /* Nama perusahaan tetap dicetak jika logo gagal dibaca. */ }
-    }
-    pdf.setTextColor(6, 78, 59);
-    pdf.setFont('JVDocument', 'bold');
-    pdf.setFontSize(12);
-    pdf.text(pdf.splitTextToSize(safeText(details.brand), brandWidth)[0] || '', brandX, 15);
-    pdf.setFontSize(11);
-    pdf.text(safeText(details.title) + '  ' + safeText(details.number), brandX, 22, { maxWidth: brandWidth });
     pdf.setFont('JVDocument', 'normal');
     pdf.setFontSize(8);
-    const contact = IS_SIMULATION ? 'DOKUMEN SIMULASI' : [details.company.contact, details.company.address].filter(Boolean).join(' | ');
-    if (contact) pdf.text(pdf.splitTextToSize(safeText(contact), brandWidth).slice(0, 2), brandX, 27);
-    pdf.setDrawColor(6, 95, 70);
-    pdf.line(left, 34, left + usable, 34);
     pdf.setTextColor(71, 85, 105);
-
     const pageCount = pdf.getNumberOfPages();
     for (let page = 1; page <= pageCount; page++) {
         pdf.setPage(page);
-        pdf.text(page + ' / ' + pageCount, left + usable, height - 8, { align: 'right' });
+        pdf.text(page + ' / ' + pageCount, width - left, height - 8, { align: 'right' });
     }
 
     pdf.setProperties({ title: details.title + ' ' + details.number, author: details.brand });
-    const filename = details.title.replaceAll(' ', '_') + '_' + sanitizePrintFilenamePart(details.number) + '.pdf';
-    return new File([pdf.output('arraybuffer')], filename, { type: 'application/pdf' });
+    const filename = [sanitizePrintFilenamePart(details.title), sanitizePrintFilenamePart(details.number)].filter(Boolean).join('_');
+    return new File([pdf.output('arraybuffer')], (filename || 'DOKUMEN') + '.pdf', { type: 'application/pdf' });
 }
 
 </script>
