@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-11-jarak-kolom-keuangan">
+    <meta name="jv-release" content="2026-12-12-rekap-pdf-a4">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -865,7 +865,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         body.shipping-recap-preview-open #print-modal > div { width:min(96vw,1400px) !important; max-width:1400px !important; }
         body.shipping-recap-preview-open #print-area { max-height:82vh !important; overflow:auto !important; padding:18px !important; }
         body.shipping-recap-preview-open #print-invoice-thermal-btn { display:none !important; }
-        body.sales-recap-preview-open #print-invoice-thermal-btn { display:none !important; }
+        body.sales-recap-preview-open :is(#print-invoice-thermal-btn, #standard-print-btn) { display: none !important; }
+        #sales-recap-pdf-actions { display: none; }
+        body.sales-recap-preview-open #sales-recap-pdf-actions { display: flex; }
+        #sales-recap-pdf-orientation { font-size: 1rem; min-height: 2.5rem; }
 
         /* Standar kop dan pengesahan seluruh dokumen cetak. */
         .standard-doc-header{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border-bottom:2px solid #1e293b;padding-bottom:3mm;margin-bottom:4mm;box-sizing:border-box}
@@ -3132,9 +3135,22 @@ License: bitstream-vera
                     <span id="print-modal-title" class="font-bold text-xs sm:text-sm truncate">Preview Dokumen Siap Cetak / PDF</span>
                 </div>
                 <div class="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
-                    <button onclick="printDocumentWithReadyQR()" class="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                    <button id="standard-print-btn" onclick="printDocumentWithReadyQR()" class="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
                         <i class="fa-solid fa-print"></i> <span>Print A4 / Simpan PDF</span>
                     </button>
+                    <div id="sales-recap-pdf-actions" class="flex-wrap items-center gap-2">
+                        <label class="text-xs font-semibold" for="sales-recap-pdf-orientation">Orientasi PDF</label>
+                        <select id="sales-recap-pdf-orientation" class="rounded-lg bg-white px-2 py-1 text-slate-900">
+                            <option value="landscape">A4 Lanskap</option>
+                            <option value="portrait">A4 Potret</option>
+                        </select>
+                        <button type="button" onclick="openSalesRecapPdf()" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold">
+                            Buka PDF untuk Cetak
+                        </button>
+                        <button type="button" onclick="openSalesRecapPdf(true)" class="px-3 py-2 rounded-xl bg-slate-700 text-slate-100 text-xs font-bold">
+                            Unduh PDF
+                        </button>
+                    </div>
                     <button id="print-invoice-thermal-btn" onclick="printInvoiceThermal()" class="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
                         <i class="fa-solid fa-receipt"></i> <span>Cetak Nota Thermal 100 × 150</span>
                     </button>
@@ -4292,6 +4308,7 @@ function printInvoiceThermal() {
 
 function printDocumentWithReadyQR() {
     const area = document.getElementById('print-area');
+    if (area.querySelector('.sales-recap-document')) return openSalesRecapPdf();
     const portrait = area.querySelector('.invoice-print-document, .financial-report-document');
     printPreparedView(area, portrait ? 'portrait' : 'landscape', 'document');
 }
@@ -10057,20 +10074,213 @@ function loadBusinessPdfLibraries() {
     }
 }
 
-function createBusinessPdf(kind, data, details = getBusinessPdfData(kind, data)) {
+function createJvPdf(orientation = 'portrait') {
     loadBusinessPdfLibraries();
     const PDF = window.jspdf?.jsPDF;
     if (!PDF) throw new Error('Komponen PDF belum siap.');
-    const pdf = new PDF({ unit: 'mm', format: 'a4', compress: true });
-    const width = pdf.internal.pageSize.getWidth();
-    const height = pdf.internal.pageSize.getHeight();
-    const left = 13;
-    const usable = width - 2 * left;
+    const pdf = new PDF({ orientation, unit: 'mm', format: 'a4', compress: true });
     pdf.addFileToVFS('JV-Regular.ttf', BUSINESS_PDF_FONTS.regular);
     pdf.addFileToVFS('JV-Bold.ttf', BUSINESS_PDF_FONTS.bold);
     pdf.addFont('JV-Regular.ttf', 'JVDocument', 'normal');
     pdf.addFont('JV-Bold.ttf', 'JVDocument', 'bold');
-    const safeText = value => String(value || '').replace(/[^\S\n]+/g, ' ').replace(/[\x00-\x09\x0b-\x1f]/g, '');
+    return pdf;
+}
+
+function pdfDocumentText(value) {
+    return String(value ?? '').replace(/[^\S\n]+/g, ' ').replace(/[\x00-\x09\x0b-\x1f]/g, '');
+}
+
+function openSalesRecapPdf(download = false) {
+    const report = document.querySelector('#print-area .sales-recap-document');
+    if (!report) return;
+    const qr = report.querySelector('#recap-director-qrcode');
+    if (qr.dataset.qrReady !== 'true') {
+        showToast(qr.dataset.qrError ? 'QR gagal dibuat. Buka ulang pratinjau rekap.' : 'Tunggu sampai QR tampil, lalu buka PDF.', 'warning');
+        return;
+    }
+    const orientation = document.getElementById('sales-recap-pdf-orientation').value;
+    try {
+        const file = createSalesRecapPdf(report, orientation);
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        if (download) link.download = file.name;
+        else {
+            link.target = '_blank';
+            link.rel = 'noopener';
+        }
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+    } catch (error) {
+        console.error('PDF Rekap Penjualan gagal dibuat:', error);
+        showToast('PDF belum berhasil dibuat. Buka ulang pratinjau lalu coba lagi.', 'error');
+    }
+}
+
+function createSalesRecapPdf(report, orientation) {
+    const portrait = orientation === 'portrait';
+    const pdf = createJvPdf(portrait ? 'portrait' : 'landscape');
+    const width = pdf.internal.pageSize.getWidth();
+    const height = pdf.internal.pageSize.getHeight();
+    const left = 10;
+    const right = width - left;
+    const reportTitle = 'REKAP PENJUALAN';
+    const table = report.querySelector('table[data-print-table]');
+    const tableTitle = table.dataset.printTable;
+    const textAt = selector => pdfDocumentText(report.querySelector(selector)?.textContent).trim();
+    const brand = textAt('.standard-doc-company h1');
+    const number = textAt('.standard-doc-number');
+    const date = textAt('.standard-doc-date');
+    const filter = textAt('.recap-meta');
+    const role = textAt('.standard-doc-signature-title');
+    const director = textAt('.standard-doc-signature-name');
+    const qr = report.querySelector('#recap-director-qrcode img')?.getAttribute('src');
+    if (!qr) throw new Error('Gambar QR verifikasi belum tersedia.');
+    const contact = [...report.querySelectorAll('.standard-doc-company p')]
+        .map(node => pdfDocumentText(node.textContent).trim()).filter(Boolean).join(' | ');
+    const logo = report.querySelector('.standard-doc-company img')?.getAttribute('src');
+    let logoBox;
+    if (/^data:image\/(?:png|jpe?g|webp);base64,/i.test(logo || '')) {
+        try {
+            const image = pdf.getImageProperties(logo);
+            const ratio = 13 / Math.max(image.width, image.height);
+            logoBox = { width: image.width * ratio, height: image.height * ratio, format: image.fileType };
+        } catch (_) {
+            // Tetap gunakan nama perusahaan jika format logo tidak didukung PDF.
+        }
+    }
+    const brandX = logoBox ? left + 17 : left;
+    const brandWidth = right - brandX;
+    pdf.setFont('JVDocument', 'bold');
+    pdf.setFontSize(11);
+    const brandLines = pdf.splitTextToSize(brand, brandWidth);
+    pdf.setFont('JVDocument', 'normal');
+    pdf.setFontSize(8);
+    const contactLines = contact ? pdf.splitTextToSize(contact, brandWidth) : [];
+    const filterLines = pdf.splitTextToSize(filter, right - left);
+    const contactY = 17 + (brandLines.length - 1) * 4.5;
+    const titleY = contactY + Math.max(logoBox ? 8 : 6, contactLines.length * 3.25 + 4);
+    const filterY = titleY + 10;
+    const tableTop = filterY + filterLines.length * 3.25 + 1;
+    const header = portrait
+        ? ['No.', 'Nota / Tanggal', 'Pelanggan / Reseller', 'Item Barang / Catatan', 'Subtotal', 'Diskon', 'Total Akhir']
+        : [...table.tHead.rows[0].cells].map(cell => pdfDocumentText(cell.textContent));
+    const displayWidths = portrait
+        ? [8, 24, 29, 63, 22, 21, 23]
+        : [9, 27, 23, 30, 28, 57, 37, 23, 19, 24];
+    const columnStyles = Object.fromEntries(displayWidths.map((cellWidth, index) => [
+        index, { cellWidth, halign: index === 0 ? 'center' : index >= displayWidths.length - 3 ? 'right' : 'left' }
+    ]));
+    const rowValues = row => [...row.cells].map(cell => pdfDocumentText(cell.textContent).trim());
+    const body = [...table.tBodies[0].rows].map(row => {
+        const values = rowValues(row);
+        if (!portrait) return values;
+        const [index, id, day, buyer, reseller, items, note, subtotal, discount, total] = values;
+        const party = reseller === 'Pelanggan Langsung' ? buyer : buyer + '\nReseller: ' + reseller;
+        const description = note === '-' ? items : items + '\nCatatan: ' + note;
+        return [index, id + '\n' + day, party, description, subtotal, discount, total];
+    });
+    const [totalTitle, subtotal, discount, total] = rowValues(table.tFoot.rows[0]);
+    pdf.setFont('JVDocument', 'bold');
+    pdf.setFontSize(8);
+    const signatureWidth = Math.min(85, width / 3);
+    const roleLines = pdf.splitTextToSize(role, signatureWidth);
+    const directorLines = pdf.splitTextToSize(director, signatureWidth);
+    const signatureHeight = 32 + (roleLines.length + directorLines.length) * 3.3;
+    const tableOptions = {
+        margin: { left, right: left, top: tableTop, bottom: 15 },
+        startY: tableTop,
+        theme: 'grid',
+        columnStyles,
+        styles: { font: 'JVDocument', fontSize: 7.5, cellPadding: 1.65, overflow: 'linebreak', valign: 'middle' },
+        headStyles: { fillColor: [30, 48, 65], textColor: 255 },
+        footStyles: { fillColor: [234, 241, 246], textColor: [15, 23, 42] },
+        showHead: 'everyPage',
+        rowPageBreak: 'avoid',
+        showFoot: 'lastPage',
+        head: [
+            [{ content: tableTitle, colSpan: header.length, styles: { halign: 'left', fillColor: [219, 235, 230], textColor: [6, 78, 59] } }],
+            header
+        ],
+        body,
+        foot: [
+            [{ content: totalTitle, colSpan: header.length - 3, styles: { halign: 'right' } }, subtotal, discount, total],
+            [{ content: '', colSpan: header.length, styles: { minCellHeight: signatureHeight, fillColor: 255, lineWidth: 0 } }]
+        ],
+        didParseCell: data => {
+            if (data.section === 'foot' && data.row.index === 0 && data.column.index >= header.length - 3) {
+                data.cell.styles.halign = 'right';
+            }
+        },
+        didDrawCell: data => {
+            if (data.section !== 'foot' || data.row.index !== 1 || data.column.index !== 0) return;
+            const signatureX = right - signatureWidth / 2;
+            const signatureY = data.cell.y + 5;
+            const imageY = signatureY + roleLines.length * 3.3 + 1;
+            pdf.setFont('JVDocument', 'bold');
+            pdf.setFontSize(8);
+            pdf.setTextColor(15, 23, 42);
+            pdf.text(roleLines, signatureX, signatureY, { align: 'center' });
+            pdf.addImage(qr, 'PNG', signatureX - 10.5, imageY, 21, 21, 'signature-qr');
+            pdf.text(directorLines, signatureX, imageY + 25, { align: 'center' });
+            pdf.setFont('JVDocument', 'normal');
+            pdf.setFontSize(7);
+            pdf.text('Dokumen dibuat dari data transaksi dan profil perusahaan.', left, imageY + 25);
+        }
+    };
+
+    // Ukur dengan font dan lebar kolom PDF yang sama sebelum membagi baris ke halaman.
+    const measured = window.__createTable?.(pdf, tableOptions);
+    if (measured) {
+        const budget = height - tableTop - 15 - measured.getHeadHeight(measured.columns) - .5;
+        const heights = measured.body.map(row => row.height);
+        heights[heights.length - 1] += measured.getFootHeight(measured.columns);
+        // Baris yang lebih tinggi dari satu halaman harus dilanjutkan oleh AutoTable.
+        if (heights.every(rowHeight => rowHeight <= budget)) {
+            const groups = printRowGroups(heights, budget, budget);
+            groups.forEach(({start, end}, index) => {
+                if (index) pdf.addPage();
+                pdf.autoTable({ ...tableOptions, body: body.slice(start, end), foot: index === groups.length - 1 ? tableOptions.foot : [] });
+            });
+        } else {
+            pdf.autoTable(tableOptions);
+        }
+    } else {
+        pdf.autoTable(tableOptions);
+    }
+
+    const pages = pdf.getNumberOfPages();
+    for (let page = 1; page <= pages; page++) {
+        pdf.setPage(page);
+        if (logoBox) pdf.addImage(logo, logoBox.format, left, 10, logoBox.width, logoBox.height, 'company-logo');
+        pdf.setTextColor(6, 78, 59);
+        pdf.setFont('JVDocument', 'bold');
+        pdf.setFontSize(11);
+        pdf.text(brandLines, brandX, 13);
+        pdf.text(reportTitle, left, titleY);
+        pdf.setFont('JVDocument', 'normal');
+        pdf.setTextColor(51, 65, 85);
+        pdf.setFontSize(8);
+        if (contactLines.length) pdf.text(contactLines, brandX, contactY);
+        pdf.text(number + ' | ' + date, left, titleY + 4.5);
+        pdf.text(filterLines, left, filterY);
+        pdf.text(page + ' / ' + pages, right, height - 9, { align: 'right' });
+    }
+
+    pdf.setProperties({ title: reportTitle + ' ' + number, author: brand });
+    const filename = sanitizePrintFilenamePart(number) + (portrait ? '_A4_Potret.pdf' : '_A4_Lanskap.pdf');
+    return new File([pdf.output('arraybuffer')], filename, { type: 'application/pdf' });
+}
+
+function createBusinessPdf(kind, data, details = getBusinessPdfData(kind, data)) {
+    const pdf = createJvPdf();
+    const width = pdf.internal.pageSize.getWidth();
+    const height = pdf.internal.pageSize.getHeight();
+    const left = 13;
+    const usable = width - 2 * left;
+    const safeText = pdfDocumentText;
     const rows = list => list.map(row => row.map(safeText));
     const margins = { left, right: left, top: 38, bottom: 16 };
     const logo = details.company.logo;
