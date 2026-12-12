@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-12-cetak-laporan-proporsional">
+    <meta name="jv-release" content="2026-12-12-nota-cetak-thermal">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -3115,7 +3115,6 @@ License: bitstream-vera
                     <button type="button" id="print-invoice-thermal-btn" onclick="printInvoiceThermal()" data-needs-document-qr class="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5" hidden>
                         <i class="fa-solid fa-receipt" aria-hidden="true"></i> <span>Cetak Nota Thermal 100 × 150</span>
                     </button>
-                    <button type="button" id="download-invoice-thermal-btn" onclick="printInvoiceThermal(true)" data-needs-document-qr class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-bold" hidden>Unduh PDF Thermal</button>
                     <button type="button" id="invoice-whatsapp-preview" onclick="openPreviewInvoiceWhatsApp()" class="whatsapp-button" hidden>Kirim Nota ke WA</button>
                     <button type="button" onclick="closePrintModal()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold">Tutup</button>
                 </div>
@@ -4283,8 +4282,7 @@ function openPreparedDocumentPdf(area, format, mode, download) {
     }
 }
 
-function printInvoiceThermal(download = false) {
-    if (download) return openPreparedDocumentPdf(document.getElementById('print-area'), 'thermal', 'invoice', true);
+function printInvoiceThermal() {
     openNativeInvoicePrint('thermal');
 }
 
@@ -9589,7 +9587,6 @@ document.addEventListener('DOMContentLoaded', () => {
             thermal.hidden = !byId('print-area').querySelector('.invoice-print-document');
             thermal.style.removeProperty('display');
             byId('invoice-whatsapp-preview').hidden = thermal.hidden;
-            byId('download-invoice-thermal-btn').hidden = thermal.hidden;
             byId('sales-recap-pdf-actions').hidden = !thermal.hidden;
             byId('standard-print-btn').querySelector('span').textContent = thermal.hidden ? 'Cetak' : 'Cetak Nota A4';
         }
