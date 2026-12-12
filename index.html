@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-12-rekap-pdf-a4">
+    <meta name="jv-release" content="2026-12-12-semua-dokumen-pdf">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -865,7 +865,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         body.shipping-recap-preview-open #print-modal > div { width:min(96vw,1400px) !important; max-width:1400px !important; }
         body.shipping-recap-preview-open #print-area { max-height:82vh !important; overflow:auto !important; padding:18px !important; }
         body.shipping-recap-preview-open #print-invoice-thermal-btn { display:none !important; }
-        body.sales-recap-preview-open :is(#print-invoice-thermal-btn, #standard-print-btn) { display: none !important; }
+        body.sales-recap-preview-open :is(#print-invoice-thermal-btn, #standard-print-btn, #standard-download-btn) { display: none !important; }
         #sales-recap-pdf-actions { display: none; }
         body.sales-recap-preview-open #sales-recap-pdf-actions { display: flex; }
         #sales-recap-pdf-orientation { font-size: 1rem; min-height: 2.5rem; }
@@ -995,8 +995,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
 
 <style id="standard-document-qr-consistency">
-body:not(.print-invoice-thermal) .standard-doc-qr{box-sizing:border-box!important;width:32mm!important;height:32mm!important;min-width:32mm!important;min-height:32mm!important;max-width:32mm!important;max-height:32mm!important;padding:2mm!important;overflow:hidden!important}
-body:not(.print-invoice-thermal) .standard-doc-qr canvas,body:not(.print-invoice-thermal) .standard-doc-qr img{display:block!important;width:27mm!important;height:27mm!important;max-width:27mm!important;max-height:27mm!important;object-fit:contain!important;image-rendering:pixelated!important}
+.standard-doc-qr{box-sizing:border-box!important;width:32mm!important;height:32mm!important;min-width:32mm!important;min-height:32mm!important;max-width:32mm!important;max-height:32mm!important;padding:2mm!important;overflow:hidden!important}
+.standard-doc-qr canvas,.standard-doc-qr img{display:block!important;width:27mm!important;height:27mm!important;max-width:27mm!important;max-height:27mm!important;object-fit:contain!important;image-rendering:pixelated!important}
 </style>
 
 
@@ -1153,96 +1153,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         .standard-doc-title { flex-basis: 100%; align-items: start; text-align: start; min-width: 0; }
     }
 }
-@media print {
-    html, body[data-print-view] { margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; background: white !important; color: #111827; }
-    body[data-print-view] { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    body[data-print-view] > :not([data-active-print="true"]),
-    body[data-print-view] [data-active-print] .no-print,
-    body[data-print-view] [data-active-print] .print-hide { display: none !important; }
-    body[data-print-view] .jv-print-stage { display: block !important; position: static !important; visibility: visible !important; }
-    [data-active-print] .print-continuation { break-before: page; page-break-before: always; }
-    [data-active-print] :is(.print-page-table,.invoice-note-block) { break-inside: avoid; page-break-inside: avoid; }
-    [data-active-print] .print-page-table:has(.print-oversize-row) { break-inside: auto; page-break-inside: auto; }
-    [data-active-print] :is(.reseller-bill-page,.shipping-bulk-label):not(:last-child) { break-after: page; page-break-after: always; }
-    [data-active-print] .print-oversize-row { break-inside: auto; page-break-inside: auto; }
-}
-@media screen {
-    .jv-print-stage { position: absolute; inset: 0 auto auto -20000px; visibility: hidden; width: var(--sheet-width); }
-}
-    [data-active-print] > div,
-    [data-active-print] :is(#print-area, #reseller-bill-print-area, #shipping-print-area, [data-shipping-wrapper]) {
-        display: block !important; position: static !important; width: 100% !important; height: auto !important;
-        max-width: none !important; min-width: 0 !important; min-height: 0 !important; max-height: none !important;
-        padding: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important;
-        border-radius: 0 !important; overflow: visible !important; background: white !important;
-        transform: none !important; backdrop-filter: none !important; float: none !important;
-    }
-    [data-active-print] :is(.invoice-print-document,.sales-recap-document,.shipping-recap-document,
-        .stock-recap-document,.procurement-recap-document,.financial-report-document,
-        .payment-recap-page,.payment-receipt-page,.reseller-bill-page,.shipping-bulk-label) {
-        display: block !important; width: 100% !important; height: auto !important; max-width: none !important;
-        max-height: none !important; min-width: 0 !important; min-height: 0 !important; overflow: visible !important;
-        margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important;
-        break-inside: auto !important; page-break-inside: auto !important;
-    }
-    [data-active-print] table { display: table !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; border-collapse: collapse !important; table-layout: fixed; break-inside: auto; page-break-inside: auto; }
-    [data-active-print] thead { display: table-header-group !important; }
-    [data-active-print] tbody, [data-active-print] tfoot { display: table-row-group !important; }
-    [data-active-print] tr { display: table-row !important; break-inside: avoid; page-break-inside: avoid; }
-    [data-active-print] :is(th, td) {
-        min-width: 0 !important; min-height: 0; height: auto;
-        white-space: normal !important; overflow-wrap: anywhere !important; position: static !important;
-    }
-    [data-active-print] th {
-        text-align: center !important; vertical-align: middle; background: #26364b !important;
-        color: white !important; print-color-adjust: exact; -webkit-print-color-adjust: exact;
-    }
-    [data-active-print] :is(.standard-doc-signature,.invoice-signatures,.bill-summary,.bill-footer,
-        .sales-recap-footer,.shipping-recap-footer,.payment-recap-footer,.st-item,.st-bottom) {
-        break-inside: avoid; page-break-inside: avoid;
-    }
-    [data-active-print] :is(.overflow-x-auto,.overflow-y-auto,.payment-invoice-group,.payment-receipt-details) { overflow: visible !important; }
-    [data-active-print] .invoice-parties { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    [data-active-print] .invoice-items-table :is(th,td):first-child { padding-inline: .5mm !important; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-items-table thead tr:not(.print-heading-row) th { font-size: 6.5pt !important; }
-    [data-active-print] .stock-recap-document :is(th,td) { padding: 1.4mm 1mm; }
-    [data-active-print] .sales-recap-document tr:not(.print-heading-row) > :is(th,td):first-child { padding-inline: .8mm; }
-    [data-active-print] .sales-recap-document :is(tbody,tfoot) td:nth-last-child(-n+3) {
-        padding-inline: 1mm; overflow-wrap: normal !important;
-    }
-    body[data-print-view="thermal"] [data-active-print] .invoice-print-document > :not(:first-child) { margin-top: 1.8mm; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-order-type { padding: 1.2mm 1.5mm; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-parties { gap: 1.2mm; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-bottom-grid .invoice-note-block { margin-block: 1mm; padding: 1mm 1.3mm; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-print-document :is(p,span,strong) { line-height: 1.18; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-signatures { padding-top: 1.5mm; gap: 1.5mm; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-signatures > div { max-width: 47%; }
-    [data-active-print] :is(.sticky,[style*="position: sticky"]) { position: static !important; }
-    [data-active-print] .standard-doc-qr canvas { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    body[data-print-view="thermal"] [data-active-print] :is(.invoice-print-document,.shipping-paper) {
-        display: block !important; width: 100% !important; max-width: 100mm !important; min-height: 0 !important;
-        height: auto !important; max-height: none !important; padding: 3mm !important; overflow: visible !important;
-        font-size: 8pt; line-height: 1.23; box-sizing: border-box; border: 0 !important;
-    }
-    body[data-print-view="thermal"] [data-active-print] .st-items { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-bottom-grid {
-        display: grid !important; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1mm;
-    }
-    body[data-print-view="thermal"] [data-active-print] .invoice-bottom-grid > div { grid-column: auto; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-bottom-grid > div:last-child > div {
-        flex-wrap: wrap; column-gap: 1mm;
-    }
-    body[data-print-view="thermal"] [data-active-print] :is(.invoice-parties,.invoice-bottom-grid) > div { margin-block: 1mm; padding: 1.4mm !important; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-print-document :is(th, td) { font-size: 7pt !important; padding: .8mm .5mm !important; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-header { flex-wrap: wrap; margin-bottom: 1.5mm; padding-bottom: 1.5mm; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-print-document :is(.standard-doc-company,.standard-doc-title) { flex: 1 1 auto; width: auto; min-width: 0; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-company :is(h1,p), 
-    body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-title :is(h2,p) { font-size: 8pt !important; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-print-document .invoice-signatures p { margin-bottom: 3mm; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-company > :first-child { width: 9mm; height: 9mm; flex-basis: 9mm; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-signature-name { white-space: normal; overflow-wrap: anywhere; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-qr { width: 25mm !important; height: 25mm !important; min-width: 25mm !important; min-height: 25mm !important; }
-    body[data-print-view="thermal"] [data-active-print] .invoice-print-document .standard-doc-qr :is(img,canvas) { width: 21mm !important; height: 21mm !important; flex-basis: 21mm !important; }
 .print-table-caption {
     caption-side: top;
     display: table-caption;
@@ -1367,13 +1277,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     }
 }
 @media print {
-    [data-active-print] :is(.overflow-x-auto,.overflow-y-auto) { overflow: visible !important; }
-    [data-active-print] table[data-print-table] > thead {
-        break-inside: avoid;
-        page-break-inside: avoid;
-        break-after: avoid;
-        page-break-after: avoid;
-    }
     table[data-print-table] > .print-table-caption {
         display: table-caption !important;
         visibility: visible !important;
@@ -1384,16 +1287,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         break-after: avoid;
         page-break-after: avoid;
     }
-    body[data-print-view="thermal"] .print-table-caption { font-size: 7pt !important; }
-}
-
-[data-active-print] .print-caption-in-head > caption { display: none !important; }
-[data-active-print] tr.print-heading-row > th {
-    color: #172033 !important; background: #eef2f6 !important; text-align: left !important;
-    padding: 2mm 2.2mm !important; font: bold 9pt/1.2 Arial, sans-serif;
-}
-[data-active-print] :is(.sales-recap-document,.shipping-recap-document,.stock-recap-document,.procurement-recap-document,.financial-report-document,.payment-recap-page,.reseller-bill-page) :is(th,td) {
-    font-size: 8.5pt; line-height: 1.25;
 }
 
 @media screen {
@@ -3136,8 +3029,9 @@ License: bitstream-vera
                 </div>
                 <div class="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
                     <button id="standard-print-btn" onclick="printDocumentWithReadyQR()" class="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-print"></i> <span>Print A4 / Simpan PDF</span>
+                        <i class="fa-solid fa-print"></i> <span>Buka PDF untuk Cetak</span>
                     </button>
+                    <button type="button" id="standard-download-btn" onclick="printDocumentWithReadyQR(true)" class="px-3 py-2 rounded-xl bg-slate-700 text-slate-100 text-xs font-bold">Unduh PDF</button>
                     <div id="sales-recap-pdf-actions" class="flex-wrap items-center gap-2">
                         <label class="text-xs font-semibold" for="sales-recap-pdf-orientation">Orientasi PDF</label>
                         <select id="sales-recap-pdf-orientation" class="rounded-lg bg-white px-2 py-1 text-slate-900">
@@ -3152,7 +3046,7 @@ License: bitstream-vera
                         </button>
                     </div>
                     <button id="print-invoice-thermal-btn" onclick="printInvoiceThermal()" class="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-receipt"></i> <span>Cetak Nota Thermal 100 × 150</span>
+                        <i class="fa-solid fa-receipt"></i> <span>PDF Nota Thermal 100 × 150</span>
                     </button>
                     <button type="button" id="invoice-whatsapp-preview" onclick="openPreviewInvoiceWhatsApp()" class="whatsapp-button" hidden>Kirim Nota ke WA</button>
                     <button onclick="closePrintModal()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition">
@@ -3276,11 +3170,12 @@ License: bitstream-vera
             <div class="no-print bg-slate-800 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 rounded-t-2xl">
                 <div class="flex items-center gap-2 min-w-0 flex-1"><i class="fa-solid fa-file-pdf text-amber-400 shrink-0"></i><strong class="text-xs sm:text-sm truncate" id="bill-preview-title">Pratinjau Tagihan</strong></div>
                 <div class="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
-                    <button type="button" onclick="printPreparedBills()" class="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-print"></i> <span>Cetak / Simpan PDF</span></button>
+                    <button type="button" onclick="printPreparedBills()" class="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-print"></i> <span>Buka PDF untuk Cetak</span></button>
+                    <button type="button" onclick="printPreparedBills(true)" class="px-3 py-2 rounded-xl bg-slate-700 text-slate-100 text-xs font-bold">Unduh PDF</button>
                     <button type="button" onclick="closeBillPreview()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold">Tutup</button>
                 </div>
             </div>
-            <div class="px-3 py-2 bg-amber-50 text-amber-900 text-xs no-print">Periksa dokumen terlebih dahulu. Pilih “Cetak / Simpan PDF”, lalu pilih printer atau “Save as PDF” pada dialog perangkat.</div>
+            <div class="px-3 py-2 bg-amber-50 text-amber-900 text-xs no-print">Buka PDF, lalu pilih Cetak dari penampil PDF.</div>
             <div id="reseller-bill-print-area" class="p-3 sm:p-6 md:p-8 bg-white text-slate-900 min-h-0 overflow-x-auto"></div>
         </div>
     </div>
@@ -3290,7 +3185,8 @@ License: bitstream-vera
             <div class="no-print bg-slate-800 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <strong id="shipping-preview-title" class="text-sm">Pratinjau Resi Thermal 100 × 150 mm</strong>
                 <div class="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
-                    <button onclick="printShippingReceipt()" class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-print"></i><span>Cetak / Simpan PDF · 100 × 150 mm</span></button>
+                    <button onclick="printShippingReceipt()" class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-print"></i><span>Buka PDF · 100 × 150 mm</span></button>
+                    <button type="button" onclick="printShippingReceipt(true)" class="px-3 py-2 rounded-xl bg-slate-700 text-slate-100 text-xs font-bold">Unduh PDF</button>
                     <button onclick="closeShippingPrint()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold">Tutup</button>
                 </div>
             </div>
@@ -3298,7 +3194,7 @@ License: bitstream-vera
                 <div id="shipping-print-area" class="shipping-paper shadow-sm"></div>
             </div>
             <div class="no-print px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-[11px] leading-relaxed text-slate-600 shrink-0">
-                <strong>Android:</strong> pilih printer dari layanan cetak Android atau simpan sebagai PDF. <strong>iPhone/iPad:</strong> gunakan menu Print lalu pilih printer AirPrint. Printer Bluetooth thermal di iOS biasanya memerlukan aplikasi/driver resmi dari merek printer; tidak semua printer Bluetooth didukung langsung oleh Safari.
+                Cetak dari PDF atau buka file unduhan di aplikasi printer thermal Anda.
             </div>
         </div>
     </div>
@@ -4111,17 +4007,6 @@ function preparePrintTableHeaders(root) {
     }
 }
 
-function isAppleMobilePrintBrowser() {
-    return /iPad|iPhone|iPod/.test(navigator.userAgent)
-        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-}
-
-const printFormats = {
-    portrait: { size: 'A4 portrait', margin: '8mm', widthMM: 194, heightMM: 281 },
-    landscape: { size: 'A4 landscape', margin: '7mm', widthMM: 283, heightMM: 196 },
-    thermal: { size: '100mm 150mm', margin: '0', widthMM: 100, heightMM: 150 }
-};
-
 function printRowGroups(heights, firstBudget, pageBudget) {
     const groups = [];
     let start = 0, used = 0, budget = firstBudget, startsOnPage = false;
@@ -4156,172 +4041,43 @@ function printRowGroups(heights, firstBudget, pageBudget) {
     return groups;
 }
 
-function addPrintTitleRow(table) {
-    const suppliedHeader = table.tHead;
-    const widest = Math.max(1, ...[...(suppliedHeader?.rows || []), ...[...table.tBodies].map(body => body.rows[0]).filter(Boolean)]
-        .map(row => [...row.cells].reduce((width, cell) => width + cell.colSpan, 0)));
-    const heading = table.createTHead().insertRow(0);
-    heading.className = 'print-heading-row';
-    const cell = document.createElement('th');
-    cell.colSpan = widest;
-    cell.textContent = table.caption?.textContent || table.dataset.printTable;
-    heading.append(cell);
-    table.classList.add('print-caption-in-head');
-}
-
-function paginatePrintTables(stage, heightMM) {
-    let currentUnit = null, pageAnchor = null;
-    for (const table of stage.querySelectorAll('table[data-print-table]')) {
-        const unit = table.closest('.reseller-bill-page, .shipping-bulk-label') || stage;
-        if (unit !== currentUnit) { currentUnit = unit; pageAnchor = unit; }
-        const rows = [...table.tBodies].flatMap(body => [...body.rows]);
-        if (!rows.length || rows.some(row => [...row.cells].some(cell => cell.rowSpan !== 1))) continue;
-        const denseTable = table.closest('.reseller-bill-page, .payment-recap-page');
-        const sheetHeight = heightMM * 96 / 25.4;
-        // Rincian pembayaran membutuhkan toleransi tambahan untuk ukuran baris di mesin cetak.
-        const usableHeight = sheetHeight - (denseTable ? 23 : 7) * 96 / 25.4;
-        const headerHeight = table.tHead.getBoundingClientRect().height;
-        if (headerHeight >= usableHeight) continue;
-        const footerHeight = table.tFoot?.getBoundingClientRect().height || 0;
-        const fullBudget = usableHeight - headerHeight;
-        const offset = Math.max(0, table.getBoundingClientRect().top - pageAnchor.getBoundingClientRect().top) % sheetHeight;
-        const heights = rows.map(row => row.getBoundingClientRect().height);
-        rows.forEach((row, i) => { if (heights[i] > fullBudget) row.classList.add('print-oversize-row'); });
-        const lastRow = heights.length - 1;
-        heights[lastRow] += footerHeight;
-        const report = table.closest('.sales-recap-document, .shipping-recap-document, .stock-recap-document, .procurement-recap-document');
-        const tailSection = denseTable || report;
-        if (tailSection && table.nextElementSibling) {
-            const tailHeight = Math.max(0, tailSection.lastElementChild.getBoundingClientRect().bottom - table.getBoundingClientRect().bottom);
-            if (heights[lastRow] + tailHeight <= fullBudget) heights[lastRow] += tailHeight;
-        }
-        const groups = printRowGroups(heights, fullBudget - offset, fullBudget);
-        if (groups.length === 1 && !groups[0].startsOnPage) continue;
-
-        const fragments = groups.map(({ start, end, startsOnPage }, index) => {
-            const fragment = table.cloneNode(false);
-            fragment.classList.add('print-page-table');
-            if (index) fragment.removeAttribute('id');
-            for (const part of table.children) {
-                if (part.matches('colgroup, thead')) fragment.append(part.cloneNode(true));
-            }
-            let sourceBody = null, partBody = null;
-            for (const row of rows.slice(start, end)) {
-                if (row.parentElement !== sourceBody) {
-                    sourceBody = row.parentElement;
-                    partBody = sourceBody.cloneNode(false);
-                    fragment.append(partBody);
-                }
-                partBody.append(row.cloneNode(true));
-            }
-            if (end === rows.length && table.tFoot) fragment.append(table.tFoot.cloneNode(true));
-            if (!startsOnPage) return fragment;
-            const wrapper = document.createElement('div');
-            wrapper.className = 'print-continuation';
-            wrapper.append(fragment);
-            pageAnchor = wrapper;
-            return wrapper;
-        });
-        table.replaceWith(...fragments);
-    }
-}
-
-function createPrintStage(area, format) {
-    const stage = document.createElement('div');
-    stage.className = 'jv-print-stage';
-    stage.dataset.activePrint = 'true';
-    stage.style.setProperty('--sheet-width', format.widthMM + 'mm');
-    const copy = area.cloneNode(true);
-    copy.removeAttribute('id');
-    const originals = area.querySelectorAll('canvas');
-    copy.querySelectorAll('canvas').forEach((canvas, index) => {
-        if (canvas.width && canvas.height) canvas.getContext('2d')?.drawImage(originals[index], 0, 0);
-    });
-    copy.querySelectorAll('.no-print, .print-hide').forEach(element => element.remove());
-    stage.append(copy);
-    document.body.append(stage);
-    try {
-        stage.querySelectorAll('table[data-print-table]').forEach(addPrintTitleRow);
-        paginatePrintTables(stage, format.heightMM);
-        return stage;
-    } catch (error) {
-        stage.remove();
-        throw error;
-    }
-}
-
-let finishCurrentPrint;
-function printPreparedView(area, formatName, documentMode) {
+function openPreparedDocumentPdf(area, format, mode, download) {
     if (!area?.firstElementChild) {
         showToast('Buka pratinjau dokumen terlebih dahulu.', 'warning');
         return;
     }
     if ([...area.querySelectorAll('.standard-doc-qr')].some(box => box.dataset.qrReady !== 'true')) {
-        showToast('QR dokumen belum siap. Tunggu QR tampil atau buka kembali pratinjau jika QR gagal dibuat.', 'warning');
+        showToast('Tunggu QR tampil atau buka ulang pratinjau jika QR gagal dibuat.', 'warning');
         return;
     }
-    if ([...area.querySelectorAll('img')].some(image => !image.complete)) {
-        showToast('Gambar masih dimuat. Coba cetak kembali setelah gambar tampil.', 'info');
-        return;
-    }
-    preparePrintTableHeaders(area);
-
-    const modal = area.closest('[id$="-modal"]');
-    if (!modal) return;
-    const format = printFormats[formatName];
-    finishCurrentPrint?.();
-    const page = document.createElement('style');
-    page.media = 'print';
-    page.textContent = '@page { size: ' + format.size + '; margin: ' + format.margin + '; }';
-    document.head.append(page);
-    const previousTitle = document.title;
-    document.title = buildPrintDocumentFilename(area, documentMode).replace(/\.pdf$/i, '');
-    document.body.dataset.printView = formatName;
-    let stage;
-    const cleanup = () => {
-        if (finishCurrentPrint !== cleanup) return;
-        clearTimeout(timer);
-        window.removeEventListener('afterprint', cleanup);
-        page.remove();
-        stage?.remove();
-        document.title = previousTitle;
-        delete document.body.dataset.printView;
-        finishCurrentPrint = null;
-    };
-    finishCurrentPrint = cleanup;
-    const timer = setTimeout(cleanup, 120000);
-    // Safari pada iPhone dan iPad dapat memicu afterprint sebelum pratinjau siap.
-    // Pertahankan area cetak sampai pengguna menutup dokumen.
-    if (!isAppleMobilePrintBrowser()) window.addEventListener('afterprint', cleanup, { once: true });
     try {
-        stage = createPrintStage(area, format);
-        window.print();
-    } catch (err) {
-        cleanup();
-        showToast('Dialog cetak perangkat gagal dibuka. Coba kembali dari pratinjau.', 'error');
+        deliverDocumentPdf(createPreparedDocumentPdf(area, format, mode), download);
+    } catch (error) {
+        console.error('PDF dokumen gagal dibuat:', error);
+        showToast('PDF belum berhasil dibuat. Buka ulang pratinjau lalu coba lagi.', 'error');
     }
 }
 
 function printInvoiceThermal() {
-    printPreparedView(document.getElementById('print-area'), 'thermal', 'invoice');
+    openPreparedDocumentPdf(document.getElementById('print-area'), 'thermal', 'invoice');
 }
 
-function printDocumentWithReadyQR() {
+function printDocumentWithReadyQR(download = false) {
     const area = document.getElementById('print-area');
-    if (area.querySelector('.sales-recap-document')) return openSalesRecapPdf();
+    if (area.querySelector('.sales-recap-document')) return openSalesRecapPdf(download);
     const portrait = area.querySelector('.invoice-print-document, .financial-report-document');
-    printPreparedView(area, portrait ? 'portrait' : 'landscape', 'document');
+    openPreparedDocumentPdf(area, portrait ? 'portrait' : 'landscape', 'document', download);
 }
 
-function printPreparedBills() {
+function printPreparedBills(download = false) {
     const area = document.getElementById('reseller-bill-print-area');
     const receipt = area.querySelector('.payment-receipt-page');
     const mode = receipt ? 'payment-receipt' : area.querySelector('.payment-recap-page') ? 'payment-recap' : 'bills';
-    printPreparedView(area, receipt ? 'portrait' : 'landscape', mode);
+    openPreparedDocumentPdf(area, receipt ? 'portrait' : 'landscape', mode, download);
 }
 
-function printShippingReceipt() {
-    printPreparedView(document.getElementById('shipping-print-area'), 'thermal', 'shipping');
+function printShippingReceipt(download = false) {
+    openPreparedDocumentPdf(document.getElementById('shipping-print-area'), 'thermal', 'shipping', download);
 }
 
         // Nomor invoice berurutan & jika order sebelumnya dihapus nomor bisa dipakai kembali (tidak loncat)
@@ -5833,7 +5589,6 @@ function printShippingReceipt() {
         }
 
         function closeShippingPrint() {
-            finishCurrentPrint?.();
             const modal = document.getElementById('shipping-print-modal');
             modal.classList.add('hidden'); modal.classList.remove('flex');
         }
@@ -6786,7 +6541,6 @@ function printShippingReceipt() {
             }
         }
         function closeBillPreview(){
-            finishCurrentPrint?.();
             const modal = document.getElementById('bill-preview-modal');
             modal.classList.remove('flex');
             modal.classList.add('hidden');
@@ -7074,7 +6828,6 @@ function printShippingReceipt() {
         }
 
         function closePrintModal() {
-            finishCurrentPrint?.();
             const modal = document.getElementById('print-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -10074,11 +9827,11 @@ function loadBusinessPdfLibraries() {
     }
 }
 
-function createJvPdf(orientation = 'portrait') {
+function createJvPdf(orientation = 'portrait', format = 'a4') {
     loadBusinessPdfLibraries();
     const PDF = window.jspdf?.jsPDF;
     if (!PDF) throw new Error('Komponen PDF belum siap.');
-    const pdf = new PDF({ orientation, unit: 'mm', format: 'a4', compress: true });
+    const pdf = new PDF({ orientation, unit: 'mm', format, compress: true });
     pdf.addFileToVFS('JV-Regular.ttf', BUSINESS_PDF_FONTS.regular);
     pdf.addFileToVFS('JV-Bold.ttf', BUSINESS_PDF_FONTS.bold);
     pdf.addFont('JV-Regular.ttf', 'JVDocument', 'normal');
@@ -10088,6 +9841,325 @@ function createJvPdf(orientation = 'portrait') {
 
 function pdfDocumentText(value) {
     return String(value ?? '').replace(/[^\S\n]+/g, ' ').replace(/[\x00-\x09\x0b-\x1f]/g, '');
+}
+
+function deliverDocumentPdf(file, download) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    if (download) link.download = file.name;
+    else {
+        link.target = '_blank';
+        link.rel = 'noopener';
+    }
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+}
+
+function documentPdfText(element) {
+    if (!element) return '';
+    const parts = [];
+    const read = node => {
+        if (node.nodeType === Node.TEXT_NODE) { parts.push(node.textContent); return; }
+        if (node.nodeType !== Node.ELEMENT_NODE || node.matches('.no-print, .print-hide, [hidden], img, svg, canvas')) return;
+        if (node.matches('br')) { parts.push('\n'); return; }
+        const block = node.matches('div, p, section, header, footer, li, h1, h2, h3, h4');
+        if (block) parts.push('\n');
+        for (const child of node.childNodes) read(child);
+        if (block) parts.push('\n');
+    };
+    read(element);
+    return pdfDocumentText(parts.join('')).split('\n').map(line => line.trim()).filter(Boolean).join('\n');
+}
+
+function getPdfDocumentBlocks(element) {
+    const excluded = '.standard-doc-header, .st-head, .st-tag, .st-number, .st-date, .st-rule, .no-print, .print-hide, [hidden]';
+    const structural = 'table[data-print-table], .invoice-signatures, .standard-doc-signature, .st-qr, svg.st-barcode';
+    return [...element.children].flatMap(child => {
+        if (child.matches(excluded)) return [];
+        if (child.matches(structural)) return [child];
+        return child.querySelector(structural) ? getPdfDocumentBlocks(child) : [child];
+    });
+}
+
+function createPreparedDocumentPdf(area, format, mode) {
+    const thermal = format === 'thermal';
+    const pdf = createJvPdf(thermal ? 'portrait' : format, thermal ? [100, 150] : 'a4');
+    const width = pdf.internal.pageSize.getWidth();
+    const height = pdf.internal.pageSize.getHeight();
+    const left = thermal ? 4 : 10;
+    const right = width - left;
+    const usable = right - left;
+    const paperBottom = height - (thermal ? 8 : 14);
+    const fontSize = thermal ? 7.5 : 8.5;
+    const units = area.querySelector('.shipping-bulk-label')
+        ? [...area.querySelectorAll('.shipping-bulk-label .shipping-paper')]
+        : area.classList.contains('shipping-paper') ? [area] : [...area.children];
+    const pageHeaders = [];
+    const text = (element, selector) => documentPdfText(element.querySelector(selector));
+    const font = (size = fontSize, weight = 'normal', color = [15, 23, 42]) => {
+        pdf.setFont('JVDocument', weight);
+        pdf.setFontSize(size);
+        pdf.setTextColor(...color);
+    };
+
+    units.forEach((unit, unitIndex) => {
+        if (unitIndex) pdf.addPage();
+        const firstPage = pdf.getNumberOfPages();
+        const brand = text(unit, '.standard-doc-company h1, .st-company');
+        const title = text(unit, '.standard-doc-title h2, .st-tag');
+        const number = text(unit, '.standard-doc-number, .st-number');
+        const date = text(unit, '.standard-doc-date, .st-date');
+        const details = [...unit.querySelectorAll('.standard-doc-company p, .st-brand > div:not(.st-company)')]
+            .map(documentPdfText).filter(Boolean).join(' | ');
+        const logo = unit.querySelector('.standard-doc-company img, .st-logo')?.getAttribute('src');
+        let logoBox;
+        if (/^data:image\/(?:png|jpe?g|webp);base64,/i.test(logo || '')) {
+            try {
+                const info = pdf.getImageProperties(logo);
+                const scale = (thermal ? 9 : 13) / Math.max(info.width, info.height);
+                logoBox = { format: info.fileType, width: info.width * scale, height: info.height * scale };
+            } catch (_) {
+                // Nama perusahaan tetap tercetak jika format gambar logo tidak didukung.
+            }
+        }
+        const brandX = logoBox ? left + logoBox.width + 3 : left;
+        const brandY = thermal ? 7 : 13;
+        font(thermal ? 9 : 11, 'bold', [6, 78, 59]);
+        const nameLines = pdf.splitTextToSize(brand, right - brandX);
+        font(thermal ? 7 : 8);
+        const detailLines = details ? pdf.splitTextToSize(details, right - brandX) : [];
+        const orderLines = pdf.splitTextToSize([number, date].filter(Boolean).join(' | '), usable);
+        const detailY = brandY + nameLines.length * (thermal ? 3.5 : 4.3);
+        const titleY = Math.max(detailY + detailLines.length * 3.15 + 2, left + (logoBox?.height || 0) + 4);
+        const top = titleY + 7 + orderLines.length * 3.25;
+        let cursor = top;
+
+        const nextPage = () => {
+            pdf.addPage();
+            cursor = top;
+        };
+
+        const prepareBlock = element => {
+            if (element.matches('.invoice-signatures, .standard-doc-signature, .st-qr')) {
+                const image = element.querySelector('img')?.getAttribute('src');
+                if (!image) element = element.querySelector('.standard-doc-qr') || element;
+                else {
+                    font(fontSize, 'bold');
+                    const center = right - (thermal ? 17 : 33);
+                    const labelWidth = thermal ? 34 : 66;
+                    const before = text(element, '.standard-doc-signature-title');
+                    const after = text(element, '.standard-doc-signature-name');
+                    const roles = before ? pdf.splitTextToSize(before, labelWidth) : [];
+                    const names = after ? pdf.splitTextToSize(after, labelWidth) : [];
+                    const customer = element.matches('.invoice-signatures')
+                        ? pdf.splitTextToSize(documentPdfText(element.firstElementChild), usable * .4) : [];
+                    const imageSize = thermal ? 15 : 21;
+                    return {
+                        height: Math.max(customer.length * 3.8 + 4, (roles.length + names.length) * 3.8 + imageSize + 6),
+                        draw(y) {
+                            font(fontSize, 'bold');
+                            if (roles.length) pdf.text(roles, center, y + 3, { align: 'center' });
+                            const imageY = y + roles.length * 3.8 + 2;
+                            pdf.addImage(image, 'PNG', center - imageSize / 2, imageY, imageSize, imageSize);
+                            if (names.length) pdf.text(names, center, imageY + imageSize + 4, { align: 'center' });
+                            if (customer.length) pdf.text(customer, left, imageY + imageSize + 4 - (customer.length - 1) * 3.8);
+                        }
+                    };
+                }
+            }
+            if (element.matches('svg.st-barcode')) {
+                const barcode = document.createElement('canvas');
+                JsBarcode(barcode, number, { format: 'CODE128', displayValue: false, height: 94, margin: 18, width: 4 });
+                const image = barcode.toDataURL('image/png');
+                const barcodeWidth = Math.min(usable, 80);
+                return {
+                    height: 13,
+                    draw(y) { pdf.addImage(image, 'PNG', (width - barcodeWidth) / 2, y, barcodeWidth, 12); }
+                };
+            }
+
+            let content = documentPdfText(element);
+            const lineFrom = parent => [...parent.children].map(documentPdfText).filter(Boolean).join(' ');
+            if (element.matches('.invoice-order-type')) content = lineFrom(element);
+            if (element.matches('.invoice-parties')) {
+                content = [...element.children].map(card => {
+                    const [label, value, ...details] = [...card.children].map(documentPdfText);
+                    return [label + ': ' + value, ...details].join('\n');
+                }).join('\n');
+            }
+            if (element.matches('.invoice-bottom-grid')) {
+                const notes = [...element.querySelectorAll('.invoice-note-block')].map(lineFrom);
+                const totals = [...element.lastElementChild.children].map(lineFrom);
+                content = [...notes, ...totals].join('\n');
+            }
+            if (!content) return null;
+            const weight = element.matches('h2, h3, h4, .payment-receipt-amount') ? 'bold' : 'normal';
+            font(fontSize, weight);
+            const lines = pdf.splitTextToSize(content, usable - 1);
+            const lineHeight = thermal ? 3.15 : 3.65;
+            return { height: lines.length * lineHeight + 2.4, lines, lineHeight, weight };
+        };
+
+        const drawBlock = (block, startY) => {
+            if (block.draw) block.draw(startY);
+            else {
+                font(fontSize, block.weight);
+                pdf.text(block.lines, left, startY + 2.7, { lineHeightFactor: block.lineHeight / (fontSize * 25.4 / 72) });
+            }
+        };
+
+        const writeBlock = block => {
+            if (block.lines && block.height > paperBottom - top) {
+                for (const line of block.lines) {
+                    if (cursor + block.lineHeight > paperBottom) nextPage();
+                    drawBlock({ ...block, lines: [line] }, cursor);
+                    cursor += block.lineHeight;
+                }
+                cursor += 2.4;
+                return;
+            }
+            if (cursor + block.height > paperBottom) nextPage();
+            drawBlock(block, cursor);
+            cursor += block.height;
+        };
+
+        const elements = getPdfDocumentBlocks(unit);
+        const lastTable = elements.findLastIndex(element => element.matches('table[data-print-table]'));
+        for (let index = 0; index < elements.length; index++) {
+            const element = elements[index];
+            if (!element.matches('table[data-print-table]')) {
+                if (element.matches('h3, h4') && elements[index + 1]?.matches('table[data-print-table]')) continue;
+                const block = prepareBlock(element);
+                if (block) writeBlock(block);
+                continue;
+            }
+
+            const projectRow = row => [...row.cells].map(cell => ({
+                content: documentPdfText(cell),
+                colSpan: cell.colSpan,
+                rowSpan: cell.rowSpan,
+                styles: { halign: cell.style.textAlign || (cell.classList.contains('text-right') ? 'right' : cell.classList.contains('text-center') ? 'center' : 'left') }
+            }));
+            const head = element.tHead ? [...element.tHead.rows].map(projectRow) : [];
+            const body = [...element.tBodies].flatMap(section => [...section.rows].map(projectRow));
+            const foot = element.tFoot ? [...element.tFoot.rows].map(projectRow) : [];
+            const columnCount = Math.max(1, ...[...head, ...body, ...foot].map(row => row.reduce((count, cell) => count + cell.colSpan, 0)));
+            const columnStyles = {};
+            const columns = [...element.querySelectorAll('colgroup col')];
+            if (columns.length === columnCount && columns.every(col => col.style.width.endsWith('%'))) {
+                const shares = columns.map(col => parseFloat(col.style.width));
+                if (/^No\.?$/i.test(head[0]?.[0]?.content || '')) {
+                    shares[0] = Math.max(shares[0], thermal ? 7 : 3);
+                }
+                const total = shares.reduce((sum, share) => sum + share, 0);
+                shares.forEach((share, i) => { columnStyles[i] = { cellWidth: usable * share / total }; });
+            }
+            if (!columns.length && columnCount === 2) {
+                columnStyles[0] = { cellWidth: usable * .66 };
+                columnStyles[1] = { cellWidth: usable * .34 };
+            }
+            const caption = element.caption?.textContent.trim() || element.dataset.printTable;
+            const section = elements[index - 1];
+            const sectionTitle = section?.matches('h3, h4') ? documentPdfText(section) : '';
+            const heading = sectionTitle.includes(caption) ? sectionTitle : [sectionTitle, caption].filter(Boolean).join('\n');
+            const title = [{ content: pdfDocumentText(heading), colSpan: columnCount,
+                styles: { halign: 'left', fillColor: [219, 235, 230], textColor: [6, 78, 59] } }];
+            const tail = index === lastTable ? elements.slice(index + 1).map(prepareBlock).filter(Boolean) : [];
+            const tailHeight = tail.reduce((sum, block) => sum + block.height, 0);
+            // Sisakan ruang untuk setidaknya satu baris data di halaman terakhir.
+            const keepTail = tail.length > 0 && tailHeight <= (paperBottom - top) * (thermal ? .65 : .5);
+            const tailIndex = foot.length;
+            if (keepTail) {
+                foot.push([{ content: '', colSpan: columnCount,
+                    styles: { minCellHeight: tailHeight + 2, fillColor: 255, lineWidth: 0 } }]);
+            }
+            const tableOptions = {
+                startY: cursor,
+                margin: { top, bottom: height - paperBottom, left, right: left },
+                theme: 'grid',
+                styles: { font: 'JVDocument', fontSize: thermal ? 7 : 7.8, cellPadding: thermal ? 1.05 : 1.55, overflow: 'linebreak', valign: 'middle' },
+                headStyles: { fillColor: [30, 48, 65], textColor: 255 },
+                footStyles: { fillColor: [234, 241, 246], textColor: [15, 23, 42] },
+                showHead: 'everyPage',
+                showFoot: 'lastPage',
+                rowPageBreak: 'avoid',
+                columnStyles,
+                head: [title, ...head],
+                body,
+                foot,
+                didDrawCell(data) {
+                    if (!keepTail || data.section !== 'foot' || data.row.index !== tailIndex || data.column.index !== 0) return;
+                    let y = data.cell.y + 2;
+                    for (const block of tail) {
+                        drawBlock(block, y);
+                        y += block.height;
+                    }
+                }
+            };
+            drawFixedPdfTable(pdf, tableOptions);
+            cursor = pdf.lastAutoTable.finalY + 3;
+            if (keepTail) break;
+        }
+
+        pageHeaders.push({ firstPage, lastPage: pdf.getNumberOfPages(), brandX, brandY, brandLines: nameLines,
+            title, titleY, detailY, detailLines, orderLines, logo, logoBox });
+    });
+
+    const pages = pdf.getNumberOfPages();
+    for (const header of pageHeaders) {
+        for (let page = header.firstPage; page <= header.lastPage; page++) {
+            pdf.setPage(page);
+            if (header.logoBox) {
+                const { format, width, height } = header.logoBox;
+                pdf.addImage(header.logo, format, left, left, width, height, 'document-logo-' + header.firstPage);
+            }
+            font(thermal ? 9 : 11, 'bold', [6, 78, 59]);
+            pdf.text(header.brandLines, header.brandX, header.brandY);
+            pdf.text(header.title, left, header.titleY);
+            font(thermal ? 7 : 8, 'normal', [51, 65, 85]);
+            if (header.detailLines.length) pdf.text(header.detailLines, header.brandX, header.detailY);
+            pdf.text(header.orderLines, left, header.titleY + 4.3);
+            pdf.text(page + ' / ' + pages, right, height - (thermal ? 3.5 : 8), { align: 'right' });
+        }
+    }
+
+    const filename = buildPrintDocumentFilename(area, mode);
+    pdf.setProperties({ title: filename.replace(/\.pdf$/i, '') });
+    return new File([pdf.output('arraybuffer')], filename, { type: 'application/pdf' });
+}
+
+function drawFixedPdfTable(pdf, options) {
+    const measured = window.__createTable?.(pdf, options);
+    if (!measured || !measured.body.length || measured.body.some(row => row.hasRowSpan(measured.columns))) {
+        pdf.autoTable(options);
+        return;
+    }
+    const headerHeight = measured.getHeadHeight(measured.columns);
+    const paperBottom = pdf.internal.pageSize.getHeight() - options.margin.bottom;
+    const pageBudget = paperBottom - options.margin.top - headerHeight - .5;
+    const firstBudget = paperBottom - options.startY - headerHeight - .5;
+    const heights = measured.body.map(row => row.height);
+    heights[heights.length - 1] += measured.getFootHeight(measured.columns);
+    if (heights.some(height => height > pageBudget)) {
+        pdf.autoTable(options);
+        return;
+    }
+    const height = heights.reduce((sum, rowHeight) => sum + rowHeight, 0);
+    const fitsOnePage = heights.length <= 4 && height > firstBudget && height <= pageBudget;
+    const groups = fitsOnePage
+        ? [{start: 0, end: heights.length, startsOnPage: true}]
+        : printRowGroups(heights, firstBudget, pageBudget);
+    const columnStyles = Object.fromEntries(measured.columns.map(column => [
+        column.dataKey, { ...options.columnStyles[column.dataKey], cellWidth: column.width }
+    ]));
+    groups.forEach(({start, end, startsOnPage}, index) => {
+        if (startsOnPage) pdf.addPage();
+        pdf.autoTable({ ...options, columnStyles, startY: startsOnPage ? options.margin.top : options.startY,
+            body: options.body.slice(start, end), foot: index === groups.length - 1 ? options.foot : [] });
+    });
 }
 
 function openSalesRecapPdf(download = false) {
@@ -10101,18 +10173,7 @@ function openSalesRecapPdf(download = false) {
     const orientation = document.getElementById('sales-recap-pdf-orientation').value;
     try {
         const file = createSalesRecapPdf(report, orientation);
-        const url = URL.createObjectURL(file);
-        const link = document.createElement('a');
-        link.href = url;
-        if (download) link.download = file.name;
-        else {
-            link.target = '_blank';
-            link.rel = 'noopener';
-        }
-        document.body.append(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+        deliverDocumentPdf(file, download);
     } catch (error) {
         console.error('PDF Rekap Penjualan gagal dibuat:', error);
         showToast('PDF belum berhasil dibuat. Buka ulang pratinjau lalu coba lagi.', 'error');
@@ -10231,25 +10292,7 @@ function createSalesRecapPdf(report, orientation) {
         }
     };
 
-    // Ukur dengan font dan lebar kolom PDF yang sama sebelum membagi baris ke halaman.
-    const measured = window.__createTable?.(pdf, tableOptions);
-    if (measured) {
-        const budget = height - tableTop - 15 - measured.getHeadHeight(measured.columns) - .5;
-        const heights = measured.body.map(row => row.height);
-        heights[heights.length - 1] += measured.getFootHeight(measured.columns);
-        // Baris yang lebih tinggi dari satu halaman harus dilanjutkan oleh AutoTable.
-        if (heights.every(rowHeight => rowHeight <= budget)) {
-            const groups = printRowGroups(heights, budget, budget);
-            groups.forEach(({start, end}, index) => {
-                if (index) pdf.addPage();
-                pdf.autoTable({ ...tableOptions, body: body.slice(start, end), foot: index === groups.length - 1 ? tableOptions.foot : [] });
-            });
-        } else {
-            pdf.autoTable(tableOptions);
-        }
-    } else {
-        pdf.autoTable(tableOptions);
-    }
+    drawFixedPdfTable(pdf, tableOptions);
 
     const pages = pdf.getNumberOfPages();
     for (let page = 1; page <= pages; page++) {
