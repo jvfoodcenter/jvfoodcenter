@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="2026-12-16-resi-satu-pratinjau">
+    <meta name="jv-release" content="keranjang-kuantitas-langsung">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -1182,6 +1182,43 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     #tab-orderan .order-product-entry-grid > div { grid-column: auto !important; min-width: 0; }
     .order-line-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
     .order-line-actions button { white-space: nowrap; }
+    .order-cart-qty-input {
+        box-sizing: border-box;
+        width: 4.75rem;
+        min-height: 44px;
+        padding: .35rem .5rem;
+        border: 1px solid #94a3b8;
+        border-radius: .5rem;
+        background: #fff;
+        color: #0f172a;
+        font-size: 16px;
+        text-align: center;
+    }
+    .order-cart-qty-input:focus { outline: 2px solid #047857; outline-offset: 2px; }
+    .order-cart-mobile-label { display: none; }
+    @media (max-width: 639px) {
+        .order-cart-table, .order-cart-table > tbody { display: block; }
+        .order-cart-table > thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+        .order-cart-table .order-cart-item {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: .6rem .75rem;
+            padding: .75rem;
+        }
+        .order-cart-item > td { min-width: 0; padding: 0; overflow-wrap: anywhere; }
+        .order-cart-item .order-cart-qty { grid-column: 2; grid-row: 1; }
+        .order-cart-item .order-cart-price { grid-column: 1; grid-row: 2; text-align: left; }
+        .order-cart-item .order-cart-actions { grid-column: 1 / -1; }
+        .order-cart-mobile-label { display: block; margin-bottom: .2rem; color: #475569; font-size: .6875rem; font-weight: 600; }
+    }
     #recent-orders-list { max-height: none; overflow: visible; }
     .date-fields {
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.75rem), 1fr)) !important;
@@ -2211,17 +2248,17 @@ License: bitstream-vera
                             </div>
 
                             <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                                <table class="w-full text-left text-sm">
-                                    <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
-                                        <tr>
-                                            <th class="py-3 px-3">Produk</th>
-                                            <th class="py-3 px-3 text-right">Harga Satuan</th>
-                                            <th class="py-3 px-3 text-center">Qty</th>
-                                            <th class="py-3 px-3 text-right">Jumlah Harga</th>
-                                            <th class="py-3 px-3 text-center">Aksi</th>
+                                <table class="order-cart-table w-full text-left text-sm" role="table" aria-label="Keranjang pesanan">
+                                    <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200" role="rowgroup">
+                                        <tr role="row">
+                                            <th scope="col" role="columnheader" class="py-3 px-3">Produk</th>
+                                            <th scope="col" role="columnheader" class="py-3 px-3 text-right">Harga Satuan</th>
+                                            <th scope="col" role="columnheader" class="py-3 px-3 text-center">Jumlah</th>
+                                            <th scope="col" role="columnheader" class="py-3 px-3 text-right">Jumlah Harga</th>
+                                            <th scope="col" role="columnheader" class="py-3 px-3 text-center">Aksi</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="order-cart-body" class="divide-y divide-slate-100">
+                                    <tbody id="order-cart-body" class="divide-y divide-slate-100" role="rowgroup">
                                         <tr>
                                             <td colspan="5" class="py-8 text-center text-slate-400 text-xs">Belum ada produk yang ditambahkan ke pesanan ini.</td>
                                         </tr>
@@ -5013,6 +5050,16 @@ function createShippingLabelPdf(output) {
             showToast(`Paket \"${bundle.name}\" ditambahkan sebagai ${lines.length} produk per item.`, 'success');
         }
 
+        function getOrderLineStockWarning(productId, qty, excludedItem) {
+            if (document.getElementById('order-fulfillment-mode')?.value === 'preorder') return '';
+            const available = getEffectiveAvailableStock(productId);
+            const already = currentCart
+                .filter(item => item !== excludedItem && item.productId === productId)
+                .reduce((total, item) => total + (Number(item.qty) || 0), 0);
+            if (qty + already <= available) return '';
+            return `Stok tidak cukup (${available}). Ubah jenis pesanan menjadi Preorder jika tetap ingin menerima pesanan.`;
+        }
+
         function addOrderItem() {
             const id = document.getElementById('order-product-select').value;
             const product = (appState.products || []).find(p => p.id === id);
@@ -5047,12 +5094,8 @@ function createShippingLabelPdf(output) {
                 return showToast('Harga jual produk belum tersedia. Harga Rp0 hanya diizinkan jika ditetapkan Rp0 pada Data Produk.', 'warning');
             }
 
-            const available = getEffectiveAvailableStock(id);
-            const already = currentCart.filter(x => x !== editedItem && x.productId === id).reduce((n, x) => n + (Number(x.qty) || 0), 0);
-            const preorderMode = document.getElementById('order-fulfillment-mode')?.value === 'preorder';
-            if (qty + already > available && !preorderMode) {
-                return showToast(`Stok tidak cukup (${available}). Ubah jenis pesanan menjadi Preorder jika tetap ingin menerima pesanan.`, 'warning');
-            }
+            const stockWarning = getOrderLineStockWarning(id, qty, editedItem);
+            if (stockWarning) return showToast(stockWarning, 'warning');
 
             const existing = currentCart.find(x => x.productId === id && Number(x.unitPrice) === Number(price));
             if (editedItem) {
@@ -5098,13 +5141,36 @@ function createShippingLabelPdf(output) {
             document.getElementById('order-product-select').value = item.productId;
             document.getElementById('order-product-search').value = item.productName;
             document.getElementById('order-unit-price').value = item.unitPrice;
-            const qty = document.getElementById('order-qty');
-            qty.value = item.qty;
+            document.getElementById('order-qty').value = item.qty;
             document.getElementById('order-line-submit').textContent = 'Simpan Item';
             document.getElementById('order-line-cancel').hidden = false;
             updateProductStockHint();
             calcLinePreview();
-            qty.focus();
+            document.getElementById('order-unit-price').focus();
+        }
+
+        function updateOrderItemQuantity(index, input) {
+            const item = currentCart[index];
+            if (!item) return;
+            const qty = input.valueAsNumber;
+            if (qty === Number(item.qty)) return;
+
+            const warning = !Number.isSafeInteger(qty) || qty < 1
+                ? 'Kuantitas harus berupa bilangan bulat minimal 1.'
+                : getOrderLineStockWarning(item.productId, qty, item);
+            if (warning) {
+                input.value = item.qty;
+                return showToast(warning, 'warning');
+            }
+
+            item.qty = qty;
+            item.total = Number(item.unitPrice) * qty;
+            input.closest('tr').querySelector('[data-cart-line-total]').textContent = formatRupiah(item.total);
+            if (editingCartItem === item) {
+                document.getElementById('order-qty').value = qty;
+                calcLinePreview();
+            }
+            recalculateOrderTotals();
         }
 
         function renderOrderCart() {
@@ -5113,13 +5179,24 @@ function createShippingLabelPdf(output) {
             if (!currentCart.length) {
                 body.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">Belum ada produk yang ditambahkan ke pesanan ini.</td></tr>';
             } else {
-                body.innerHTML = currentCart.map((item, i) => `<tr>
-                    <td class="py-3 px-3 font-semibold">${escapeHTML(item.productName)}</td>
-                    <td class="py-3 px-3 text-right">${formatRupiah(item.unitPrice)}</td>
-                    <td class="py-3 px-3 text-center">${item.qty}</td>
-                    <td class="py-3 px-3 text-right font-bold">${formatRupiah(item.total)}</td>
-                    <td class="py-3 px-3"><div class="flex flex-wrap justify-center gap-1.5">
-                        <button type="button" onclick="editOrderItem(${i})" class="rounded-lg bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800" aria-label="Edit ${escapeHTML(item.productName)}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</button>
+                body.innerHTML = currentCart.map((item, i) => `<tr class="order-cart-item" role="row">
+                    <td class="py-3 px-3 font-semibold" role="cell">${escapeHTML(item.productName)}</td>
+                    <td class="order-cart-price py-3 px-3 text-right" role="cell">
+                        <span class="order-cart-mobile-label" aria-hidden="true">Harga satuan</span>${formatRupiah(item.unitPrice)}
+                    </td>
+                    <td class="order-cart-qty py-3 px-3 text-center" role="cell">
+                        <span class="order-cart-mobile-label" aria-hidden="true">Jumlah</span>
+                        <input class="order-cart-qty-input" type="number" min="1" step="1" inputmode="numeric"
+                            value="${escapeHTML(item.qty)}" aria-label="Kuantitas ${escapeHTML(item.productName)}"
+                            onchange="updateOrderItemQuantity(${i}, this)"
+                            onkeydown="if (event.key === 'Enter') { event.preventDefault(); updateOrderItemQuantity(${i}, this); }">
+                    </td>
+                    <td class="py-3 px-3 text-right font-bold" role="cell">
+                        <span class="order-cart-mobile-label" aria-hidden="true">Jumlah harga</span>
+                        <span data-cart-line-total>${formatRupiah(item.total)}</span>
+                    </td>
+                    <td class="order-cart-actions py-3 px-3" role="cell"><div class="flex flex-wrap justify-center gap-1.5">
+                        <button type="button" onclick="editOrderItem(${i})" class="rounded-lg bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800" aria-label="Ubah produk atau harga ${escapeHTML(item.productName)}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Ubah produk/harga</button>
                         <button type="button" onclick="removeOrderItem(${i})" class="rounded-lg bg-red-50 px-2 py-1 text-red-700" aria-label="Hapus ${escapeHTML(item.productName)}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
                     </div></td>
                 </tr>`).join('');
