@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="keranjang-kuantitas-langsung">
+    <meta name="jv-release" content="keranjang-produk-harga-reseller">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -1182,22 +1182,35 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     #tab-orderan .order-product-entry-grid > div { grid-column: auto !important; min-width: 0; }
     .order-line-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
     .order-line-actions button { white-space: nowrap; }
-    .order-cart-qty-input {
+    .order-cart-field {
         box-sizing: border-box;
-        width: 4.75rem;
         min-height: 44px;
         padding: .35rem .5rem;
         border: 1px solid #94a3b8;
         border-radius: .5rem;
         background: #fff;
         color: #0f172a;
-        font-size: 16px;
-        text-align: center;
     }
-    .order-cart-qty-input:focus { outline: 2px solid #047857; outline-offset: 2px; }
+    #main-app #tab-orderan input.order-cart-field { font-size: 16px; }
+    .order-cart-field:focus, .order-cart-link:focus-visible { outline: 2px solid #047857; outline-offset: 2px; }
+    .order-cart-qty-input { width: 4.75rem; text-align: center; }
+    .order-cart-price-input { width: min(7.25rem, 100%); text-align: right; }
+    .order-cart-link {
+        min-height: 44px;
+        border-radius: .25rem;
+        color: #065f46;
+        text-align: inherit;
+        text-decoration: underline dotted;
+        text-underline-offset: .2em;
+        overflow-wrap: anywhere;
+    }
+    .order-cart-picker > td { padding: .75rem; background: #f8fafc; }
+    .order-cart-picker-results { max-height: 11rem; overflow-y: auto; }
+    .order-cart-picker-results > button { display: block; width: 100%; min-height: 44px; padding: .4rem .5rem; text-align: left; }
+    .order-cart-picker-results > button:is(:hover, :focus-visible) { background: #ecfdf5; }
     .order-cart-mobile-label { display: none; }
     @media (max-width: 639px) {
-        .order-cart-table, .order-cart-table > tbody { display: block; }
+        .order-cart-table, .order-cart-table > tbody, .order-cart-picker, .order-cart-picker > td { display: block; }
         .order-cart-table > thead {
             position: absolute;
             width: 1px;
@@ -2186,7 +2199,7 @@ License: bitstream-vera
                                         <label for="order-reseller-search" class="block text-xs font-semibold text-indigo-700">Cari Nama Reseller</label>
                                         <button type="button" onclick="switchTab('setting-reseller')" class="text-[11px] text-brand-600 hover:underline font-semibold">+ Reseller Baru</button>
                                     </div>
-                                    <input type="search" id="order-reseller-search" onfocus="showOrderSuggestions('order-reseller-select','order-reseller-search')" oninput="filterOrderSelect('order-reseller-select','order-reseller-search');showOrderSuggestions('order-reseller-select','order-reseller-search')" placeholder="Ketik nama reseller (opsional)..." autocomplete="off" class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-indigo-200 text-sm bg-indigo-50/30 text-slate-800 placeholder:text-indigo-400 focus:ring-2 focus:ring-indigo-300 focus:outline-none">
+                                    <input type="search" id="order-reseller-search" onfocus="openOrderResellerSuggestions(this)" onclick="openOrderResellerSuggestions(this)" oninput="showOrderSuggestions('order-reseller-select','order-reseller-search')" placeholder="Ketik nama reseller (opsional)..." autocomplete="off" class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-indigo-200 text-sm bg-indigo-50/30 text-slate-800 placeholder:text-indigo-400 focus:ring-2 focus:ring-indigo-300 focus:outline-none">
                                     <select id="order-reseller-select" onchange="onSelectOrderReseller()" class="hidden" style="display:none !important" aria-hidden="true" tabindex="-1"><option value="">-- Tanpa Reseller (Pelanggan Langsung) --</option></select>
                                     <input type="hidden" id="order-reseller-contact" value="">
                                 </div>
@@ -2238,7 +2251,6 @@ License: bitstream-vera
                                     </div>
                                     <div class="sm:col-span-2 order-line-actions">
                                         <button type="button" id="order-line-submit" onclick="addOrderItem()" class="py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm shadow-sm transition">Tambah</button>
-                                        <button type="button" id="order-line-cancel" onclick="resetOrderLineEdit()" class="px-3 py-2 text-xs font-semibold text-slate-700 rounded-lg border bg-white" hidden>Batal Edit</button>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
@@ -3592,7 +3604,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         let appState = loadState();
         const localStorageReady = initializeLocalDatabase();
         let currentCart = [];
-        let editingCartItem = null;
         let editingOrderId = null;
         let selectedRecapOrderIds = new Set();
         let savingOrder = false;
@@ -4748,7 +4759,7 @@ function createShippingLabelPdf(output) {
             });
         }
 
-        function showOrderSuggestions(selectId, searchId) {
+        function showOrderSuggestions(selectId, searchId, queryText) {
             const select = document.getElementById(selectId);
             const input = document.getElementById(searchId);
             if (!select || !input) return;
@@ -4760,7 +4771,7 @@ function createShippingLabelPdf(output) {
                 input.parentElement.style.position = 'relative';
                 input.insertAdjacentElement('afterend', box);
             }
-            const query = input.value.trim();
+            const query = (queryText ?? input.value).trim();
             const seenValues = new Set();
             const options = Array.from(select.options).filter((option, index) => {
                 if (index === 0 || !option.value || seenValues.has(option.value)) return false;
@@ -4776,17 +4787,25 @@ function createShippingLabelPdf(output) {
         function chooseOrderSuggestion(selectId, searchId, value) {
             const select = document.getElementById(selectId);
             const input = document.getElementById(searchId);
-            const box = document.getElementById(searchId + '-suggestions');
             if (!select || !input) return;
             input.focus({ preventScroll: true });
             select.value = value;
             const chosen = Array.from(select.options).find(option => option.value === value);
-            input.value = chosen ? chosen.textContent.replace(/\s*\(Stok:.*\)$/, '') : '';
-            if (box) box.classList.add('hidden');
+            input.value = selectId === 'order-reseller-select' ? select.value
+                : chosen ? chosen.textContent.replace(/\s*\(Stok:.*\)$/, '') : '';
+            document.getElementById(searchId + '-suggestions')?.classList.add('hidden');
             select.dispatchEvent(new Event('change', { bubbles: true }));
         }
 
+        function openOrderResellerSuggestions(input) {
+            const selected = document.getElementById('order-reseller-select').value;
+            const hasSelection = Boolean(selected && input.value === selected);
+            if (hasSelection) input.select();
+            showOrderSuggestions('order-reseller-select', input.id, hasSelection ? '' : input.value);
+        }
+
         document.addEventListener('click', event => {
+            if (!event.target.closest('[data-cart-product], #order-cart-product-picker')) closeOrderCartProductPicker();
             const choice = event.target.closest('[data-search-select]');
             if (choice) {
                 const selectId = choice.dataset.searchSelect;
@@ -4797,6 +4816,11 @@ function createShippingLabelPdf(output) {
             if (!event.target.closest('#order-product-search, #order-customer-search, #order-reseller-search, #order-bundle-search, #order-product-search-suggestions, #order-customer-search-suggestions, #order-reseller-search-suggestions, #order-bundle-search-suggestions, .bundle-product-search, [id^=\"bundle-composition-\"][id$=\"-suggestions\"]')) {
                 ['order-product-search','order-customer-search','order-reseller-search','order-bundle-search'].forEach(id => document.getElementById(id + '-suggestions')?.classList.add('hidden'));
             }
+        });
+
+        document.addEventListener('pointerdown', event => {
+            const active = document.activeElement;
+            if (active?.classList.contains('order-cart-price-input') && event.target !== active) active.blur();
         });
 
         function refreshOrderDropdowns() {
@@ -4840,7 +4864,7 @@ function createShippingLabelPdf(output) {
             }
             filterOrderSelect('order-customer-select', 'order-customer-search');
             filterOrderSelect('order-product-select', 'order-product-search');
-            filterOrderSelect('order-reseller-select', 'order-reseller-search');
+            refreshResellerOrderOptions();
             const priceInput = document.getElementById('order-unit-price');
             const selectedProd = (appState.products || []).find(p => p.id === (productSelect ? productSelect.value : ''));
             if (selectedProd && priceInput && priceInput.value === '') {
@@ -5063,8 +5087,6 @@ function createShippingLabelPdf(output) {
         function addOrderItem() {
             const id = document.getElementById('order-product-select').value;
             const product = (appState.products || []).find(p => p.id === id);
-            const editedItem = currentCart.includes(editingCartItem) ? editingCartItem : null;
-            const sameProduct = editedItem?.productId === id;
             const qtyInput = document.getElementById('order-qty');
             const qtyText = String(qtyInput?.value ?? '').trim();
             if (!qtyText) {
@@ -5079,32 +5101,16 @@ function createShippingLabelPdf(output) {
             const qty = rawQty;
             if (!product) return showToast('Pilih produk terlebih dahulu.', 'warning');
             const priceInput = document.getElementById('order-unit-price');
-            const enteredPriceText = String(priceInput?.value ?? '').trim();
-            const enteredPrice = enteredPriceText === '' ? NaN : Number(enteredPriceText);
-            const masterPrice = getProductSellingPrice(product);
-            // Harga Rp0 sah hanya jika memang harga master produk ditetapkan Rp0.
-            // Input kosong memakai harga master; input 0 tidak boleh menggantikan
-            // harga master positif, tetapi tetap sah untuk produk master berharga 0.
-            const price = Number.isFinite(enteredPrice) && (enteredPrice > 0 || (sameProduct && enteredPrice === Number(editedItem.unitPrice)))
-                ? enteredPrice
-                : masterPrice;
-            const zeroPriceAllowed = price === 0 && (masterPrice === 0 || (sameProduct && Number(editedItem.unitPrice) === 0));
-            if (priceInput && Number.isFinite(price) && price >= 0) priceInput.value = price;
-            if (!Number.isFinite(price) || price < 0 || (price === 0 && !zeroPriceAllowed)) {
-                return showToast('Harga jual produk belum tersedia. Harga Rp0 hanya diizinkan jika ditetapkan Rp0 pada Data Produk.', 'warning');
-            }
+            const enteredPrice = priceInput.valueAsNumber;
+            const price = Number.isFinite(enteredPrice) && enteredPrice > 0 ? enteredPrice : getProductSellingPrice(product);
+            priceInput.value = price;
 
-            const stockWarning = getOrderLineStockWarning(id, qty, editedItem);
+            const stockWarning = getOrderLineStockWarning(id, qty);
             if (stockWarning) return showToast(stockWarning, 'warning');
 
             const existing = currentCart.find(x => x.productId === id && Number(x.unitPrice) === Number(price));
-            if (editedItem) {
-                Object.assign(editedItem, {
-                    productId: id, productName: product.name, unitPrice: price, qty, total: price * qty,
-                    costPrice: sameProduct ? (editedItem.costPrice ?? (Number(product.cost) || 0)) : (Number(product.cost) || 0)
-                });
-            } else if (existing) {
-                existing.qty += qty;
+            if (existing) {
+                existing.qty = Number(existing.qty) + qty;
                 existing.unitPrice = price;
                 existing.total = existing.qty * price;
             } else {
@@ -5117,36 +5123,127 @@ function createShippingLabelPdf(output) {
                     total: price * qty
                 });
             }
-            resetOrderLineEdit();
+            resetAddOrderItemFields();
             renderOrderCart();
         }
 
-        function resetOrderLineEdit() {
-            editingCartItem = null;
+        function resetAddOrderItemFields() {
             for (const id of ['order-product-search', 'order-product-select', 'order-qty', 'order-unit-price']) {
                 document.getElementById(id).value = '';
             }
             document.getElementById('order-product-search-suggestions')?.classList.add('hidden');
-            document.getElementById('order-line-submit').textContent = 'Tambah';
-            document.getElementById('order-line-cancel').hidden = true;
             updateProductStockHint();
             calcLinePreview();
         }
 
-        function editOrderItem(index) {
+        function closeOrderCartProductPicker() {
+            const picker = document.getElementById('order-cart-product-picker');
+            if (!picker) return;
+            picker.previousElementSibling.querySelector('[data-cart-product]').setAttribute('aria-expanded', 'false');
+            picker.remove();
+        }
+
+        function toggleOrderCartProductPicker(button, index) {
+            const wasOpen = button.getAttribute('aria-expanded') === 'true';
+            closeOrderCartProductPicker();
+            if (wasOpen) return;
+            const row = button.closest('tr');
+            row.insertAdjacentHTML('afterend', `<tr id="order-cart-product-picker" class="order-cart-picker" role="row">
+                <td colspan="5" role="cell">
+                    <label for="order-cart-search" class="block text-xs font-semibold mb-1">Cari produk pengganti</label>
+                    <input id="order-cart-search" type="search" class="order-cart-field w-full" autocomplete="off" placeholder="Nama atau kode produk">
+                    <div class="order-cart-picker-results mt-1" aria-label="Pilihan produk"></div>
+                </td>
+            </tr>`);
+            button.setAttribute('aria-expanded', 'true');
+            const picker = row.nextElementSibling;
+            const search = picker.querySelector('input');
+            const results = picker.querySelector('.order-cart-picker-results');
+            const render = () => {
+                const products = (appState.products || []).filter(product =>
+                    product.id !== currentCart[index].productId &&
+                    searchTermsMatch([product.name, product.code, product.sku, product.id].filter(Boolean).join(' '), search.value)
+                ).slice(0, 30);
+                results.innerHTML = products.length
+                    ? products.map(product => `<button type="button" data-replacement-product="${escapeHTML(product.id)}">
+                        <span class="font-semibold">${escapeHTML(product.name)}</span>
+                        <span class="text-xs text-slate-600"> · ${formatRupiah(getProductSellingPrice(product))}</span>
+                    </button>`).join('')
+                    : '<p class="p-2 text-xs text-slate-600">Produk pengganti tidak ditemukan.</p>';
+            };
+            search.addEventListener('input', render);
+            picker.addEventListener('keydown', event => {
+                if (event.key !== 'Escape') return;
+                event.preventDefault();
+                closeOrderCartProductPicker();
+                button.focus({ preventScroll: true });
+            });
+            results.addEventListener('click', event => {
+                const option = event.target.closest('[data-replacement-product]');
+                const product = (appState.products || []).find(p => String(p.id) === option?.dataset.replacementProduct);
+                const item = currentCart[index];
+                if (!product || !item) return;
+                const qty = Number(item.qty);
+                const warning = getOrderLineStockWarning(product.id, qty, item);
+                if (warning) return showToast(warning, 'warning');
+
+                const unitPrice = getProductSellingPrice(product);
+                Object.assign(item, {
+                    productId: product.id, productName: product.name, unitPrice,
+                    costPrice: Number(product.cost) || 0, total: unitPrice * qty
+                });
+                renderOrderCart();
+                document.querySelectorAll('#order-cart-body [data-cart-product]')[index]?.focus({ preventScroll: true });
+            });
+            render();
+            search.focus({ preventScroll: true });
+        }
+
+        function openOrderCartPrice(button) {
+            const input = button.nextElementSibling;
+            button.hidden = true;
+            input.hidden = false;
+            input.focus({ preventScroll: true });
+            input.select();
+        }
+
+        function closeOrderCartPrice(index, input) {
             const item = currentCart[index];
             if (!item) return;
-            resetOrderLineEdit();
-            editingCartItem = item;
-            document.getElementById('order-product-select').value = item.productId;
-            document.getElementById('order-product-search').value = item.productName;
-            document.getElementById('order-unit-price').value = item.unitPrice;
-            document.getElementById('order-qty').value = item.qty;
-            document.getElementById('order-line-submit').textContent = 'Simpan Item';
-            document.getElementById('order-line-cancel').hidden = false;
-            updateProductStockHint();
-            calcLinePreview();
-            document.getElementById('order-unit-price').focus();
+            const button = input.previousElementSibling;
+            const price = input.valueAsNumber;
+            if (input.value !== '' || input.validity.badInput) {
+                if (!Number.isFinite(price) || price < 0) {
+                    showToast('Isi harga satuan dengan angka minimal Rp0.', 'warning');
+                } else if (price !== Number(item.unitPrice)) {
+                    const product = (appState.products || []).find(p => p.id === item.productId);
+                    if (price === 0 && getProductSellingPrice(product) > 0) {
+                        showToast('Harga Rp0 hanya diizinkan jika harga di Data Produk Rp0.', 'warning');
+                    } else {
+                        item.unitPrice = price;
+                        updateOrderCartLineTotal(item, input);
+                    }
+                }
+            }
+            input.value = item.unitPrice;
+            button.textContent = formatRupiah(item.unitPrice);
+            button.setAttribute('aria-label', `Ubah harga satuan ${item.productName}: ${button.textContent}`);
+            input.hidden = true;
+            button.hidden = false;
+        }
+
+        function handleOrderCartPriceKey(event, index, input) {
+            if (event.key !== 'Enter' && event.key !== 'Escape') return;
+            event.preventDefault();
+            if (event.key === 'Escape') input.value = currentCart[index].unitPrice;
+            input.blur();
+            input.previousElementSibling.focus({ preventScroll: true });
+        }
+
+        function updateOrderCartLineTotal(item, field) {
+            item.total = Number(item.unitPrice) * Number(item.qty);
+            field.closest('tr').querySelector('[data-cart-line-total]').textContent = formatRupiah(item.total);
+            recalculateOrderTotals();
         }
 
         function updateOrderItemQuantity(index, input) {
@@ -5164,13 +5261,7 @@ function createShippingLabelPdf(output) {
             }
 
             item.qty = qty;
-            item.total = Number(item.unitPrice) * qty;
-            input.closest('tr').querySelector('[data-cart-line-total]').textContent = formatRupiah(item.total);
-            if (editingCartItem === item) {
-                document.getElementById('order-qty').value = qty;
-                calcLinePreview();
-            }
-            recalculateOrderTotals();
+            updateOrderCartLineTotal(item, input);
         }
 
         function renderOrderCart() {
@@ -5180,13 +5271,21 @@ function createShippingLabelPdf(output) {
                 body.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">Belum ada produk yang ditambahkan ke pesanan ini.</td></tr>';
             } else {
                 body.innerHTML = currentCart.map((item, i) => `<tr class="order-cart-item" role="row">
-                    <td class="py-3 px-3 font-semibold" role="cell">${escapeHTML(item.productName)}</td>
+                    <td class="py-3 px-3 font-semibold" role="cell">
+                        <button type="button" class="order-cart-link" data-cart-product aria-expanded="false"
+                            onclick="toggleOrderCartProductPicker(this, ${i})" aria-label="Ganti produk ${escapeHTML(item.productName)}">${escapeHTML(item.productName)}</button>
+                    </td>
                     <td class="order-cart-price py-3 px-3 text-right" role="cell">
-                        <span class="order-cart-mobile-label" aria-hidden="true">Harga satuan</span>${formatRupiah(item.unitPrice)}
+                        <span class="order-cart-mobile-label" aria-hidden="true">Harga satuan</span>
+                        <button type="button" class="order-cart-link" onclick="openOrderCartPrice(this)"
+                            aria-label="Ubah harga satuan ${escapeHTML(item.productName)}: ${formatRupiah(item.unitPrice)}">${formatRupiah(item.unitPrice)}</button>
+                        <input class="order-cart-field order-cart-price-input" type="number" min="0" step="any" inputmode="decimal"
+                            value="${escapeHTML(item.unitPrice)}" aria-label="Harga satuan ${escapeHTML(item.productName)}"
+                            onblur="closeOrderCartPrice(${i}, this)" onkeydown="handleOrderCartPriceKey(event, ${i}, this)" hidden>
                     </td>
                     <td class="order-cart-qty py-3 px-3 text-center" role="cell">
                         <span class="order-cart-mobile-label" aria-hidden="true">Jumlah</span>
-                        <input class="order-cart-qty-input" type="number" min="1" step="1" inputmode="numeric"
+                        <input class="order-cart-field order-cart-qty-input" type="number" min="1" step="1" inputmode="numeric"
                             value="${escapeHTML(item.qty)}" aria-label="Kuantitas ${escapeHTML(item.productName)}"
                             onchange="updateOrderItemQuantity(${i}, this)"
                             onkeydown="if (event.key === 'Enter') { event.preventDefault(); updateOrderItemQuantity(${i}, this); }">
@@ -5196,7 +5295,6 @@ function createShippingLabelPdf(output) {
                         <span data-cart-line-total>${formatRupiah(item.total)}</span>
                     </td>
                     <td class="order-cart-actions py-3 px-3" role="cell"><div class="flex flex-wrap justify-center gap-1.5">
-                        <button type="button" onclick="editOrderItem(${i})" class="rounded-lg bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800" aria-label="Ubah produk atau harga ${escapeHTML(item.productName)}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Ubah produk/harga</button>
                         <button type="button" onclick="removeOrderItem(${i})" class="rounded-lg bg-red-50 px-2 py-1 text-red-700" aria-label="Hapus ${escapeHTML(item.productName)}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
                     </div></td>
                 </tr>`).join('');
@@ -5205,7 +5303,6 @@ function createShippingLabelPdf(output) {
         }
 
         function removeOrderItem(index) {
-            if (currentCart[index] === editingCartItem) resetOrderLineEdit();
             currentCart.splice(index, 1);
             renderOrderCart();
         }
@@ -5250,12 +5347,11 @@ function createShippingLabelPdf(output) {
             const order = (appState.orders || []).find(o => o.id === orderId);
             if (!order) return showToast('Data nota tidak ditemukan.', 'error');
 
-            resetOrderLineEdit();
+            resetAddOrderItemFields();
             editingOrderId = order.id;
             currentCart = (order.items || []).map(item => ({ ...item }));
 
             switchTab('orderan');
-            refreshOrderDropdowns();
 
             document.getElementById('order-no-badge').textContent = order.id;
             // Pulihkan seluruh data header nota ke formulir sebelum pengguna mengubahnya.
@@ -5263,20 +5359,10 @@ function createShippingLabelPdf(output) {
             const savedDate = order.date || order.orderDate || order.transactionDate || order.createdAt || order.created_at || '';
             if (dateInput) dateInput.value = String(savedDate).slice(0, 10) || businessDate();
 
-            const resellerSelect = document.getElementById('order-reseller-select');
             const resellerSearch = document.getElementById('order-reseller-search');
-            const resellerName = order.resellerName || order.orderByName || order.reseller || '';
-            const resellerContactEl = document.getElementById('order-reseller-contact');
             const orderNoteEl = document.getElementById('order-note');
-            if (resellerSelect) {
-                if (resellerName && !Array.from(resellerSelect.options).some(option => option.value === resellerName)) {
-                    resellerSelect.add(new Option(`${resellerName} (data lama)`, resellerName));
-                }
-                resellerSelect.value = resellerName;
-                if (resellerSearch) resellerSearch.value = resellerName;
-                onSelectOrderReseller();
-                if (resellerContactEl && !resellerContactEl.value) resellerContactEl.value = order.resellerContact || order.orderByContact || '';
-            }
+            const resellerName = refreshResellerOrderOptions(order);
+            if (resellerSearch) resellerSearch.value = resellerName;
             // Tampilkan catatan tersimpan terlebih dahulu saat membuka mode edit.
             // Mendukung nama field lama agar catatan historis tidak tampak hilang.
             if (orderNoteEl) orderNoteEl.value = order.orderNote ?? order.notes ?? order.note ?? '';
@@ -5310,7 +5396,6 @@ function createShippingLabelPdf(output) {
             }
 
             filterOrderSelect('order-customer-select', 'order-customer-search');
-            filterOrderSelect('order-reseller-select', 'order-reseller-search');
             ['order-customer-search','order-reseller-search','order-bundle-search'].forEach(id => document.getElementById(id + '-suggestions')?.classList.add('hidden'));
             // Saat mengedit nota lama, gabungkan diskon paket tersimpan ke
             // kolom diskon yang dapat diedit, tanpa mengubah nilai transaksi lama.
@@ -5336,7 +5421,7 @@ function createShippingLabelPdf(output) {
         function resetOrderForm() {
             editingOrderId = null;
             currentCart = [];
-            resetOrderLineEdit();
+            resetAddOrderItemFields();
             const customer = document.getElementById('order-customer-select');
             const product = document.getElementById('order-product-select');
             if (customer) customer.value = '';
@@ -5348,7 +5433,6 @@ function createShippingLabelPdf(output) {
             ['order-customer-search','order-product-search','order-reseller-search','order-bundle-search'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
             filterOrderSelect('order-customer-select', 'order-customer-search');
             filterOrderSelect('order-product-select', 'order-product-search');
-            filterOrderSelect('order-reseller-select', 'order-reseller-search');
             filterOrderSelect('order-bundle-select', 'order-bundle-search');
             if (resellerContact) resellerContact.value = '';
             if (orderNote) orderNote.value = '';
@@ -5372,7 +5456,6 @@ function createShippingLabelPdf(output) {
         }
 
         async function saveOrderAndPreview(printAfterSave = false) {
-            if (editingCartItem) return showToast('Simpan item yang sedang diedit atau batalkan edit sebelum menyimpan pesanan.', 'warning');
             if (savingOrder) return;
             const customerId = document.getElementById('order-customer-select').value;
             const customer = (appState.customers || []).find(c => c.id === customerId);
@@ -8191,23 +8274,36 @@ function createShippingLabelPdf(output) {
             reader.readAsText(file);
         }
 
-        function refreshResellerOrderOptions() {
+        function getSavedOrderResellerName(order) {
+            return String(order?.resellerName || order?.orderByName || order?.reseller || '').trim();
+        }
+
+        function refreshResellerOrderOptions(orderToOpen) {
             const select = document.getElementById('order-reseller-select');
-            if (!select) return;
-            const previous = select.value;
+            if (!select) return '';
+            const order = orderToOpen || (editingOrderId ? appState.orders.find(o => o.id === editingOrderId) : null);
+            const savedName = getSavedOrderResellerName(order);
+            const previous = orderToOpen ? savedName : select.value;
+            const resellers = (appState.resellers || []).filter(r => r?.name?.trim());
+            const findName = name => resellers.find(r => r.name.trim().toLocaleLowerCase('id-ID') === name.toLocaleLowerCase('id-ID'));
             select.innerHTML = '<option value="">-- Tanpa Reseller --</option>' +
-                (appState.resellers || []).map(r => `<option value="${escapeHTML(r.name)}" data-search="${escapeHTML([r.name,r.contact,r.phone,r.whatsapp].filter(Boolean).join(' '))}">${escapeHTML(r.name)}</option>`).join('');
-            if ([...(appState.resellers || [])].some(r => r.name === previous)) select.value = previous;
-            filterOrderSelect('order-reseller-select', 'order-reseller-search');
+                resellers.map(r => `<option value="${escapeHTML(r.name.trim())}" data-search="${escapeHTML([r.name, r.contact, r.phone, r.whatsapp].filter(Boolean).join(' '))}">${escapeHTML(r.name.trim())}</option>`).join('');
+            if (savedName && !findName(savedName)) select.add(new Option(`${savedName} (data lama)`, savedName));
+            select.value = findName(previous)?.name.trim() || (previous === savedName ? savedName : '');
             onSelectOrderReseller();
+            return select.value;
         }
 
         function onSelectOrderReseller() {
             const select = document.getElementById('order-reseller-select');
             const contact = document.getElementById('order-reseller-contact');
             if (!select) return;
-            const reseller = (appState.resellers || []).find(r => r.name === select.value);
-            if (contact) contact.value = reseller ? (reseller.contact || reseller.phone || reseller.whatsapp || '') : '';
+            if (!contact) return;
+            const reseller = (appState.resellers || []).find(r => r?.name?.trim() === select.value);
+            const order = editingOrderId ? appState.orders.find(o => o.id === editingOrderId) : null;
+            const savedContact = select.value && select.value.toLocaleLowerCase('id-ID') === getSavedOrderResellerName(order).toLocaleLowerCase('id-ID')
+                ? (order.resellerContact || order.orderByContact || '') : '';
+            contact.value = reseller?.contact || reseller?.phone || reseller?.whatsapp || savedContact;
         }
 
         function renderResellersTable() {
