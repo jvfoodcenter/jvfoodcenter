@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="keranjang-produk-harga-reseller">
+    <meta name="jv-release" content="laba-kotor-per-status-nota">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -1240,6 +1240,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     }
     .date-fields > * { min-width: 0; }
     .stock-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+    #finance-profit-status-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
     #tab-laporan-keuangan :is(.finance-fields, .finance-entry-fields, .finance-entry-cards) {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2380,6 +2381,12 @@ License: bitstream-vera
                             <div class="rounded-xl bg-indigo-50 border border-indigo-100 p-4"><div class="text-[11px] text-indigo-700">Pemasukan Lain</div><div id="finance-kpi-other-income" class="text-lg font-extrabold text-indigo-800">Rp0</div></div>
                             <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-4"><div class="text-[11px] text-emerald-700">Laba Bersih Operasional*</div><div id="finance-kpi-net-profit" class="text-lg font-extrabold text-emerald-800">Rp0</div></div>
                         </div>
+                        <section class="rounded-xl border border-slate-200 p-4 space-y-3" aria-labelledby="finance-profit-status-heading">
+                            <h3 id="finance-profit-status-heading" class="font-bold text-sm text-slate-800">Laba Kotor Menurut Status Nota</h3>
+                            <dl id="finance-profit-status-grid" class="grid gap-3"></dl>
+                            <p id="finance-profit-status-note" class="text-xs text-slate-600"></p>
+                            <p id="finance-cost-warning" class="text-xs font-semibold text-amber-700" hidden></p>
+                        </section>
                         <div id="finance-pt-statements" class="rounded-xl border border-slate-200 p-4 space-y-3 hidden">
                             <div><h3 class="font-bold text-sm text-slate-800">Rincian Laporan</h3><p class="text-xs text-slate-500">Pilih laporan untuk melihat rincian berdasarkan transaksi yang tersedia. Bagian yang memerlukan saldo awal atau data aset akan diberi tanda belum lengkap.</p></div>
                             <div class="workspace-subnav" role="group" aria-label="Bagian laporan keuangan">
@@ -2427,7 +2434,7 @@ License: bitstream-vera
                             </div>
                         </div>
                         <div class="rounded-xl border border-slate-200 overflow-hidden"><div class="p-4 border-b border-slate-100"><h3 class="font-bold text-sm text-slate-800">Riwayat Biaya & Pemasukan Lain</h3><p class="text-xs text-slate-500">Data ini tersimpan terpisah dari nota penjualan.</p></div><div class="overflow-x-auto"><table class="min-w-full text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 text-left">Tanggal</th><th class="p-3 text-left">Jenis</th><th class="p-3 text-left">Kategori / Keterangan</th><th class="p-3 text-right">Nominal</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="finance-entries-tbody"><tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan.</td></tr></tbody></table></div></div>
-                        <p class="text-[11px] text-slate-500">*Laba bersih operasional = laba kotor setelah diskon − biaya operasional + pemasukan lain. Ini bukan laporan arus kas atau laporan akuntansi lengkap. Pembayaran diterima dan piutang ditampilkan terpisah. Nota lama tanpa harga modal historis dapat memakai harga modal produk saat ini sebagai perkiraan.</p><p id="finance-cost-warning" class="text-[11px] font-semibold text-amber-700"></p>
+                        <p class="text-[11px] text-slate-500">*Laba bersih operasional = laba kotor setelah diskon − biaya operasional + pemasukan lain. Ini bukan laporan arus kas atau laporan akuntansi lengkap. Pembayaran diterima dan piutang ditampilkan terpisah. Nota lama tanpa harga modal historis dapat memakai harga modal produk saat ini sebagai perkiraan.</p>
                         <div id="finance-cash-summary" class="rounded-xl bg-slate-50 border border-slate-100 p-4 text-sm text-slate-700">Pembayaran diterima: Rp0 · Piutang tersisa: Rp0</div>
                     </div>
                 </section>
@@ -4671,6 +4678,22 @@ function createShippingLabelPdf(output) {
             return baseStock + oldAllocatedInEditedOrder;
         }
 
+        function isPreorder(order) {
+            const mode = order.fulfillmentMode || order.orderType || order.orderKind || order.type || '';
+            return String(mode).toLowerCase().includes('pre');
+        }
+
+        function getPendingPreorderQuantity(item) {
+            const shortage = item.preorderQty ?? (item.stockAllocated == null ? 0 : Number(item.qty) - Number(item.stockAllocated));
+            return Math.min(Math.max(0, Number(item.qty) || 0), Math.max(0, Number(shortage) || 0));
+        }
+
+        function getFulfilledOrderIds() {
+            return new Set((appState.shippingReceipts || [])
+                .filter(receipt => ['sudah_dikirim', 'sudah_diterima'].includes(receipt.deliveryStatus))
+                .map(receipt => String(receipt.orderId)));
+        }
+
         // Pencarian cepat: saat kolom disentuh, pilihan langsung muncul; setiap kata mempersempit hasil.
         function searchTermsMatch(text, query) {
             const haystack = String(text || '').toLocaleLowerCase('id-ID');
@@ -5368,8 +5391,7 @@ function createShippingLabelPdf(output) {
             if (orderNoteEl) orderNoteEl.value = order.orderNote ?? order.notes ?? order.note ?? '';
 
             const fulfillmentMode = document.getElementById('order-fulfillment-mode');
-            const savedOrderType = String(order.fulfillmentMode || order.orderType || order.orderKind || order.type || '').toLowerCase();
-            if (fulfillmentMode) fulfillmentMode.value = savedOrderType.includes('pre') ? 'preorder' : 'regular';
+            if (fulfillmentMode) fulfillmentMode.value = isPreorder(order) ? 'preorder' : 'regular';
 
             const customerSelect = document.getElementById('order-customer-select');
             const customerSearch = document.getElementById('order-customer-search');
@@ -6379,6 +6401,20 @@ function createShippingLabelPdf(output) {
         }
 
         // ==================== LAPORAN KEUANGAN ====================
+        const FINANCE_PROFIT_GROUPS = [
+            ['paid', 'Laba Penjualan Lunas'],
+            ['unpaid', 'Estimasi Laba Cicilan / Belum Bayar'],
+            ['preorder', 'Estimasi Laba Preorder Terbuka']
+        ];
+        const FINANCE_PROFIT_STATUS_NOTE = 'Laba kotor dihitung dari penjualan setelah diskon dikurangi modal barang. Periode memfilter tanggal nota dan kelompok mengikuti status terbaru. Setelah resi preorder berstatus Sudah Dikirim atau Sudah Diterima, laba masuk kelompok sesuai pembayarannya.';
+
+        function getFinancialCostNote(report) {
+            const notes = [];
+            if (report.estimatedCostItems) notes.push(`${report.estimatedCostItems} baris produk memakai perkiraan modal produk saat ini.`);
+            if (report.missingCostItems) notes.push(`${report.missingCostItems} baris produk belum memiliki data modal. Laba dapat lebih tinggi dari sebenarnya.`);
+            return notes.join(' ');
+        }
+
         function getFinancialBookSettings() {
             const saved=(appState.financialEntries||[]).find(x=>x && x.type==='book-settings');
             const firstOrder=(appState.orders||[]).map(o=>String(o.date||'').slice(0,10)).filter(Boolean).sort()[0];
@@ -6430,32 +6466,50 @@ function createShippingLabelPdf(output) {
             const allOrders=(appState.orders||[]).filter(o=>(!customer||String(o.customerId||'')===customer)&&(!reseller||String(o.resellerName||o.orderByName||o.reseller||'')===reseller));
             const orders=allOrders.filter(o=>inPeriod(o.date));
             const entries=(appState.financialEntries||[]).filter(x=>inPeriod(x.date)&&x.type!=='book-settings'&&(mode==='pt'?x.bookMode==='pt':(!x.bookMode||x.bookMode==='business')));
-            let revenue=0,discount=0,cogs=0,estimatedCostItems=0,missingCostItems=0,paid=0,receivables=0;
+            const fulfilled = getFulfilledOrderIds();
+            const profitByStatus = Object.fromEntries(FINANCE_PROFIT_GROUPS.map(([key]) => [key, {profit: 0, count: 0}]));
+            let revenue=0,discount=0,cogs=0,estimatedCostItems=0,missingCostItems=0,receivables=0;
             for(const o of orders){
-                const itemRevenue=(Array.isArray(o.items)?o.items:[]).reduce((a,it)=>a+Math.max(0,Number(it.total ?? it.subtotal ?? ((Number(it.unitPrice)||0)*(Number(it.qty)||0)))||0),0);
-                const sub=Math.max(0,Number(o.subtotal)||itemRevenue||Number(o.grandTotal)||0);
-                const rawDiscount=Number(o.discountAmount); const disc=Math.min(sub,Math.max(0,Number.isFinite(rawDiscount)?rawDiscount:(sub-Math.max(0,Number(o.grandTotal)||0))));
-                revenue+=sub; discount+=disc;
                 const items=Array.isArray(o.items)?o.items:[];
-                let lineBase=0, lineCost=0;
+                const itemRevenue=items.reduce((a,it)=>a+Math.max(0,Number(it.total ?? it.subtotal ?? ((Number(it.unitPrice)||0)*(Number(it.qty)||0)))||0),0);
+                const recordedTotal = Number(o.grandTotal);
+                const hasRecordedTotal = o.grandTotal != null && o.grandTotal !== '' && Number.isFinite(recordedTotal);
+                const sub = Math.max(0, Number(o.subtotal) || itemRevenue || (hasRecordedTotal ? recordedTotal : 0));
+                const rawDiscount = o.discountAmount == null || o.discountAmount === '' ? NaN : Number(o.discountAmount);
+                const discountFromTotal = hasRecordedTotal ? sub - Math.max(0, recordedTotal) : 0;
+                const disc = Math.min(sub, Math.max(0, Number.isFinite(rawDiscount) ? rawDiscount : discountFromTotal));
+                revenue+=sub; discount+=disc;
+                let lineCost=0;
                 for(const it of items){
                     const qty=Math.max(0,Number(it.qty)||0); if(!qty) continue;
                     const unit=Number(it.costPrice);
-                    let cost;
-                    if(it.costPrice!==undefined && it.costPrice!==null && it.costPrice!=='' && Number.isFinite(unit) && unit>=0) cost=unit;
-                    else {const product=(appState.products||[]).find(p=>String(p.id)===String(it.productId)); if(product && Number.isFinite(Number(product.cost)) && Number(product.cost)>=0){cost=Number(product.cost);estimatedCostItems++;}else{cost=0;missingCostItems++;}}
-                    lineCost+=cost*qty;
-                    const amount=Number(it.total ?? it.subtotal ?? (Number(it.unitPrice||0)*qty)); lineBase+=Number.isFinite(amount)&&amount>0?amount:Math.max(0,Number(it.unitPrice)||0)*qty;
+                    if (it.costPrice != null && it.costPrice !== '' && Number.isFinite(unit) && unit >= 0) {
+                        lineCost += unit * qty;
+                        continue;
+                    }
+                    const product = (appState.products || []).find(p => String(p.id) === String(it.productId));
+                    const estimate = Number(product?.cost);
+                    if (product?.cost != null && product.cost !== '' && Number.isFinite(estimate) && estimate >= 0) {
+                        lineCost += estimate * qty;
+                        estimatedCostItems++;
+                    } else {
+                        missingCostItems++;
+                    }
                 }
                 cogs+=lineCost;
-                const net=Math.max(0,Number(o.grandTotal)||0);
-                receivables+=Math.max(0,net-(Array.isArray(o.paymentHistory)?o.paymentHistory.reduce((a,p)=>a+Math.max(0,Number(p.amount)||0),0):0));
+                const net = sub - disc;
+                const balance = hasRecordedTotal ? getOrderBalance(o) : Math.max(0, net - getOrderPaid(o));
+                receivables += balance;
+                const openPreorder = !fulfilled.has(String(o.id)) && (isPreorder(o) || items.some(item => getPendingPreorderQuantity(item) > 0));
+                const group = profitByStatus[openPreorder ? 'preorder' : balance > 0 ? 'unpaid' : 'paid'];
+                group.profit += net - lineCost;
+                group.count++;
             }
-            paid=allOrders.reduce((sum,o)=>sum+(Array.isArray(o.paymentHistory)?o.paymentHistory.filter(p=>inPeriod(p.date)).reduce((a,p)=>a+Math.max(0,Number(p.amount)||0),0):0),0);
+            const paid=allOrders.reduce((sum,o)=>sum+(Array.isArray(o.paymentHistory)?o.paymentHistory.filter(p=>inPeriod(p.date)).reduce((a,p)=>a+Math.max(0,Number(p.amount)||0),0):0),0);
             const expenses=entries.filter(x=>x.type==='expense'||(x.type==='pt-manual'&&x.subtype==='expense')).reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
             const otherIncome=entries.filter(x=>x.type==='income'||(x.type==='pt-manual'&&x.subtype==='other-income')).reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
             const netSales=Math.max(0,revenue-discount), gross=netSales-cogs, netProfit=gross-expenses+otherIncome;
-            return {orders,entries,revenue,discount,netSales,cogs,gross,expenses,otherIncome,netProfit,paid,receivables,estimatedCostItems,missingCostItems,start:effectiveStart,end};
+            return {orders,entries,revenue,discount,netSales,cogs,gross,profitByStatus,expenses,otherIncome,netProfit,paid,receivables,estimatedCostItems,missingCostItems,start:effectiveStart,end};
         }
         function setSubmenuSelection(containerId, selected) {
             document.querySelectorAll('button[data-subview][aria-controls="' + containerId + '"]').forEach(button => {
@@ -6528,8 +6582,20 @@ function createShippingLabelPdf(output) {
             const cash=document.getElementById('finance-cash-summary'); if(cash) cash.textContent=`Pembayaran diterima pada periode: ${fmt(d.paid)} · Piutang tersisa dari nota terpilih: ${fmt(d.receivables)} · Nota: ${d.orders.length}`;
             const body=document.getElementById('finance-entries-tbody');
             if(body) body.innerHTML=d.entries.filter(x=>x.type==='expense'||x.type==='income'||x.type==='pt-manual').slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(x=>`<tr class="border-t border-slate-100"><td class="p-3 whitespace-nowrap">${escapeHTML(formatDateID(x.date))}</td><td class="p-3">${(x.type==='expense'||(x.type==='pt-manual'&&x.subtype==='expense'))?'<span class="text-rose-700 font-bold">Biaya</span>':(x.type==='pt-manual'?'<span class="text-indigo-700 font-bold">'+escapeHTML(x.subtype||'Usaha Berbadan Hukum')+'</span>':'<span class="text-indigo-700 font-bold">Pemasukan</span>')}</td><td class="p-3">${escapeHTML(x.category||x.party||x.account||'')}${x.description?`<div class="text-slate-500">${escapeHTML(x.description)}</div>`:''}</td><td class="p-3 text-right font-semibold whitespace-nowrap">${fmt(x.amount)}</td><td class="p-3 text-center"><button type="button" onclick="deleteFinancialEntry('${String(x.id).replace(/'/g,"\'")}')" class="text-rose-600 font-bold">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan pada periode ini.</td></tr>';
-            let note=''; if(d.estimatedCostItems) note+=`${d.estimatedCostItems} baris produk memakai perkiraan modal produk saat ini. `; if(d.missingCostItems) note+=`${d.missingCostItems} baris produk tidak memiliki data modal; laba dapat lebih tinggi dari sebenarnya.`;
-            const noteEl=document.getElementById('finance-cost-warning'); if(noteEl) noteEl.textContent=note;
+            document.getElementById('finance-profit-status-grid').innerHTML = FINANCE_PROFIT_GROUPS.map(([key, label]) => {
+                const {profit, count} = d.profitByStatus[key];
+                const style = key === 'paid' ? 'bg-emerald-50 border-emerald-100' : 'bg-slate-50 border-slate-100';
+                const valueColor = profit < 0 ? 'text-rose-700' : 'text-slate-800';
+                return `<div class="rounded-lg border p-3 ${style}" data-profit-status="${key}">
+                    <dt class="text-xs font-semibold text-slate-600">${label}</dt>
+                    <dd class="text-lg font-extrabold ${valueColor} break-words">${fmt(profit)}</dd>
+                    <dd class="text-xs text-slate-500">${count} nota</dd>
+                </div>`;
+            }).join('');
+            document.getElementById('finance-profit-status-note').textContent = FINANCE_PROFIT_STATUS_NOTE;
+            const noteEl = document.getElementById('finance-cost-warning');
+            noteEl.textContent = getFinancialCostNote(d);
+            noteEl.hidden = !noteEl.textContent;
             const statement=document.getElementById('finance-statement-content'); if(statement && !statement.dataset.initialized){showFinancialStatement('income');statement.dataset.initialized='1';}
         }
         async function saveFinancialEntry(type) {
@@ -6580,13 +6646,17 @@ function createShippingLabelPdf(output) {
 
         function printFinancialReport() {
             const d=getFinancialPeriodData(), c=appState.company||{}, fmt=formatRupiah;
-            const start=document.getElementById('finance-date-start')?.value||'Awal',end=document.getElementById('finance-date-end')?.value||'Sekarang';
+            const start=d.start||'Awal',end=d.end||'Sekarang';
             const startLabel=start==='Awal'?'Awal':formatDateID(start), endLabel=end==='Sekarang'?'Sekarang':formatDateID(end);
             const printDate=new Date().toLocaleString('id-ID',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
-            const docNo=createPrintDocumentNumber('LKU',JSON.stringify({start,end,orders:d.orders.map(o=>o.id),entries:d.entries.map(x=>x.id),revenue:d.revenue,discount:d.discount,cogs:d.cogs}));
+            const docNo=createPrintDocumentNumber('LKU',JSON.stringify({start,end,orders:d.orders.map(o=>o.id),entries:d.entries.map(x=>x.id),revenue:d.revenue,discount:d.discount,cogs:d.cogs,profitByStatus:d.profitByStatus}));
             const qrId='financial-report-director-qrcode';
             const rows=[['Omzet penjualan',d.revenue],['Diskon',-d.discount],['Penjualan bersih',d.netSales],['Modal barang terjual',-d.cogs],['Laba kotor setelah diskon',d.gross],['Biaya operasional',-d.expenses],['Pemasukan lain',d.otherIncome],['Laba bersih operasional',d.netProfit],['Pembayaran diterima pada periode',d.paid],['Piutang tersisa',d.receivables]];
             const rowHTML=rows.map(([label,value],i)=>`<tr${i===7?' class="financial-report-total"':''}><td>${escapeHTML(label)}</td><td class="financial-report-amount">${value<0?'(':''}${fmt(Math.abs(value))}${value<0?')':''}</td></tr>`).join('');
+            const profitRows = FINANCE_PROFIT_GROUPS.map(([key, label]) => {
+                const {profit, count} = d.profitByStatus[key];
+                return `<tr><td>${label}</td><td>${count}</td><td class="financial-report-amount">${fmt(profit)}</td></tr>`;
+            }).join('');
             const isPT=getFinancialBookSettings().mode==='pt';
             const modeLabel=isPT?'Pembukuan Berbadan Hukum':'Pembukuan Usaha Perseorangan';
             const note=`Laporan ini merupakan ringkasan berdasarkan data yang tersimpan pada aplikasi untuk periode terpilih. Pembayaran diterima dan piutang ditampilkan sebagai informasi penerimaan/tagihan, bukan penambah omzet. Laba bersih operasional belum termasuk pajak dan biaya yang belum dicatat. Laporan ini belum menggantikan laporan keuangan lengkap sesuai SAK EMKM.`;
@@ -6605,7 +6675,13 @@ function createShippingLabelPdf(output) {
                 <table data-print-table="Ringkasan Jurnal dan Buku Besar" class="financial-report-table"><caption class="print-table-caption">Ringkasan Jurnal dan Buku Besar</caption><thead><tr><th scope="col">Sumber Catatan</th><th scope="col">Jumlah Catatan</th></tr></thead><tbody><tr><td>Nota penjualan pada periode</td><td>${d.orders.length}</td></tr><tr><td>Catatan biaya/pemasukan lain</td><td>${d.entries.filter(x=>x.type==='expense'||x.type==='income').length}</td></tr><tr><td>Transaksi penerimaan pembayaran</td><td>${d.orders.reduce((n,o)=>n+(o.paymentHistory||[]).filter(p=>p.date&&String(p.date).slice(0,10)>=(d.start||'')&&String(p.date).slice(0,10)<=(d.end||'9999-12-31')).length,0)}</td></tr></tbody></table>
                 <p class="financial-report-note">Jurnal debit-kredit lengkap dan buku besar per akun belum dapat difinalkan sebelum saldo awal serta pemetaan akun dilengkapi. ${escapeHTML(note)}</p>
 ` : `<h3 style="font-weight:700;margin:6mm 0 2mm">Ringkasan Keuangan Usaha</h3><table data-print-table="Ringkasan Keuangan Usaha" class="financial-report-table"><caption class="print-table-caption">Ringkasan Keuangan Usaha</caption><thead><tr><th>Uraian</th><th>Jumlah (Rp)</th></tr></thead><tbody>${rowHTML}</tbody></table><p class="financial-report-note">Pembayaran diterima dan piutang ditampilkan terpisah. Ini ringkasan usaha, bukan laporan akuntansi lengkap.</p>`}
-                                ${renderStandardDocumentSignature(c,qrId,{signatureClass:'financial-report-signature'})}
+                <table data-print-table="Laba Kotor Menurut Status Nota" class="financial-report-table">
+                    <caption class="print-table-caption">Laba Kotor Menurut Status Nota</caption>
+                    <thead><tr><th scope="col">Kelompok</th><th scope="col" style="width:14%">Nota</th><th scope="col">Laba Kotor (Rp)</th></tr></thead>
+                    <tbody>${profitRows}</tbody>
+                </table>
+                <p class="financial-report-note">${FINANCE_PROFIT_STATUS_NOTE} ${escapeHTML(getFinancialCostNote(d))}</p>
+                ${renderStandardDocumentSignature(c,qrId,{signatureClass:'financial-report-signature'})}
             </section>`;
             const area=document.getElementById('print-area'); if(!area) return; area.innerHTML=html;
             const title=document.getElementById('print-modal-title');if(title)title.textContent='Pratinjau Laporan Keuangan';
@@ -7860,16 +7936,13 @@ function createShippingLabelPdf(output) {
         function getProcurementRows() {
             const products = appState.products || [];
             const preorderByProduct = new Map();
-            const fulfilled = new Set((appState.shippingReceipts || [])
-                .filter(receipt => ['sudah_dikirim', 'sudah_diterima'].includes(receipt.deliveryStatus))
-                .map(receipt => String(receipt.orderId)));
+            const fulfilled = getFulfilledOrderIds();
             for (const order of appState.orders || []) {
                 if (fulfilled.has(String(order.id))) continue;
                 for (const item of order.items || []) {
                     if (item.productId == null) continue;
                     const id = String(item.productId);
-                    const recorded = item.preorderQty ?? (item.stockAllocated == null ? 0 : Number(item.qty) - Number(item.stockAllocated));
-                    const pending = Math.min(Math.max(0, Number(item.qty) || 0), Math.max(0, Number(recorded) || 0));
+                    const pending = getPendingPreorderQuantity(item);
                     preorderByProduct.set(id, (preorderByProduct.get(id) || 0) + pending);
                 }
             }
