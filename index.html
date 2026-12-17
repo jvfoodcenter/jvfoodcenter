@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="tanggal-dan-total-cicilan">
+    <meta name="jv-release" content="stok-kebutuhan-laporan-keuangan">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -1230,8 +1230,11 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
         gap: .65rem;
     }
-    .stock-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
-    #finance-profit-status-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+    .report-summary-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+    .finance-product-table { min-width: 40rem; }
+    #print-area .finance-product-table { min-width: 0; }
+    .finance-product-table th:last-child, .finance-product-table td:last-child { width: auto; }
+    .finance-product-table :is(th, td):not(:first-child) { text-align: right; }
     #tab-laporan-keuangan :is(.finance-fields, .finance-entry-fields, .finance-entry-cards) {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2073,7 +2076,7 @@ License: bitstream-vera
                     <ul aria-labelledby="nav-group-2">
                         <li><button type="button" id="nav-rekapan-penjualan" class="nav-btn" aria-controls="tab-rekapan-penjualan" onclick="switchTab('rekapan-penjualan')"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Rekap Penjualan</span></button></li>
                         <li><button type="button" id="nav-rekap-nota-pengiriman" class="nav-btn" aria-controls="tab-rekap-nota-pengiriman" onclick="switchTab('rekap-nota-pengiriman')"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span>Rekap Nota &amp; Pengiriman</span></button></li>
-                        <li><button type="button" id="nav-rekapan-stok" class="nav-btn" aria-controls="tab-rekapan-stok" onclick="switchTab('rekapan-stok')"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span>Stok &amp; Laba</span></button></li>
+                        <li><button type="button" id="nav-rekapan-stok" class="nav-btn" aria-controls="tab-rekapan-stok" onclick="switchTab('rekapan-stok')"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span>Stok &amp; Kebutuhan</span></button></li>
                         <li><button type="button" id="nav-laporan-keuangan" class="nav-btn" aria-controls="tab-laporan-keuangan" onclick="switchTab('laporan-keuangan')"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Laporan Keuangan</span></button></li>
                     </ul>
                 </div>
@@ -2357,8 +2360,9 @@ License: bitstream-vera
                             <label class="finance-field text-xs font-semibold text-slate-600">Pelanggan<select id="finance-customer-filter" class="finance-field-control"><option value="">Semua pelanggan</option></select></label>
                             <label class="finance-field text-xs font-semibold text-slate-600">Reseller<select id="finance-reseller-filter" class="finance-field-control"><option value="">Semua reseller</option></select></label>
                         </div>
+                        <h3 class="font-bold text-sm text-slate-800">Ringkasan Laba Rugi</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" id="finance-kpi-grid">
-                            <div class="rounded-xl bg-slate-50 border border-slate-100 p-4"><div class="text-[11px] text-slate-500">Omzet</div><div id="finance-kpi-revenue" class="text-lg font-extrabold text-slate-800">Rp0</div></div>
+                            <div class="rounded-xl bg-slate-50 border border-slate-100 p-4"><div class="text-[11px] text-slate-500">Omzet Sebelum Diskon</div><div id="finance-kpi-revenue" class="text-lg font-extrabold text-slate-800">Rp0</div></div>
                             <div class="rounded-xl bg-slate-50 border border-slate-100 p-4"><div class="text-[11px] text-slate-500">Diskon</div><div id="finance-kpi-discount" class="text-lg font-extrabold text-slate-800">Rp0</div></div>
                             <div class="rounded-xl bg-slate-50 border border-slate-100 p-4"><div class="text-[11px] text-slate-500">Penjualan Bersih</div><div id="finance-kpi-net" class="text-lg font-extrabold text-slate-800">Rp0</div></div>
                             <div class="rounded-xl bg-slate-50 border border-slate-100 p-4"><div class="text-[11px] text-slate-500">Modal Barang Terjual</div><div id="finance-kpi-cogs" class="text-lg font-extrabold text-slate-800">Rp0</div></div>
@@ -2369,10 +2373,32 @@ License: bitstream-vera
                         </div>
                         <section class="rounded-xl border border-slate-200 p-4 space-y-3" aria-labelledby="finance-profit-status-heading">
                             <h3 id="finance-profit-status-heading" class="font-bold text-sm text-slate-800">Laba Kotor Menurut Status Nota</h3>
-                            <dl id="finance-profit-status-grid" class="grid gap-3"></dl>
+                            <dl id="finance-profit-status-grid" class="grid report-summary-grid gap-3"></dl>
                             <p id="finance-profit-status-note" class="text-xs text-slate-600"></p>
                             <p id="finance-cost-warning" class="text-xs font-semibold text-amber-700" hidden></p>
                         </section>
+                        <section class="rounded-xl border border-slate-200 p-4 space-y-3" aria-labelledby="finance-payment-heading">
+                            <h3 id="finance-payment-heading" class="font-bold text-sm text-slate-800">Penerimaan &amp; Piutang</h3>
+                            <dl class="grid report-summary-grid gap-3">
+                                <div class="rounded-lg bg-slate-50 p-3"><dt class="text-xs text-slate-600">Pembayaran Diterima</dt><dd id="finance-kpi-paid" class="text-lg font-extrabold text-slate-800 break-words">Rp 0</dd></div>
+                                <div class="rounded-lg bg-emerald-50 p-3"><dt class="text-xs text-emerald-800">Cicilan Diterima</dt><dd id="finance-kpi-installments" class="text-lg font-extrabold text-emerald-900 break-words">Rp 0</dd></div>
+                                <div class="rounded-lg bg-amber-50 p-3"><dt class="text-xs text-amber-800">Piutang Tersisa</dt><dd id="finance-kpi-receivables" class="text-lg font-extrabold text-amber-900 break-words">Rp 0</dd></div>
+                            </dl>
+                            <p id="finance-payment-note" class="text-xs text-slate-600"></p>
+                        </section>
+                        <section class="rounded-xl border border-slate-200 p-4 space-y-2" aria-labelledby="finance-inventory-heading">
+                            <h3 id="finance-inventory-heading" class="font-bold text-sm text-slate-800">Persediaan</h3>
+                            <dl class="rounded-lg bg-slate-50 p-3">
+                                <dt class="text-xs text-slate-600">Nilai Persediaan Saat Ini</dt>
+                                <dd id="finance-kpi-inventory" class="text-lg font-extrabold text-slate-800 break-words">Rp 0</dd>
+                            </dl>
+                            <p id="finance-inventory-date" class="text-xs text-slate-600"></p>
+                        </section>
+                        <details class="rounded-xl border border-slate-200 p-4">
+                            <summary class="cursor-pointer font-bold text-sm text-slate-800">Rincian Penjualan &amp; Laba per Produk</summary>
+                            <p class="mt-2 text-xs text-slate-600">Margin sebelum diskon adalah omzet produk dikurangi modal barangnya. Diskon nota dibagi menurut nilai jual tiap produk.</p>
+                            <div id="finance-product-detail" class="mt-3 overflow-x-auto"></div>
+                        </details>
                         <div id="finance-pt-statements" class="rounded-xl border border-slate-200 p-4 space-y-3 hidden">
                             <div><h3 class="font-bold text-sm text-slate-800">Rincian Laporan</h3><p class="text-xs text-slate-500">Pilih laporan untuk melihat rincian berdasarkan transaksi yang tersedia. Bagian yang memerlukan saldo awal atau data aset akan diberi tanda belum lengkap.</p></div>
                             <div class="workspace-subnav" role="group" aria-label="Bagian laporan keuangan">
@@ -2421,7 +2447,6 @@ License: bitstream-vera
                         </div>
                         <div class="rounded-xl border border-slate-200 overflow-hidden"><div class="p-4 border-b border-slate-100"><h3 class="font-bold text-sm text-slate-800">Riwayat Biaya & Pemasukan Lain</h3><p class="text-xs text-slate-500">Data ini tersimpan terpisah dari nota penjualan.</p></div><div class="overflow-x-auto"><table class="min-w-full text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 text-left">Tanggal</th><th class="p-3 text-left">Jenis</th><th class="p-3 text-left">Kategori / Keterangan</th><th class="p-3 text-right">Nominal</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="finance-entries-tbody"><tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan.</td></tr></tbody></table></div></div>
                         <p class="text-[11px] text-slate-500">*Laba bersih operasional = laba kotor setelah diskon − biaya operasional + pemasukan lain. Ini bukan laporan arus kas atau laporan akuntansi lengkap. Pembayaran diterima dan piutang ditampilkan terpisah. Nota lama tanpa harga modal historis dapat memakai harga modal produk saat ini sebagai perkiraan.</p>
-                        <div id="finance-cash-summary" class="rounded-xl bg-slate-50 border border-slate-100 p-4 text-sm text-slate-700">Pembayaran diterima: Rp0 · Piutang tersisa: Rp0</div>
                     </div>
                 </section>
 
@@ -2630,67 +2655,27 @@ License: bitstream-vera
                     </div>
                 </section>
 
-                <!-- ==================== TAB 3: MENU REKAPAN STOK & KEUNTUNGAN ==================== -->
                 <section id="tab-rekapan-stok" class="tab-section hidden space-y-6">
-                    <div class="grid stock-kpi-grid gap-4">
+                    <dl class="grid report-summary-grid gap-4">
                         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                            <div class="flex items-center justify-between">
-                                <p class="text-xs font-semibold text-slate-500 uppercase">Modal Stok Belum Terjual</p>
-                                <i class="fa-solid fa-warehouse text-slate-400"></i>
-                            </div>
-                            <h3 id="stock-kpi-asset" class="text-xl font-extrabold text-slate-800 mt-2">Rp 0</h3>
-                            <p class="text-[11px] text-slate-400 mt-1">Berdasarkan Harga Modal x Stok Sisa</p>
+                            <dt class="text-xs font-semibold text-slate-600">Nilai Persediaan Saat Ini</dt>
+                            <dd id="stock-kpi-asset" class="text-xl font-extrabold text-slate-800 mt-2">Rp 0</dd>
+                            <dd id="stock-inventory-date" class="text-xs text-slate-600 mt-1"></dd>
                         </div>
-
                         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                            <div class="flex items-center justify-between">
-                                <p class="text-xs font-semibold text-slate-500 uppercase">Total Item Terjual</p>
-                                <i class="fa-solid fa-bag-shopping text-brand-500"></i>
-                            </div>
-                            <h3 id="stock-kpi-sold" class="text-xl font-extrabold text-slate-800 mt-2">0 Unit</h3>
-                            <p class="text-[11px] text-slate-400 mt-1">Akumulasi seluruh transaksi</p>
+                            <dt class="text-xs font-semibold text-slate-600">Total Unit pada Nota</dt>
+                            <dd id="stock-kpi-sold" class="text-xl font-extrabold text-slate-800 mt-2">0 Unit</dd>
+                            <dd class="text-xs text-slate-600 mt-1">Seluruh nota, termasuk preorder.</dd>
                         </div>
-
-                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                            <div class="flex items-center justify-between gap-2">
-                                <p class="text-xs font-semibold text-slate-500 uppercase">Total Harga Item Terjual</p>
-                                <i class="fa-solid fa-receipt text-brand-500" aria-hidden="true"></i>
-                            </div>
-                            <h3 id="stock-kpi-sales-value" class="text-xl font-extrabold text-slate-800 mt-2 break-words">Rp 0</h3>
-                            <p class="text-[11px] text-slate-400 mt-1">Nilai item pada nota sebelum diskon</p>
-                        </div>
-
-                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                            <div class="flex items-center justify-between">
-                                <p class="text-xs font-semibold text-slate-500 uppercase">Keuntungan Kotor</p>
-                                <i class="fa-solid fa-chart-line text-amber-500"></i>
-                            </div>
-                            <h3 id="stock-kpi-gross-profit" class="text-xl font-extrabold text-amber-600 mt-2">Rp 0</h3>
-                            <p class="text-[11px] text-slate-400 mt-1">Sebelum potongan harga nota</p>
-                        </div>
-
-                        <div class="bg-gradient-to-br from-brand-700 to-brand-900 text-white rounded-2xl p-5 shadow-md">
-                            <div class="flex items-center justify-between">
-                                <p class="text-xs font-semibold text-brand-200 uppercase">Laba Setelah Diskon</p>
-                                <i class="fa-solid fa-sack-dollar text-brand-300"></i>
-                            </div>
-                            <h3 id="stock-kpi-net-profit" class="text-xl font-extrabold mt-2">Rp 0</h3>
-                            <p class="text-[11px] text-brand-200 mt-1">Laba kotor setelah dikurangi diskon nota</p>
-                        </div>
-                    </div>
-
-                    <p class="text-xs text-slate-500 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">Catatan: transaksi baru memakai harga modal yang tersimpan pada item nota. Nota lama yang belum memiliki harga modal historis dihitung memakai harga modal produk saat ini (perkiraan); jika harga modal produk juga tidak tersedia, laba untuk item tersebut belum dapat dipastikan.</p>
+                    </dl>
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                         <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="flex items-center gap-3">
                                 <span class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></span>
-                                <div>
-                                    <h2 class="font-bold text-slate-800">Ringkasan Stok & Laba</h2>
-                                    <p class="text-xs text-slate-500">Perhitungan stok, penjualan, modal historis, alokasi diskon nota, dan laba setelah diskon</p>
-                                </div>
+                                <h2 class="font-bold text-slate-800">Daftar Stok</h2>
                             </div>
-                            <button onclick="printStockReport()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-2 self-start">
-                                <i class="fa-solid fa-print"></i> Cetak Laporan Stok & Laba
+                            <button type="button" onclick="printStockReport()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-2 self-start">
+                                <i class="fa-solid fa-print" aria-hidden="true"></i> Cetak Daftar Stok
                             </button>
                         </div>
 
@@ -2698,15 +2683,12 @@ License: bitstream-vera
                             <table class="w-full text-left text-sm">
                                 <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
                                     <tr>
-                                        <th class="py-3.5 px-4">Nama Stok / Produk</th>
-                                        <th class="py-3.5 px-4 text-center">Kuantitas Stok</th>
-                                        <th class="py-3.5 px-4 text-center">Kuantitas Terjual</th>
-                                        <th class="py-3.5 px-4 text-right">Harga Modal</th>
-                                        <th class="py-3.5 px-4 text-right">Modal Stok Tersisa</th>
-                                        <th class="py-3.5 px-4 text-right">Harga Jual</th>
-                                        <th scope="col" class="py-3.5 px-4 text-right">Total Harga Terjual</th>
-                                        <th class="py-3.5 px-4 text-right">Keuntungan</th>
-                                        <th class="py-3.5 px-4 text-right">Laba Setelah Diskon</th>
+                                        <th scope="col" class="py-3 px-4">Produk</th>
+                                        <th scope="col" class="py-3 px-4 text-center">Stok Tersedia</th>
+                                        <th scope="col" class="py-3 px-4 text-center">Unit pada Nota</th>
+                                        <th scope="col" class="py-3 px-4 text-right">Harga Modal Saat Ini</th>
+                                        <th scope="col" class="py-3 px-4 text-right">Nilai Persediaan</th>
+                                        <th scope="col" class="py-3 px-4 text-right">Harga Jual Saat Ini</th>
                                     </tr>
                                 </thead>
                                 <tbody id="stock-recap-tbody" class="divide-y divide-slate-100"></tbody>
@@ -6440,6 +6422,41 @@ function createShippingLabelPdf(output) {
             if(reseller){ const keep=reseller.value; reseller.innerHTML='<option value="">Semua reseller</option>'+(appState.resellers||[]).map(x=>`<option value="${escapeHTML(x.name||x.id||'')}">${escapeHTML(x.name||'')}</option>`).join(''); reseller.value=keep; }
             const periodStart=document.getElementById('finance-date-start'); if(periodStart && !periodStart.value) periodStart.value=getFinancialBookSettings().mode==='pt'?(getFinancialBookSettings().ptDate||getFinancialBookSettings().startDate):getFinancialBookSettings().startDate; const periodEnd=document.getElementById('finance-date-end'); if(periodEnd && !periodEnd.value) periodEnd.value=today; ['finance-date-start','finance-date-end','finance-customer-filter','finance-reseller-filter'].forEach(id=>{const el=document.getElementById(id); if(el && !el.dataset.bound){el.addEventListener('change',renderFinancialReport);el.dataset.bound='1';}});
         }
+        const FINANCE_PAYMENT_NOTE = 'Cicilan termasuk dalam pembayaran diterima. Keduanya mengikuti tanggal pembayaran. Piutang adalah sisa tagihan dari nota pada periode terpilih.';
+
+        function allocateOrderAmount(amount, weights) {
+            const sum = weights.reduce((total, weight) => total + weight, 0);
+            if (sum === amount) return weights;
+            const integral = Number.isInteger(amount) && weights.every(Number.isInteger);
+            let position = 0, assigned = 0;
+            return weights.map((weight, index) => {
+                position += weight;
+                const proportional = sum > 0 ? amount * position / sum : amount * (index + 1) / weights.length;
+                const target = index === weights.length - 1 ? amount : integral ? Math.round(proportional) : proportional;
+                const share = target - assigned;
+                assigned = target;
+                return share;
+            });
+        }
+
+        function appendFinancialProductRows(productRows, lines, subtotal, discount) {
+            if (!lines.length && !subtotal) return;
+            const entries = lines.length ? lines : [{key: 'no-items', name: 'Nota tanpa rincian produk', qty: 0, cost: 0, itemRevenue: 0}];
+            const weights = entries.some(line => line.itemRevenue > 0)
+                ? entries.map(line => line.itemRevenue)
+                : entries.map(line => line.qty);
+            const revenueShares = allocateOrderAmount(subtotal, weights);
+            const discountShares = allocateOrderAmount(discount, revenueShares);
+            entries.forEach(({key, name, qty, cost}, index) => {
+                if (!productRows.has(key)) productRows.set(key, {name, qty: 0, revenue: 0, cost: 0, discount: 0});
+                const row = productRows.get(key);
+                row.qty += qty;
+                row.cost += cost;
+                row.revenue += revenueShares[index];
+                row.discount += discountShares[index];
+            });
+        }
+
         function getFinancialPeriodData() {
             const start=document.getElementById('finance-date-start')?.value||'';
             const end=document.getElementById('finance-date-end')?.value||'';
@@ -6453,49 +6470,61 @@ function createShippingLabelPdf(output) {
             const orders=allOrders.filter(o=>inPeriod(o.date));
             const entries=(appState.financialEntries||[]).filter(x=>inPeriod(x.date)&&x.type!=='book-settings'&&(mode==='pt'?x.bookMode==='pt':(!x.bookMode||x.bookMode==='business')));
             const fulfilled = getFulfilledOrderIds();
+            const products = new Map((appState.products || []).map(product => [String(product.id), product]));
+            const productRows = new Map();
             const profitByStatus = Object.fromEntries(FINANCE_PROFIT_GROUPS.map(([key]) => [key, {profit: 0, count: 0}]));
             let revenue=0,discount=0,cogs=0,estimatedCostItems=0,missingCostItems=0,receivables=0;
-            for(const o of orders){
-                const items=Array.isArray(o.items)?o.items:[];
-                const itemRevenue=items.reduce((a,it)=>a+Math.max(0,Number(it.total ?? it.subtotal ?? ((Number(it.unitPrice)||0)*(Number(it.qty)||0)))||0),0);
-                const recordedTotal = Number(o.grandTotal);
-                const hasRecordedTotal = o.grandTotal != null && o.grandTotal !== '' && Number.isFinite(recordedTotal);
-                const sub = Math.max(0, Number(o.subtotal) || itemRevenue || (hasRecordedTotal ? recordedTotal : 0));
-                const rawDiscount = o.discountAmount == null || o.discountAmount === '' ? NaN : Number(o.discountAmount);
-                const discountFromTotal = hasRecordedTotal ? sub - Math.max(0, recordedTotal) : 0;
-                const disc = Math.min(sub, Math.max(0, Number.isFinite(rawDiscount) ? rawDiscount : discountFromTotal));
-                revenue+=sub; discount+=disc;
-                let lineCost=0;
-                for(const it of items){
-                    const qty=Math.max(0,Number(it.qty)||0); if(!qty) continue;
-                    const unit=Number(it.costPrice);
-                    if (it.costPrice != null && it.costPrice !== '' && Number.isFinite(unit) && unit >= 0) {
-                        lineCost += unit * qty;
-                        continue;
+            for (const order of orders) {
+                const items = Array.isArray(order.items) ? order.items : [];
+                const lines = items.map(item => {
+                    const product = products.get(String(item.productId));
+                    const qty = Math.max(0, Number(item.qty) || 0);
+                    const savedLine = item.total ?? item.subtotal;
+                    const recordedLine = savedLine != null && savedLine !== '' && Number.isFinite(Number(savedLine));
+                    const itemRevenue = Math.max(0, recordedLine ? Number(savedLine) : (Number(item.unitPrice ?? item.price) || 0) * qty);
+                    let cost = 0;
+                    if (qty) {
+                        const unit = Number(item.costPrice);
+                        const estimate = Number(product?.cost);
+                        if (item.costPrice != null && item.costPrice !== '' && Number.isFinite(unit) && unit >= 0) {
+                            cost = unit * qty;
+                        } else if (product?.cost != null && product.cost !== '' && Number.isFinite(estimate) && estimate >= 0) {
+                            cost = estimate * qty;
+                            estimatedCostItems++;
+                        } else {
+                            missingCostItems++;
+                        }
                     }
-                    const product = (appState.products || []).find(p => String(p.id) === String(it.productId));
-                    const estimate = Number(product?.cost);
-                    if (product?.cost != null && product.cost !== '' && Number.isFinite(estimate) && estimate >= 0) {
-                        lineCost += estimate * qty;
-                        estimatedCostItems++;
-                    } else {
-                        missingCostItems++;
-                    }
-                }
-                cogs+=lineCost;
+                    const name = String(product?.name || item.productName || item.name || 'Produk tanpa nama');
+                    const key = item.productId == null || item.productId === '' ? 'name:' + name.toLocaleLowerCase('id-ID') : 'id:' + item.productId;
+                    return {key, name, qty, cost, itemRevenue};
+                });
+                const itemRevenue = lines.reduce((sum, line) => sum + line.itemRevenue, 0);
+                const recordedTotal = Number(order.grandTotal);
+                const hasRecordedTotal = order.grandTotal != null && order.grandTotal !== '' && Number.isFinite(recordedTotal);
+                const rawDiscount = order.discountAmount == null || order.discountAmount === '' ? NaN : Number(order.discountAmount);
+                const storedDiscount = Number.isFinite(rawDiscount) ? Math.max(0, rawDiscount) : 0;
+                const sub = Math.max(0, Number(order.subtotal) || itemRevenue || (hasRecordedTotal ? recordedTotal + storedDiscount : 0));
+                const disc = Math.min(sub, Number.isFinite(rawDiscount) ? storedDiscount : hasRecordedTotal ? Math.max(0, sub - recordedTotal) : 0);
+                const lineCost = lines.reduce((sum, line) => sum + line.cost, 0);
+                appendFinancialProductRows(productRows, lines, sub, disc);
+                revenue += sub;
+                discount += disc;
+                cogs += lineCost;
                 const net = sub - disc;
-                const balance = hasRecordedTotal ? getOrderBalance(o) : Math.max(0, net - getOrderPaid(o));
+                const balance = hasRecordedTotal ? getOrderBalance(order) : Math.max(0, net - getOrderPaid(order));
                 receivables += balance;
-                const openPreorder = !fulfilled.has(String(o.id)) && (isPreorder(o) || items.some(item => getPendingPreorderQuantity(item) > 0));
+                const openPreorder = !fulfilled.has(String(order.id)) && (isPreorder(order) || items.some(item => getPendingPreorderQuantity(item) > 0));
                 const group = profitByStatus[openPreorder ? 'preorder' : balance > 0 ? 'unpaid' : 'paid'];
                 group.profit += net - lineCost;
                 group.count++;
             }
-            const paid=allOrders.reduce((sum,o)=>sum+(Array.isArray(o.paymentHistory)?o.paymentHistory.filter(p=>inPeriod(p.date)).reduce((a,p)=>a+Math.max(0,Number(p.amount)||0),0):0),0);
+            const payments = summarizePaymentHistory(getPaymentHistoryRecords(allOrders).filter(record => inPeriod(record.date)));
+            const productSales = [...productRows.values()].sort((a,b) => a.name.localeCompare(b.name,'id-ID'));
             const expenses=entries.filter(x=>x.type==='expense'||(x.type==='pt-manual'&&x.subtype==='expense')).reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
             const otherIncome=entries.filter(x=>x.type==='income'||(x.type==='pt-manual'&&x.subtype==='other-income')).reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
             const netSales=Math.max(0,revenue-discount), gross=netSales-cogs, netProfit=gross-expenses+otherIncome;
-            return {orders,entries,revenue,discount,netSales,cogs,gross,profitByStatus,expenses,otherIncome,netProfit,paid,receivables,estimatedCostItems,missingCostItems,start:effectiveStart,end};
+            return {orders,entries,revenue,discount,netSales,cogs,gross,profitByStatus,productSales,expenses,otherIncome,netProfit,paid:payments.received,installments:payments.installments,receivables,estimatedCostItems,missingCostItems,start:effectiveStart,end};
         }
         function setSubmenuSelection(containerId, selected) {
             document.querySelectorAll('button[data-subview][aria-controls="' + containerId + '"]').forEach(button => {
@@ -6503,13 +6532,37 @@ function createShippingLabelPdf(output) {
             });
         }
 
-        function showFinancialStatement(kind) {
+        function renderFinancialProductTable(report) {
+            const fmt = formatRupiah;
+            const title = 'Rincian Penjualan dan Laba per Produk';
+            const rows = report.productSales.map(row => `<tr>
+                <td>${escapeHTML(row.name)}</td><td>${row.qty}</td><td>${fmt(row.revenue)}</td>
+                <td>${fmt(row.cost)}</td><td>${fmt(row.revenue - row.cost)}</td>
+                <td>${fmt(row.discount)}</td><td>${fmt(row.revenue - row.cost - row.discount)}</td>
+            </tr>`).join('') || '<tr><td colspan="7">Belum ada penjualan pada periode terpilih.</td></tr>';
+            const units = report.productSales.reduce((sum, row) => sum + row.qty, 0);
+            return `<table data-print-table="${title}" class="financial-report-table finance-product-table">
+                <caption class="print-table-caption">${title}</caption>
+                <colgroup><col style="width:23%"><col style="width:7%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:12%"><col style="width:16%"></colgroup>
+                <thead><tr>
+                    <th scope="col">Produk</th><th scope="col">Unit</th><th scope="col">Omzet Sebelum Diskon</th>
+                    <th scope="col">Modal Barang Terjual</th><th scope="col">Margin Sebelum Diskon</th>
+                    <th scope="col">Diskon</th><th scope="col">Laba Kotor Setelah Diskon</th>
+                </tr></thead><tbody>${rows}</tbody>
+                <tfoot><tr class="financial-report-total">
+                    <th scope="row">Total</th><td>${units}</td><td>${fmt(report.revenue)}</td><td>${fmt(report.cogs)}</td>
+                    <td>${fmt(report.revenue - report.cogs)}</td><td>${fmt(report.discount)}</td><td>${fmt(report.gross)}</td>
+                </tr></tfoot>
+            </table>`;
+        }
+
+        function showFinancialStatement(kind, d = getFinancialPeriodData()) {
             const el=document.getElementById('finance-statement-content'); if(!el) return;
             setSubmenuSelection('finance-statement-content', kind);
-            const d=getFinancialPeriodData(), fmt=formatRupiah, esc=escapeHTML;
+            const fmt=formatRupiah, esc=escapeHTML;
             const table=(rows)=>`<div class="overflow-x-auto"><table class="min-w-full text-xs"><thead><tr class="bg-slate-100"><th class="p-2 text-left">Tanggal / Uraian</th><th class="p-2 text-right">Jumlah (Rp)</th></tr></thead><tbody>${rows.map(r=>`<tr class="border-t border-slate-200"><td class="p-2">${r[0]}</td><td class="p-2 text-right font-semibold whitespace-nowrap">${fmt(r[1])}</td></tr>`).join('')||'<tr><td colspan="2" class="p-3 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table></div>`;
             if(kind==='income') {
-                el.innerHTML='<h4 class="font-bold mb-2">1. Laporan Laba Rugi</h4>'+table([['Omzet penjualan',d.revenue],['Diskon penjualan',-d.discount],['Penjualan bersih',d.netSales],['HPP / modal barang terjual',-d.cogs],['Laba kotor',d.gross],['Beban operasional',-d.expenses],['Pendapatan lain',d.otherIncome],['Laba bersih operasional',d.netProfit]])+`<p class="text-xs text-amber-700 mt-2">${d.estimatedCostItems} baris memakai perkiraan biaya produk saat ini; ${d.missingCostItems} baris belum memiliki biaya historis. Belum termasuk pajak/penyesuaian yang belum dicatat.</p>`;
+                el.innerHTML='<h4 class="font-bold mb-2">1. Laporan Laba Rugi</h4>'+table([['Omzet sebelum diskon',d.revenue],['Diskon penjualan',-d.discount],['Penjualan bersih',d.netSales],['HPP / modal barang terjual',-d.cogs],['Laba kotor setelah diskon',d.gross],['Beban operasional',-d.expenses],['Pendapatan lain',d.otherIncome],['Laba bersih operasional',d.netProfit]])+`<p class="text-xs text-amber-700 mt-2">${d.estimatedCostItems} baris memakai perkiraan biaya produk saat ini; ${d.missingCostItems} baris belum memiliki biaya historis. Belum termasuk pajak/penyesuaian yang belum dicatat.</p>`;
             } else if(kind==='position') {
                 const open=(appState.financialEntries||[]).find(x=>x.type==='opening-balance'&&x.bookMode===(getFinancialBookSettings().mode==='pt'?'pt':'business'))||{};
                 const fields=[['Kas awal',Number(open.cash)||0],['Bank awal',Number(open.bank)||0],['Persediaan awal',Number(open.inventory)||0],['Piutang awal',Number(open.receivables)||0],['Aset tetap awal',Number(open.fixedAssets)||0],['Utang awal',Number(open.liabilities)||0],['Modal awal',Number(open.equity)||0]];
@@ -6563,9 +6616,12 @@ function createShippingLabelPdf(output) {
             if(!document.getElementById('finance-kpi-revenue')) return;
             setFinancialModeUI();
             const d=getFinancialPeriodData(), fmt=formatRupiah;
-            const values={revenue:d.revenue,discount:d.discount,net:d.netSales,cogs:d.cogs,gross:d.gross,expense:d.expenses,'other-income':d.otherIncome,'net-profit':d.netProfit};
+            const inventory = getInventorySnapshot();
+            const values={revenue:d.revenue,discount:d.discount,net:d.netSales,cogs:d.cogs,gross:d.gross,expense:d.expenses,'other-income':d.otherIncome,'net-profit':d.netProfit,paid:d.paid,installments:d.installments,receivables:d.receivables,inventory:inventory.value};
             Object.entries(values).forEach(([k,v])=>{const el=document.getElementById('finance-kpi-'+k);if(el)el.textContent=fmt(v);});
-            const cash=document.getElementById('finance-cash-summary'); if(cash) cash.textContent=`Pembayaran diterima pada periode: ${fmt(d.paid)} · Piutang tersisa dari nota terpilih: ${fmt(d.receivables)} · Nota: ${d.orders.length}`;
+            document.getElementById('finance-payment-note').textContent = FINANCE_PAYMENT_NOTE;
+            document.getElementById('finance-inventory-date').textContent = formatInventoryDate(inventory);
+            document.getElementById('finance-product-detail').innerHTML = renderFinancialProductTable(d);
             const body=document.getElementById('finance-entries-tbody');
             if(body) body.innerHTML=d.entries.filter(x=>x.type==='expense'||x.type==='income'||x.type==='pt-manual').slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(x=>`<tr class="border-t border-slate-100"><td class="p-3 whitespace-nowrap">${escapeHTML(formatDateID(x.date))}</td><td class="p-3">${(x.type==='expense'||(x.type==='pt-manual'&&x.subtype==='expense'))?'<span class="text-rose-700 font-bold">Biaya</span>':(x.type==='pt-manual'?'<span class="text-indigo-700 font-bold">'+escapeHTML(x.subtype||'Usaha Berbadan Hukum')+'</span>':'<span class="text-indigo-700 font-bold">Pemasukan</span>')}</td><td class="p-3">${escapeHTML(x.category||x.party||x.account||'')}${x.description?`<div class="text-slate-500">${escapeHTML(x.description)}</div>`:''}</td><td class="p-3 text-right font-semibold whitespace-nowrap">${fmt(x.amount)}</td><td class="p-3 text-center"><button type="button" onclick="deleteFinancialEntry('${String(x.id).replace(/'/g,"\'")}')" class="text-rose-600 font-bold">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan pada periode ini.</td></tr>';
             document.getElementById('finance-profit-status-grid').innerHTML = FINANCE_PROFIT_GROUPS.map(([key, label]) => {
@@ -6582,7 +6638,10 @@ function createShippingLabelPdf(output) {
             const noteEl = document.getElementById('finance-cost-warning');
             noteEl.textContent = getFinancialCostNote(d);
             noteEl.hidden = !noteEl.textContent;
-            const statement=document.getElementById('finance-statement-content'); if(statement && !statement.dataset.initialized){showFinancialStatement('income');statement.dataset.initialized='1';}
+            if (getFinancialBookSettings().mode === 'pt') {
+                const active = document.querySelector('[aria-controls="finance-statement-content"][aria-pressed="true"]');
+                showFinancialStatement(active?.dataset.subview || 'income', d);
+            }
         }
         async function saveFinancialEntry(type) {
             const prefix=type==='expense'?'finance-expense':'finance-income';
@@ -6632,12 +6691,13 @@ function createShippingLabelPdf(output) {
 
         function printFinancialReport() {
             const d=getFinancialPeriodData(), c=appState.company||{}, fmt=formatRupiah;
+            const inventory = getInventorySnapshot();
             const start=d.start||'Awal',end=d.end||'Sekarang';
             const startLabel=start==='Awal'?'Awal':formatDateID(start), endLabel=end==='Sekarang'?'Sekarang':formatDateID(end);
             const printDate=new Date().toLocaleString('id-ID',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
-            const docNo=createPrintDocumentNumber('LKU',JSON.stringify({start,end,orders:d.orders.map(o=>o.id),entries:d.entries.map(x=>x.id),revenue:d.revenue,discount:d.discount,cogs:d.cogs,profitByStatus:d.profitByStatus}));
+            const docNo=createPrintDocumentNumber('LKU',JSON.stringify({start,end,orders:d.orders.map(o=>o.id),entries:d.entries.map(x=>x.id),revenue:d.revenue,discount:d.discount,cogs:d.cogs,profitByStatus:d.profitByStatus,paid:d.paid,installments:d.installments,receivables:d.receivables,inventory:[inventory.date,inventory.value]}));
             const qrId='financial-report-director-qrcode';
-            const rows=[['Omzet penjualan',d.revenue],['Diskon',-d.discount],['Penjualan bersih',d.netSales],['Modal barang terjual',-d.cogs],['Laba kotor setelah diskon',d.gross],['Biaya operasional',-d.expenses],['Pemasukan lain',d.otherIncome],['Laba bersih operasional',d.netProfit],['Pembayaran diterima pada periode',d.paid],['Piutang tersisa',d.receivables]];
+            const rows=[['Omzet sebelum diskon',d.revenue],['Diskon',-d.discount],['Penjualan bersih',d.netSales],['Modal barang terjual',-d.cogs],['Laba kotor setelah diskon',d.gross],['Biaya operasional',-d.expenses],['Pemasukan lain',d.otherIncome],['Laba bersih operasional',d.netProfit]];
             const rowHTML=rows.map(([label,value],i)=>`<tr${i===7?' class="financial-report-total"':''}><td>${escapeHTML(label)}</td><td class="financial-report-amount">${value<0?'(':''}${fmt(Math.abs(value))}${value<0?')':''}</td></tr>`).join('');
             const profitRows = FINANCE_PROFIT_GROUPS.map(([key, label]) => {
                 const {profit, count} = d.profitByStatus[key];
@@ -6660,13 +6720,25 @@ function createShippingLabelPdf(output) {
                 <h3 style="font-weight:700;margin:6mm 0 2mm">5. Jurnal dan Buku Besar (ringkasan sumber)</h3>
                 <table data-print-table="Ringkasan Jurnal dan Buku Besar" class="financial-report-table"><caption class="print-table-caption">Ringkasan Jurnal dan Buku Besar</caption><thead><tr><th scope="col">Sumber Catatan</th><th scope="col">Jumlah Catatan</th></tr></thead><tbody><tr><td>Nota penjualan pada periode</td><td>${d.orders.length}</td></tr><tr><td>Catatan biaya/pemasukan lain</td><td>${d.entries.filter(x=>x.type==='expense'||x.type==='income').length}</td></tr><tr><td>Transaksi penerimaan pembayaran</td><td>${d.orders.reduce((n,o)=>n+(o.paymentHistory||[]).filter(p=>p.date&&String(p.date).slice(0,10)>=(d.start||'')&&String(p.date).slice(0,10)<=(d.end||'9999-12-31')).length,0)}</td></tr></tbody></table>
                 <p class="financial-report-note">Jurnal debit-kredit lengkap dan buku besar per akun belum dapat difinalkan sebelum saldo awal serta pemetaan akun dilengkapi. ${escapeHTML(note)}</p>
-` : `<h3 style="font-weight:700;margin:6mm 0 2mm">Ringkasan Keuangan Usaha</h3><table data-print-table="Ringkasan Keuangan Usaha" class="financial-report-table"><caption class="print-table-caption">Ringkasan Keuangan Usaha</caption><thead><tr><th>Uraian</th><th>Jumlah (Rp)</th></tr></thead><tbody>${rowHTML}</tbody></table><p class="financial-report-note">Pembayaran diterima dan piutang ditampilkan terpisah. Ini ringkasan usaha, bukan laporan akuntansi lengkap.</p>`}
+` : `<h3 style="font-weight:700;margin:6mm 0 2mm">Ringkasan Keuangan Usaha</h3><table data-print-table="Ringkasan Keuangan Usaha" class="financial-report-table"><caption class="print-table-caption">Ringkasan Keuangan Usaha</caption><thead><tr><th>Uraian</th><th>Jumlah (Rp)</th></tr></thead><tbody>${rowHTML}</tbody></table>`}
                 <table data-print-table="Laba Kotor Menurut Status Nota" class="financial-report-table">
                     <caption class="print-table-caption">Laba Kotor Menurut Status Nota</caption>
                     <thead><tr><th scope="col">Kelompok</th><th scope="col" style="width:14%">Nota</th><th scope="col">Laba Kotor (Rp)</th></tr></thead>
                     <tbody>${profitRows}</tbody>
                 </table>
                 <p class="financial-report-note">${FINANCE_PROFIT_STATUS_NOTE} ${escapeHTML(getFinancialCostNote(d))}</p>
+                <table data-print-table="Penerimaan dan Piutang" class="financial-report-table">
+                    <caption class="print-table-caption">Penerimaan dan Piutang</caption>
+                    <thead><tr><th scope="col">Penerimaan dan Piutang</th><th scope="col">Jumlah (Rp)</th></tr></thead>
+                    <tbody>
+                        <tr><td>Pembayaran diterima</td><td>${fmt(d.paid)}</td></tr>
+                        <tr><td>Cicilan diterima</td><td>${fmt(d.installments)}</td></tr>
+                        <tr><td>Piutang tersisa dari nota terpilih</td><td>${fmt(d.receivables)}</td></tr>
+                    </tbody>
+                </table>
+                <p class="financial-report-note">${FINANCE_PAYMENT_NOTE}</p>
+                <p class="financial-report-note"><strong>Nilai Persediaan Saat Ini:</strong> ${fmt(inventory.value)}<br>${escapeHTML(formatInventoryDate(inventory))}</p>
+                ${renderFinancialProductTable(d)}
                 ${renderStandardDocumentSignature(c,qrId,{signatureClass:'financial-report-signature'})}
             </section>`;
             const area=document.getElementById('print-area'); if(!area) return; area.innerHTML=html;
@@ -6704,7 +6776,7 @@ function createShippingLabelPdf(output) {
             "tagihan-piutang": "Kelola tagihan dan catat pembayaran pelanggan.",
             "rekapan-penjualan": "Saring dan cetak rekap transaksi penjualan.",
             "rekap-nota-pengiriman": "Pantau nota, resi, dan status pengiriman.",
-            "rekapan-stok": "Pantau stok, laba, dan kebutuhan pembelian.",
+            "rekapan-stok": "Pantau stok tersedia dan kebutuhan pembelian atau produksi.",
             "laporan-keuangan": "Lihat omzet, biaya, laba, dan arus pembayaran.",
             "setting-produk": "Kelola stok, harga modal, dan harga jual.",
             "setting-paket-produk": "Atur komposisi dan harga paket produk.",
@@ -7109,9 +7181,9 @@ function createShippingLabelPdf(output) {
             if (Number.isNaN(d.getTime())) return 'Tidak tersedia';
             return d.toLocaleString('id-ID', {day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
         }
-        function getPaymentHistoryRecords() {
+        function getPaymentHistoryRecords(orders = appState.orders || []) {
             const unique = new Map();
-            (appState.orders || []).forEach(order => {
+            orders.forEach(order => {
                 const records = [];
                 (Array.isArray(order.paymentHistory) ? order.paymentHistory : []).forEach((pay, index) => {
                     const date=String(pay.date||''), method=String(pay.method||'Pembayaran'), amount=Math.max(0,Number(pay.amount)||0), note=String(pay.note||''), reference=String(pay.reference||pay.referenceNo||pay.transactionId||'');
@@ -7816,157 +7888,49 @@ function createShippingLabelPdf(output) {
         }
 
         // ==================== 4. MENU REKAPAN STOK & KEUNTUNGAN ====================
-        function calculateStockAnalytics() {
-            const map = {};
-            (appState.products || []).forEach(p => {
-                map[p.id] = {
-                    id: p.id,
-                    name: p.name,
-                    stockAvailable: Math.max(0, Number(p.stock) || 0),
-                    cost: Math.max(0, Number(p.cost) || 0),
-                    price: Math.max(0, Number(p.price) || 0),
-                    qtySold: 0,
-                    grossRevenue: 0,
-                    totalCostSold: 0,
-                    allocatedDiskon: 0,
-                    estimatedCostLines: 0,
-                    missingCostLines: 0
-                };
+        function getInventorySnapshot() {
+            const rows = (appState.products || []).map(product => {
+                const stock = Math.max(0, Number(product.stock) || 0);
+                const cost = Math.max(0, Number(product.cost) || 0);
+                return {id: product.id, name: product.name, stock, cost, price: getProductSellingPrice(product), value: stock * cost};
             });
+            return {rows, date: businessDate(), value: rows.reduce((sum, row) => sum + row.value, 0)};
+        }
 
-            (appState.orders || []).forEach(ord => {
-                const items = Array.isArray(ord.items) ? ord.items : [];
-                if (!items.length) return;
-                const quantities = items.map(item => Math.max(0, Number(item.qty) || 0));
-                const lineRevenues = items.map((item, idx) => {
-                    const savedTotal = item.total ?? item.subtotal;
-                    if (savedTotal !== undefined && savedTotal !== null && savedTotal !== '' && Number.isFinite(Number(savedTotal))) {
-                        return Math.max(0, Number(savedTotal));
-                    }
-                    const unitPrice = Number(item.unitPrice ?? item.price ?? 0);
-                    return Math.max(0, unitPrice * quantities[idx]);
-                });
-                const lineRevenueSum = lineRevenues.reduce((sum, value) => sum + value, 0);
-                const storedSubtotal = Number(ord.subtotal);
-                const orderSubtotal = lineRevenueSum > 0
-                    ? lineRevenueSum
-                    : (Number.isFinite(storedSubtotal) && storedSubtotal > 0
-                        ? storedSubtotal
-                        : Math.max(0, (Number(ord.grandTotal) || 0) + (Number(ord.discountAmount) || 0)));
+        function formatInventoryDate(inventory) {
+            return `Posisi stok ${formatDateID(inventory.date)} · Seluruh produk, dihitung dari stok tersedia × harga modal saat ini.`;
+        }
 
-                // Jika nota lama tidak menyimpan total per item, gunakan subtotal nota
-                // dan bagi berdasarkan kuantitas agar pendapatan/diskon tetap teralokasi.
-                if (lineRevenueSum <= 0 && orderSubtotal > 0) {
-                    const totalQty = quantities.reduce((sum, value) => sum + value, 0);
-                    if (totalQty > 0) {
-                        let assigned = 0;
-                        lineRevenues.forEach((_, idx) => {
-                            lineRevenues[idx] = idx === items.length - 1
-                                ? Math.max(0, orderSubtotal - assigned)
-                                : orderSubtotal * quantities[idx] / totalQty;
-                            assigned += lineRevenues[idx];
-                        });
-                    }
+        function getStockReportData() {
+            const inventory = getInventorySnapshot();
+            const unitsByProduct = new Map();
+            let unitsOnOrders = 0;
+            for (const order of appState.orders || []) {
+                for (const item of order.items || []) {
+                    const qty = Math.max(0, Number(item.qty) || 0);
+                    const id = String(item.productId);
+                    unitsByProduct.set(id, (unitsByProduct.get(id) || 0) + qty);
+                    unitsOnOrders += qty;
                 }
-
-                const orderDiskon = Math.min(orderSubtotal, Math.max(0, Number(ord.discountAmount) || 0));
-                const revenueBasis = lineRevenues.reduce((sum, value) => sum + value, 0);
-                let allocatedSoFar = 0;
-                let lastRevenueIndex = -1;
-                lineRevenues.forEach((value, idx) => { if (value > 0) lastRevenueIndex = idx; });
-
-                items.forEach((item, idx) => {
-                    const productId = item.productId || `legacy-${String(item.productName || 'produk').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-                    if (!map[productId]) {
-                        map[productId] = {
-                            id: productId,
-                            name: item.productName || item.name || 'Produk tidak terdaftar',
-                            stockAvailable: 0,
-                            cost: 0,
-                            price: Math.max(0, Number(item.unitPrice) || 0),
-                            qtySold: 0,
-                            grossRevenue: 0,
-                            totalCostSold: 0,
-                            allocatedDiskon: 0,
-                            estimatedCostLines: 0,
-                            missingCostLines: 0
-                        };
-                    }
-                    const rec = map[productId];
-                    const qty = quantities[idx];
-                    const itemRev = lineRevenues[idx];
-                    const hasHistoricalCost = item.costPrice !== undefined && item.costPrice !== null && item.costPrice !== '' && Number.isFinite(Number(item.costPrice)) && Number(item.costPrice) >= 0;
-                    const currentProductCost = Math.max(0, Number(rec.cost) || 0);
-                    const resolvedUnitCost = hasHistoricalCost ? Number(item.costPrice) : currentProductCost;
-                    const itemCost = resolvedUnitCost * qty;
-                    if (!hasHistoricalCost) {
-                        if (currentProductCost > 0) rec.estimatedCostLines += 1;
-                        else rec.missingCostLines += 1;
-                    }
-
-                    let itemDiscShare = 0;
-                    if (orderDiskon > 0 && revenueBasis > 0 && itemRev > 0) {
-                        if (idx === lastRevenueIndex) {
-                            itemDiscShare = Math.max(0, orderDiskon - allocatedSoFar);
-                        } else {
-                            itemDiscShare = Math.floor((itemRev / revenueBasis) * orderDiskon);
-                            allocatedSoFar += itemDiscShare;
-                        }
-                    }
-
-                    rec.qtySold += qty;
-                    rec.grossRevenue += itemRev;
-                    rec.totalCostSold += itemCost;
-                    rec.allocatedDiskon += itemDiscShare;
-                });
-            });
-
-            return Object.values(map).map(r => {
-                const profitBeforeDisc = r.grossRevenue - r.totalCostSold;
-                const profitAfterDisc = profitBeforeDisc - r.allocatedDiskon;
-                const stockAssetValue = r.stockAvailable * r.cost;
-                const displayUnitCost = r.qtySold > 0 ? r.totalCostSold / r.qtySold : r.cost;
-                return { ...r, displayUnitCost, profitBeforeDisc, profitAfterDisc, stockAssetValue };
-            });
+            }
+            const rows = inventory.rows.map(row => ({...row, unitsOnOrders: unitsByProduct.get(String(row.id)) || 0}));
+            return {...inventory, rows, unitsOnOrders};
         }
 
         function renderStockRecapTable() {
-            const analytics = calculateStockAnalytics();
+            const data = getStockReportData();
             const tbody = document.getElementById('stock-recap-tbody');
-
-            let totalAsset = 0, totalSoldQty = 0, totalSalesValue = 0, totalGrossProfit = 0, totalNetProfit = 0;
-
-            tbody.innerHTML = analytics.map(row => {
-                totalAsset += row.stockAssetValue;
-                totalSoldQty += row.qtySold;
-                totalSalesValue += row.grossRevenue;
-                totalGrossProfit += row.profitBeforeDisc;
-                totalNetProfit += row.profitAfterDisc;
-
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHTML(row.name)}</td>
-                        <td class="py-3.5 px-4 text-center">
-                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${row.stockAvailable <= 10 ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700'}">
-                                ${row.stockAvailable}
-                            </span>
-                        </td>
-                        <td class="py-3.5 px-4 text-center font-semibold text-brand-700">${row.qtySold}</td>
-                        <td class="py-3.5 px-4 text-right text-slate-600">${formatRupiah(row.displayUnitCost)}</td>
-                        <td class="py-3.5 px-4 text-right text-slate-800 font-semibold">${formatRupiah(row.stockAssetValue)}</td>
-                        <td class="py-3.5 px-4 text-right text-slate-800 font-medium">${formatRupiah(row.price)}</td>
-                        <td class="py-3.5 px-4 text-right font-semibold text-slate-800 whitespace-nowrap">${formatRupiah(row.grossRevenue)}</td>
-                        <td class="py-3.5 px-4 text-right font-bold text-amber-600">${formatRupiah(row.profitBeforeDisc)}</td>
-                        <td class="py-3.5 px-4 text-right font-extrabold text-brand-700">${formatRupiah(row.profitAfterDisc)}</td>
-                    </tr>
-                `;
-            }).join('');
-
-            document.getElementById('stock-kpi-asset').textContent = formatRupiah(totalAsset);
-            document.getElementById('stock-kpi-sold').textContent = `${totalSoldQty} Unit`;
-            document.getElementById('stock-kpi-sales-value').textContent = formatRupiah(totalSalesValue);
-            document.getElementById('stock-kpi-gross-profit').textContent = formatRupiah(totalGrossProfit);
-            document.getElementById('stock-kpi-net-profit').textContent = formatRupiah(totalNetProfit);
+            tbody.innerHTML = data.rows.map(row => `<tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-bold text-slate-800">${escapeHTML(row.name)}</td>
+                <td class="py-3 px-4 text-center"><span class="px-2 py-1 rounded-full text-xs font-bold ${row.stock <= 10 ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700'}">${row.stock}</span></td>
+                <td class="py-3 px-4 text-center">${row.unitsOnOrders}</td>
+                <td class="py-3 px-4 text-right">${formatRupiah(row.cost)}</td>
+                <td class="py-3 px-4 text-right font-semibold">${formatRupiah(row.value)}</td>
+                <td class="py-3 px-4 text-right">${formatRupiah(row.price)}</td>
+            </tr>`).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-500">Belum ada produk di Data Produk.</td></tr>';
+            document.getElementById('stock-kpi-asset').textContent = formatRupiah(data.value);
+            document.getElementById('stock-inventory-date').textContent = formatInventoryDate(data);
+            document.getElementById('stock-kpi-sold').textContent = `${data.unitsOnOrders} Unit`;
             renderProcurementList();
         }
 
@@ -8099,74 +8063,42 @@ function createShippingLabelPdf(output) {
 
         async function printStockReport() {
             await refreshLatestCloudBeforePrint();
-            const analytics = calculateStockAnalytics();
-            const c = appState.company;
-            const roleTitle = getDirectorTitleLabel();
-            const stockDocNo = createPrintDocumentNumber('LST', `${analytics.map(r=>r.id).sort().join('|')}|${analytics.length}`);
-            const stockPrintDate = new Date().toLocaleString('id-ID', {day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
-            const totalGross = analytics.reduce((s, r) => s + r.profitBeforeDisc, 0);
-            const totalNet = analytics.reduce((s, r) => s + r.profitAfterDisc, 0);
-            const totalStockValue = analytics.reduce((s, r) => s + r.stockAssetValue, 0);
-            const totalSalesValue = analytics.reduce((s, r) => s + r.grossRevenue, 0);
+            const data = getStockReportData();
+            const company = appState.company;
+            const docType = 'DAFTAR STOK';
+            const docNo = createPrintDocumentNumber('LST', JSON.stringify([data.date, data.rows, data.unitsOnOrders]));
+            const printDate = new Date().toLocaleString('id-ID', {day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+            const rows = data.rows.map((row, index) => `<tr class="border-b border-slate-200 text-xs">
+                <td class="p-2 text-center">${index + 1}</td>
+                <td class="p-2 font-semibold">${escapeHTML(row.name)}</td>
+                <td class="p-2 text-center">${row.stock}</td>
+                <td class="p-2 text-center">${row.unitsOnOrders}</td>
+                <td class="p-2 text-right">${formatRupiah(row.cost)}</td>
+                <td class="p-2 text-right">${formatRupiah(row.value)}</td>
+                <td class="p-2 text-right">${formatRupiah(row.price)}</td>
+            </tr>`).join('') || '<tr><td colspan="7" class="p-3 text-center">Belum ada produk di Data Produk.</td></tr>';
 
-            const rows = analytics.map((r, i) => `
-                <tr class="border-b border-slate-200 text-xs">
-                    <td class="py-2 px-2 text-center">${i + 1}</td>
-                    <td class="py-2 px-2 font-semibold">${escapeHTML(r.name)}</td>
-                    <td class="py-2 px-2 text-center">${r.stockAvailable}</td>
-                    <td class="py-2 px-2 text-center">${r.qtySold}</td>
-                    <td class="py-2 px-2 text-right">${formatRupiah(r.cost)}</td>
-                    <td class="py-2 px-2 text-right">${formatRupiah(r.stockAssetValue)}</td>
-                    <td class="py-2 px-2 text-right">${formatRupiah(r.price)}</td>
-                    <td class="py-2 px-2 text-right font-semibold">${formatRupiah(r.grossRevenue)}</td>
-                    <td class="py-2 px-2 text-right font-bold">${formatRupiah(r.profitBeforeDisc)}</td>
-                    <td class="py-2 px-2 text-right font-extrabold text-brand-800">${formatRupiah(r.profitAfterDisc)}</td>
-                </tr>
-            `).join('');
-
-            document.getElementById('print-modal-title').textContent = 'Laporan Rekapan Stok & Laba';
+            document.getElementById('print-modal-title').textContent = 'Pratinjau Daftar Stok';
             document.getElementById('print-area').innerHTML = `
                 <div class="stock-recap-document border-2 border-slate-800 p-6 rounded-xl space-y-6">
-                    ${renderStandardDocumentHeader(c, 'LAPORAN STOK & LABA', stockDocNo, stockPrintDate)}
-                    <p class="text-xs"><strong>Modal Stok Belum Terjual:</strong> ${formatRupiah(totalStockValue)}<br>
-                        <strong>Total Harga Item Terjual Sebelum Diskon:</strong> ${formatRupiah(totalSalesValue)}</p>
-
-                    <table data-print-table="Daftar Stok dan Laba" class="w-full border-collapse border border-slate-300"><caption class="print-table-caption">Daftar Stok dan Laba</caption>
-                        <colgroup><col style="width:3%"><col style="width:19%"><col style="width:6%"><col style="width:6%"><col style="width:10%"><col style="width:11%"><col style="width:10%"><col style="width:12%"><col style="width:11%"><col style="width:12%"></colgroup>
-                        <thead>
-                            <tr class="bg-slate-800 text-white text-[10px] uppercase">
-                                <th class="py-2 px-2">No</th>
-                                <th class="py-2 px-2 text-left">Nama Stok</th>
-                                <th class="py-2 px-2 text-center">Stok Sisa</th>
-                                <th class="py-2 px-2 text-center">Terjual</th>
-                                <th class="py-2 px-2 text-right">Harga Modal</th>
-                                <th class="py-2 px-2 text-right">Modal Stok Tersisa</th>
-                                <th class="py-2 px-2 text-right">Harga Jual</th>
-                                <th scope="col" class="py-2 px-2 text-right">Total Harga Terjual</th>
-                                <th class="py-2 px-2 text-right">Keuntungan</th>
-                                <th class="py-2 px-2 text-right">Laba Setelah Diskon</th>
-                            </tr>
-                        </thead>
+                    ${renderStandardDocumentHeader(company, docType, docNo, printDate)}
+                    <p class="text-xs">${escapeHTML(formatInventoryDate(data))}<br>
+                        <strong>Nilai Persediaan Saat Ini:</strong> ${formatRupiah(data.value)}<br>
+                        <strong>Total unit pada nota:</strong> ${data.unitsOnOrders} unit (seluruh nota, termasuk preorder)</p>
+                    <table data-print-table="Daftar Stok" class="w-full border-collapse border border-slate-300">
+                        <caption class="print-table-caption">Daftar Stok</caption>
+                        <colgroup><col style="width:5%"><col style="width:26%"><col style="width:11%"><col style="width:11%"><col style="width:15%"><col style="width:16%"><col style="width:16%"></colgroup>
+                        <thead><tr class="bg-slate-800 text-white text-[10px] uppercase">
+                            <th scope="col" class="p-2">No.</th><th scope="col" class="p-2 text-left">Produk</th>
+                            <th scope="col" class="p-2">Stok Tersedia</th><th scope="col" class="p-2">Unit pada Nota</th>
+                            <th scope="col" class="p-2 text-right">Harga Modal Saat Ini</th><th scope="col" class="p-2 text-right">Nilai Persediaan</th>
+                            <th scope="col" class="p-2 text-right">Harga Jual Saat Ini</th>
+                        </tr></thead>
                         <tbody>${rows}</tbody>
-                        <tfoot>
-                            <tr class="bg-slate-100 font-extrabold text-xs border-t-2 border-slate-800">
-                                <td colspan="7" class="py-2.5 px-3 text-right">TOTAL PENJUALAN DAN LABA</td>
-                                <td class="py-2.5 px-3 text-right">${formatRupiah(totalSalesValue)}</td>
-                                <td class="py-2.5 px-2 text-right">${formatRupiah(totalGross)}</td>
-                                <td class="py-2.5 px-2 text-right text-brand-800">${formatRupiah(totalNet)}</td>
-                            </tr>
-                        </tfoot>
                     </table>
-
-                    <div class="standard-doc-footer">${renderStandardDocumentSignature(c, 'stock-director-qrcode')}</div>
-                </div>
-            `;
-
-            void renderHighContrastQRCode(
-                'stock-director-qrcode',
-                buildDocumentVerificationPayload(c, stockDocNo, 'LAPORAN STOK & LABA')
-            );
-
+                    <div class="standard-doc-footer">${renderStandardDocumentSignature(company, 'stock-director-qrcode')}</div>
+                </div>`;
+            void renderHighContrastQRCode('stock-director-qrcode', buildDocumentVerificationPayload(company, docNo, docType));
             const modal = document.getElementById('print-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
