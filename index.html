@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="laba-kotor-per-status-nota">
+    <meta name="jv-release" content="tanggal-dan-total-cicilan">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -611,22 +611,6 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
             min-width: 0;
             max-width: 100%;
             box-sizing: border-box;
-        }
-        .ipad-safe-grid input[type="date"],
-        .ipad-safe-grid input[type="month"] {
-            -webkit-appearance: none;
-            appearance: none;
-            display: block;
-            width: 100% !important;
-            inline-size: 100%;
-            min-width: 0 !important;
-            min-inline-size: 0;
-            max-width: 100%;
-            box-sizing: border-box;
-            min-height: 42px;
-            padding-left: 10px;
-            padding-right: 10px;
-            font-size: 13px;
         }
         @media (min-width: 640px) and (max-width: 1180px) {
             .ipad-safe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
@@ -1239,6 +1223,13 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         row-gap: .85rem !important;
     }
     .date-fields > * { min-width: 0; }
+    .payment-history-fields { display: grid; align-items: end; }
+    .payment-history-fields select { display: block; width: 100%; block-size: 2.8rem; }
+    .payment-history-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+        gap: .65rem;
+    }
     .stock-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
     #finance-profit-status-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
     #tab-laporan-keuangan :is(.finance-fields, .finance-entry-fields, .finance-entry-cards) {
@@ -1264,10 +1255,11 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         max-inline-size: 100%;
     }
     #tab-laporan-keuangan .finance-field-control,
-    #tab-laporan-keuangan .finance-date-control {
+    .date-control {
         box-sizing: border-box;
         inline-size: 100%;
         min-inline-size: 0;
+        max-inline-size: 100%;
         block-size: 2.8rem;
         margin: 0;
         border: 1px solid #cbd5e1;
@@ -1276,15 +1268,19 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         color: #0f172a;
     }
     #tab-laporan-keuangan .finance-field-control { padding-inline: .75rem; font-size: 1rem; font-weight: 500; }
-    #tab-laporan-keuangan .finance-date-control {
+    .date-control {
         display: block;
         overflow: hidden;
         contain: paint;
     }
-    #tab-laporan-keuangan .finance-date-control > input[type="date"] {
+    :is(#main-app, #payment-modal) .date-control > input[type] {
         -webkit-appearance: none;
         appearance: none;
+        display: block;
         box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
         block-size: 100%;
         min-height: 0;
         padding: .55rem .75rem;
@@ -1297,12 +1293,12 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         font-size: 1rem;
         font-weight: 500;
     }
-    #tab-laporan-keuangan .finance-date-control > input[type="date"]:focus { outline: none; }
-    #tab-laporan-keuangan :is(.finance-date-control:focus-within, .finance-field-control:focus-visible) {
+    .date-control > input:focus { outline: none; }
+    .date-control:focus-within, #tab-laporan-keuangan .finance-field-control:focus-visible {
         outline: 2px solid #059669;
         outline-offset: 2px;
     }
-    #tab-laporan-keuangan .finance-date-control > input::-webkit-date-and-time-value {
+    .date-control > input::-webkit-date-and-time-value {
         min-inline-size: 0;
         margin: 0;
         text-align: start;
@@ -1314,16 +1310,6 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     @media (max-width: 639px) {
         #tab-laporan-keuangan .finance-fields { grid-template-columns: minmax(0, 1fr); }
     }
-    #main-app :is(input[type="date"], input[type="month"]), #payment-modal input[type="date"] {
-        display: block;
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        min-inline-size: 0;
-        max-width: 100%;
-        margin-inline: 0;
-    }
-    :is(input[type="date"], input[type="month"])::-webkit-date-and-time-value { min-width: 0; text-align: start; }
     @media (max-width: 767px) {
         #tab-orderan .order-product-entry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         #tab-orderan .order-product-entry-grid > :is(:first-child, :last-child) { grid-column: 1 / -1 !important; }
@@ -2171,7 +2157,7 @@ License: bitstream-vera
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 order-date-type-grid ipad-safe-grid">
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1" for="order-date">Tanggal Transaksi</label>
-                                    <input type="date" id="order-date" onchange="handleOrderDateChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none min-w-0 max-w-full box-border">
+                                    <span class="date-control"><input type="date" id="order-date" onchange="handleOrderDateChange()"></span>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1" for="order-fulfillment-mode">Jenis Pesanan</label>
@@ -2359,15 +2345,15 @@ License: bitstream-vera
                             <div><h3 class="font-bold text-sm text-slate-800">Pengaturan Periode & Status Pembukuan</h3><p class="text-xs text-slate-600 mt-1">Pilih mode dan isi tanggal mulai pembukuan. Untuk Usaha Berbadan Hukum, masukkan tanggal resmi pendirian atau pengesahan.</p></div>
                             <div class="finance-fields">
                                 <label class="finance-field finance-book-mode-field text-xs font-semibold text-slate-600">Mode pembukuan<select id="finance-book-mode" class="finance-field-control"><option value="business">Pembukuan Usaha Perseorangan</option><option value="pt">Pembukuan Berbadan Hukum</option></select></label>
-                                <label class="finance-field text-xs font-semibold text-slate-600">Tanggal mulai pembukuan usaha<span class="finance-date-control"><input id="finance-book-start" type="date"></span></label>
-                                <label class="finance-field text-xs font-semibold text-slate-600">Tanggal pendirian atau pengesahan<span class="finance-date-control"><input id="finance-pt-date" type="date"></span></label>
+                                <label class="finance-field text-xs font-semibold text-slate-600">Tanggal mulai pembukuan usaha<span class="date-control"><input id="finance-book-start" type="date"></span></label>
+                                <label class="finance-field text-xs font-semibold text-slate-600">Tanggal pendirian atau pengesahan<span class="date-control"><input id="finance-pt-date" type="date"></span></label>
                             </div>
                             <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="saveFinancialBookSettings()" class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white">Simpan Pengaturan</button><span id="finance-book-status" class="text-xs text-slate-600">Pembukuan Usaha Perseorangan.</span></div>
                             <p class="text-[11px] text-slate-500">Catatan: tanggal mulai mengatur periode laporan, bukan mengubah tanggal transaksi. Catat saldo awal Usaha Berbadan Hukum dan pengalihan aset, piutang, serta stok berdasarkan bukti pendirian. Pengaturan ini menentukan periode laporan di aplikasi.</p>
                         </div>
                         <div class="finance-fields">
-                            <label class="finance-field text-xs font-semibold text-slate-600">Dari tanggal<span class="finance-date-control"><input id="finance-date-start" type="date"></span></label>
-                            <label class="finance-field text-xs font-semibold text-slate-600">Sampai tanggal<span class="finance-date-control"><input id="finance-date-end" type="date"></span></label>
+                            <label class="finance-field text-xs font-semibold text-slate-600">Dari tanggal<span class="date-control"><input id="finance-date-start" type="date"></span></label>
+                            <label class="finance-field text-xs font-semibold text-slate-600">Sampai tanggal<span class="date-control"><input id="finance-date-end" type="date"></span></label>
                             <label class="finance-field text-xs font-semibold text-slate-600">Pelanggan<select id="finance-customer-filter" class="finance-field-control"><option value="">Semua pelanggan</option></select></label>
                             <label class="finance-field text-xs font-semibold text-slate-600">Reseller<select id="finance-reseller-filter" class="finance-field-control"><option value="">Semua reseller</option></select></label>
                         </div>
@@ -2401,7 +2387,7 @@ License: bitstream-vera
                         <div id="finance-pt-manual" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3">
                             <div><h3 class="font-bold text-sm text-slate-800">Pencatatan Keuangan Usaha Berbadan Hukum</h3><p class="text-xs text-slate-600">Catat transaksi selain nota dan pembayaran. Pembelian stok, transfer antar rekening, modal, dan penarikan pemilik dipisahkan agar tidak keliru dihitung sebagai beban atau omzet.</p></div>
                             <div class="finance-fields">
-                                <label class="finance-field text-xs font-semibold text-slate-600">Tanggal pencatatan<span class="finance-date-control"><input id="finance-pt-entry-date" type="date"></span></label>
+                                <label class="finance-field text-xs font-semibold text-slate-600">Tanggal pencatatan<span class="date-control"><input id="finance-pt-entry-date" type="date"></span></label>
                                 <select id="finance-pt-entry-kind" class="finance-field-control"><option value="expense">Beban operasional</option><option value="purchase">Pembelian persediaan</option><option value="asset">Pembelian aset tetap</option><option value="capital">Setoran modal</option><option value="loan-in">Pinjaman diterima</option><option value="loan-out">Pembayaran pokok pinjaman</option><option value="payable">Utang pembelian</option><option value="owner-draw">Penarikan pemilik</option><option value="other-income">Pendapatan lain</option><option value="transfer">Transfer kas / bank</option></select>
                                 <input id="finance-pt-entry-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                                 <select id="finance-pt-entry-account" class="finance-field-control"><option value="cash">Kas</option><option value="bank">Bank</option><option value="payable">Utang / belum dibayar</option></select>
@@ -2424,12 +2410,12 @@ License: bitstream-vera
                         <div id="finance-legacy-entry-forms" class="finance-entry-cards">
                             <div class="rounded-xl border border-slate-200 p-4 space-y-3">
                                 <h3 class="font-bold text-sm text-slate-800">Catat Biaya Operasional</h3>
-                                <div class="finance-entry-fields"><label class="finance-field text-xs font-semibold text-slate-600">Tanggal biaya<span class="finance-date-control"><input id="finance-expense-date" type="date"></span></label><label class="finance-field text-xs font-semibold text-slate-600">Kategori biaya<select id="finance-expense-category" class="finance-field-control"><option>Listrik</option><option>Kemasan</option><option>Transportasi</option><option>Gaji / Tenaga Kerja</option><option>Sewa</option><option>Perawatan</option><option>Promosi</option><option>Lainnya</option></select></label></div>
+                                <div class="finance-entry-fields"><label class="finance-field text-xs font-semibold text-slate-600">Tanggal biaya<span class="date-control"><input id="finance-expense-date" type="date"></span></label><label class="finance-field text-xs font-semibold text-slate-600">Kategori biaya<select id="finance-expense-category" class="finance-field-control"><option>Listrik</option><option>Kemasan</option><option>Transportasi</option><option>Gaji / Tenaga Kerja</option><option>Sewa</option><option>Perawatan</option><option>Promosi</option><option>Lainnya</option></select></label></div>
                                 <input id="finance-expense-description" type="text" placeholder="Keterangan biaya" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-expense-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('expense')" class="w-full rounded-lg bg-rose-600 hover:bg-rose-700 text-white py-2.5 text-sm font-bold">Simpan Biaya</button>
                             </div>
                             <div class="rounded-xl border border-slate-200 p-4 space-y-3">
                                 <h3 class="font-bold text-sm text-slate-800">Catat Pemasukan Lain</h3>
-                                <div class="finance-entry-fields"><label class="finance-field text-xs font-semibold text-slate-600">Tanggal pemasukan<span class="finance-date-control"><input id="finance-income-date" type="date"></span></label><label class="finance-field text-xs font-semibold text-slate-600">Kategori pemasukan<select id="finance-income-category" class="finance-field-control"><option>Pendapatan jasa</option><option>Pengembalian dana</option><option>Pendapatan lainnya</option></select></label></div>
+                                <div class="finance-entry-fields"><label class="finance-field text-xs font-semibold text-slate-600">Tanggal pemasukan<span class="date-control"><input id="finance-income-date" type="date"></span></label><label class="finance-field text-xs font-semibold text-slate-600">Kategori pemasukan<select id="finance-income-category" class="finance-field-control"><option>Pendapatan jasa</option><option>Pengembalian dana</option><option>Pendapatan lainnya</option></select></label></div>
                                 <input id="finance-income-description" type="text" placeholder="Keterangan pemasukan" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-income-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('income')" class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 text-sm font-bold">Simpan Pemasukan</button>
                             </div>
                         </div>
@@ -2511,8 +2497,8 @@ License: bitstream-vera
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 ipad-safe-grid">
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-recap-search">Cari Nota / Resi / Pelanggan / Reseller</label><input id="shipping-recap-search" oninput="renderShippingRecap()" placeholder="Ketik kata kunci..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm min-w-0 max-w-full box-border"></div>
-                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-recap-start">Dari Tanggal Nota</label><input type="date" id="shipping-recap-start" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm min-w-0 max-w-full box-border"></div>
-                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-recap-end">Sampai Tanggal Nota</label><input type="date" id="shipping-recap-end" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm min-w-0 max-w-full box-border"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-recap-start">Dari Tanggal Nota</label><span class="date-control"><input type="date" id="shipping-recap-start" onchange="renderShippingRecap()"></span></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-recap-end">Sampai Tanggal Nota</label><span class="date-control"><input type="date" id="shipping-recap-end" onchange="renderShippingRecap()"></span></div>
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-recap-status">Status Pengiriman</label>
                                 <select id="shipping-recap-status" onchange="renderShippingRecap()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                                     <option value="">Semua Status</option><option value="belum_resi">Belum Ada Resi</option><option value="resi_dibuat">Resi Dibuat</option><option value="sudah_dikirim">Sudah Dikirim</option><option value="sudah_diterima">Sudah Diterima</option>
@@ -2566,15 +2552,15 @@ License: bitstream-vera
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 ipad-safe-grid">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1" for="filter-date-start">Dari Tanggal</label>
-                                <input type="date" id="filter-date-start" onchange="renderSalesRecapTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none min-w-0 max-w-full box-border">
+                                <span class="date-control"><input type="date" id="filter-date-start" onchange="renderSalesRecapTable()"></span>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1" for="filter-date-end">Sampai Tanggal</label>
-                                <input type="date" id="filter-date-end" onchange="renderSalesRecapTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none min-w-0 max-w-full box-border">
+                                <span class="date-control"><input type="date" id="filter-date-end" onchange="renderSalesRecapTable()"></span>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1" for="filter-month">Filter Bulan & Tahun</label>
-                                <input type="month" id="filter-month" onchange="renderSalesRecapTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none min-w-0 max-w-full box-border">
+                                <span class="date-control"><input type="month" id="filter-month" onchange="renderSalesRecapTable()"></span>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1" for="filter-customer">Filter Nama Pelanggan</label>
@@ -3314,7 +3300,7 @@ License: bitstream-vera
             <p id="payment-order-title" class="text-xs text-slate-500"></p>
             <div class="grid grid-cols-3 gap-2 text-xs"><div class="bg-slate-50 rounded-lg p-2"><span class="text-slate-500">Total</span><b id="payment-total" class="block"></b></div><div class="bg-slate-50 rounded-lg p-2"><span class="text-slate-500">Dibayar</span><b id="payment-paid" class="block"></b></div><div class="bg-amber-50 rounded-lg p-2"><span class="text-amber-700">Sisa</span><b id="payment-balance" class="block"></b></div></div>
             <div><label class="block text-xs font-semibold mb-1" for="payment-amount">Nominal pembayaran (Rp)</label><input type="number" min="1" step="1" id="payment-amount" class="w-full px-3 py-2.5 border rounded-xl" required></div>
-            <div><label class="block text-xs font-semibold mb-1" for="payment-date">Tanggal transaksi pembayaran</label><input type="date" id="payment-date" class="w-full px-3 py-2.5 border rounded-xl"></div>
+            <div><label class="block text-xs font-semibold mb-1" for="payment-date">Tanggal transaksi pembayaran</label><span class="date-control"><input type="date" id="payment-date"></span></div>
             <div><label class="block text-xs font-semibold mb-1" for="payment-method">Metode pembayaran</label><select id="payment-method" class="w-full px-3 py-2.5 border rounded-xl"><option value="Tunai">Tunai</option><option value="Transfer Bank">Transfer Bank</option><option value="QRIS">QRIS</option><option value="E-Wallet">E-Wallet</option><option value="Lainnya">Lainnya</option></select></div>
             <div><label class="block text-xs font-semibold mb-1" for="payment-reference">No. referensi / ID transaksi (opsional)</label><input type="text" id="payment-reference" maxlength="120" autocomplete="off" class="w-full px-3 py-2.5 border rounded-xl" placeholder="Contoh: nomor referensi transfer / ID QRIS"></div>
             <div><label class="block text-xs font-semibold mb-1" for="payment-note">Catatan (opsional)</label><textarea id="payment-note" rows="2" class="w-full px-3 py-2.5 border rounded-xl"></textarea></div>
@@ -7033,13 +7019,48 @@ function createShippingLabelPdf(output) {
             if(totalEl) totalEl.innerHTML=`<div class="text-[10px] font-semibold text-amber-700">TOTAL PIUTANG</div><div class="text-lg font-extrabold text-amber-900">${formatRupiah(total)}</div>`;
             setSubmenuSelection('receivables-menu-content', view);
             const body=document.getElementById('receivables-menu-content'); if(!body)return;
-            if(view==='history'){
-                const rows=getPaymentHistoryRecords().map(r=>({order:r.order,pay:r.pay,record:{...r}})).sort((a,b)=>comparePaymentRecordChronology(a.record,b.record));
-                const cards=rows.map(({order,pay})=>{
-                    const searchText=[order.customerName,order.customer,order.resellerName,order.orderByName,order.id,pay.date,pay.method,pay.note].filter(Boolean).join(' ');
-                    return `<div class="receivable-search-item border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-search="${escapeHTML(searchText)}"><div class="min-w-0"><div class="font-bold text-sm">${escapeHTML(order.customerName||order.customer||'Pelanggan')}${order.resellerName||order.orderByName?` <span class="text-indigo-600">· ${escapeHTML(order.resellerName||order.orderByName)}</span>`:''}</div><div class="text-xs text-slate-500"><b>Nota:</b> ${escapeHTML(order.id)} · ${escapeHTML(formatDateID(order.date))}</div><div class="text-xs text-slate-600"><b>Tanggal transaksi pembayaran:</b> ${escapeHTML(formatDateID(pay.date))} · ${escapeHTML(pay.method||'Pembayaran')}</div><div class="text-xs text-slate-500"><b>Dicatat pada:</b> ${escapeHTML(formatPaymentRecordedAt(pay.createdAt))}</div>${pay.reference||pay.referenceNo||pay.transactionId?`<div class="text-xs text-slate-600"><b>Referensi:</b> ${escapeHTML(pay.reference||pay.referenceNo||pay.transactionId)}</div>`:''}${pay.note?`<div class="text-xs text-slate-500 mt-1"><b>Catatan:</b> ${escapeHTML(pay.note)}</div>`:''}<div class="mt-2 flex flex-wrap gap-2"><button type="button" onclick="printPaymentReceipt('${escapeJS(order.id)}','${escapeJS(pay.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold"><i class="fa-solid fa-receipt mr-1"></i>Cetak Kwitansi</button><button type="button" onclick="openEditOrderPayment('${escapeJS(order.id)}','${escapeJS(pay.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i>Edit</button><button type="button" onclick="deleteOrderPayment('${escapeJS(order.id)}','${escapeJS(pay.id)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Hapus</button></div></div><b class="text-emerald-700 whitespace-nowrap">${formatRupiah(pay.amount)}</b></div>`;
-                }).join('');
-                body.innerHTML=`<div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-bold text-slate-800">Riwayat Pembayaran</h3><p class="text-xs text-slate-500">Cari, filter, lalu cetak rekap pembayaran sesuai hasil penyaringan.</p></div><button type="button" onclick="printFilteredPaymentHistory()" class="px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Rekap Pembayaran</button></div><input id="payment-history-search" type="search" oninput="filterPaymentHistory()" placeholder="Cari nama reseller/pelanggan, nomor nota, catatan..." autocomplete="off" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div><label class="block text-xs font-semibold text-slate-600 mb-1" for="payment-history-from">Dari tanggal transaksi pembayaran</label><input id="payment-history-from" type="date" onchange="filterPaymentHistory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-semibold text-slate-600 mb-1" for="payment-history-to">Sampai tanggal transaksi</label><input id="payment-history-to" type="date" onchange="filterPaymentHistory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-semibold text-slate-600 mb-1" for="payment-history-method">Metode pembayaran</label><select id="payment-history-method" onchange="filterPaymentHistory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"><option value="">Semua metode</option><option>Tunai</option><option>Transfer Bank</option><option>QRIS</option><option>E-Wallet</option><option>Lainnya</option></select></div></div><div class="flex flex-wrap items-center justify-between gap-2"><span id="payment-history-count" class="text-xs text-slate-500">${rows.length} pembayaran</span><button type="button" onclick="resetPaymentHistoryFilters()" class="text-xs font-semibold text-slate-600 underline">Hapus filter</button></div><div id="receivable-history-results" class="space-y-2">${cards || '<p class="text-sm text-slate-500 border rounded-xl p-4">Belum ada riwayat pembayaran.</p>'}</div>`;
+            if (view === 'history') {
+                if (!body.querySelector('#payment-history-search')) {
+                    body.innerHTML = `
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <h3 class="font-bold text-slate-800">Riwayat Pembayaran</h3>
+                            <button type="button" onclick="printFilteredPaymentHistory()" class="px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Rekap Pembayaran</button>
+                        </div>
+                        <input id="payment-history-search" type="search" oninput="filterPaymentHistory()" aria-label="Cari pembayaran" placeholder="Cari nama reseller/pelanggan, nomor nota, catatan..." autocomplete="off" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        <div class="date-fields payment-history-fields">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" for="payment-history-from">Dari tanggal transaksi pembayaran</label>
+                                <span class="date-control"><input id="payment-history-from" type="date" onchange="filterPaymentHistory()"></span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" for="payment-history-to">Sampai tanggal transaksi</label>
+                                <span class="date-control"><input id="payment-history-to" type="date" onchange="filterPaymentHistory()"></span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1" for="payment-history-method">Metode pembayaran</label>
+                                <select id="payment-history-method" onchange="filterPaymentHistory()" class="px-3 rounded-xl border border-slate-200 text-sm">
+                                    <option value="">Semua metode</option><option>Tunai</option><option>Transfer Bank</option><option>QRIS</option><option>E-Wallet</option><option>Lainnya</option>
+                                </select>
+                            </div>
+                        </div>
+                        <dl class="payment-history-summary" aria-live="polite">
+                            <div class="rounded-xl bg-slate-50 border border-slate-100 p-3 min-w-0">
+                                <dt class="text-xs font-semibold text-slate-600">Total Pembayaran Diterima</dt>
+                                <dd id="payment-history-total" class="text-lg font-extrabold text-slate-800 break-words">Rp 0</dd>
+                            </div>
+                            <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-3 min-w-0">
+                                <dt class="text-xs font-semibold text-emerald-800">Total Cicilan Diterima</dt>
+                                <dd id="payment-history-installments" class="text-lg font-extrabold text-emerald-900 break-words">Rp 0</dd>
+                            </div>
+                        </dl>
+                        <p class="text-xs text-slate-600">Total mengikuti filter. Cicilan mencakup pembayaran sebagian dan pelunasan berikutnya.</p>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span id="payment-history-count" class="text-xs text-slate-500"></span>
+                            <button type="button" onclick="resetPaymentHistoryFilters()" class="text-xs font-semibold text-slate-600 underline">Hapus filter</button>
+                        </div>
+                        <div id="receivable-history-results" class="space-y-2"></div>`;
+                }
+                filterPaymentHistory();
                 return;
             }
             const groups=view==='reseller'?resellerGroups:customerGroups;
@@ -7091,12 +7112,19 @@ function createShippingLabelPdf(output) {
         function getPaymentHistoryRecords() {
             const unique = new Map();
             (appState.orders || []).forEach(order => {
+                const records = [];
                 (Array.isArray(order.paymentHistory) ? order.paymentHistory : []).forEach((pay, index) => {
                     const date=String(pay.date||''), method=String(pay.method||'Pembayaran'), amount=Math.max(0,Number(pay.amount)||0), note=String(pay.note||''), reference=String(pay.reference||pay.referenceNo||pay.transactionId||'');
                     const key=String(order.id)+'|'+(pay.id ? String(pay.id) : `legacy-${index}`);
                     if(unique.has(key)) return;
-                    unique.set(key,{order,pay,index,customer:String(order.customerName||order.customer||'Pelanggan'),reseller:String(order.resellerName||order.orderByName||''),date,recordedAt:String(pay.createdAt||''),method,amount,note,reference});
+                    const record = {order,pay,index,customer:String(order.customerName||order.customer||'Pelanggan'),reseller:String(order.resellerName||order.orderByName||''),date,recordedAt:String(pay.createdAt||''),method,amount,note,reference};
+                    unique.set(key, record);
+                    records.push(record);
                 });
+                const positivePayments = records.filter(record => record.amount > 0);
+                const due = Number(order.grandTotal ?? (Number(order.subtotal) - (Number(order.discountAmount) || 0)));
+                const installment = positivePayments.length > 1 || positivePayments[0]?.amount < due;
+                records.forEach(record => { record.installment = installment; });
             });
             return [...unique.values()].sort(comparePaymentRecordChronology);
         }
@@ -7131,20 +7159,29 @@ function createShippingLabelPdf(output) {
             return getPaymentHistoryRecords().filter(r => {
                 const haystack = [r.customer,r.reseller,r.order.id,r.order.date,r.date,formatDateID(r.date),r.method,r.note,r.reference].join(' ').toLocaleLowerCase('id-ID');
                 return (!q || searchTermsMatch(haystack,q)) && (!from || String(r.date).slice(0,10) >= from) && (!to || String(r.date).slice(0,10) <= to) && (!method || r.method.toLocaleLowerCase('id-ID') === method);
-            }).sort(comparePaymentRecordChronology);
+            });
+        }
+        function summarizePaymentHistory(records) {
+            return records.reduce((totals, record) => {
+                totals.received += record.amount;
+                if (record.installment) totals.installments += record.amount;
+                return totals;
+            }, { received: 0, installments: 0 });
         }
         function filterPaymentHistory() {
-            const rows = getFilteredPaymentHistoryRecords();
             const container = document.getElementById('receivable-history-results');
             if (!container) return;
-            container.querySelectorAll('.receivable-search-item').forEach(item => item.classList.add('hidden'));
+            const rows = getFilteredPaymentHistoryRecords();
             // Rebuild list so every visible row and the printed result use the exact same filter set.
             container.innerHTML = rows.map(r => {
                 const searchText=[r.customer,r.reseller,r.order.id,r.order.date,r.date,r.method,r.note,r.reference].join(' ');
-                return `<div class="receivable-search-item border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-search="${escapeHTML(searchText)}"><div class="min-w-0"><div class="font-bold text-sm">${escapeHTML(r.customer)}${r.reseller?` <span class="text-indigo-600">· ${escapeHTML(r.reseller)}</span>`:''}</div><div class="text-xs text-slate-500"><b>Nota:</b> ${escapeHTML(r.order.id)} · ${escapeHTML(formatDateID(r.order.date))}</div><div class="text-xs text-slate-600"><b>Tanggal transaksi pembayaran:</b> ${escapeHTML(formatDateID(r.date))} · ${escapeHTML(r.method)}</div><div class="text-xs text-slate-500"><b>Dicatat pada:</b> ${escapeHTML(formatPaymentRecordedAt(r.recordedAt))}</div>${r.reference?`<div class="text-xs text-slate-600"><b>Referensi:</b> ${escapeHTML(r.reference)}</div>`:''}${r.note?`<div class="text-xs text-slate-500 mt-1"><b>Catatan:</b> ${escapeHTML(r.note)}</div>`:''}<div class="mt-2 flex flex-wrap gap-2"><button type="button" onclick="printPaymentReceipt('${escapeJS(r.order.id)}','${escapeJS(r.pay.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold"><i class="fa-solid fa-receipt mr-1"></i>Cetak Kwitansi</button><button type="button" onclick="openEditOrderPayment('${escapeJS(r.order.id)}','${escapeJS(r.pay.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i>Edit</button><button type="button" onclick="deleteOrderPayment('${escapeJS(r.order.id)}','${escapeJS(r.pay.id)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Hapus</button></div></div><b class="text-emerald-700 whitespace-nowrap">${formatRupiah(r.amount)}</b></div>`;
+                return `<div class="receivable-search-item border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-search="${escapeHTML(searchText)}"><div class="min-w-0"><div class="font-bold text-sm">${escapeHTML(r.customer)}${r.reseller?` <span class="text-indigo-600">· ${escapeHTML(r.reseller)}</span>`:''}</div><div class="text-xs text-slate-500"><b>Nota:</b> ${escapeHTML(r.order.id)} · ${escapeHTML(formatDateID(r.order.date))}</div><div class="text-xs text-slate-600"><b>Tanggal transaksi pembayaran:</b> ${escapeHTML(formatDateID(r.date))} · ${escapeHTML(r.method)}</div><div class="text-xs text-slate-500"><b>Dicatat pada:</b> ${escapeHTML(formatPaymentRecordedAt(r.recordedAt))}</div>${r.reference?`<div class="text-xs text-slate-600"><b>Referensi:</b> ${escapeHTML(r.reference)}</div>`:''}${r.note?`<div class="text-xs text-slate-500 mt-1"><b>Catatan:</b> ${escapeHTML(r.note)}</div>`:''}<div class="mt-2 flex flex-wrap gap-2"><button type="button" onclick="printPaymentReceipt('${escapeJS(r.order.id)}','${escapeJS(r.pay.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold"><i class="fa-solid fa-receipt mr-1"></i>Cetak Kwitansi</button><button type="button" onclick="openEditOrderPayment('${escapeJS(r.order.id)}','${escapeJS(r.pay.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i>Edit</button><button type="button" onclick="deleteOrderPayment('${escapeJS(r.order.id)}','${escapeJS(r.pay.id)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Hapus</button></div></div><div class="sm:text-right"><b class="text-emerald-700">${formatRupiah(r.amount)}</b>${r.installment ? '<div class="text-xs font-semibold text-slate-600">Cicilan</div>' : ''}</div></div>`;
             }).join('') || '<p class="text-sm text-slate-500 border rounded-xl p-4">Tidak ada pembayaran yang cocok dengan filter.</p>';
             const count = document.getElementById('payment-history-count');
-            if (count) count.textContent = `${rows.length} pembayaran · Total ${formatRupiah(rows.reduce((sum,r)=>sum+r.amount,0))}`;
+            count.textContent = `${rows.length} pembayaran`;
+            const totals = summarizePaymentHistory(rows);
+            document.getElementById('payment-history-total').textContent = formatRupiah(totals.received);
+            document.getElementById('payment-history-installments').textContent = formatRupiah(totals.installments);
         }
         function resetPaymentHistoryFilters() {
             ['payment-history-search','payment-history-from','payment-history-to','payment-history-method'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
@@ -7156,7 +7193,7 @@ function createShippingLabelPdf(output) {
             try {
                 const fresh=await refreshLatestCloudBeforePrint();
                 if(!fresh) return showToast('Data belum berhasil disegarkan dari cloud. Periksa koneksi sebelum mencetak.','error');
-                const freshRows=getFilteredPaymentHistoryRecords().sort(comparePaymentRecordChronology);
+                const freshRows=getFilteredPaymentHistoryRecords();
                 if(!freshRows.length) return showToast('Tidak ada riwayat pembayaran setelah sinkronisasi.','info');
                 const from=document.getElementById('payment-history-from')?.value||'';
                 const to=document.getElementById('payment-history-to')?.value||'';
@@ -7165,7 +7202,7 @@ function createShippingLabelPdf(output) {
                 const c=appState.company||{};
                 const docNo=createPrintDocumentNumber('RBP',JSON.stringify({from,to,method,search,ids:freshRows.map(r=>[r.order.id,r.pay.id,r.date,r.recordedAt,r.amount])}));
                 const printDate=new Date().toLocaleString('id-ID',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
-                const total=freshRows.reduce((sum,r)=>sum+r.amount,0);
+                const totals = summarizePaymentHistory(freshRows);
                 const rangeLabel=from||to?`${from?formatDateID(from):'Awal'} s.d. ${to?formatDateID(to):'Sekarang'}`:'Semua tanggal';
                 const paymentRows=freshRows.map((r,index)=>{
                     const paymentDate=r.date?formatPaymentRecordedAt(r.date):'Tidak tercatat';
@@ -7174,7 +7211,7 @@ function createShippingLabelPdf(output) {
                 }).join('');
                 const qrId='payment-recap-director-qr';
                 const area=document.getElementById('reseller-bill-print-area');
-                area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode transaksi:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method||'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search||'Semua data')}<br><b>Jumlah transaksi pembayaran:</b> ${freshRows.length}</div><table data-print-table="Daftar Riwayat Pembayaran" class="payment-history-table" style="width:100%;border-collapse:collapse;table-layout:fixed"><caption class="print-table-caption">Daftar Riwayat Pembayaran</caption><colgroup><col style="width:2%"><col style="width:11%"><col style="width:15%"><col style="width:15%"><col style="width:13%"><col style="width:8%"><col style="width:11%"><col style="width:17%"><col style="width:8%"></colgroup><thead><tr><th>No.</th><th>Nota / Tanggal Nota</th><th>Tanggal &amp; Waktu Pembayaran</th><th>Tanggal &amp; Waktu Dicatat</th><th>Pelanggan / Reseller</th><th>Metode</th><th>Referensi</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>${paymentRows}</tbody><tfoot><tr><th colspan="8" style="text-align:right">TOTAL PEMBAYARAN PADA FILTER</th><th>${formatRupiah(total)}</th></tr></tfoot></table><div class="payment-recap-footer"><div>Setiap baris merupakan satu transaksi pembayaran. Urutan berdasarkan tanggal dan waktu pembayaran, lalu tanggal dan waktu pencatatan. Tidak ada pengelompokan berdasarkan nota.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
+                area.innerHTML=`<section class="payment-recap-page">${renderStandardDocumentHeader(c,'REKAP RIWAYAT PEMBAYARAN',docNo,printDate)}<div class="payment-recap-meta"><b>Periode transaksi:</b> ${escapeHTML(rangeLabel)} &nbsp; <b>Metode:</b> ${escapeHTML(method||'Semua metode')} &nbsp; <b>Kata kunci:</b> ${escapeHTML(search||'Semua data')}<br><b>Jumlah transaksi pembayaran:</b> ${freshRows.length}</div><table data-print-table="Daftar Riwayat Pembayaran" class="payment-history-table" style="width:100%;border-collapse:collapse;table-layout:fixed"><caption class="print-table-caption">Daftar Riwayat Pembayaran</caption><colgroup><col style="width:2%"><col style="width:11%"><col style="width:15%"><col style="width:15%"><col style="width:13%"><col style="width:8%"><col style="width:11%"><col style="width:17%"><col style="width:8%"></colgroup><thead><tr><th>No.</th><th>Nota / Tanggal Nota</th><th>Tanggal &amp; Waktu Pembayaran</th><th>Tanggal &amp; Waktu Dicatat</th><th>Pelanggan / Reseller</th><th>Metode</th><th>Referensi</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>${paymentRows}</tbody><tfoot><tr><th colspan="8" style="text-align:right">TOTAL PEMBAYARAN PADA FILTER</th><th>${formatRupiah(totals.received)}</th></tr><tr><th colspan="8" style="text-align:right">TOTAL CICILAN DITERIMA</th><th>${formatRupiah(totals.installments)}</th></tr></tfoot></table><div class="payment-recap-footer"><div>Setiap baris merupakan satu transaksi pembayaran. Urutan berdasarkan tanggal dan waktu pembayaran, lalu tanggal dan waktu pencatatan. Tidak ada pengelompokan berdasarkan nota.</div>${renderStandardDocumentSignature(c,qrId,{signatureClass:'payment-recap-sign'})}</div></section>`;
                 const payload=buildDocumentVerificationPayload(c,docNo,'REKAP RIWAYAT PEMBAYARAN');
                 void renderHighContrastQRCode(qrId,payload);
                 const titleEl=document.getElementById('bill-preview-title'); if(titleEl) titleEl.textContent='Pratinjau Rekap Riwayat Pembayaran';
