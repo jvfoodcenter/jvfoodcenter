@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="pengaturan-cloud-admin-lebar">
+    <meta name="jv-release" content="jarak-judul-seragam">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -2201,7 +2201,7 @@ License: bitstream-vera
                 </div>
             </header>
 
-            <main id="workspace-main" class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+            <main id="workspace-main" class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
 
                 <!-- ==================== TAB 1: MENU ORDERAN ==================== -->
                 <section id="tab-orderan" class="tab-section space-y-6">
@@ -6417,6 +6417,7 @@ function createShippingLabelPdf(output) {
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('main-app').classList.remove('hidden');
             initAppUI();
+            window.scrollTo(0, 0);
         }
 
         function logoutAdmin() {
