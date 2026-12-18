@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="urut-data-master">
+    <meta name="jv-release" content="urut-data-master-dan-paket">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -4780,7 +4780,7 @@ function createShippingLabelPdf(output) {
                 .map(value => Date.parse(value || '')).find(Number.isFinite);
             if (createdAt !== undefined) return createdAt;
             // ID lama yang dibuat dengan Date.now() menyimpan tanggal input awal.
-            const timestamp = String(record.id || '').match(/^(?:PROD|CUST|RES|CR)-(\d{13})(?:-|$)/);
+            const timestamp = String(record.id || '').match(/^(?:PROD|CUST|RES|CR|BND)-(\d{13})(?:-|$)/);
             return timestamp ? Number(timestamp[1]) : null;
         }
 
@@ -4805,7 +4805,7 @@ function createShippingLabelPdf(output) {
         function mountWorkspaceFilters() {
             const targets = [
                 ['products-tbody', 'Cari produk', 'Nama atau keterangan produk', renderProductsTable],
-                ['bundle-list-body', 'Cari paket produk', 'Nama paket atau barang di dalamnya'],
+                ['bundle-list-body', 'Cari paket produk', 'Nama paket atau barang di dalamnya', renderProductBundles],
                 ['customers-tbody', 'Cari pelanggan', 'Nama, nomor, atau alamat', renderCustomersTable],
                 ['resellers-tbody', 'Cari reseller', 'Nama, nomor, atau alamat', renderResellersTable],
                 ['shipping-history', 'Cari riwayat resi', 'Nomor resi, nomor nota, penerima, atau kurir'],
@@ -5091,7 +5091,8 @@ function createShippingLabelPdf(output) {
         }
         async function saveProductBundle(event) {
             event.preventDefault();
-            const id = document.getElementById('bundle-id').value || `BND-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+            const now = new Date();
+            const id = document.getElementById('bundle-id').value || `BND-${now.getTime()}-${Math.random().toString(36).slice(2,7)}`;
             const name = document.getElementById('bundle-name').value.trim();
             const items = [...document.querySelectorAll('#bundle-composition-rows .bundle-composition-row')].map(row => ({productId:row.querySelector('.bundle-product')?.value || '', qty:Number(row.querySelector('.bundle-qty')?.value)||0})).filter(x => x.productId && Number.isInteger(x.qty) && x.qty > 0);
             if (!name) return showToast('Nama paket wajib diisi.','warning');
@@ -5103,10 +5104,14 @@ function createShippingLabelPdf(output) {
             const discountType = document.getElementById('bundle-discount-type')?.value || 'nominal';
             const discountValue = Math.max(0, Number(document.getElementById('bundle-discount-value')?.value) || 0);
             if (discountType === 'percent' && discountValue > 100) return showToast('Diskon persen paket maksimal 100%.','warning');
-            const bundle = {id,name,items,usage:document.getElementById('bundle-usage').value,flexibility:document.getElementById('bundle-flexibility').value,priceMode,fixedPrice,discountType,discountValue,active:document.getElementById('bundle-active').checked,updatedAt:new Date().toISOString()};
+            const bundle = {id,name,items,usage:document.getElementById('bundle-usage').value,flexibility:document.getElementById('bundle-flexibility').value,priceMode,fixedPrice,discountType,discountValue,active:document.getElementById('bundle-active').checked,updatedAt:now.toISOString()};
             const index = (appState.productBundles||[]).findIndex(x=>String(x.id)===String(id));
             if (!Array.isArray(appState.productBundles)) appState.productBundles=[];
-            if (index>=0) appState.productBundles[index]=bundle; else appState.productBundles.unshift(bundle);
+            if (index >= 0) {
+                appState.productBundles[index] = { ...appState.productBundles[index], ...bundle };
+            } else {
+                appState.productBundles.unshift({ ...bundle, createdAt: now.toISOString() });
+            }
             const saved = await saveState();
             if (saved) { renderProductBundles(); refreshOrderDropdowns(); resetProductBundleForm(); showToast('Paket produk berhasil disimpan.','success'); }
         }
@@ -5129,7 +5134,8 @@ function createShippingLabelPdf(output) {
         function renderProductBundles() {
             const body=document.getElementById('bundle-list-body'); if(!body)return;
             const bundles=appState.productBundles||[]; const count=document.getElementById('bundle-count'); if(count)count.textContent=`${bundles.length} paket`;
-            body.innerHTML=bundles.length?bundles.map(b=>{const computedTotal=(b.items||[]).reduce((sum,i)=>{const p=(appState.products||[]).find(x=>String(x.id)===String(i.productId));return sum+(p?getProductSellingPrice(p)*(Number(i.qty)||0):0)},0);const displayPrice=b.priceMode==='fixed'?(Number(b.fixedPrice)||0):computedTotal;const rawDiscount=b.discountType==='percent'?displayPrice*(Number(b.discountValue)||0)/100:(Number(b.discountValue)||0);const actualDiscount=Math.min(displayPrice,Math.max(0,rawDiscount));const finalPrice=Math.max(0,displayPrice-actualDiscount);return `<tr class="border-t border-slate-100"><td class="p-3 font-semibold">${escapeHTML(b.name)}${b.active===false?'<span class="block text-[10px] text-red-500">Nonaktif</span>':''}</td><td class="p-3 text-xs">${(b.items||[]).map(i=>{const p=(appState.products||[]).find(x=>x.id===i.productId);return `${escapeHTML(p?.name||'Produk tidak ditemukan')} × ${Number(i.qty)||0}`}).join('<br>')}</td><td class="p-3 text-xs">${b.usage==='regular'?'Penjualan':b.usage==='preorder'?'Pre-Order':'Penjualan & PO'}<br>${b.flexibility==='flexible'?'Fleksibel':'Tetap'}</td><td class="p-3 text-right text-xs"><div class="flex flex-col items-end gap-1.5 leading-tight"><div class="w-full"><span class="block text-[10px] text-slate-500">Harga Paket</span><span class="block font-semibold text-slate-700 whitespace-nowrap">${formatRupiah(displayPrice)}</span></div><div class="w-full"><span class="block text-[10px] text-rose-600">Diskon</span><span class="block font-medium text-rose-600 whitespace-nowrap">${formatRupiah(actualDiscount)}</span></div><div class="w-full border-t border-slate-200 pt-1.5"><span class="block text-[10px] font-semibold text-emerald-700">Setelah Diskon</span><span class="block text-sm font-bold text-emerald-700 whitespace-nowrap">${formatRupiah(finalPrice)}</span></div><span class="block text-[10px] text-slate-500">${b.priceMode==='fixed'?'Harga tetap':'Estimasi otomatis'}</span></div></td><td class="p-3 text-right whitespace-nowrap"><button type="button" onclick="editProductBundle('${escapeHTML(b.id)}')" class="text-indigo-600 font-semibold mr-2">Edit</button><button type="button" onclick="deleteProductBundle('${escapeHTML(b.id)}')" class="text-red-600 font-semibold">Hapus</button></td></tr>`}).join(''):'<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada paket.</td></tr>';
+            const sortedBundles = sortMasterRecords(bundles, body.id);
+            body.innerHTML=sortedBundles.length?sortedBundles.map(b=>{const computedTotal=(b.items||[]).reduce((sum,i)=>{const p=(appState.products||[]).find(x=>String(x.id)===String(i.productId));return sum+(p?getProductSellingPrice(p)*(Number(i.qty)||0):0)},0);const displayPrice=b.priceMode==='fixed'?(Number(b.fixedPrice)||0):computedTotal;const rawDiscount=b.discountType==='percent'?displayPrice*(Number(b.discountValue)||0)/100:(Number(b.discountValue)||0);const actualDiscount=Math.min(displayPrice,Math.max(0,rawDiscount));const finalPrice=Math.max(0,displayPrice-actualDiscount);return `<tr class="border-t border-slate-100"><td class="p-3 font-semibold">${escapeHTML(b.name)}${b.active===false?'<span class="block text-[10px] text-red-500">Nonaktif</span>':''}</td><td class="p-3 text-xs">${(b.items||[]).map(i=>{const p=(appState.products||[]).find(x=>x.id===i.productId);return `${escapeHTML(p?.name||'Produk tidak ditemukan')} × ${Number(i.qty)||0}`}).join('<br>')}</td><td class="p-3 text-xs">${b.usage==='regular'?'Penjualan':b.usage==='preorder'?'Pre-Order':'Penjualan & PO'}<br>${b.flexibility==='flexible'?'Fleksibel':'Tetap'}</td><td class="p-3 text-right text-xs"><div class="flex flex-col items-end gap-1.5 leading-tight"><div class="w-full"><span class="block text-[10px] text-slate-500">Harga Paket</span><span class="block font-semibold text-slate-700 whitespace-nowrap">${formatRupiah(displayPrice)}</span></div><div class="w-full"><span class="block text-[10px] text-rose-600">Diskon</span><span class="block font-medium text-rose-600 whitespace-nowrap">${formatRupiah(actualDiscount)}</span></div><div class="w-full border-t border-slate-200 pt-1.5"><span class="block text-[10px] font-semibold text-emerald-700">Setelah Diskon</span><span class="block text-sm font-bold text-emerald-700 whitespace-nowrap">${formatRupiah(finalPrice)}</span></div><span class="block text-[10px] text-slate-500">${b.priceMode==='fixed'?'Harga tetap':'Estimasi otomatis'}</span></div></td><td class="p-3 text-right whitespace-nowrap"><button type="button" onclick="editProductBundle('${escapeHTML(b.id)}')" class="text-indigo-600 font-semibold mr-2">Edit</button><button type="button" onclick="deleteProductBundle('${escapeHTML(b.id)}')" class="text-red-600 font-semibold">Hapus</button></td></tr>`}).join(''):'<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada paket.</td></tr>';
         }
         function refreshOrderBundleOptions() {
             const select=document.getElementById('order-bundle-select'); if(!select)return;
