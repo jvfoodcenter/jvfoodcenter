@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="jarak-judul-seragam">
+    <meta name="jv-release" content="urut-data-master">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -1613,6 +1613,16 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
         overflow-wrap: break-word;
     }
 
+    .master-list-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: .65rem;
+    }
+    .master-list-filters > label { flex: 3 1 13rem; min-width: 0; }
+    .master-list-filters > .master-list-sort { flex: 1 1 10rem; }
+    .master-list-filters :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; }
+
     .workspace-subnav {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
@@ -2829,9 +2839,11 @@ License: bitstream-vera
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="courier-service-input">Jenis / Layanan</label><input id="courier-service-input" maxlength="80" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Kurir internal, JNE, Grab, dll."></div>
                         </div>
                         <div class="flex flex-wrap gap-2"><button type="button" onclick="saveCourierMaster()" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i>Simpan Data Kurir</button><button type="button" onclick="resetCourierForm()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold">Kosongkan Form</button></div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1" for="courier-master-search">Cari Kurir Tersimpan</label>
-                            <input id="courier-master-search" type="search" oninput="renderCourierMaster()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Ketik nama, layanan, atau nomor WhatsApp kurir..." autocomplete="off">
+                        <div id="courier-master-filters" class="master-list-filters">
+                            <label class="block text-xs font-semibold text-slate-700">
+                                Cari Kurir Tersimpan
+                                <input id="courier-master-search" type="search" oninput="renderCourierMaster()" class="mt-1 block w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white" placeholder="Ketik nama, layanan, atau nomor WhatsApp kurir..." autocomplete="off">
+                            </label>
                         </div>
                         <div id="courier-master-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
                     </div>
@@ -4747,17 +4759,60 @@ function createShippingLabelPdf(output) {
             return terms.every(term => haystack.includes(term));
         }
 
+        function createMasterSortControl(listId, render) {
+            const label = document.createElement('label');
+            label.className = 'master-list-sort block text-xs font-semibold text-slate-700';
+            label.textContent = 'Urutkan berdasarkan';
+            const select = document.createElement('select');
+            select.id = listId + '-sort';
+            select.className = 'mt-1 block w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white';
+            select.add(new Option('Tanggal input terbaru', 'newest'));
+            select.add(new Option('Tanggal input terlama', 'oldest'));
+            select.add(new Option('Nama A–Z', 'name-asc'));
+            select.add(new Option('Nama Z–A', 'name-desc'));
+            select.addEventListener('change', render);
+            label.append(select);
+            return label;
+        }
+
+        function getMasterCreationTime(record) {
+            const createdAt = [record.createdAt, record.created_at]
+                .map(value => Date.parse(value || '')).find(Number.isFinite);
+            if (createdAt !== undefined) return createdAt;
+            // ID lama yang dibuat dengan Date.now() menyimpan tanggal input awal.
+            const timestamp = String(record.id || '').match(/^(?:PROD|CUST|RES|CR)-(\d{13})(?:-|$)/);
+            return timestamp ? Number(timestamp[1]) : null;
+        }
+
+        function sortMasterRecords(records, listId) {
+            const order = document.getElementById(listId + '-sort')?.value || 'newest';
+            if (order === 'name-asc' || order === 'name-desc') {
+                const collator = new Intl.Collator('id-ID', { numeric: true, sensitivity: 'base' });
+                const direction = order === 'name-asc' ? 1 : -1;
+                return [...records].sort((a, b) => direction * collator.compare(a.name || '', b.name || ''));
+            }
+            const direction = order === 'oldest' ? 1 : -1;
+            return records.map(record => ({ record, time: getMasterCreationTime(record) }))
+                .sort((a, b) => {
+                    // Pertahankan urutan tersimpan bagi entri tanpa tanggal input.
+                    if (a.time === null) return b.time === null ? 0 : 1;
+                    if (b.time === null) return -1;
+                    return direction * (a.time - b.time);
+                })
+                .map(entry => entry.record);
+        }
+
         function mountWorkspaceFilters() {
             const targets = [
-                ['products-tbody', 'Cari produk', 'Nama atau keterangan produk'],
+                ['products-tbody', 'Cari produk', 'Nama atau keterangan produk', renderProductsTable],
                 ['bundle-list-body', 'Cari paket produk', 'Nama paket atau barang di dalamnya'],
-                ['customers-tbody', 'Cari pelanggan', 'Nama, nomor, atau alamat'],
-                ['resellers-tbody', 'Cari reseller', 'Nama, nomor, atau alamat'],
+                ['customers-tbody', 'Cari pelanggan', 'Nama, nomor, atau alamat', renderCustomersTable],
+                ['resellers-tbody', 'Cari reseller', 'Nama, nomor, atau alamat', renderResellersTable],
                 ['shipping-history', 'Cari riwayat resi', 'Nomor resi, nomor nota, penerima, atau kurir'],
                 ['stock-recap-tbody', 'Cari stok', 'Nama produk'],
                 ['procurement-tbody', 'Cari kebutuhan belanja', 'Nama produk atau metode pengadaan']
             ];
-            for (const [id, label, hint] of targets) {
+            for (const [id, label, hint, renderSorted] of targets) {
                 const list = document.getElementById(id);
                 if (!list) continue;
                 const anchor = list.closest('table')?.parentElement || list;
@@ -4770,14 +4825,16 @@ function createShippingLabelPdf(output) {
                         if (record && !row.hidden) matches++;
                     }
                     return matches;
-                }, list);
+                }, list, renderSorted && createMasterSortControl(id, renderSorted));
             }
+            document.getElementById('courier-master-filters')
+                ?.append(createMasterSortControl('courier-master-list', renderCourierMaster));
             for (const input of document.querySelectorAll('#main-app input:is([type="date"], [type="month"])')) {
                 input.closest('.grid')?.classList.add('date-fields');
             }
         }
 
-        function addWorkspaceSearch(anchor, title, placeholder, filter, observed = null) {
+        function addWorkspaceSearch(anchor, title, placeholder, filter, observed = null, sortControl = null) {
             const panel = document.createElement('div');
             panel.className = 'px-4 py-2 space-y-1';
             const label = document.createElement('label');
@@ -4798,7 +4855,15 @@ function createShippingLabelPdf(output) {
             };
             input.addEventListener('input', update);
             label.append(input);
-            panel.append(label, result);
+            if (sortControl) {
+                const controls = document.createElement('div');
+                controls.className = 'master-list-filters';
+                controls.append(label, sortControl);
+                panel.append(controls);
+            } else {
+                panel.append(label);
+            }
+            panel.append(result);
             anchor.before(panel);
             if (observed) new MutationObserver(update).observe(observed, { childList: true });
         }
@@ -5698,7 +5763,8 @@ function createShippingLabelPdf(output) {
             const selectedCourierId = document.getElementById('shipping-courier-select')?.value || '';
             if (!list.length) { box.innerHTML = '<div class="text-xs text-slate-400 py-2">Belum ada data kurir. Tambahkan kurir agar dapat dipilih saat membuat resi.</div>'; populateShippingCourierSelect(selectedCourierId); return; }
             const search = (document.getElementById('courier-master-search')?.value || '').trim().toLowerCase();
-            const filtered = search ? list.filter(c => searchTermsMatch([c.name,c.service,c.phone].join(' '), search)) : list;
+            const matches = search ? list.filter(c => searchTermsMatch([c.name,c.service,c.phone].join(' '), search)) : list;
+            const filtered = sortMasterRecords(matches, box.id);
             box.innerHTML = filtered.length ? filtered.map(c => `<div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-3 ${c.active===false?'opacity-60':''}"><div class="min-w-0 text-xs"><strong class="block text-slate-800">${escapeHTML(c.name)}</strong><span class="text-slate-500">${escapeHTML(c.service || 'Kurir')} · ${escapeHTML(c.phone || 'Tanpa nomor')}</span><div class="mt-1 ${c.active===false?'text-amber-600':'text-emerald-700'}">${c.active===false?'Tidak aktif':'Aktif'}</div></div><div class="flex gap-1 shrink-0"><button type="button" onclick="editCourierMaster('${escapeJS(c.id)}')" class="px-2.5 py-2 rounded-lg border border-slate-200 text-slate-600 text-[11px]">Edit</button><button type="button" onclick="toggleCourierActive('${escapeJS(c.id)}')" class="px-2.5 py-2 rounded-lg border border-slate-200 text-slate-600 text-[11px]">${c.active===false?'Aktifkan':'Nonaktifkan'}</button></div></div>`).join('') : '<div class="text-xs text-slate-400 py-3">Kurir tidak ditemukan. Coba kata kunci lain.</div>';
             populateShippingCourierSelect(selectedCourierId);
         }
@@ -8483,7 +8549,7 @@ function createShippingLabelPdf(output) {
             const resellers = appState.resellers || [];
             if (badge) badge.textContent = `${resellers.length} Reseller`;
             if (!rows) return;
-            rows.innerHTML = resellers.length ? resellers.map(r => `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-bold">${escapeHTML(r.name)}</td><td class="py-3 px-4 text-xs">${escapeHTML(r.contact || '-')}</td><td class="py-3 px-4 text-xs">${escapeHTML(r.address || '-')}</td><td class="py-3 px-4 text-center whitespace-nowrap"><button type="button" onclick="editReseller('${escapeJS(r.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-600 text-xs mr-1"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteReseller('${escapeJS(r.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('') : `<tr><td colspan="4" class="py-8 text-center text-slate-400 text-xs">Belum ada data reseller.</td></tr>`;
+            rows.innerHTML = resellers.length ? sortMasterRecords(resellers, rows.id).map(r => `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-bold">${escapeHTML(r.name)}</td><td class="py-3 px-4 text-xs">${escapeHTML(r.contact || '-')}</td><td class="py-3 px-4 text-xs">${escapeHTML(r.address || '-')}</td><td class="py-3 px-4 text-center whitespace-nowrap"><button type="button" onclick="editReseller('${escapeJS(r.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-600 text-xs mr-1"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteReseller('${escapeJS(r.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('') : `<tr><td colspan="4" class="py-8 text-center text-slate-400 text-xs">Belum ada data reseller.</td></tr>`;
             refreshResellerOrderOptions();
             const filter = document.getElementById('filter-reseller');
             if (filter) { const prev = filter.value; filter.innerHTML = `<option value="">Semua Reseller</option>` + resellers.map(r => `<option value="${escapeHTML(r.name)}">${escapeHTML(r.name)}</option>`).join(''); if (prev) filter.value = prev; }
@@ -8498,8 +8564,12 @@ function createShippingLabelPdf(output) {
             if (!name) return;
             const duplicate = (appState.resellers || []).some(r => r.name.toLowerCase() === name.toLowerCase() && r.id !== id);
             if (duplicate) { showToast('Nama reseller sudah terdaftar.', 'warning'); return; }
-            if (id) { const i = appState.resellers.findIndex(r => r.id === id); if (i >= 0) appState.resellers[i] = { id, name, contact, address }; }
-            else { appState.resellers = appState.resellers || []; appState.resellers.push({ id: 'RES-' + Date.now(), name, contact, address }); }
+            if (id) { const i = appState.resellers.findIndex(r => r.id === id); if (i >= 0) appState.resellers[i] = { ...appState.resellers[i], name, contact, address }; }
+            else {
+                appState.resellers = appState.resellers || [];
+                const now = new Date();
+                appState.resellers.push({ id: 'RES-' + now.getTime(), name, contact, address, createdAt: now.toISOString() });
+            }
             saveState(); resetResellerForm(); renderResellersTable(); populateSalesCustomerFilter();
             showToast('Data reseller berhasil disimpan.', 'success');
         }
@@ -8550,7 +8620,7 @@ function createShippingLabelPdf(output) {
                 tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 text-xs">Belum ada data pelanggan.</td></tr>`;
                 return;
             }
-            tbody.innerHTML = appState.customers.map(c => `
+            tbody.innerHTML = sortMasterRecords(appState.customers, tbody.id).map(c => `
                 <tr class="hover:bg-slate-50">
                     <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHTML(c.name)}</td>
                     <td class="py-3.5 px-4 text-xs text-brand-700 font-semibold">${escapeHTML(c.contact)}</td>
@@ -8577,7 +8647,7 @@ function createShippingLabelPdf(output) {
             if (id) {
                 const idx = appState.customers.findIndex(c => c.id === id);
                 if (idx > -1) {
-                    appState.customers[idx] = { id, name, contact, address };
+                    appState.customers[idx] = { ...appState.customers[idx], name, contact, address };
                     showToast('Data pelanggan diperbarui!', 'success');
                 }
             } else {
@@ -8591,7 +8661,8 @@ function createShippingLabelPdf(output) {
                     showToast('Pelanggan dengan nama dan nomor kontak tersebut sudah terdaftar. Silakan edit data yang ada.', 'warning');
                     return;
                 }
-                appState.customers.push({ id: 'CUST-' + Date.now(), name, contact, address });
+                const now = new Date();
+                appState.customers.push({ id: 'CUST-' + now.getTime(), name, contact, address, createdAt: now.toISOString() });
                 showToast('Pelanggan baru ditambahkan!', 'success');
             }
 
@@ -8639,7 +8710,7 @@ function createShippingLabelPdf(output) {
                 return;
             }
 
-            tbody.innerHTML = appState.products.map(p => {
+            tbody.innerHTML = sortMasterRecords(appState.products, tbody.id).map(p => {
                 const margin = p.price - p.cost;
                 return `
                     <tr class="hover:bg-slate-50">
@@ -8696,7 +8767,8 @@ function createShippingLabelPdf(output) {
                     showToast('Data produk diperbarui!', 'success');
                 }
             } else {
-                appState.products.push({ id: 'PROD-' + Date.now(), name, stock, cost, price, procurementMethod, minStock });
+                const now = new Date();
+                appState.products.push({ id: 'PROD-' + now.getTime(), name, stock, cost, price, procurementMethod, minStock, createdAt: now.toISOString() });
                 showToast('Produk baru ditambahkan!', 'success');
             }
 
