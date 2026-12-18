@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="urut-data-master-dan-paket">
+    <meta name="jv-release" content="pemisah-ribuan-input">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -2290,7 +2290,7 @@ License: bitstream-vera
                                     </div>
                                     <div class="col-span-4 sm:col-span-2 min-w-0">
                                         <label for="order-bundle-qty" class="block whitespace-nowrap text-[10px] sm:text-[11px] font-semibold text-indigo-800 mb-1">Jumlah paket</label>
-                                        <input id="order-bundle-qty" type="number" min="1" step="1" value="" placeholder="" class="w-full px-3 py-2.5 rounded-xl border border-indigo-200 text-sm bg-white">
+                                        <input id="order-bundle-qty" type="text" inputmode="numeric" data-grouped-number="integer" pattern="[0-9]+(?:[.][0-9]{3})*" value="" placeholder="" class="w-full px-3 py-2.5 rounded-xl border border-indigo-200 text-sm bg-white">
                                     </div>
                                     <div class="col-span-8 sm:col-span-4 min-w-0"><button type="button" onclick="addSelectedBundleToCart()" class="w-full px-3 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700"><i class="fa-solid fa-layer-group mr-1"></i> Tambah Paket</button></div>
                                     <p class="col-span-12 text-[10px] text-indigo-700">Isi paket otomatis diuraikan menjadi produk satu per satu. Komposisi dapat disesuaikan lagi melalui keranjang.</p>
@@ -2306,11 +2306,11 @@ License: bitstream-vera
                                     </div>
                                     <div class="sm:col-span-3 min-w-0">
                                         <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="order-unit-price">Harga Satuan (Rp)</label>
-                                        <input type="number" id="order-unit-price" oninput="calcLinePreview()" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                        <input type="text" inputmode="decimal" data-grouped-number="decimal" id="order-unit-price" oninput="calcLinePreview()" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     </div>
                                     <div class="sm:col-span-2 min-w-0">
                                         <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="order-qty">Kuantitas</label>
-                                        <input type="number" id="order-qty" min="1" step="1" inputmode="numeric" value="" placeholder="Isi jumlah" oninput="calcLinePreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                        <input type="text" inputmode="numeric" data-grouped-number="integer" pattern="[0-9]+(?:[.][0-9]{3})*" id="order-qty" value="" placeholder="Isi jumlah" oninput="calcLinePreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     </div>
                                     <div class="sm:col-span-2 order-line-actions">
                                         <button type="button" id="order-line-submit" onclick="addOrderItem()" class="py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm shadow-sm transition">Tambah</button>
@@ -2361,7 +2361,7 @@ License: bitstream-vera
                                             <option value="nominal">Nominal (Rp)</option>
                                             <option value="percent">Persen (%)</option>
                                         </select>
-                                        <input type="number" id="order-discount-value" min="0" value="" oninput="recalculateOrderTotals()" placeholder="Kosong = Rp 0"
+                                        <input type="text" inputmode="decimal" data-grouped-number="decimal" id="order-discount-value" value="" oninput="recalculateOrderTotals()" placeholder="Kosong = Rp 0"
                                             class="w-32 px-3 py-2 rounded-xl border border-slate-200 text-sm text-right font-semibold bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     </div>
                                 </div>
@@ -2509,7 +2509,7 @@ License: bitstream-vera
                             <div class="finance-fields">
                                 <label class="finance-field text-xs font-semibold text-slate-600">Tanggal pencatatan<span class="date-control"><input id="finance-pt-entry-date" type="date"></span></label>
                                 <select id="finance-pt-entry-kind" class="finance-field-control"><option value="expense">Beban operasional</option><option value="purchase">Pembelian persediaan</option><option value="asset">Pembelian aset tetap</option><option value="capital">Setoran modal</option><option value="loan-in">Pinjaman diterima</option><option value="loan-out">Pembayaran pokok pinjaman</option><option value="payable">Utang pembelian</option><option value="owner-draw">Penarikan pemilik</option><option value="other-income">Pendapatan lain</option><option value="transfer">Transfer kas / bank</option></select>
-                                <input id="finance-pt-entry-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                <input id="finance-pt-entry-amount" type="text" inputmode="decimal" data-grouped-number="decimal" placeholder="Nominal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                                 <select id="finance-pt-entry-account" class="finance-field-control"><option value="cash">Kas</option><option value="bank">Bank</option><option value="payable">Utang / belum dibayar</option></select>
                                 <input id="finance-pt-entry-party" type="text" placeholder="Pemasok / penerima / sumber dana" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                                 <input id="finance-pt-entry-note" type="text" placeholder="Keterangan / nomor bukti" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
@@ -2517,13 +2517,13 @@ License: bitstream-vera
                             <button type="button" onclick="savePTFinancialEntry()" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white">Simpan Pencatatan</button>
                             <div class="border-t border-indigo-100 pt-3"><h4 class="font-bold text-sm">Saldo Awal Usaha Berbadan Hukum</h4><p class="text-xs text-slate-600 mb-2">Isi berdasarkan bukti pada awal kegiatan Usaha Berbadan Hukum. Jangan masukkan omzet; saldo awal bukan pendapatan.</p>
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                    <input id="finance-open-cash" type="number" min="0" placeholder="Kas awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                                    <input id="finance-open-bank" type="number" min="0" placeholder="Bank awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                                    <input id="finance-open-inventory" type="number" min="0" placeholder="Persediaan awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                                    <input id="finance-open-receivables" type="number" min="0" placeholder="Piutang awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                                    <input id="finance-open-fixed" type="number" min="0" placeholder="Aset tetap awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                                    <input id="finance-open-liabilities" type="number" min="0" placeholder="Utang awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                                    <input id="finance-open-equity" type="number" min="0" placeholder="Modal awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-cash" type="text" inputmode="decimal" data-grouped-number="decimal" placeholder="Kas awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-bank" type="text" inputmode="decimal" data-grouped-number="decimal" placeholder="Bank awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-inventory" type="text" inputmode="decimal" data-grouped-number="decimal" placeholder="Persediaan awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-receivables" type="text" inputmode="decimal" data-grouped-number="decimal" placeholder="Piutang awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-fixed" type="text" inputmode="decimal" data-grouped-number="decimal" placeholder="Aset tetap awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-liabilities" type="text" inputmode="decimal" data-grouped-number="decimal" placeholder="Utang awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                    <input id="finance-open-equity" type="text" inputmode="decimal" data-grouped-number="decimal" placeholder="Modal awal (Rp)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                                 </div><button type="button" onclick="saveFinancialOpeningBalance()" class="mt-2 rounded-lg border border-indigo-300 bg-white px-4 py-2 text-xs font-bold text-indigo-800">Simpan Saldo Awal</button><p class="text-[11px] text-amber-700 mt-2">Saldo awal tersimpan terpisah. Neraca tetap diberi keterangan belum lengkap bila nilai belum direkonsiliasi; jangan memasukkan pembelian stok di sini jika sudah tercatat pada modul pembelian.</p>
                             </div>
                         </div>
@@ -2531,12 +2531,12 @@ License: bitstream-vera
                             <div class="rounded-xl border border-slate-200 p-4 space-y-3">
                                 <h3 class="font-bold text-sm text-slate-800">Catat Biaya Operasional</h3>
                                 <div class="finance-entry-fields"><label class="finance-field text-xs font-semibold text-slate-600">Tanggal biaya<span class="date-control"><input id="finance-expense-date" type="date"></span></label><label class="finance-field text-xs font-semibold text-slate-600">Kategori biaya<select id="finance-expense-category" class="finance-field-control"><option>Listrik</option><option>Kemasan</option><option>Transportasi</option><option>Gaji / Tenaga Kerja</option><option>Sewa</option><option>Perawatan</option><option>Promosi</option><option>Lainnya</option></select></label></div>
-                                <input id="finance-expense-description" type="text" placeholder="Keterangan biaya" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-expense-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('expense')" class="w-full rounded-lg bg-rose-600 hover:bg-rose-700 text-white py-2.5 text-sm font-bold">Simpan Biaya</button>
+                                <input id="finance-expense-description" type="text" placeholder="Keterangan biaya" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-expense-amount" type="text" inputmode="decimal" data-grouped-number="decimal" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('expense')" class="w-full rounded-lg bg-rose-600 hover:bg-rose-700 text-white py-2.5 text-sm font-bold">Simpan Biaya</button>
                             </div>
                             <div class="rounded-xl border border-slate-200 p-4 space-y-3">
                                 <h3 class="font-bold text-sm text-slate-800">Catat Pemasukan Lain</h3>
                                 <div class="finance-entry-fields"><label class="finance-field text-xs font-semibold text-slate-600">Tanggal pemasukan<span class="date-control"><input id="finance-income-date" type="date"></span></label><label class="finance-field text-xs font-semibold text-slate-600">Kategori pemasukan<select id="finance-income-category" class="finance-field-control"><option>Pendapatan jasa</option><option>Pengembalian dana</option><option>Pendapatan lainnya</option></select></label></div>
-                                <input id="finance-income-description" type="text" placeholder="Keterangan pemasukan" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-income-amount" type="number" min="1" step="1" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('income')" class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 text-sm font-bold">Simpan Pemasukan</button>
+                                <input id="finance-income-description" type="text" placeholder="Keterangan pemasukan" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><input id="finance-income-amount" type="text" inputmode="decimal" data-grouped-number="decimal" placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"><button type="button" onclick="saveFinancialEntry('income')" class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 text-sm font-bold">Simpan Pemasukan</button>
                             </div>
                         </div>
                         <div class="rounded-xl border border-slate-200 overflow-hidden"><div class="p-4 border-b border-slate-100"><h3 class="font-bold text-sm text-slate-800">Riwayat Biaya & Pemasukan Lain</h3><p class="text-xs text-slate-500">Data ini tersimpan terpisah dari nota penjualan.</p></div><div class="overflow-x-auto"><table class="min-w-full text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 text-left">Tanggal</th><th class="p-3 text-left">Jenis</th><th class="p-3 text-left">Kategori / Keterangan</th><th class="p-3 text-right">Nominal</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="finance-entries-tbody"><tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan.</td></tr></tbody></table></div></div>
@@ -3121,11 +3121,11 @@ License: bitstream-vera
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="bundle-price-mode">Pengaturan Harga</label><select id="bundle-price-mode" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"><option value="auto">Otomatis dari harga produk</option><option value="fixed">Harga paket tetap</option></select></div>
-                                <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="bundle-price">Harga Paket (Rp)</label><input id="bundle-price" type="number" min="0" step="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Isi jika harga tetap"></div>
+                                <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="bundle-price">Harga Paket (Rp)</label><input id="bundle-price" type="text" inputmode="numeric" data-grouped-number="integer" pattern="[0-9]+(?:[.][0-9]{3})*" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Isi jika harga tetap"></div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-amber-100 bg-amber-50/50 p-3">
                                 <div><label class="block text-xs font-semibold text-amber-800 mb-1" for="bundle-discount-type">Jenis Diskon Paket</label><select id="bundle-discount-type" class="w-full px-3 py-2.5 rounded-xl border border-amber-200 text-sm bg-white"><option value="nominal">Nominal (Rp) per paket</option><option value="percent">Persen (%)</option></select></div>
-                                <div><label class="block text-xs font-semibold text-amber-800 mb-1" for="bundle-discount-value">Diskon Paket</label><input id="bundle-discount-value" type="number" min="0" step="1" value="" class="w-full px-3 py-2.5 rounded-xl border border-amber-200 text-sm bg-white" placeholder="Kosong = tanpa diskon"></div>
+                                <div><label class="block text-xs font-semibold text-amber-800 mb-1" for="bundle-discount-value">Diskon Paket</label><input id="bundle-discount-value" type="text" inputmode="numeric" data-grouped-number="integer" pattern="[0-9]+(?:[.][0-9]{3})*" value="" class="w-full px-3 py-2.5 rounded-xl border border-amber-200 text-sm bg-white" placeholder="Kosong = tanpa diskon"></div>
                             </div>
                             <div class="border-t border-slate-100 pt-3 space-y-2"><div class="flex items-center justify-between"><h3 class="text-xs font-bold text-slate-700">Komposisi Produk</h3><button type="button" onclick="addBundleCompositionRow()" class="text-xs font-bold text-indigo-600">+ Tambah Barang</button></div><div id="bundle-composition-rows" class="space-y-2"></div></div>
                             <label class="flex items-center gap-2 text-xs text-slate-600"><input id="bundle-active" type="checkbox" checked class="rounded"> Paket aktif dan dapat dipilih</label>
@@ -3152,7 +3152,7 @@ License: bitstream-vera
 
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1" for="product-stock">Jumlah Stok Tersedia</label>
-                                <input type="number" id="product-stock" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                <input type="text" inputmode="numeric" data-grouped-number="integer" pattern="[0-9]+(?:[.][0-9]{3})*" id="product-stock" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                             </div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
@@ -3164,18 +3164,18 @@ License: bitstream-vera
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1" for="product-min-stock">Batas Minimum Stok</label>
-                                    <input type="number" id="product-min-stock" min="0" value="5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                                    <input type="text" inputmode="numeric" data-grouped-number="integer" pattern="[0-9]+(?:[.][0-9]{3})*" id="product-min-stock" value="5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1" for="product-cost">Harga Modal (Rp)</label>
-                                    <input type="number" id="product-cost" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                    <input type="text" inputmode="numeric" data-grouped-number="integer" pattern="[0-9]+(?:[.][0-9]{3})*" id="product-cost" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1" for="product-price">Harga Jual (Rp)</label>
-                                    <input type="number" id="product-price" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                    <input type="text" inputmode="numeric" data-grouped-number="integer" pattern="[0-9]+(?:[.][0-9]{3})*" id="product-price" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                 </div>
                             </div>
 
@@ -3371,7 +3371,7 @@ License: bitstream-vera
             <input type="hidden" id="payment-edit-id">
             <p id="payment-order-title" class="text-xs text-slate-500"></p>
             <div class="grid grid-cols-3 gap-2 text-xs"><div class="bg-slate-50 rounded-lg p-2"><span class="text-slate-500">Total</span><b id="payment-total" class="block"></b></div><div class="bg-slate-50 rounded-lg p-2"><span class="text-slate-500">Dibayar</span><b id="payment-paid" class="block"></b></div><div class="bg-amber-50 rounded-lg p-2"><span class="text-amber-700">Sisa</span><b id="payment-balance" class="block"></b></div></div>
-            <div><label class="block text-xs font-semibold mb-1" for="payment-amount">Nominal pembayaran (Rp)</label><input type="number" min="1" step="1" id="payment-amount" class="w-full px-3 py-2.5 border rounded-xl" required></div>
+            <div><label class="block text-xs font-semibold mb-1" for="payment-amount">Nominal pembayaran (Rp)</label><input type="text" inputmode="decimal" data-grouped-number="decimal" id="payment-amount" class="w-full px-3 py-2.5 border rounded-xl" required></div>
             <div><label class="block text-xs font-semibold mb-1" for="payment-date">Tanggal transaksi pembayaran</label><span class="date-control"><input type="date" id="payment-date"></span></div>
             <div><label class="block text-xs font-semibold mb-1" for="payment-method">Metode pembayaran</label><select id="payment-method" class="w-full px-3 py-2.5 border rounded-xl"><option value="Tunai">Tunai</option><option value="Transfer Bank">Transfer Bank</option><option value="QRIS">QRIS</option><option value="E-Wallet">E-Wallet</option><option value="Lainnya">Lainnya</option></select></div>
             <div><label class="block text-xs font-semibold mb-1" for="payment-reference">No. referensi / ID transaksi (opsional)</label><input type="text" id="payment-reference" maxlength="120" autocomplete="off" class="w-full px-3 py-2.5 border rounded-xl" placeholder="Contoh: nomor referensi transfer / ID QRIS"></div>
@@ -3854,6 +3854,72 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             const val = Math.round(Number(num) || 0);
             return 'Rp ' + val.toLocaleString('id-ID');
         }
+
+        const groupedNumberField = 'input[data-grouped-number]';
+        const groupedNumberPattern = /^-?(?:(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d*)?|,\d+)$/;
+        const groupedNumberFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 20 });
+
+        function readGroupedNumber(field) {
+            const input = typeof field === 'string' ? document.getElementById(field) : field;
+            const value = input?.value.trim() || '';
+            if (!groupedNumberPattern.test(value)) return NaN;
+            const number = Number(value.replace(/\./g, '').replace(',', '.'));
+            if (Math.abs(number) > Number.MAX_SAFE_INTEGER) return NaN;
+            return input.dataset.groupedNumber === 'decimal' || Number.isInteger(number) ? number : NaN;
+        }
+
+        function formatGroupedNumber(value) {
+            if (value == null || value === '') return '';
+            const number = Number(value);
+            return Number.isFinite(number) ? groupedNumberFormatter.format(number) : '';
+        }
+
+        document.addEventListener('input', event => {
+            const field = event.target;
+            if (!field.matches?.(groupedNumberField) || event.isComposing) return;
+            const value = field.value;
+            const ungrouped = value.replace(/\./g, '');
+            if (!/^-?\d*(?:,\d*)?$/.test(ungrouped)) return;
+            const [integer, fraction] = ungrouped.split(',');
+            const formatted = integer.replace(/\B(?=(\d{3})+(?!\d))/g, '.') +
+                (fraction === undefined ? '' : ',' + fraction);
+            if (value === formatted) return;
+
+            const offset = value.slice(0, field.selectionStart).replace(/\./g, '').length;
+            let caret = 0;
+            for (let seen = 0; caret < formatted.length && seen < offset; caret++) {
+                if (formatted[caret] !== '.') seen++;
+            }
+            field.value = formatted;
+            field.setSelectionRange(caret, caret);
+        }, true);
+
+        document.addEventListener('beforeinput', event => {
+            const field = event.target;
+            if (!field.matches?.(groupedNumberField) || !event.cancelable || event.isComposing) return;
+            const { selectionStart: caret, selectionEnd, value } = field;
+            if (caret !== selectionEnd) return;
+            const backward = event.inputType === 'deleteContentBackward' && value[caret - 1] === '.';
+            const forward = event.inputType === 'deleteContentForward' && value[caret] === '.';
+            if (!backward && !forward) return;
+            event.preventDefault();
+            // Hapus digit di sebelah pemisah supaya titik tidak muncul kembali di posisi yang sama.
+            field.setRangeText('', backward ? caret - 2 : caret, backward ? caret : caret + 2, 'start');
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+
+        document.addEventListener('paste', event => {
+            const field = event.target;
+            if (!field.matches?.(groupedNumberField) || !event.clipboardData) return;
+            const text = event.clipboardData.getData('text/plain').trim().replace(/^Rp\.?\s*/i, '');
+            event.preventDefault();
+            if (!groupedNumberPattern.test(text)) {
+                showToast('Gunakan titik untuk ribuan dan koma untuk desimal.', 'warning');
+                return;
+            }
+            field.setRangeText(text, field.selectionStart, field.selectionEnd, 'end');
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+        });
 
         function isSafeImageSrc(srcVal) {
             if (!srcVal || typeof srcVal !== 'string') return false;
@@ -4989,7 +5055,7 @@ function createShippingLabelPdf(output) {
             const priceInput = document.getElementById('order-unit-price');
             const selectedProd = (appState.products || []).find(p => p.id === (productSelect ? productSelect.value : ''));
             if (selectedProd && priceInput && priceInput.value === '') {
-                priceInput.value = getProductSellingPrice(selectedProd);
+                priceInput.value = formatGroupedNumber(getProductSellingPrice(selectedProd));
             }
             updateProductStockHint();
             refreshOrderBundleOptions();
@@ -5042,7 +5108,7 @@ function createShippingLabelPdf(output) {
             const price = document.getElementById('order-unit-price');
             // Saat pilihan produk dikosongkan, jangan biarkan harga produk
             // sebelumnya tertinggal di formulir.
-            if (price) price.value = product ? getProductSellingPrice(product) : '';
+            if (price) price.value = product ? formatGroupedNumber(getProductSellingPrice(product)) : '';
             updateProductStockHint();
             calcLinePreview();
         }
@@ -5057,8 +5123,8 @@ function createShippingLabelPdf(output) {
         }
 
         function calcLinePreview() {
-            const price = Math.max(0, Number(document.getElementById('order-unit-price')?.value) || 0);
-            const qty = Math.max(0, Number(document.getElementById('order-qty')?.value) || 0);
+            const price = Math.max(0, readGroupedNumber('order-unit-price') || 0);
+            const qty = Math.max(0, readGroupedNumber('order-qty') || 0);
             const preview = document.getElementById('line-total-preview');
             if (preview) preview.textContent = formatRupiah(price * qty);
         }
@@ -5072,7 +5138,7 @@ function createShippingLabelPdf(output) {
             const rowId = `bundle-composition-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
             const options = (appState.products || []).map(p => `<option value="${escapeHTML(p.id)}" data-search="${escapeHTML(p.name)}" ${p.id === productId ? 'selected' : ''}>${escapeHTML(p.name)}</option>`).join('');
             const selectedProduct = (appState.products || []).find(p => String(p.id) === String(productId));
-            row.innerHTML = `<div class="col-span-8 relative"><input type="search" id="${rowId}-search" class="bundle-product-search w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="Ketik nama produk..." autocomplete="off" value="${selectedProduct ? escapeHTML(selectedProduct.name) : ''}" onfocus="showOrderSuggestions('${rowId}-select','${rowId}-search')" oninput="filterOrderSelect('${rowId}-select','${rowId}-search');showOrderSuggestions('${rowId}-select','${rowId}-search')"><select id="${rowId}-select" class="bundle-product hidden" style="display:none !important" aria-hidden="true" tabindex="-1"><option value="">-- Pilih produk --</option>${options}</select></div><div class="col-span-3"><input class="bundle-qty w-full px-2 py-2 rounded-lg border border-slate-200 text-xs" type="number" min="1" step="1" value="${qty === '' || qty == null ? '' : Math.max(1, Number(qty)||1)}" placeholder="Kuantitas" aria-label="Jumlah produk"></div><div class="col-span-1 text-right"><button type="button" class="text-red-500 px-1" aria-label="Hapus barang" onclick="this.closest('.bundle-composition-row').remove()"><i class="fa-solid fa-trash"></i></button></div>`;
+            row.innerHTML = `<div class="col-span-8 relative"><input type="search" id="${rowId}-search" class="bundle-product-search w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="Ketik nama produk..." autocomplete="off" value="${selectedProduct ? escapeHTML(selectedProduct.name) : ''}" onfocus="showOrderSuggestions('${rowId}-select','${rowId}-search')" oninput="filterOrderSelect('${rowId}-select','${rowId}-search');showOrderSuggestions('${rowId}-select','${rowId}-search')"><select id="${rowId}-select" class="bundle-product hidden" style="display:none !important" aria-hidden="true" tabindex="-1"><option value="">-- Pilih produk --</option>${options}</select></div><div class="col-span-3"><input class="bundle-qty w-full px-2 py-2 rounded-lg border border-slate-200 text-xs" type="text" inputmode="numeric" data-grouped-number="integer" pattern="[0-9]+(?:[.][0-9]{3})*" value="${qty === '' || qty == null ? '' : formatGroupedNumber(Math.max(1, Number(qty)||1))}" placeholder="Kuantitas" aria-label="Jumlah produk"></div><div class="col-span-1 text-right"><button type="button" class="text-red-500 px-1" aria-label="Hapus barang" onclick="this.closest('.bundle-composition-row').remove()"><i class="fa-solid fa-trash"></i></button></div>`;
             host.appendChild(row);
             if (productId) {
                 const select = row.querySelector('.bundle-product');
@@ -5094,15 +5160,17 @@ function createShippingLabelPdf(output) {
             const now = new Date();
             const id = document.getElementById('bundle-id').value || `BND-${now.getTime()}-${Math.random().toString(36).slice(2,7)}`;
             const name = document.getElementById('bundle-name').value.trim();
-            const items = [...document.querySelectorAll('#bundle-composition-rows .bundle-composition-row')].map(row => ({productId:row.querySelector('.bundle-product')?.value || '', qty:Number(row.querySelector('.bundle-qty')?.value)||0})).filter(x => x.productId && Number.isInteger(x.qty) && x.qty > 0);
+            const items = [...document.querySelectorAll('#bundle-composition-rows .bundle-composition-row')].map(row => ({productId:row.querySelector('.bundle-product')?.value || '', qty:readGroupedNumber(row.querySelector('.bundle-qty'))})).filter(x => x.productId && Number.isSafeInteger(x.qty) && x.qty > 0);
             if (!name) return showToast('Nama paket wajib diisi.','warning');
             if (!items.length) return showToast('Tambahkan minimal satu produk ke paket.','warning');
             if (new Set(items.map(x=>x.productId)).size !== items.length) return showToast('Produk yang sama cukup dibuat satu baris; sesuaikan jumlahnya.','warning');
             const priceMode = document.getElementById('bundle-price-mode').value;
-            const fixedPrice = Number(document.getElementById('bundle-price').value)||0;
+            const fixedPrice = readGroupedNumber('bundle-price') || 0;
             if (priceMode === 'fixed' && fixedPrice <= 0) return showToast('Isi harga paket tetap lebih dari Rp0.','warning');
             const discountType = document.getElementById('bundle-discount-type')?.value || 'nominal';
-            const discountValue = Math.max(0, Number(document.getElementById('bundle-discount-value')?.value) || 0);
+            const discountField = document.getElementById('bundle-discount-value');
+            const discountValue = discountField.value ? readGroupedNumber(discountField) : 0;
+            if (!Number.isSafeInteger(discountValue) || discountValue < 0) return showToast('Diskon paket harus berupa angka nol atau lebih.','warning');
             if (discountType === 'percent' && discountValue > 100) return showToast('Diskon persen paket maksimal 100%.','warning');
             const bundle = {id,name,items,usage:document.getElementById('bundle-usage').value,flexibility:document.getElementById('bundle-flexibility').value,priceMode,fixedPrice,discountType,discountValue,active:document.getElementById('bundle-active').checked,updatedAt:now.toISOString()};
             const index = (appState.productBundles||[]).findIndex(x=>String(x.id)===String(id));
@@ -5119,8 +5187,8 @@ function createShippingLabelPdf(output) {
             const b=(appState.productBundles||[]).find(x=>String(x.id)===String(id)); if(!b)return;
             document.getElementById('bundle-id').value=b.id; document.getElementById('bundle-name').value=b.name||'';
             document.getElementById('bundle-usage').value=b.usage||'both'; document.getElementById('bundle-flexibility').value=b.flexibility||'fixed';
-            document.getElementById('bundle-price-mode').value=b.priceMode||'auto'; document.getElementById('bundle-price').value=b.fixedPrice||'';
-            document.getElementById('bundle-discount-type').value=b.discountType||'nominal'; document.getElementById('bundle-discount-value').value=Number(b.discountValue)||'';
+            document.getElementById('bundle-price-mode').value=b.priceMode||'auto'; document.getElementById('bundle-price').value=formatGroupedNumber(b.fixedPrice||'');
+            document.getElementById('bundle-discount-type').value=b.discountType||'nominal'; document.getElementById('bundle-discount-value').value=formatGroupedNumber(b.discountValue||'');
             document.getElementById('bundle-active').checked=b.active!==false; document.getElementById('bundle-form-title').textContent='Edit Paket Produk';
             const host=document.getElementById('bundle-composition-rows'); host.innerHTML=''; (b.items||[]).forEach(x=>addBundleCompositionRow(x.productId,x.qty));
             document.getElementById('bundle-name').focus();
@@ -5149,7 +5217,7 @@ function createShippingLabelPdf(output) {
         }
         function addSelectedBundleToCart() {
             const id=document.getElementById('order-bundle-select')?.value; const bundle=(appState.productBundles||[]).find(b=>String(b.id)===String(id));
-            const packQty=Number(document.getElementById('order-bundle-qty')?.value)||0;
+            const packQty=readGroupedNumber('order-bundle-qty');
             if(!bundle)return showToast('Pilih paket terlebih dahulu.','warning');
             if(!Number.isSafeInteger(packQty)||packQty<1)return showToast('Jumlah paket minimal 1.','warning');
             const preorder=document.getElementById('order-fulfillment-mode')?.value==='preorder';
@@ -5168,10 +5236,10 @@ function createShippingLabelPdf(output) {
             const discountTypeEl = document.getElementById('order-discount-type');
             const discountValueEl = document.getElementById('order-discount-value');
             const currentSubtotal = currentCart.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
-            let currentDiscountInput = Math.max(0, Number(discountValueEl?.value) || 0);
+            let currentDiscountInput = Math.max(0, readGroupedNumber(discountValueEl) || 0);
             if (discountTypeEl?.value === 'percent') currentDiscountInput = currentSubtotal * Math.min(100, currentDiscountInput) / 100;
             if (discountTypeEl) discountTypeEl.value = 'nominal';
-            if (discountValueEl) discountValueEl.value = (currentDiscountInput + addedBundleDiscount).toFixed(0);
+            if (discountValueEl) discountValueEl.value = formatGroupedNumber(Math.round(currentDiscountInput + addedBundleDiscount));
             const bundleDiscountEl = document.getElementById('order-bundle-discount-amount');
             if (bundleDiscountEl) bundleDiscountEl.value = '0';
             let remaining=desiredTotal;
@@ -5220,7 +5288,7 @@ function createShippingLabelPdf(output) {
                 qtyInput?.focus();
                 return showToast('Kuantitas wajib diisi sebelum menambahkan produk.', 'warning');
             }
-            const rawQty = Number(qtyText);
+            const rawQty = readGroupedNumber(qtyInput);
             if (!Number.isSafeInteger(rawQty) || rawQty < 1) {
                 qtyInput?.focus();
                 return showToast('Kuantitas harus berupa bilangan bulat minimal 1.', 'warning');
@@ -5228,9 +5296,13 @@ function createShippingLabelPdf(output) {
             const qty = rawQty;
             if (!product) return showToast('Pilih produk terlebih dahulu.', 'warning');
             const priceInput = document.getElementById('order-unit-price');
-            const enteredPrice = priceInput.valueAsNumber;
+            const enteredPrice = readGroupedNumber(priceInput);
+            if (priceInput.value && (!Number.isFinite(enteredPrice) || enteredPrice < 0)) {
+                priceInput.focus();
+                return showToast('Isi harga satuan dengan angka minimal Rp0.', 'warning');
+            }
             const price = Number.isFinite(enteredPrice) && enteredPrice > 0 ? enteredPrice : getProductSellingPrice(product);
-            priceInput.value = price;
+            priceInput.value = formatGroupedNumber(price);
 
             const stockWarning = getOrderLineStockWarning(id, qty);
             if (stockWarning) return showToast(stockWarning, 'warning');
@@ -5338,8 +5410,8 @@ function createShippingLabelPdf(output) {
             const item = currentCart[index];
             if (!item) return;
             const button = input.previousElementSibling;
-            const price = input.valueAsNumber;
-            if (input.value !== '' || input.validity.badInput) {
+            const price = readGroupedNumber(input);
+            if (input.value !== '') {
                 if (!Number.isFinite(price) || price < 0) {
                     showToast('Isi harga satuan dengan angka minimal Rp0.', 'warning');
                 } else if (price !== Number(item.unitPrice)) {
@@ -5352,7 +5424,7 @@ function createShippingLabelPdf(output) {
                     }
                 }
             }
-            input.value = item.unitPrice;
+            input.value = formatGroupedNumber(item.unitPrice);
             button.textContent = formatRupiah(item.unitPrice);
             button.setAttribute('aria-label', `Ubah harga satuan ${item.productName}: ${button.textContent}`);
             input.hidden = true;
@@ -5362,7 +5434,7 @@ function createShippingLabelPdf(output) {
         function handleOrderCartPriceKey(event, index, input) {
             if (event.key !== 'Enter' && event.key !== 'Escape') return;
             event.preventDefault();
-            if (event.key === 'Escape') input.value = currentCart[index].unitPrice;
+            if (event.key === 'Escape') input.value = formatGroupedNumber(currentCart[index].unitPrice);
             input.blur();
             input.previousElementSibling.focus({ preventScroll: true });
         }
@@ -5376,14 +5448,14 @@ function createShippingLabelPdf(output) {
         function updateOrderItemQuantity(index, input) {
             const item = currentCart[index];
             if (!item) return;
-            const qty = input.valueAsNumber;
+            const qty = readGroupedNumber(input);
             if (qty === Number(item.qty)) return;
 
             const warning = !Number.isSafeInteger(qty) || qty < 1
                 ? 'Kuantitas harus berupa bilangan bulat minimal 1.'
                 : getOrderLineStockWarning(item.productId, qty, item);
             if (warning) {
-                input.value = item.qty;
+                input.value = formatGroupedNumber(item.qty);
                 return showToast(warning, 'warning');
             }
 
@@ -5406,14 +5478,14 @@ function createShippingLabelPdf(output) {
                         <span class="order-cart-mobile-label" aria-hidden="true">Harga satuan</span>
                         <button type="button" class="order-cart-link" onclick="openOrderCartPrice(this)"
                             aria-label="Ubah harga satuan ${escapeHTML(item.productName)}: ${formatRupiah(item.unitPrice)}">${formatRupiah(item.unitPrice)}</button>
-                        <input class="order-cart-field order-cart-price-input" type="number" min="0" step="any" inputmode="decimal"
-                            value="${escapeHTML(item.unitPrice)}" aria-label="Harga satuan ${escapeHTML(item.productName)}"
+                        <input class="order-cart-field order-cart-price-input" type="text" inputmode="decimal" data-grouped-number="decimal"
+                            value="${formatGroupedNumber(item.unitPrice)}" aria-label="Harga satuan ${escapeHTML(item.productName)}"
                             onblur="closeOrderCartPrice(${i}, this)" onkeydown="handleOrderCartPriceKey(event, ${i}, this)" hidden>
                     </td>
                     <td class="order-cart-qty py-3 px-3 text-center" role="cell">
                         <span class="order-cart-mobile-label" aria-hidden="true">Jumlah</span>
-                        <input class="order-cart-field order-cart-qty-input" type="number" min="1" step="1" inputmode="numeric"
-                            value="${escapeHTML(item.qty)}" aria-label="Kuantitas ${escapeHTML(item.productName)}"
+                        <input class="order-cart-field order-cart-qty-input" type="text" inputmode="numeric" data-grouped-number="integer" pattern="[0-9]+(?:[.][0-9]{3})*"
+                            value="${formatGroupedNumber(item.qty)}" aria-label="Kuantitas ${escapeHTML(item.productName)}"
                             onchange="updateOrderItemQuantity(${i}, this)"
                             onkeydown="if (event.key === 'Enter') { event.preventDefault(); updateOrderItemQuantity(${i}, this); }">
                     </td>
@@ -5438,7 +5510,7 @@ function createShippingLabelPdf(output) {
             const subtotal = currentCart.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
             const type = document.getElementById('order-discount-type')?.value || 'nominal';
             const discInputEl = document.getElementById('order-discount-value');
-            let input = String(discInputEl?.value ?? '').trim() === '' ? 0 : Math.max(0, Number(discInputEl.value) || 0);
+            let input = Math.max(0, readGroupedNumber(discInputEl) || 0);
             if (type === 'percent' && input > 100) {
                 input = 100;
                 if (discInputEl) discInputEl.value = 100;
@@ -5533,7 +5605,7 @@ function createShippingLabelPdf(output) {
             const savedSubtotal = Math.max(0, Number(order.subtotal) || 0);
             const savedNotaDiscount = savedType === 'percent' ? savedSubtotal * Math.min(100, savedDiscountInput) / 100 : savedDiscountInput;
             document.getElementById('order-discount-type').value = 'nominal';
-            document.getElementById('order-discount-value').value = (savedNotaDiscount + savedBundleDiscountAmount) > 0 ? (savedNotaDiscount + savedBundleDiscountAmount).toFixed(0) : '';
+            document.getElementById('order-discount-value').value = (savedNotaDiscount + savedBundleDiscountAmount) > 0 ? formatGroupedNumber(Math.round(savedNotaDiscount + savedBundleDiscountAmount)) : '';
             const savedBundleDiscount = document.getElementById('order-bundle-discount-amount');
             if (savedBundleDiscount) savedBundleDiscount.value = '0';
 
@@ -5589,6 +5661,12 @@ function createShippingLabelPdf(output) {
             const preorderMode = document.getElementById('order-fulfillment-mode')?.value === 'preorder';
             if (!customer && !existingOrder) return showToast('Pilih pelanggan terlebih dahulu.', 'warning');
             if (!currentCart.length) return showToast('Tambahkan minimal satu produk.', 'warning');
+            const discountField = document.getElementById('order-discount-value');
+            const discountValue = readGroupedNumber(discountField);
+            if (discountField.value && (!Number.isFinite(discountValue) || discountValue < 0)) {
+                discountField.focus();
+                return showToast('Isi potongan harga dengan angka nol atau lebih.', 'warning');
+            }
 
             const qtyByProduct = new Map();
             for (const item of currentCart) {
@@ -5662,7 +5740,7 @@ function createShippingLabelPdf(output) {
                 fulfillmentStatus: updatedItems.some(item => item.preorderQty > 0) ? 'Menunggu pembelian/produksi' : 'Siap dipenuhi',
                 items: updatedItems, subtotal: totals.subtotal,
                 discountType: document.getElementById('order-discount-type').value,
-                discountInput: Number(document.getElementById('order-discount-value').value) || 0,
+                discountInput: readGroupedNumber(discountField) || 0,
                 bundleDiscountAmount: 0,
                 discountAmount: totals.discount, grandTotal: totals.grandTotal
             };
@@ -6795,7 +6873,7 @@ function createShippingLabelPdf(output) {
             const date=document.getElementById(prefix+'-date')?.value;
             const category=document.getElementById(prefix+'-category')?.value||'Lainnya';
             const description=(document.getElementById(prefix+'-description')?.value||'').trim();
-            const amount=Number(document.getElementById(prefix+'-amount')?.value);
+            const amount=readGroupedNumber(prefix+'-amount');
             if(!date||!Number.isFinite(amount)||amount<=0) return showToast('Tanggal dan nominal lebih dari nol wajib diisi.','warning');
             if(!Array.isArray(appState.financialEntries)) appState.financialEntries=[];
             appState.financialEntries.push({id:'FIN-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),type,date,category,description,amount,bookMode:getFinancialBookSettings().mode==='pt'?'pt':'business',createdAt:new Date().toISOString()});
@@ -6810,7 +6888,7 @@ function createShippingLabelPdf(output) {
             if(getFinancialBookSettings().mode!=='pt') return showToast('Pilih mode Pembukuan Berbadan Hukum terlebih dahulu.','warning');
             const date=document.getElementById('finance-pt-entry-date')?.value||businessDate();
             const kind=document.getElementById('finance-pt-entry-kind')?.value||'expense';
-            const amount=Number(document.getElementById('finance-pt-entry-amount')?.value);
+            const amount=readGroupedNumber('finance-pt-entry-amount');
             if(!Number.isFinite(amount)||amount<=0) return showToast('Nominal harus lebih dari nol.','warning');
             const account=document.getElementById('finance-pt-entry-account')?.value||'cash';
             const party=(document.getElementById('finance-pt-entry-party')?.value||'').trim();
@@ -6823,7 +6901,13 @@ function createShippingLabelPdf(output) {
         async function saveFinancialOpeningBalance() {
             if(getFinancialBookSettings().mode!=='pt') return showToast('Pilih Pembukuan Berbadan Hukum untuk mengisi saldo awal.','warning');
             const ids={cash:'finance-open-cash',bank:'finance-open-bank',inventory:'finance-open-inventory',receivables:'finance-open-receivables',fixedAssets:'finance-open-fixed',liabilities:'finance-open-liabilities',equity:'finance-open-equity'};
-            const values={}; for(const [key,id] of Object.entries(ids)){const raw=document.getElementById(id)?.value;const n=raw===''||raw==null?0:Number(raw);if(!Number.isFinite(n)||n<0)return showToast('Saldo awal harus berupa angka nol atau lebih.','warning');values[key]=n;}
+            const values = {};
+            for (const [key, id] of Object.entries(ids)) {
+                const field = document.getElementById(id);
+                const amount = field?.value ? readGroupedNumber(field) : 0;
+                if (!Number.isFinite(amount) || amount < 0) return showToast('Saldo awal harus berupa angka nol atau lebih.','warning');
+                values[key] = amount;
+            }
             const existing=(appState.financialEntries||[]).find(x=>x&&x.type==='opening-balance'&&x.bookMode==='pt');
             if(!Array.isArray(appState.financialEntries)) appState.financialEntries=[];
             appState.financialEntries=appState.financialEntries.filter(x=>!(x&&x.type==='opening-balance'&&x.bookMode==='pt'));
@@ -6833,7 +6917,7 @@ function createShippingLabelPdf(output) {
         function loadFinancialOpeningBalanceForm() {
             const open=(appState.financialEntries||[]).find(x=>x&&x.type==='opening-balance'&&x.bookMode==='pt')||{};
             const ids={cash:'finance-open-cash',bank:'finance-open-bank',inventory:'finance-open-inventory',receivables:'finance-open-receivables',fixedAssets:'finance-open-fixed',liabilities:'finance-open-liabilities',equity:'finance-open-equity'};
-            for(const [key,id] of Object.entries(ids)){const el=document.getElementById(id);if(el&&open[key]!=null)el.value=open[key];}
+            for(const [key,id] of Object.entries(ids)){const el=document.getElementById(id);if(el&&open[key]!=null)el.value=formatGroupedNumber(open[key]);}
         }
 
         function openFinancePrintPreview(html, title, docNo, docType, qrId) {
@@ -7129,8 +7213,7 @@ function createShippingLabelPdf(output) {
             document.getElementById('payment-total').textContent = formatRupiah(order.grandTotal || 0);
             document.getElementById('payment-paid').textContent = formatRupiah(getOrderPaid(order));
             document.getElementById('payment-balance').textContent = formatRupiah(balance);
-            document.getElementById('payment-amount').value = balance;
-            document.getElementById('payment-amount').max = balance;
+            document.getElementById('payment-amount').value = formatGroupedNumber(balance);
             document.getElementById('payment-note').value = '';
             document.getElementById('payment-reference').value = '';
             document.getElementById('payment-date').value = businessDate();
@@ -7151,8 +7234,7 @@ function createShippingLabelPdf(output) {
             document.getElementById('payment-total').textContent = formatRupiah(order.grandTotal || 0);
             document.getElementById('payment-paid').textContent = formatRupiah(paidWithoutThis);
             document.getElementById('payment-balance').textContent = formatRupiah(editableBalance);
-            document.getElementById('payment-amount').value = Number(payment.amount) || 0;
-            document.getElementById('payment-amount').max = editableBalance;
+            document.getElementById('payment-amount').value = formatGroupedNumber(Number(payment.amount) || 0);
             document.getElementById('payment-date').value = payment.date || businessDate();
             document.getElementById('payment-method').value = payment.method || 'Tunai';
             document.getElementById('payment-note').value = payment.note || '';
@@ -7175,7 +7257,7 @@ function createShippingLabelPdf(output) {
             order.paymentHistory = Array.isArray(order.paymentHistory) ? order.paymentHistory : [];
             const editIndex = editId ? order.paymentHistory.findIndex(p => String(p.id) === String(editId)) : -1;
             if (editId && editIndex < 0) return showToast('Catatan pembayaran tidak ditemukan.', 'error');
-            const amount = Math.round(Number(document.getElementById('payment-amount').value) || 0);
+            const amount = Math.round(readGroupedNumber('payment-amount'));
             const oldAmount = editIndex >= 0 ? Math.max(0, Number(order.paymentHistory[editIndex].amount) || 0) : 0;
             const paidWithoutThis = getOrderPaid(order) - oldAmount;
             const maxAllowed = Math.max(0, (Number(order.grandTotal) || 0) - paidWithoutThis);
@@ -8747,9 +8829,9 @@ function createShippingLabelPdf(output) {
             const id = document.getElementById('product-id').value;
             const name = document.getElementById('product-name').value.trim();
             if (!name) return showToast('Nama produk wajib diisi.', 'warning');
-            const rawStock = Number(document.getElementById('product-stock').value);
-            const rawCost = Number(document.getElementById('product-cost').value);
-            const rawPrice = Number(document.getElementById('product-price').value);
+            const rawStock = readGroupedNumber('product-stock');
+            const rawCost = readGroupedNumber('product-cost');
+            const rawPrice = readGroupedNumber('product-price');
             if (!Number.isFinite(rawStock) || rawStock < 0 || !Number.isInteger(rawStock)) {
                 return showToast('Jumlah stok harus bilangan bulat 0 atau lebih.', 'warning');
             }
@@ -8760,8 +8842,9 @@ function createShippingLabelPdf(output) {
             const cost = rawCost;
             const price = rawPrice;
             const procurementMethod = document.getElementById('product-procurement-method')?.value === 'make' ? 'make' : 'buy';
-            const minStock = Math.max(0, Number(document.getElementById('product-min-stock')?.value) || 0);
-            if (!Number.isInteger(minStock)) return showToast('Batas minimum stok harus bilangan bulat 0 atau lebih.', 'warning');
+            const minStockField = document.getElementById('product-min-stock');
+            const minStock = minStockField.value ? readGroupedNumber(minStockField) : 0;
+            if (!Number.isInteger(minStock) || minStock < 0) return showToast('Batas minimum stok harus bilangan bulat 0 atau lebih.', 'warning');
 
             if (price < cost) {
                 showToast('Perhatian: Harga jual lebih rendah dari harga modal (margin negatif).', 'warning');
@@ -8789,11 +8872,11 @@ function createShippingLabelPdf(output) {
             if (!p) return;
             document.getElementById('product-id').value = p.id;
             document.getElementById('product-name').value = p.name;
-            document.getElementById('product-stock').value = p.stock;
-            document.getElementById('product-cost').value = p.cost;
-            document.getElementById('product-price').value = p.price;
+            document.getElementById('product-stock').value = formatGroupedNumber(p.stock);
+            document.getElementById('product-cost').value = formatGroupedNumber(p.cost);
+            document.getElementById('product-price').value = formatGroupedNumber(p.price);
             document.getElementById('product-procurement-method').value = p.procurementMethod || 'buy';
-            document.getElementById('product-min-stock').value = Number(p.minStock) || 0;
+            document.getElementById('product-min-stock').value = formatGroupedNumber(Number(p.minStock) || 0);
             document.getElementById('product-form-title').textContent = 'Edit Data Produk';
             document.getElementById('cancel-edit-product-btn').classList.remove('hidden');
         }
