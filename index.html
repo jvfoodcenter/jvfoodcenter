@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="pemisah-ribuan-input">
+    <meta name="jv-release" content="harga-grosir-otomatis">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -2306,7 +2306,7 @@ License: bitstream-vera
                                     </div>
                                     <div class="sm:col-span-3 min-w-0">
                                         <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="order-unit-price">Harga Satuan (Rp)</label>
-                                        <input type="text" inputmode="decimal" data-grouped-number="decimal" id="order-unit-price" oninput="calcLinePreview()" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                        <input type="text" inputmode="decimal" data-grouped-number="decimal" id="order-unit-price" oninput="onOrderManualPriceInput(this)" aria-describedby="order-price-tier-info" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     </div>
                                     <div class="sm:col-span-2 min-w-0">
                                         <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="order-qty">Kuantitas</label>
@@ -2316,9 +2316,10 @@ License: bitstream-vera
                                         <button type="button" id="order-line-submit" onclick="addOrderItem()" class="py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm shadow-sm transition">Tambah</button>
                                     </div>
                                 </div>
-                                <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+                                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-slate-500 pt-1">
                                     <span id="product-stock-hint">Sisa stok tersedia: -</span>
                                     <span>Jumlah per Produk: <strong id="line-total-preview" class="text-slate-800">Rp 0</strong></span>
+                                    <span id="order-price-tier-info" class="w-full text-brand-700" aria-live="polite" hidden></span>
                                 </div>
                             </div>
 
@@ -3179,6 +3180,17 @@ License: bitstream-vera
                                 </div>
                             </div>
 
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="min-w-0">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1" for="product-wholesale-price">Harga Grosir (Rp)</label>
+                                    <input type="text" inputmode="numeric" data-grouped-number="integer" pattern="[0-9]+(?:[.][0-9]{3})*" id="product-wholesale-price" aria-describedby="product-wholesale-hint" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                                <div class="min-w-0">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1" for="product-wholesale-min">Minimum Grosir</label>
+                                    <input type="text" inputmode="numeric" data-grouped-number="integer" pattern="[0-9]+(?:[.][0-9]{3})*" id="product-wholesale-min" aria-describedby="product-wholesale-hint" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                                <p id="product-wholesale-hint" class="col-span-2 text-xs text-slate-500">Isi kedua kolom untuk menerapkan harga grosir per unit secara otomatis.</p>
+                            </div>
                             <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm shadow-sm transition">
                                 <i class="fa-solid fa-box-open mr-1.5"></i> Simpan Data Produk
                             </button>
@@ -3201,6 +3213,7 @@ License: bitstream-vera
                                             <th class="py-3.5 px-4 text-center">Jumlah Stok</th>
                                             <th class="py-3.5 px-4 text-right">Harga Modal</th>
                                             <th class="py-3.5 px-4 text-right">Harga Jual</th>
+                                            <th class="py-3.5 px-4 text-right">Harga Grosir</th>
                                             <th class="py-3.5 px-4 text-right">Margin/Unit</th>
                                             <th class="py-3.5 px-4 text-center">Aksi</th>
                                         </tr>
@@ -5052,11 +5065,7 @@ function createShippingLabelPdf(output) {
             filterOrderSelect('order-customer-select', 'order-customer-search');
             filterOrderSelect('order-product-select', 'order-product-search');
             refreshResellerOrderOptions();
-            const priceInput = document.getElementById('order-unit-price');
-            const selectedProd = (appState.products || []).find(p => p.id === (productSelect ? productSelect.value : ''));
-            if (selectedProd && priceInput && priceInput.value === '') {
-                priceInput.value = formatGroupedNumber(getProductSellingPrice(selectedProd));
-            }
+            if (!productSelect?.value) delete document.getElementById('order-unit-price').dataset.manualPrice;
             updateProductStockHint();
             refreshOrderBundleOptions();
             calcLinePreview();
@@ -5102,15 +5111,50 @@ function createShippingLabelPdf(output) {
             return parsed.length ? parsed[0] : 0;
         }
 
+        function getProductWholesale(product) {
+            const price = Number(product?.wholesalePrice);
+            const minQty = Number(product?.wholesaleMinQty);
+            return Number.isSafeInteger(price) && price > 0 && Number.isSafeInteger(minQty) && minQty > 0
+                ? { price, minQty } : null;
+        }
+
+        function getCartProductPricingQty(productId) {
+            return currentCart.reduce((total, item) => {
+                if (item.productId !== productId || !['auto', 'manual'].includes(item.pricingMode)) return total;
+                return total + (Number(item.qty) || 0);
+            }, 0);
+        }
+
+        function getAutomaticProductPrice(product, qty) {
+            const wholesale = getProductWholesale(product);
+            return wholesale && qty >= wholesale.minQty
+                ? { unitPrice: wholesale.price, priceTier: 'wholesale' }
+                : { unitPrice: getProductSellingPrice(product), priceTier: 'retail' };
+        }
+
+        function refreshCartProductPricing(productId) {
+            const product = (appState.products || []).find(p => p.id === productId);
+            if (!product) return [];
+            const rate = getAutomaticProductPrice(product, getCartProductPricingQty(productId));
+            const changed = [];
+            currentCart.forEach((item, index) => {
+                if (item.productId !== productId || item.pricingMode !== 'auto' || item.priceTier === rate.priceTier) return;
+                Object.assign(item, rate, { total: rate.unitPrice * item.qty });
+                changed.push(index);
+            });
+            return changed;
+        }
+
         function onSelectOrderProduct() {
-            const id = document.getElementById('order-product-select')?.value || '';
-            const product = (appState.products || []).find(p => p.id === id);
-            const price = document.getElementById('order-unit-price');
-            // Saat pilihan produk dikosongkan, jangan biarkan harga produk
-            // sebelumnya tertinggal di formulir.
-            if (price) price.value = product ? formatGroupedNumber(getProductSellingPrice(product)) : '';
+            delete document.getElementById('order-unit-price').dataset.manualPrice;
             updateProductStockHint();
             calcLinePreview();
+        }
+
+        function onOrderManualPriceInput(field) {
+            if (field.value.trim()) field.dataset.manualPrice = 'true';
+            else delete field.dataset.manualPrice;
+            calcLinePreview(true);
         }
 
         function updateProductStockHint() {
@@ -5122,11 +5166,28 @@ function createShippingLabelPdf(output) {
                 : 'Sisa stok tersedia: -';
         }
 
-        function calcLinePreview() {
-            const price = Math.max(0, readGroupedNumber('order-unit-price') || 0);
+        function calcLinePreview(keepTypedValue = false) {
+            const field = document.getElementById('order-unit-price');
+            const productId = document.getElementById('order-product-select').value;
+            const product = (appState.products || []).find(p => p.id === productId);
             const qty = Math.max(0, readGroupedNumber('order-qty') || 0);
+            const rate = getAutomaticProductPrice(product, qty + getCartProductPricingQty(productId));
+            if (!keepTypedValue && !field.dataset.manualPrice) {
+                field.value = product ? formatGroupedNumber(rate.unitPrice) : '';
+            }
+            const price = Math.max(0, readGroupedNumber(field) || 0);
             const preview = document.getElementById('line-total-preview');
             if (preview) preview.textContent = formatRupiah(price * qty);
+            const hint = document.getElementById('order-price-tier-info');
+            const wholesale = getProductWholesale(product);
+            let message = '';
+            if (wholesale) {
+                if (field.dataset.manualPrice) message = 'Harga satuan diisi manual.';
+                else if (rate.priceTier === 'wholesale') message = 'Harga grosir otomatis aktif.';
+                else message = `Harga grosir mulai ${formatGroupedNumber(wholesale.minQty)} unit.`;
+            }
+            if (hint.textContent !== message) hint.textContent = message;
+            hint.hidden = !message;
         }
 
         // ==================== PAKET PRODUK: HANYA ALAT BANTU INPUT ====================
@@ -5246,7 +5307,7 @@ function createShippingLabelPdf(output) {
             lines.forEach((line,index)=>{
                 const base=getProductSellingPrice(line.product); const lineTotal=index===lines.length-1?remaining:(baseTotal>0?Math.round(desiredTotal*(base*line.qty/baseTotal)):0); remaining-=lineTotal;
                 const unitPrice=lineTotal/line.qty;
-                currentCart.push({productId:line.product.id,productName:line.product.name,unitPrice,costPrice:Number(line.product.cost)||0,qty:line.qty,total:lineTotal});
+                currentCart.push({productId:line.product.id,productName:line.product.name,unitPrice,costPrice:Number(line.product.cost)||0,qty:line.qty,total:lineTotal,pricingMode:'bundle'});
             });
             renderOrderCart();
             // Nama paket ditambahkan sebagai teks biasa agar pengguna bebas mengeditnya.
@@ -5301,17 +5362,19 @@ function createShippingLabelPdf(output) {
                 priceInput.focus();
                 return showToast('Isi harga satuan dengan angka minimal Rp0.', 'warning');
             }
-            const price = Number.isFinite(enteredPrice) && enteredPrice > 0 ? enteredPrice : getProductSellingPrice(product);
-            priceInput.value = formatGroupedNumber(price);
+            const rate = getAutomaticProductPrice(product, qty + getCartProductPricingQty(id));
+            const manual = priceInput.dataset.manualPrice === 'true' && enteredPrice > 0;
+            const pricingMode = manual ? 'manual' : 'auto';
+            const price = manual ? enteredPrice : rate.unitPrice;
 
             const stockWarning = getOrderLineStockWarning(id, qty);
             if (stockWarning) return showToast(stockWarning, 'warning');
 
-            const existing = currentCart.find(x => x.productId === id && Number(x.unitPrice) === Number(price));
+            const existing = currentCart.find(item => item.productId === id && item.pricingMode === pricingMode &&
+                (Number(item.unitPrice) === price || (!manual && item.priceTier !== rate.priceTier)));
             if (existing) {
                 existing.qty = Number(existing.qty) + qty;
-                existing.unitPrice = price;
-                existing.total = existing.qty * price;
+                existing.total = existing.qty * existing.unitPrice;
             } else {
                 currentCart.push({
                     productId: id,
@@ -5319,9 +5382,12 @@ function createShippingLabelPdf(output) {
                     unitPrice: price,
                     costPrice: Number(product.cost) || 0,
                     qty,
-                    total: price * qty
+                    total: price * qty,
+                    pricingMode,
+                    ...(manual ? {} : { priceTier: rate.priceTier })
                 });
             }
+            refreshCartProductPricing(id);
             resetAddOrderItemFields();
             renderOrderCart();
         }
@@ -5330,6 +5396,7 @@ function createShippingLabelPdf(output) {
             for (const id of ['order-product-search', 'order-product-select', 'order-qty', 'order-unit-price']) {
                 document.getElementById(id).value = '';
             }
+            delete document.getElementById('order-unit-price').dataset.manualPrice;
             document.getElementById('order-product-search-suggestions')?.classList.add('hidden');
             updateProductStockHint();
             calcLinePreview();
@@ -5358,15 +5425,19 @@ function createShippingLabelPdf(output) {
             const picker = row.nextElementSibling;
             const search = picker.querySelector('input');
             const results = picker.querySelector('.order-cart-picker-results');
+            const item = currentCart[index];
             const render = () => {
                 const products = (appState.products || []).filter(product =>
-                    product.id !== currentCart[index].productId &&
+                    product.id !== item.productId &&
                     searchTermsMatch([product.name, product.code, product.sku, product.id].filter(Boolean).join(' '), search.value)
                 ).slice(0, 30);
+                const replacementPrice = product => item.pricingMode === 'bundle'
+                    ? getProductSellingPrice(product)
+                    : getAutomaticProductPrice(product, Number(item.qty) + getCartProductPricingQty(product.id)).unitPrice;
                 results.innerHTML = products.length
                     ? products.map(product => `<button type="button" data-replacement-product="${escapeHTML(product.id)}">
                         <span class="font-semibold">${escapeHTML(product.name)}</span>
-                        <span class="text-xs text-slate-600"> · ${formatRupiah(getProductSellingPrice(product))}</span>
+                        <span class="text-xs text-slate-600"> · ${formatRupiah(replacementPrice(product))}</span>
                     </button>`).join('')
                     : '<p class="p-2 text-xs text-slate-600">Produk pengganti tidak ditemukan.</p>';
             };
@@ -5386,11 +5457,19 @@ function createShippingLabelPdf(output) {
                 const warning = getOrderLineStockWarning(product.id, qty, item);
                 if (warning) return showToast(warning, 'warning');
 
-                const unitPrice = getProductSellingPrice(product);
+                const previousId = item.productId;
+                const bundled = item.pricingMode === 'bundle';
+                const rate = bundled ? { unitPrice: getProductSellingPrice(product), priceTier: 'retail' }
+                    : getAutomaticProductPrice(product, qty + getCartProductPricingQty(product.id));
                 Object.assign(item, {
-                    productId: product.id, productName: product.name, unitPrice,
-                    costPrice: Number(product.cost) || 0, total: unitPrice * qty
+                    productId: product.id, productName: product.name, ...rate,
+                    pricingMode: bundled ? 'bundle' : 'auto',
+                    costPrice: Number(product.cost) || 0, total: rate.unitPrice * qty
                 });
+                if (!bundled) {
+                    refreshCartProductPricing(previousId);
+                    refreshCartProductPricing(product.id);
+                }
                 renderOrderCart();
                 document.querySelectorAll('#order-cart-body [data-cart-product]')[index]?.focus({ preventScroll: true });
             });
@@ -5409,7 +5488,6 @@ function createShippingLabelPdf(output) {
         function closeOrderCartPrice(index, input) {
             const item = currentCart[index];
             if (!item) return;
-            const button = input.previousElementSibling;
             const price = readGroupedNumber(input);
             if (input.value !== '') {
                 if (!Number.isFinite(price) || price < 0) {
@@ -5419,16 +5497,28 @@ function createShippingLabelPdf(output) {
                     if (price === 0 && getProductSellingPrice(product) > 0) {
                         showToast('Harga Rp0 hanya diizinkan jika harga di Data Produk Rp0.', 'warning');
                     } else {
+                        const legacyItem = !item.pricingMode;
                         item.unitPrice = price;
+                        if (item.pricingMode !== 'bundle') item.pricingMode = 'manual';
+                        delete item.priceTier;
+                        if (legacyItem) updateCartProductPriceDisplays(item.productId);
                         updateOrderCartLineTotal(item, input);
+                        calcLinePreview();
                     }
                 }
             }
+            updateOrderCartPriceDisplay(item, input);
+            input.hidden = true;
+            input.previousElementSibling.hidden = false;
+        }
+
+        function updateOrderCartPriceDisplay(item, input) {
+            const button = input.previousElementSibling;
+            const tier = input.nextElementSibling;
             input.value = formatGroupedNumber(item.unitPrice);
             button.textContent = formatRupiah(item.unitPrice);
             button.setAttribute('aria-label', `Ubah harga satuan ${item.productName}: ${button.textContent}`);
-            input.hidden = true;
-            button.hidden = false;
+            tier.hidden = item.priceTier !== 'wholesale';
         }
 
         function handleOrderCartPriceKey(event, index, input) {
@@ -5443,6 +5533,17 @@ function createShippingLabelPdf(output) {
             item.total = Number(item.unitPrice) * Number(item.qty);
             field.closest('tr').querySelector('[data-cart-line-total]').textContent = formatRupiah(item.total);
             recalculateOrderTotals();
+        }
+
+        function updateCartProductPriceDisplays(productId) {
+            const changed = refreshCartProductPricing(productId);
+            if (!changed.length) return;
+            const rows = document.querySelectorAll('#order-cart-body .order-cart-item');
+            for (const index of changed) {
+                const field = rows[index].querySelector('.order-cart-price-input');
+                updateOrderCartPriceDisplay(currentCart[index], field);
+                updateOrderCartLineTotal(currentCart[index], field);
+            }
         }
 
         function updateOrderItemQuantity(index, input) {
@@ -5460,7 +5561,9 @@ function createShippingLabelPdf(output) {
             }
 
             item.qty = qty;
+            if (item.pricingMode === 'auto' || item.pricingMode === 'manual') updateCartProductPriceDisplays(item.productId);
             updateOrderCartLineTotal(item, input);
+            calcLinePreview();
         }
 
         function renderOrderCart() {
@@ -5481,6 +5584,7 @@ function createShippingLabelPdf(output) {
                         <input class="order-cart-field order-cart-price-input" type="text" inputmode="decimal" data-grouped-number="decimal"
                             value="${formatGroupedNumber(item.unitPrice)}" aria-label="Harga satuan ${escapeHTML(item.productName)}"
                             onblur="closeOrderCartPrice(${i}, this)" onkeydown="handleOrderCartPriceKey(event, ${i}, this)" hidden>
+                        <small class="block text-[10px] text-brand-700" ${item.priceTier === 'wholesale' ? '' : 'hidden'}>Grosir</small>
                     </td>
                     <td class="order-cart-qty py-3 px-3 text-center" role="cell">
                         <span class="order-cart-mobile-label" aria-hidden="true">Jumlah</span>
@@ -5499,10 +5603,12 @@ function createShippingLabelPdf(output) {
                 </tr>`).join('');
             }
             recalculateOrderTotals();
+            calcLinePreview();
         }
 
         function removeOrderItem(index) {
-            currentCart.splice(index, 1);
+            const [removed] = currentCart.splice(index, 1);
+            if (removed?.pricingMode === 'auto' || removed?.pricingMode === 'manual') refreshCartProductPricing(removed.productId);
             renderOrderCart();
         }
 
@@ -8794,12 +8900,13 @@ function createShippingLabelPdf(output) {
             document.getElementById('product-count-badge').textContent = `${appState.products.length} Produk`;
 
             if (appState.products.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Belum ada data produk.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Belum ada data produk.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = sortMasterRecords(appState.products, tbody.id).map(p => {
                 const margin = p.price - p.cost;
+                const wholesale = getProductWholesale(p);
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHTML(p.name)}<div class="text-[10px] font-medium text-slate-400">${p.procurementMethod === 'make' ? 'Dibuat sendiri' : 'Dibeli'} · Min. stok ${Number(p.minStock) || 0}</div></td>
@@ -8810,6 +8917,7 @@ function createShippingLabelPdf(output) {
                         </td>
                         <td class="py-3.5 px-4 text-right text-xs text-slate-600">${formatRupiah(p.cost)}</td>
                         <td class="py-3.5 px-4 text-right text-xs font-bold text-slate-800">${formatRupiah(p.price)}</td>
+                        <td class="py-3.5 px-4 text-right text-xs whitespace-nowrap">${wholesale ? `<strong>${formatRupiah(wholesale.price)}</strong><div class="mt-1 text-slate-500">Min. ${formatGroupedNumber(wholesale.minQty)} unit</div>` : '—'}</td>
                         <td class="py-3.5 px-4 text-right text-xs font-semibold text-emerald-600">+${formatRupiah(margin)}</td>
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">
                             <button type="button" onclick="editProduct('${escapeJS(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 text-xs font-semibold mr-1">
@@ -8841,6 +8949,15 @@ function createShippingLabelPdf(output) {
             const stock = rawStock;
             const cost = rawCost;
             const price = rawPrice;
+            const wholesalePriceField = document.getElementById('product-wholesale-price');
+            const wholesaleMinField = document.getElementById('product-wholesale-min');
+            const hasWholesale = Boolean(wholesalePriceField.value || wholesaleMinField.value);
+            const wholesalePrice = hasWholesale ? readGroupedNumber(wholesalePriceField) : null;
+            const wholesaleMinQty = hasWholesale ? readGroupedNumber(wholesaleMinField) : null;
+            if (hasWholesale && (!Number.isSafeInteger(wholesalePrice) || wholesalePrice < 1 ||
+                !Number.isSafeInteger(wholesaleMinQty) || wholesaleMinQty < 1)) {
+                return showToast('Isi harga grosir dan minimum unit dengan angka lebih dari nol, atau kosongkan keduanya.', 'warning');
+            }
             const procurementMethod = document.getElementById('product-procurement-method')?.value === 'make' ? 'make' : 'buy';
             const minStockField = document.getElementById('product-min-stock');
             const minStock = minStockField.value ? readGroupedNumber(minStockField) : 0;
@@ -8852,12 +8969,12 @@ function createShippingLabelPdf(output) {
             if (id) {
                 const idx = appState.products.findIndex(p => p.id === id);
                 if (idx > -1) {
-                    appState.products[idx] = { ...appState.products[idx], id, name, stock, cost, price, procurementMethod, minStock };
+                    appState.products[idx] = { ...appState.products[idx], id, name, stock, cost, price, wholesalePrice, wholesaleMinQty, procurementMethod, minStock };
                     showToast('Data produk diperbarui!', 'success');
                 }
             } else {
                 const now = new Date();
-                appState.products.push({ id: 'PROD-' + now.getTime(), name, stock, cost, price, procurementMethod, minStock, createdAt: now.toISOString() });
+                appState.products.push({ id: 'PROD-' + now.getTime(), name, stock, cost, price, wholesalePrice, wholesaleMinQty, procurementMethod, minStock, createdAt: now.toISOString() });
                 showToast('Produk baru ditambahkan!', 'success');
             }
 
@@ -8875,6 +8992,8 @@ function createShippingLabelPdf(output) {
             document.getElementById('product-stock').value = formatGroupedNumber(p.stock);
             document.getElementById('product-cost').value = formatGroupedNumber(p.cost);
             document.getElementById('product-price').value = formatGroupedNumber(p.price);
+            document.getElementById('product-wholesale-price').value = formatGroupedNumber(p.wholesalePrice);
+            document.getElementById('product-wholesale-min').value = formatGroupedNumber(p.wholesaleMinQty);
             document.getElementById('product-procurement-method').value = p.procurementMethod || 'buy';
             document.getElementById('product-min-stock').value = formatGroupedNumber(Number(p.minStock) || 0);
             document.getElementById('product-form-title').textContent = 'Edit Data Produk';
