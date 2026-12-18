@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="gulir-daftar-data-master">
+    <meta name="jv-release" content="gulir-data-master-dan-paket">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -955,7 +955,6 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
 
         /* Daftar Paket Produk: beri ruang lebih besar pada kolom Isi agar komposisi mudah dibaca di desktop/iPad. */
-        #tab-setting-paket-produk .bundle-list-scroll { width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
         #tab-setting-paket-produk .bundle-products-table { width:100%; min-width:790px; table-layout:fixed; border-collapse:collapse; }
         #tab-setting-paket-produk .bundle-products-table .bundle-col-name { width:17%; }
         #tab-setting-paket-produk .bundle-products-table .bundle-col-contents { width:35%; }
@@ -1632,6 +1631,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     }
     .master-data-scroll:focus-visible { outline: 2px solid #047857; outline-offset: -2px; }
     .master-data-scroll th { position: sticky; top: 0; z-index: 1; background: #f8fafc; }
+    #bundle-form > .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
 
     @media (min-width: 768px) and (min-height: 480px) {
         .master-data-grid {
@@ -3147,8 +3147,8 @@ License: bitstream-vera
 
                 <!-- ==================== MENU TAMBAHAN: MANAJEMEN PAKET PRODUK ==================== -->
                 <section id="tab-setting-paket-produk" class="tab-section hidden space-y-6">
-                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                        <form id="bundle-form" onsubmit="saveProductBundle(event)" class="xl:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4 h-fit">
+                    <div class="master-data-grid">
+                        <form id="bundle-form" onsubmit="saveProductBundle(event)" class="master-data-form bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
                             <div class="flex items-center justify-between border-b border-slate-100 pb-3"><h2 id="bundle-form-title" class="font-bold text-slate-800">Buat Paket Produk</h2><button type="button" onclick="resetProductBundleForm()" class="text-xs text-slate-500 hover:underline">Form Baru</button></div>
                             <input type="hidden" id="bundle-id">
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="bundle-name">Nama Paket</label><input id="bundle-name" required maxlength="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Contoh: Paket Sembako Hemat"></div>
@@ -3168,7 +3168,20 @@ License: bitstream-vera
                             <label class="flex items-center gap-2 text-xs text-slate-600"><input id="bundle-active" type="checkbox" checked class="rounded"> Paket aktif dan dapat dipilih</label>
                             <button type="submit" class="w-full px-4 py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Paket</button>
                         </form>
-                        <div class="xl:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4"><div class="flex items-center justify-between"><h2 class="font-bold text-slate-800">Daftar Paket Produk</h2><span id="bundle-count" class="text-xs text-slate-500">0 paket</span></div><div class="overflow-x-auto bundle-list-scroll"><table class="bundle-products-table w-full text-sm"><colgroup><col class="bundle-col-name"><col class="bundle-col-contents"><col class="bundle-col-usage"><col class="bundle-col-price-summary"><col class="bundle-col-actions"></colgroup><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 text-left">Paket</th><th class="p-3 text-left">Isi</th><th class="p-3 text-left">Penggunaan</th><th class="p-3 text-right">Harga</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody id="bundle-list-body"><tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada paket.</td></tr></tbody></table></div><p class="text-[11px] text-slate-500">Paket hanya alat bantu input. Nota, PO, penyimpanan, laporan, dan printout tetap mencatat produk per item. Mengedit paket tidak mengubah transaksi yang sudah tersimpan.</p></div>
+                        <div class="master-data-list bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="p-5 border-b border-slate-100 flex items-center justify-between gap-2">
+                                <h2 id="bundle-list-heading" class="font-bold text-slate-800">Daftar Paket Produk</h2>
+                                <span id="bundle-count" class="text-xs text-slate-500">0 paket</span>
+                            </div>
+                            <div class="master-data-scroll" role="region" aria-labelledby="bundle-list-heading" tabindex="0">
+                                <table class="bundle-products-table w-full text-sm">
+                                    <colgroup><col class="bundle-col-name"><col class="bundle-col-contents"><col class="bundle-col-usage"><col class="bundle-col-price-summary"><col class="bundle-col-actions"></colgroup>
+                                    <thead class="bg-slate-50 text-slate-600"><tr><th scope="col" class="p-3 text-left">Paket</th><th scope="col" class="p-3 text-left">Isi</th><th scope="col" class="p-3 text-left">Penggunaan</th><th scope="col" class="p-3 text-right">Harga</th><th scope="col" class="p-3 text-right">Aksi</th></tr></thead>
+                                    <tbody id="bundle-list-body"><tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada paket.</td></tr></tbody>
+                                </table>
+                            </div>
+                            <p class="px-5 py-3 border-t border-slate-100 text-[11px] text-slate-500">Paket hanya alat bantu input. Nota, PO, penyimpanan, laporan, dan printout tetap mencatat produk per item. Mengedit paket tidak mengubah transaksi yang sudah tersimpan.</p>
+                        </div>
                     </div>
                 </section>
 
@@ -5303,7 +5316,7 @@ function createShippingLabelPdf(output) {
             document.getElementById('bundle-discount-type').value=b.discountType||'nominal'; document.getElementById('bundle-discount-value').value=formatGroupedNumber(b.discountValue||'');
             document.getElementById('bundle-active').checked=b.active!==false; document.getElementById('bundle-form-title').textContent='Edit Paket Produk';
             const host=document.getElementById('bundle-composition-rows'); host.innerHTML=''; (b.items||[]).forEach(x=>addBundleCompositionRow(x.productId,x.qty));
-            document.getElementById('bundle-name').focus();
+            focusMasterName('bundle-name');
         }
         async function deleteProductBundle(id) {
             const b=(appState.productBundles||[]).find(x=>String(x.id)===String(id)); if(!b)return;
