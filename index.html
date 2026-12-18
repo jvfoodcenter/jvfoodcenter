@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="gulir-data-master-dan-paket">
+    <meta name="jv-release" content="pesanan-langsung-ke-reseller">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -2287,11 +2287,12 @@ License: bitstream-vera
                                         <label for="order-customer-search" class="block text-xs font-semibold text-slate-600">Cari Nama Pelanggan</label>
                                         <button type="button" onclick="switchTab('setting-pelanggan')" class="text-[11px] text-brand-600 hover:underline font-semibold">+ Pelanggan Baru</button>
                                     </div>
-                                    <input type="search" id="order-customer-search" onfocus="showOrderSuggestions('order-customer-select','order-customer-search')" oninput="filterOrderSelect('order-customer-select','order-customer-search');showOrderSuggestions('order-customer-select','order-customer-search')" placeholder="Ketik nama pelanggan..." autocomplete="off" class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                    <input type="search" id="order-customer-search" onfocus="showOrderSuggestions('order-customer-select','order-customer-search')" oninput="onOrderCustomerSearch(this)" aria-describedby="order-customer-hint" placeholder="Ketik nama pelanggan..." autocomplete="off" class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
                                     <!-- Select ini hanya menyimpan ID pelanggan untuk proses transaksi; jangan tampilkan sebagai kolom kedua. -->
                                     <select id="order-customer-select" onchange="onSelectOrderCustomer()" class="hidden" style="display:none !important" aria-hidden="true" tabindex="-1">
                                         <option value="">-- Data pelanggan terpilih --</option>
                                     </select>
+                                    <p id="order-customer-hint" class="mt-1 text-xs text-slate-500">Boleh dikosongkan jika memilih reseller.</p>
                                 </div>
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center justify-between mb-1 gap-2">
@@ -2305,6 +2306,7 @@ License: bitstream-vera
                             </div>
 
                             <div id="order-customer-info" class="hidden bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-xs space-y-1">
+                                <p id="order-recipient-heading" class="font-semibold text-slate-500">Tujuan pengiriman</p>
                                 <div class="flex items-center justify-between">
                                     <span class="font-bold text-slate-800" id="cust-preview-name">-</span>
                                     <span class="text-brand-700 font-semibold" id="cust-preview-contact">-</span>
@@ -2612,7 +2614,7 @@ License: bitstream-vera
                                 </select>
                             </div>
                             <div id="shipping-order-preview" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1"></div>
-                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-delivery-method">Metode Penyerahan Barang</label><select id="shipping-delivery-method" onchange="toggleShippingDeliveryFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="delivery">Dikirim ke pelanggan</option><option value="pickup">Diambil sendiri oleh pelanggan</option></select></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-delivery-method">Metode Penyerahan Barang</label><select id="shipping-delivery-method" onchange="toggleShippingDeliveryFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="delivery">Dikirim ke alamat penerima</option><option value="pickup">Diambil sendiri</option></select></div>
                             <div id="shipping-courier-field"><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-courier-search">Cari Kurir / Ekspedisi</label><input id="shipping-courier-search" type="search" onfocus="showOrderSuggestions('shipping-courier-select','shipping-courier-search')" oninput="filterShippingCourierOptions();showOrderSuggestions('shipping-courier-select','shipping-courier-search')" class="w-full mb-2 px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Cari nama kurir atau layanan..." autocomplete="off"><select id="shipping-courier-select" class="hidden"><option value="">-- Pilih kurir tersimpan --</option></select><p class="text-[11px] text-slate-400 mt-1">Pilih nama kurir dari hasil yang muncul. Kurir wajib dipilih untuk metode pengiriman.</p></div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="shipping-recipient">Nama Penerima</label><input id="shipping-recipient" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Nama penerima"></div>
@@ -5042,8 +5044,9 @@ function createShippingLabelPdf(output) {
                 seenValues.add(option.value);
                 return !query || searchTermsMatch(option.dataset.search || option.textContent, query);
             }).slice(0, 30);
-            const allowBlank = selectId === 'order-reseller-select';
-            box.innerHTML = (allowBlank ? `<button type="button" data-search-select="${selectId}" data-search-value="" class="w-full text-left px-3 py-2.5 text-xs text-slate-500 hover:bg-slate-50 border-b">Tanpa Reseller (Pelanggan Langsung)</button>` : '') +
+            const blankLabel = selectId === 'order-reseller-select' ? 'Tanpa Reseller (Pelanggan Langsung)'
+                : selectId === 'order-customer-select' && document.getElementById('order-reseller-select').value ? 'Tanpa Pelanggan' : '';
+            box.innerHTML = (blankLabel ? `<button type="button" data-search-select="${selectId}" data-search-value="" class="w-full text-left px-3 py-2.5 text-xs text-slate-500 hover:bg-slate-50 border-b">${blankLabel}</button>` : '') +
                 (options.length ? options.map(option => `<button type="button" data-search-select="${selectId}" data-search-value="${escapeHTML(option.value)}" class="w-full text-left px-3 py-2.5 text-sm text-slate-700 hover:bg-brand-50 border-b border-slate-100">${escapeHTML(option.textContent)}</button>`).join('') : '<div class="px-3 py-3 text-xs text-slate-500">Tidak ditemukan. Coba kata kunci lain.</div>');
             box.classList.remove('hidden');
         }
@@ -5055,7 +5058,7 @@ function createShippingLabelPdf(output) {
             input.focus({ preventScroll: true });
             select.value = value;
             const chosen = Array.from(select.options).find(option => option.value === value);
-            input.value = selectId === 'order-reseller-select' ? select.value
+            input.value = !value || selectId === 'order-reseller-select' ? select.value
                 : chosen ? chosen.textContent.replace(/\s*\(Stok:.*\)$/, '') : '';
             document.getElementById(searchId + '-suggestions')?.classList.add('hidden');
             select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -5135,16 +5138,73 @@ function createShippingLabelPdf(output) {
             calcLinePreview();
         }
 
+        function onOrderCustomerSearch(input) {
+            if (!input.value.trim()) {
+                document.getElementById('order-customer-select').value = '';
+                onSelectOrderCustomer();
+            }
+            filterOrderSelect('order-customer-select', input.id);
+            showOrderSuggestions('order-customer-select', input.id);
+        }
+
         function onSelectOrderCustomer() {
-            const id = document.getElementById('order-customer-select')?.value || '';
-            const customer = (appState.customers || []).find(c => c.id === id);
+            const select = document.getElementById('order-customer-select');
+            select.dataset.cleared = select.value ? 'false' : 'true';
+            renderOrderPartyPreview();
+        }
+
+        function getOrderFormPartyData(existingOrder) {
+            const customerSelect = document.getElementById('order-customer-select');
+            const customer = (appState.customers || []).find(c => String(c.id) === customerSelect.value);
+            const savedCustomerName = existingOrder?.buyerType === 'reseller' ? '' : (existingOrder?.customerName || existingOrder?.customer || '');
+            const savedCustomer = customerSelect.dataset.cleared !== 'true' && savedCustomerName && savedCustomerName !== '-'
+                ? { id: existingOrder.customerId, name: savedCustomerName, contact: existingOrder.customerContact || existingOrder.customerPhone, address: existingOrder.customerAddress }
+                : null;
+            const buyer = customer || savedCustomer;
+            const reseller = getOrderResellerData(document.getElementById('order-reseller-select').value, existingOrder);
+            if (!buyer && !reseller.name) return null;
+            const newReseller = reseller.name.toLocaleLowerCase('id-ID') !== getSavedOrderResellerName(existingOrder).toLocaleLowerCase('id-ID');
+            // Nota lama dengan dua pihak mempertahankan tujuan sebelumnya.
+            const shipsToReseller = Boolean(reseller.name && (!buyer || !existingOrder || newReseller ||
+                existingOrder.shippingDestination === 'reseller'));
+            const party = buyer || reseller;
+            return {
+                buyerType: buyer ? 'customer' : 'reseller',
+                customerId: buyer?.id || '',
+                customerName: party.name,
+                customerContact: party.contact || party.phone || party.whatsapp || '',
+                customerAddress: party.address || '',
+                resellerName: reseller.name,
+                resellerContact: reseller.contact,
+                resellerAddress: reseller.address,
+                shippingDestination: shipsToReseller ? 'reseller' : 'customer'
+            };
+        }
+
+        function getOrderShippingRecipient(order) {
+            const resellerName = getSavedOrderResellerName(order);
+            if (resellerName && (order.shippingDestination === 'reseller' || order.buyerType === 'reseller')) {
+                return { ...getOrderResellerData(resellerName, order), kind: 'reseller' };
+            }
+            return {
+                name: order.customerName || order.customer || '',
+                contact: order.customerContact || order.customerPhone || '',
+                address: order.customerAddress || '',
+                kind: 'customer'
+            };
+        }
+
+        function renderOrderPartyPreview() {
             const panel = document.getElementById('order-customer-info');
-            if (!panel) return;
-            if (!customer) { panel.classList.add('hidden'); return; }
-            document.getElementById('cust-preview-name').textContent = customer.name || '-';
-            document.getElementById('cust-preview-contact').textContent = customer.contact || '-';
-            document.getElementById('cust-preview-address').textContent = customer.address || '-';
-            panel.classList.remove('hidden');
+            const order = editingOrderId ? appState.orders.find(o => o.id === editingOrderId) : null;
+            const parties = getOrderFormPartyData(order);
+            panel.classList.toggle('hidden', !parties);
+            if (!parties) return;
+            const recipient = getOrderShippingRecipient(parties);
+            document.getElementById('order-recipient-heading').textContent = recipient.kind === 'reseller' ? 'Tujuan pengiriman · Reseller' : 'Tujuan pengiriman · Pelanggan';
+            document.getElementById('cust-preview-name').textContent = recipient.name || '-';
+            document.getElementById('cust-preview-contact').textContent = recipient.contact || '-';
+            document.getElementById('cust-preview-address').textContent = recipient.address || '-';
         }
 
         // Ambil harga jual dari variasi nama kolom yang mungkin dikirim
@@ -5741,27 +5801,19 @@ function createShippingLabelPdf(output) {
 
             const customerSelect = document.getElementById('order-customer-select');
             const customerSearch = document.getElementById('order-customer-search');
-            if (customerSelect) {
-                const savedCustomer = (appState.customers || []).find(c =>
+            if (customerSelect && customerSearch) {
+                delete customerSelect.dataset.cleared;
+                const savedCustomer = order.buyerType === 'reseller' ? null : (appState.customers || []).find(c =>
                     (order.customerId && String(c.id) === String(order.customerId)) ||
                     (!order.customerId && order.customerName && String(c.name || '').trim().toLocaleLowerCase('id-ID') === String(order.customerName).trim().toLocaleLowerCase('id-ID'))
                 );
-                if (savedCustomer) {
-                    customerSelect.value = savedCustomer.id;
-                    if (customerSearch) customerSearch.value = savedCustomer.name || order.customerName || '';
-                    onSelectOrderCustomer();
-                } else {
-                    customerSelect.value = '';
-                    if (customerSearch) customerSearch.value = order.customerName || order.customer || '';
-                    const panel = document.getElementById('order-customer-info');
-                    if (panel) {
-                        document.getElementById('cust-preview-name').textContent = order.customerName || order.customer || '-';
-                        document.getElementById('cust-preview-contact').textContent = order.customerContact || order.customerPhone || '-';
-                        document.getElementById('cust-preview-address').textContent = order.customerAddress || '-';
-                        panel.classList.toggle('hidden', !(order.customerName || order.customer));
-                    }
+                if (savedCustomer && !Array.from(customerSelect.options).some(option => option.value === String(savedCustomer.id))) {
+                    customerSelect.add(new Option(savedCustomer.name, savedCustomer.id));
                 }
+                customerSelect.value = savedCustomer?.id || '';
+                customerSearch.value = order.buyerType === 'reseller' ? '' : (savedCustomer?.name || order.customerName || order.customer || '');
             }
+            renderOrderPartyPreview();
 
             filterOrderSelect('order-customer-select', 'order-customer-search');
             ['order-customer-search','order-reseller-search','order-bundle-search'].forEach(id => document.getElementById(id + '-suggestions')?.classList.add('hidden'));
@@ -5792,7 +5844,10 @@ function createShippingLabelPdf(output) {
             resetAddOrderItemFields();
             const customer = document.getElementById('order-customer-select');
             const product = document.getElementById('order-product-select');
-            if (customer) customer.value = '';
+            if (customer) {
+                customer.value = '';
+                delete customer.dataset.cleared;
+            }
             if (product) product.value = '';
             const resellerSelect = document.getElementById('order-reseller-select');
             const resellerContact = document.getElementById('order-reseller-contact');
@@ -5825,11 +5880,10 @@ function createShippingLabelPdf(output) {
 
         async function saveOrderAndPreview(printAfterSave = false) {
             if (savingOrder) return;
-            const customerId = document.getElementById('order-customer-select').value;
-            const customer = (appState.customers || []).find(c => c.id === customerId);
             const existingOrder = editingOrderId ? (appState.orders || []).find(o => o.id === editingOrderId) : null;
+            const parties = getOrderFormPartyData(existingOrder);
             const preorderMode = document.getElementById('order-fulfillment-mode')?.value === 'preorder';
-            if (!customer && !existingOrder) return showToast('Pilih pelanggan terlebih dahulu.', 'warning');
+            if (!parties) return showToast('Pilih pelanggan atau reseller terlebih dahulu.', 'warning');
             if (!currentCart.length) return showToast('Tambahkan minimal satu produk.', 'warning');
             const discountField = document.getElementById('order-discount-value');
             const discountValue = readGroupedNumber(discountField);
@@ -5860,10 +5914,6 @@ function createShippingLabelPdf(output) {
             if (!dateInput.reportValidity()) return;
             const orderDate = dateInput.value || businessDate();
             const invoiceNumber = editingOrderId ? editingOrderId : generateInvoiceNumber(orderDate);
-            const custData = customer
-                ? { customerId: customer.id, customerName: customer.name, customerContact: customer.contact || '', customerAddress: customer.address || '' }
-                : { customerId: existingOrder.customerId || '', customerName: existingOrder.customerName || '-', customerContact: existingOrder.customerContact || '', customerAddress: existingOrder.customerAddress || '' };
-
             // Pulihkan stok yang sebelumnya dialokasikan oleh nota yang sedang diedit.
             if (existingOrder) {
                 (existingOrder.items || []).forEach(oldItem => {
@@ -5899,12 +5949,9 @@ function createShippingLabelPdf(output) {
 
             const latestExistingOrder = existingOrder ? (appState.orders || []).find(o => String(o.id) === String(existingOrder.id)) : null;
             const updatedOrder = {
-                id: invoiceNumber, date: orderDate, createdAt: latestExistingOrder ? (latestExistingOrder.createdAt || latestExistingOrder.created_at || null) : new Date().toISOString(), ...custData,
+                id: invoiceNumber, date: orderDate, createdAt: latestExistingOrder ? (latestExistingOrder.createdAt || latestExistingOrder.created_at || null) : new Date().toISOString(), ...parties,
                 paymentHistory: Array.isArray(latestExistingOrder?.paymentHistory) ? [...latestExistingOrder.paymentHistory] : [],
                 paymentHistoryDeletedIds: Array.isArray(latestExistingOrder?.paymentHistoryDeletedIds) ? [...latestExistingOrder.paymentHistoryDeletedIds] : [],
-                // Disimpan terpisah dari data pelanggan/penerima.
-                resellerName: document.getElementById('order-reseller-select')?.value || '',
-                resellerContact: document.getElementById('order-reseller-contact')?.value.trim() || '',
                 orderNote: document.getElementById('order-note')?.value.trim() || '',
                 fulfillmentMode: preorderMode ? 'preorder' : 'regular',
                 fulfillmentStatus: updatedItems.some(item => item.preorderQty > 0) ? 'Menunggu pembelian/produksi' : 'Siap dipenuhi',
@@ -5952,7 +5999,7 @@ function createShippingLabelPdf(output) {
             const old = select.value;
             const available = (appState.orders || []).filter(o => !(appState.shippingReceipts || []).some(r => r.orderId === o.id));
             select.innerHTML = '<option value="">-- Pilih nota tersimpan --</option>' +
-                available.map(o => `<option value="${escapeHTML(o.id)}">${escapeHTML(o.id)} · ${escapeHTML(o.customerName || '-')} · ${formatDateID(o.date)}</option>`).join('');
+                available.map(o => `<option value="${escapeHTML(o.id)}">${escapeHTML(o.id)} · ${escapeHTML(getOrderShippingRecipient(o).name || '-')} · ${formatDateID(o.date)}</option>`).join('');
             if (available.some(o => o.id === old)) select.value = old;
         }
 
@@ -5960,10 +6007,15 @@ function createShippingLabelPdf(output) {
             const order = (appState.orders || []).find(o => o.id === document.getElementById('shipping-order-select').value);
             const preview = document.getElementById('shipping-order-preview');
             if (!order) { preview.classList.add('hidden'); return; }
-            document.getElementById('shipping-recipient').value = order.customerName || '';
-            document.getElementById('shipping-phone').value = order.customerContact || '';
-            document.getElementById('shipping-address').value = order.customerAddress || '';
-            preview.innerHTML = `<strong>${escapeHTML(order.id)}</strong><br>Pelanggan: ${escapeHTML(order.customerName || '-')}<br>Reseller: ${escapeHTML(order.resellerName || '-')} · ${escapeHTML(order.resellerContact || '-')}<br>Produk: ${(order.items || []).length} jenis`;
+            const recipient = getOrderShippingRecipient(order);
+            document.getElementById('shipping-recipient').value = recipient.name;
+            document.getElementById('shipping-phone').value = recipient.contact;
+            document.getElementById('shipping-address').value = recipient.address;
+            const reseller = getSavedOrderResellerName(order);
+            const otherParty = recipient.kind === 'reseller'
+                ? (order.buyerType !== 'reseller' && order.customerName ? `<br>Pelanggan: ${escapeHTML(order.customerName)}` : '')
+                : (reseller ? `<br>Reseller: ${escapeHTML(reseller)}` : '');
+            preview.innerHTML = `<strong>${escapeHTML(order.id)}</strong><br>Penerima (${recipient.kind === 'reseller' ? 'reseller' : 'pelanggan'}): ${escapeHTML(recipient.name || '-')}${otherParty}<br>Produk: ${(order.items || []).length} jenis`;
             preview.classList.remove('hidden');
         }
 
@@ -6140,7 +6192,7 @@ function createShippingLabelPdf(output) {
             const oldReseller = resellerSelect.value;
             const uniqueSorted = values => [...new Set(values.map(v => String(v || '').trim()).filter(Boolean))]
                 .sort((a,b) => a.localeCompare(b, 'id'));
-            const customers = uniqueSorted((appState.orders || []).map(o => o.customerName));
+            const customers = uniqueSorted((appState.orders || []).filter(o => o.buyerType !== 'reseller').map(o => o.customerName));
             const resellers = uniqueSorted((appState.orders || []).map(o => o.resellerName || o.orderByName));
             customerSelect.innerHTML = '<option value="">Semua Pelanggan</option>' + customers.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join('');
             resellerSelect.innerHTML = '<option value="">Semua Reseller</option>' + resellers.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join('');
@@ -6161,7 +6213,7 @@ function createShippingLabelPdf(output) {
                 if (end && date > end) return false;
                 const delivery = getShippingStatusForOrder(order);
                 if (status && delivery.key !== status) return false;
-                if (customer && String(order.customerName || '') !== customer) return false;
+                if (customer && (order.buyerType === 'reseller' || String(order.customerName || '') !== customer)) return false;
                 if (reseller && String(order.resellerName || order.orderByName || '') !== reseller) return false;
                 const r = delivery.receipt;
                 const haystack = [order.id, order.customerName, order.resellerName, order.orderByName, r?.number, r?.recipient].join(' ').toLowerCase();
@@ -7577,13 +7629,11 @@ function createShippingLabelPdf(output) {
             const allBtn=groups.length?`<button type="button" onclick="${printAll}" class="px-3 py-2 rounded-lg ${view==='reseller'?'bg-indigo-700':'bg-emerald-700'} text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Semua Tagihan ${view==='reseller'?'Reseller':'Pelanggan'}</button>`:'';
             const cards=groups.map((g,index)=>{
                 const firstOrder=[...(g.orders||[])].sort(compareOrderInputTime)[0]||{};
-                const master=getBillPartyMaster(g,firstOrder);
-                const contact=master.contact||master.phone||master.whatsapp||firstOrder.customerContact||firstOrder.resellerContact||firstOrder.orderByContact||'';
-                const address=master.address||firstOrder.customerAddress||firstOrder.resellerAddress||'';
+                const { contact, address } = getBillPartyDetails(g, firstOrder);
                 const orders=[...(g.orders||[])].filter(o=>getOrderBalance(o)>0).sort(compareOrderInputTime);
                 const orderDetails=orders.map(o=>{
                     const customerName=String(o.customerName||o.customer||'Pelanggan');
-                    const customerMaster=(appState.customers||[]).find(x=>String(x.id)===String(o.customerId))||(appState.customers||[]).find(x=>String(x.name||'').trim().toLowerCase()===customerName.trim().toLowerCase())||{};
+                    const customerMaster = o.buyerType === 'reseller' ? {} : getBillPartyMaster({ kind: 'customer', name: customerName }, o);
                     const customerContact=customerMaster.contact||customerMaster.phone||customerMaster.whatsapp||o.customerContact||'';
                     const customerAddress=customerMaster.address||o.customerAddress||'';
                     const paid=getOrderPaid(o), balance=getOrderBalance(o), total=Number(o.grandTotal)||0;
@@ -7803,6 +7853,16 @@ function createShippingLabelPdf(output) {
             }
             return (appState.resellers || []).find(x => String(x.name||'').trim().toLowerCase() === String(group.name||'').trim().toLowerCase()) || {};
         }
+        function getBillPartyDetails(group, order) {
+            const master = getBillPartyMaster(group, order);
+            const saved = group.kind === 'customer'
+                ? { contact: order.customerContact || order.customerPhone, address: order.customerAddress }
+                : getOrderResellerData(group.name, order);
+            return {
+                contact: master.contact || master.phone || master.whatsapp || saved.contact || '',
+                address: master.address || saved.address || ''
+            };
+        }
         function getOrderItemsForDocument(order) {
             return (Array.isArray(order.items) ? order.items : []).map(item => {
                 const name = item.productName || item.name || item.product || 'Item';
@@ -7819,9 +7879,7 @@ function createShippingLabelPdf(output) {
             const title = group.kind === 'customer' ? 'TAGIHAN PELANGGAN LANGSUNG' : 'TAGIHAN RESELLER';
             const billOrders=[...new Map((group.orders||[]).map(o=>[String(o.id),o])).values()];
             const firstOrder = billOrders[0] || {};
-            const master = getBillPartyMaster(group, firstOrder);
-            const contact = master.contact || master.phone || master.whatsapp || firstOrder.customerContact || firstOrder.resellerContact || firstOrder.orderByContact || '';
-            const address = master.address || firstOrder.customerAddress || firstOrder.resellerAddress || '';
+            const { contact, address } = getBillPartyDetails(group, firstOrder);
             const invoiceRows = billOrders.slice().sort(compareOrderInputTime).map((order, rowIndex) => {
                 const paid = getOrderPaid(order), balance = getOrderBalance(order);
                 const items = getOrderItemsForDocument(order);
@@ -8038,15 +8096,8 @@ function createShippingLabelPdf(output) {
             if (!order) return;
 
             const c = appState.company || {};
-            const resellerName = String(order.resellerName || order.orderByName || '').trim();
-            const resellerMaster = (appState.resellers || []).find(r =>
-                String(r.name || '').trim().toLowerCase() === resellerName.toLowerCase()
-            );
-            const resellerContact = String(
-                order.resellerContact || order.orderByContact ||
-                resellerMaster?.contact || resellerMaster?.phone ||
-                resellerMaster?.whatsapp || resellerMaster?.mobile || ''
-            ).trim();
+            const reseller = getOrderResellerData(getSavedOrderResellerName(order), order);
+            const resellerOnly = order.buyerType === 'reseller';
             const roleTitle = getDirectorTitleLabel();
             document.getElementById('print-modal-title').textContent = `Nota Resmi - ${order.id}`;
             const thermalButton=document.getElementById('print-invoice-thermal-btn');
@@ -8074,17 +8125,18 @@ function createShippingLabelPdf(output) {
                         <strong class="text-xs text-emerald-900">${escapeHTML(invoiceOrderType)}</strong>
                     </div>
 
-                    <div class="invoice-parties grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <div class="invoice-parties grid grid-cols-1 ${resellerOnly ? '' : 'sm:grid-cols-2'} gap-3">
+                        ${resellerOnly ? '' : `<div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
                             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pelanggan</p>
                             <p class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(order.customerName || '-')}</p>
                             <p class="text-xs text-slate-600">${escapeHTML(order.customerAddress || '-')}</p>
                             <p class="text-xs text-slate-600">Kontak: ${escapeHTML(order.customerContact || '-')}</p>
-                        </div>
+                        </div>`}
                         <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-200">
                             <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Reseller</p>
-                            <p class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(order.resellerName || order.orderByName || '-')}</p>
-                            <p class="text-xs text-slate-600">Kontak: ${escapeHTML(resellerContact || '-')}</p>
+                            <p class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(reseller.name || '-')}</p>
+                            ${resellerOnly && reseller.address ? `<p class="text-xs text-slate-600">${escapeHTML(reseller.address)}</p>` : ''}
+                            <p class="text-xs text-slate-600">Kontak: ${escapeHTML(reseller.contact || '-')}</p>
                             <p class="text-[10px] font-semibold text-emerald-700 mt-2">${IS_SIMULATION ? 'Status: Dokumen simulasi' : 'Status: Sah / terverifikasi sistem'}</p>
                         </div>
                     </div>
@@ -8134,7 +8186,7 @@ function createShippingLabelPdf(output) {
 
                     <div class="invoice-signatures pt-4 border-t border-slate-200 flex justify-between items-end">
                         <div class="text-center w-44">
-                            <p class="text-xs text-slate-600 mb-20">Pelanggan,</p>
+                            <p class="text-xs text-slate-600 mb-20">${resellerOnly ? 'Reseller,' : 'Pelanggan,'}</p>
                             <div class="border-b border-slate-800 pb-1 text-xs font-bold">${escapeHTML(order.customerName)}</div>
                         </div>
 
@@ -8773,6 +8825,18 @@ function createShippingLabelPdf(output) {
             return String(order?.resellerName || order?.orderByName || order?.reseller || '').trim();
         }
 
+        function getOrderResellerData(name, order) {
+            if (!name) return { name: '', contact: '', address: '' };
+            const key = name.toLocaleLowerCase('id-ID');
+            const master = (appState.resellers || []).find(r => String(r?.name || '').trim().toLocaleLowerCase('id-ID') === key);
+            const saved = getSavedOrderResellerName(order).toLocaleLowerCase('id-ID') === key ? order : null;
+            return {
+                name,
+                contact: String(saved?.resellerContact || saved?.orderByContact || master?.contact || master?.phone || master?.whatsapp || master?.mobile || '').trim(),
+                address: String(saved?.resellerAddress || master?.address || '').trim()
+            };
+        }
+
         function refreshResellerOrderOptions(orderToOpen) {
             const select = document.getElementById('order-reseller-select');
             if (!select) return '';
@@ -8794,11 +8858,9 @@ function createShippingLabelPdf(output) {
             const contact = document.getElementById('order-reseller-contact');
             if (!select) return;
             if (!contact) return;
-            const reseller = (appState.resellers || []).find(r => r?.name?.trim() === select.value);
             const order = editingOrderId ? appState.orders.find(o => o.id === editingOrderId) : null;
-            const savedContact = select.value && select.value.toLocaleLowerCase('id-ID') === getSavedOrderResellerName(order).toLocaleLowerCase('id-ID')
-                ? (order.resellerContact || order.orderByContact || '') : '';
-            contact.value = reseller?.contact || reseller?.phone || reseller?.whatsapp || savedContact;
+            contact.value = getOrderResellerData(select.value, order).contact;
+            renderOrderPartyPreview();
         }
 
         function renderResellersTable() {
@@ -10738,19 +10800,18 @@ function composeBillWhatsApp(group) {
 function openInvoiceWhatsApp(orderId) {
     const order = appState.orders.find(entry => String(entry.id) === String(orderId));
     if (!order) return showToast('Nota tidak ditemukan.', 'warning');
-    const customer = {
-        kind: 'customer',
-        name: order.customerName || order.customer || 'Pelanggan',
-        orders: [order]
-    };
-    const customerName = customer.name;
-    const recipients = [{
-        name: 'Pelanggan · ' + customerName,
-        phone: getWhatsAppNumber(getBillPartyMaster(customer, order), order.customerContact),
-        draft: composeInvoiceWhatsApp(order, customerName),
-        pdf: () => createBusinessPdf('invoice', { order, recipient: customerName })
-    }];
-    const resellerName = order.resellerName || order.orderByName;
+    const recipients = [];
+    const resellerName = getSavedOrderResellerName(order);
+    if (order.buyerType !== 'reseller' || !resellerName) {
+        const customerName = order.customerName || order.customer || 'Pelanggan';
+        const customer = { kind: 'customer', name: customerName };
+        recipients.push({
+            name: 'Pelanggan · ' + customerName,
+            phone: getWhatsAppNumber(getBillPartyMaster(customer, order), order.customerContact),
+            draft: composeInvoiceWhatsApp(order, customerName),
+            pdf: () => createBusinessPdf('invoice', { order, recipient: customerName })
+        });
+    }
     if (resellerName) {
         const reseller = { kind: 'reseller', name: resellerName, orders: [order] };
         recipients.push({
