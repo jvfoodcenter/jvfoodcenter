@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="gulir-riwayat-nota">
+    <meta name="jv-release" content="resi-satu-lembar">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -4631,149 +4631,53 @@ function printShippingReceipt(download = false) {
 let shippingOutput;
 let shippingPreviewVersion = 0;
 
-function makeShippingSheet(workspace, source, first) {
-    const page = document.createElement('section');
-    page.className = 'shipping-paper shipping-output-sheet';
-    if (first) {
-        const items = source.querySelector('.st-items');
-        for (const child of source.children) {
-            if (child === items) break;
-            page.append(child.cloneNode(true));
-        }
-    }
-    workspace.append(page);
-    return page;
+class ShippingSheetOverflowError extends Error {}
+
+function shippingSheetFits(sheet) {
+    const bottom = sheet.getBoundingClientRect().bottom - parseFloat(getComputedStyle(sheet).paddingBottom);
+    return sheet.lastElementChild.getBoundingClientRect().bottom <= bottom + .5;
 }
 
-function shippingSheetFits(page) {
-    const bottom = page.getBoundingClientRect().bottom - parseFloat(getComputedStyle(page).paddingBottom);
-    return page.lastElementChild.getBoundingClientRect().bottom <= bottom + .5;
+function makeShippingSheet(workspace, source) {
+    const sheet = document.createElement('section');
+    sheet.className = 'shipping-paper shipping-output-sheet';
+    sheet.append(...Array.from(source.children, child => child.cloneNode(true)));
+    workspace.append(sheet);
+    const layout = { sheet, itemsHidden: false, notesShortened: false };
+    if (shippingSheetFits(sheet)) return layout;
+
+    const items = sheet.querySelector('.st-items');
+    if (items) {
+        items.remove();
+        layout.itemsHidden = true;
+    }
+    // Keep the recipient, address, barcode and QR intact. The invoice note is
+    // shortened before the shipping note when both compete for space.
+    for (const line of sheet.querySelectorAll('.st-note-line')) {
+        if (shippingSheetFits(sheet)) break;
+        shortenShippingNote(sheet, line);
+        layout.notesShortened = true;
+    }
+    if (!shippingSheetFits(sheet)) {
+        throw new ShippingSheetOverflowError('Informasi utama resi melebihi satu lembar. Persingkat alamat atau kop lalu buka kembali pratinjau.');
+    }
+    return layout;
 }
 
-// Paginate the label HTML at its actual paper size before rendering either output.
-function paginateShippingSheets(source, workspace) {
-    const originalTable = source.querySelector('.shipping-items-table');
-    const originalFooter = source.querySelector('.st-bottom');
-    const pages = [];
-    const addPage = () => {
-        const page = makeShippingSheet(workspace, source, !pages.length);
-        pages.push(page);
-        return page;
-    };
-    const addTable = page => {
-        const items = document.createElement('div');
-        items.className = 'st-items';
-        const table = originalTable.cloneNode(true);
-        table.tBodies[0].replaceChildren();
-        items.append(table);
-        page.append(items);
-        return table.tBodies[0];
-    };
-    let page = addPage();
-    let body = addTable(page);
-    const nextTable = () => {
-        page = addPage();
-        body = addTable(page);
-    };
-    for (const original of originalTable.tBodies[0].rows) {
-        let row = original.cloneNode(true);
-        body.append(row);
-        if (shippingSheetFits(page)) continue;
-        row.remove();
-        if (!body.rows.length) body.closest('.st-items').remove();
-        nextTable();
-        body.append(row);
-        if (shippingSheetFits(page)) continue;
-
-        // Extremely long product names may span sheets. Preserve the quantity once.
-        const text = Array.from(row.cells[0].textContent);
-        let start = 0;
-        while (start < text.length) {
-            const end = fitShippingText(page, row.cells[0], text, start);
-            if (end === start) throw new Error('Baris barang tidak muat pada ukuran kertas resi.');
-            start = end;
-            if (start < text.length) {
-                nextTable();
-                row = original.cloneNode(true);
-                row.cells[1].textContent = '';
-                body.append(row);
-            }
-        }
-    }
-
-    const footer = originalFooter.cloneNode(true);
-    page.append(footer);
-    if (shippingSheetFits(page)) return pages;
-    footer.remove();
-
-    // Keep the last item and footer together on a continuation sheet when they fit.
-    const previousBody = body;
-    const finalRow = previousBody.rows[previousBody.rows.length - 1];
-    nextTable();
-    if (finalRow && previousBody.rows.length > 1) body.append(finalRow);
-    if (!body.rows.length) body.closest('.st-items').remove();
-    page.append(footer);
-    if (shippingSheetFits(page)) {
-        return pages;
-    }
-    footer.remove();
-    if (finalRow && finalRow.parentNode === body) previousBody.append(finalRow);
-    body.closest('.st-items')?.remove();
-
-    // Very long notes may continue on extra sheets. QR stays on the final sheet.
-    const notes = [...footer.querySelectorAll('.st-note-line')];
-    const qr = footer.querySelector('.st-qr');
-    const thanks = footer.querySelector('.st-footer');
-    const addNotes = () => {
-        const box = footer.cloneNode(false);
-        const copy = footer.querySelector('.st-bottom-copy').cloneNode(false);
-        box.append(copy);
-        page.append(box);
-        return copy;
-    };
-    let copy = addNotes();
-    for (const note of notes) {
-        const text = Array.from(note.querySelector('.st-note').textContent);
-        let start = 0;
-        while (start < text.length) {
-            const line = note.cloneNode(true);
-            copy.append(line);
-            const end = fitShippingText(page, line.querySelector('.st-note'), text, start);
-            if (end === start) {
-                line.remove();
-                if (!copy.children.length) throw new Error('Catatan tidak muat pada ukuran kertas resi.');
-            }
-            start = end;
-            if (start < text.length) {
-                page = addPage();
-                copy = addNotes();
-            }
-        }
-    }
-    copy.append(thanks);
-    copy.parentNode.append(qr);
-    if (!shippingSheetFits(page)) {
-        thanks.remove();
-        qr.remove();
-        page = addPage();
-        copy = addNotes();
-        copy.append(thanks);
-        copy.parentNode.append(qr);
-    }
-    return pages;
-}
-
-function fitShippingText(page, element, text, start) {
-    let low = start;
-    let high = text.length;
+function shortenShippingNote(sheet, line) {
+    const note = line.querySelector('.st-note');
+    const text = Array.from(note.textContent);
+    const setLength = length => { note.textContent = text.slice(0, length).join('').trimEnd() + '…'; };
+    let low = 0;
+    let high = Math.max(0, text.length - 1);
     while (low < high) {
-        const end = Math.ceil((low + high) / 2);
-        element.textContent = text.slice(start, end).join('');
-        if (shippingSheetFits(page)) low = end;
-        else high = end - 1;
+        const length = Math.ceil((low + high) / 2);
+        setLength(length);
+        if (shippingSheetFits(sheet)) low = length;
+        else high = length - 1;
     }
-    element.textContent = text.slice(start, low).join('');
-    return low;
+    if (low) setLength(low);
+    else line.remove();
 }
 
 function getShippingRenderer() {
@@ -4795,21 +4699,19 @@ async function prepareShippingOutput(area, isCurrent) {
     workspace.className = 'shipping-output-workspace';
     workspace.setAttribute('aria-hidden','true');
     document.body.append(workspace);
-    const render = getShippingRenderer();
     const pages = [];
     try {
+        const render = getShippingRenderer();
         for (const label of source) {
+            if (!isCurrent()) return null;
             const number = label.querySelector('.st-number')?.textContent.trim();
-            const sheets = paginateShippingSheets(label, workspace);
-            for (const [index, sheet] of sheets.entries()) {
-                if (!isCurrent()) return null;
-                const canvas = await render(sheet, { scale:3, backgroundColor:'#fff', useCORS:true, logging:false, imageTimeout:2500 });
-                const src = canvas.toDataURL('image/png');
-                canvas.width = canvas.height = 0;
-                if (!src.startsWith('data:image/png;')) throw new Error('Gambar resi kosong.');
-                pages.push({ src, text:documentPdfText(sheet), label:`Resi ${number}, halaman ${index + 1}` });
-                sheet.remove();
-            }
+            const { sheet, itemsHidden, notesShortened } = makeShippingSheet(workspace, label);
+            const canvas = await render(sheet, { scale:3, backgroundColor:'#fff', useCORS:true, logging:false, imageTimeout:2500 });
+            const src = canvas.toDataURL('image/png');
+            canvas.width = canvas.height = 0;
+            if (!src.startsWith('data:image/png;')) throw new Error('Gambar resi kosong.');
+            pages.push({ src, text:documentPdfText(sheet), label:`Resi ${number}`, itemsHidden, notesShortened });
+            sheet.remove();
         }
         return {pages, filename};
     } finally {
@@ -6723,12 +6625,16 @@ function createShippingLabelPdf(output) {
                 area.classList.add('shipping-preview-pages');
                 area.replaceChildren(...images);
                 shippingOutput = output;
-                status.textContent = 'Cetak dan PDF memakai halaman yang sama.';
+                const messages = ['Satu lembar per resi.'];
+                if (output.pages.some(page => page.itemsHidden)) messages.push('Daftar barang disembunyikan pada resi yang penuh.');
+                if (output.pages.some(page => page.notesShortened)) messages.push('Catatan panjang diringkas di hasil cetak.');
+                status.textContent = messages.join(' ');
                 controls.forEach(button => { button.disabled = false; });
             } catch (error) {
                 if (!isCurrent()) return;
                 console.error('Pratinjau resi gagal dirender:', error);
-                status.textContent = 'Halaman cetak gagal disiapkan. Tutup lalu buka kembali pratinjau.';
+                status.textContent = error instanceof ShippingSheetOverflowError
+                    ? error.message : 'Halaman cetak gagal disiapkan. Tutup lalu buka kembali pratinjau.';
             }
         }
 
