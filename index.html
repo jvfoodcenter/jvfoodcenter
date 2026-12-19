@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="resi-satu-lembar">
+    <meta name="jv-release" content="resi-potong-daftar">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -1886,6 +1886,7 @@ License: bitstream-vera
 .shipping-output-sheet.shipping-paper { margin:0; height:150mm; overflow:hidden; }
 .shipping-output-sheet.shipping-paper > :not(.st-items) { flex-shrink:0; }
 .shipping-output-sheet.shipping-paper .st-items { flex:1 0 auto; overflow:visible; }
+.shipping-items-overflow { margin:.9mm 0 0; font-size:9px; line-height:1.3; }
 .shipping-output-sheet.shipping-paper .st-bottom { margin-top:auto; }
 .shipping-preview-pages { width:100%; min-width:0; align-self:flex-start; }
 .shipping-preview-pages > .shipping-preview-page { display:block; width:min(100%,100mm); height:auto; margin:0 auto; background:white; box-shadow:0 1px 3px #1112; }
@@ -4643,14 +4644,11 @@ function makeShippingSheet(workspace, source) {
     sheet.className = 'shipping-paper shipping-output-sheet';
     sheet.append(...Array.from(source.children, child => child.cloneNode(true)));
     workspace.append(sheet);
-    const layout = { sheet, itemsHidden: false, notesShortened: false };
+    const layout = { sheet, hiddenItemCount: 0, notesShortened: false };
     if (shippingSheetFits(sheet)) return layout;
 
     const items = sheet.querySelector('.st-items');
-    if (items) {
-        items.remove();
-        layout.itemsHidden = true;
-    }
+    items?.remove();
     // Keep the recipient, address, barcode and QR intact. The invoice note is
     // shortened before the shipping note when both compete for space.
     for (const line of sheet.querySelectorAll('.st-note-line')) {
@@ -4661,7 +4659,41 @@ function makeShippingSheet(workspace, source) {
     if (!shippingSheetFits(sheet)) {
         throw new ShippingSheetOverflowError('Informasi utama resi melebihi satu lembar. Persingkat alamat atau kop lalu buka kembali pratinjau.');
     }
+    if (items) layout.hiddenItemCount = fitShippingItems(sheet, items);
     return layout;
+}
+
+function fitShippingItems(sheet, items) {
+    const table = items.querySelector('table');
+    const tbody = table.tBodies[0];
+    const rows = Array.from(tbody.rows);
+    // Fixed columns keep wrapping predictable as later rows are taken away.
+    table.style.tableLayout = 'fixed';
+
+    const overflow = document.createElement('p');
+    overflow.className = 'shipping-items-overflow';
+    items.append(overflow);
+    sheet.lastElementChild.before(items);
+
+    const showRows = count => {
+        tbody.replaceChildren(...rows.slice(0, count));
+        table.hidden = count === 0;
+        overflow.hidden = count === rows.length;
+        overflow.textContent = overflow.hidden ? '' : `… ${rows.length - count} item lainnya`;
+    };
+
+    let low = 0;
+    let high = rows.length;
+    while (low < high) {
+        const count = Math.ceil((low + high) / 2);
+        showRows(count);
+        if (shippingSheetFits(sheet)) low = count;
+        else high = count - 1;
+    }
+
+    showRows(low);
+    if (low === 0 && !shippingSheetFits(sheet)) items.remove();
+    return rows.length - low;
 }
 
 function shortenShippingNote(sheet, line) {
@@ -4705,12 +4737,12 @@ async function prepareShippingOutput(area, isCurrent) {
         for (const label of source) {
             if (!isCurrent()) return null;
             const number = label.querySelector('.st-number')?.textContent.trim();
-            const { sheet, itemsHidden, notesShortened } = makeShippingSheet(workspace, label);
+            const { sheet, hiddenItemCount, notesShortened } = makeShippingSheet(workspace, label);
             const canvas = await render(sheet, { scale:3, backgroundColor:'#fff', useCORS:true, logging:false, imageTimeout:2500 });
             const src = canvas.toDataURL('image/png');
             canvas.width = canvas.height = 0;
             if (!src.startsWith('data:image/png;')) throw new Error('Gambar resi kosong.');
-            pages.push({ src, text:documentPdfText(sheet), label:`Resi ${number}`, itemsHidden, notesShortened });
+            pages.push({ src, text:documentPdfText(sheet), label:`Resi ${number}`, hiddenItemCount, notesShortened });
             sheet.remove();
         }
         return {pages, filename};
@@ -6626,7 +6658,7 @@ function createShippingLabelPdf(output) {
                 area.replaceChildren(...images);
                 shippingOutput = output;
                 const messages = ['Satu lembar per resi.'];
-                if (output.pages.some(page => page.itemsHidden)) messages.push('Daftar barang disembunyikan pada resi yang penuh.');
+                if (output.pages.some(page => page.hiddenItemCount)) messages.push('Sebagian item tidak dicetak karena ruang pada resi terbatas.');
                 if (output.pages.some(page => page.notesShortened)) messages.push('Catatan panjang diringkas di hasil cetak.');
                 status.textContent = messages.join(' ');
                 controls.forEach(button => { button.disabled = false; });
