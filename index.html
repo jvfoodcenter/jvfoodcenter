@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="resi-potong-daftar">
+    <meta name="jv-release" content="resi-thermal-packing">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -1955,6 +1955,109 @@ License: bitstream-vera
         .standard-doc-company .standard-doc-logo, .standard-doc-logo-placeholder { flex:none; width:3.5rem; height:3.5rem; box-sizing:border-box; border:1px solid #e2e8f0; border-radius:.5rem; }
         .standard-doc-company .standard-doc-logo { object-fit:contain; padding:.2rem; background:#fff; }
         .standard-doc-logo-placeholder { display:grid; place-items:center; background:#0f172a; color:#fff; }
+</style>
+<style>
+/* Tata letak resi thermal 100 × 150 mm untuk pratinjau, cetak, dan PDF. */
+.shipping-output-sheet.shipping-paper {
+    padding: 5mm;
+    color: #000;
+    font: 12px/1.34 Arial, sans-serif;
+}
+.shipping-output-sheet .st-head {
+    min-height: 0;
+    padding-bottom: 1.7mm;
+    border-bottom: 1px solid #000;
+}
+.shipping-output-sheet .st-brand { font-size: 10px; }
+.shipping-output-sheet .st-company { font-size: 15px; }
+.shipping-output-sheet .st-tag {
+    margin: 1.7mm 0 1mm;
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 0.055em;
+}
+.shipping-output-sheet .st-number {
+    margin: 0 0 1mm;
+    font-size: 21px;
+}
+.shipping-output-sheet .st-barcode {
+    max-width: 73mm;
+    height: 14mm;
+    margin: 1.6mm auto 0;
+}
+.shipping-output-sheet .st-date {
+    margin-top: 1.9mm;
+    font-size: 11px;
+}
+.shipping-output-sheet .st-rule {
+    box-sizing: content-box;
+    height: 0;
+    border-top: 1px solid #000;
+    margin: 2.3mm 0;
+}
+.shipping-output-sheet .st-recipient { font-size: 17px; }
+.shipping-output-sheet .st-parties {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 3mm;
+    margin: 0;
+}
+.shipping-output-sheet .st-party-label {
+    color: #000;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    margin-bottom: 1mm;
+}
+.shipping-output-sheet .st-address {
+    margin-top: 1.5mm;
+    font-size: 13px;
+    line-height: 1.36;
+    font-weight: 700;
+}
+.shipping-output-sheet:not(:has(.st-items)) .st-recipient { font-size: 19px; }
+.shipping-output-sheet:not(:has(.st-items)) .st-address {
+    font-size: 15px;
+    margin-top: 2mm;
+}
+.shipping-output-sheet:not(:has(.st-items)) .st-address + .st-rule { display: none; }
+.shipping-output-sheet .shipping-items-table { font-size: 11px; }
+.shipping-output-sheet .shipping-items-table :is(th, td) {
+    padding: 0.65mm 0;
+    border-bottom: 0;
+}
+.shipping-output-sheet .st-bottom {
+    padding: 2mm 0 0;
+    border-top: 1px solid #000;
+}
+.shipping-output-sheet .st-bottom-copy { font-size: 10px; }
+.shipping-output-sheet .st-bottom-copy .st-note-title {
+    font-size: 9px;
+    margin-bottom: 0.3mm;
+}
+.shipping-output-sheet .st-bottom-copy .st-footer { font-size: 9px; }
+.shipping-output-sheet .st-qr {
+    width: 22mm !important;
+    height: 22mm !important;
+    min-width: 22mm !important;
+    min-height: 22mm !important;
+    max-width: 22mm !important;
+    max-height: 22mm !important;
+    flex-basis: 22mm !important;
+}
+.shipping-output-sheet .st-qr img {
+    left: 2mm !important;
+    top: 2mm !important;
+    width: 18mm !important;
+    height: 18mm !important;
+    min-width: 18mm !important;
+    min-height: 18mm !important;
+    max-width: 18mm !important;
+    max-height: 18mm !important;
+}
+
+.shipping-output-sheet .shipping-items-overflow { padding-bottom: .7mm; }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
@@ -6549,9 +6652,9 @@ function createShippingLabelPdf(output) {
                 <svg class="st-barcode" role="img" aria-label="Barcode nomor resi"></svg>
                 <div class="st-date">TANGGAL KIRIM: <b>${escapeHTML(formatDateID(String(dateValue).slice(0,10)))}</b></div>
                 <div class="st-rule"></div>
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:1px 0 3px">
-                    <div style="flex:1;min-width:0"><div style="font-size:7px;color:#64748b;font-weight:700">PENERIMA</div><div class="st-recipient" style="font-weight:900">${escapeHTML(recipient)}</div><div>${escapeHTML(phone)}</div></div>
-                    ${resellerName ? `<div style="flex:1;min-width:0;text-align:right"><div style="font-size:7px;color:#64748b;font-weight:700">RESELLER</div><div style="font-weight:900;overflow-wrap:anywhere">${escapeHTML(resellerName)}</div></div>` : ''}
+                <div class="st-parties">
+                    <div style="flex:1;min-width:0"><div class="st-party-label">PENERIMA</div><div class="st-recipient" style="font-weight:900">${escapeHTML(recipient)}</div><div>${escapeHTML(phone)}</div></div>
+                    ${resellerName ? `<div style="flex:1;min-width:0;text-align:right"><div class="st-party-label">RESELLER</div><div style="font-weight:900;overflow-wrap:anywhere">${escapeHTML(resellerName)}</div></div>` : ''}
                 </div>
                 ${address ? `<div class="st-address">${escapeHTML(address)}</div>` : (isPickupReceipt ? '<div class="st-address">Diambil sendiri oleh pelanggan</div>' : '')}
                 <div class="st-rule"></div>
@@ -10329,7 +10432,7 @@ function createShippingLabelPdf(output) {
   window.deletePackingAdmin=async(id)=>{ if(!confirm('Hapus akun Admin Packing ini? Tindakan ini tidak dapat dibatalkan.'))return; try{await invoke('delete',{user_id:id}); await loadPackingAdmins(); alert('Akun berhasil dihapus.');}catch(e){alert(e.message);} };
   document.addEventListener('DOMContentLoaded',()=>{
     $p('packing-admin-form')?.addEventListener('submit',async e=>{e.preventDefault(); const user_id=$p('packing-admin-user-id').value; const display_name=$p('packing-admin-name').value.trim(); const username=$p('packing-admin-username').value.trim().toLowerCase(); const password=$p('packing-admin-password').value; const btn=e.currentTarget.querySelector('button[type=submit]'); btn.disabled=true;
-      try { if(!/^(?=.{3,30}$)(?!.*\.\.)[a-z0-9](?:[a-z0-9._-]*[a-z0-9])$/.test(username)) throw new Error('Username 3–30 karakter. Gunakan huruf, angka, titik, garis bawah, atau strip.'); if(!user_id && password.length<8) throw new Error('Password awal minimal 8 karakter.'); const action=user_id?'update':'create'; await invoke(action,{user_id,display_name,username,...(password?{password}:{})}); resetPackingAdminForm(); await loadPackingAdmins(); alert('Akun Admin Packing berhasil disimpan.'); } catch(err){alert(err.message);} finally{btn.disabled=false;}
+      try { if(!/^(?=.{3,30}$)(?!.*\.\.)[a-z0-9](?:[a-z0-9._-]*[a-z0-9])$/.test(username)) throw new Error('Username 3–30 karakter. Gunakan huruf, angka, titik, garis bawah, atau strip.'); if(!user_id && password.length<8) throw new Error('Password awal minimal 8 karakter.'); const action=user_id?'update':'create'; await invoke(action,{user_id,display_name,username,...(password?{password}:{})}); resetPackingAdminForm(); showToast('Akun Admin Packing berhasil disimpan.', 'success'); void loadPackingAdmins(); } catch(err){alert(err.message);} finally{btn.disabled=false;}
     });
   });
 })();
