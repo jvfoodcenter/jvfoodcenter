@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="resi-thermal-ringkas">
+    <meta name="jv-release" content="analisis-penjualan-keuangan">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -1272,6 +1272,17 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
     .finance-panel { min-width: 0; border: 1px solid #e2e8f0; border-radius: 1rem; padding: clamp(.9rem, 2.5vw, 1.35rem); }
     .finance-panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .85rem; }
     .finance-panel-heading h3 { font-size: 1rem; font-weight: 780; color: #0f172a; }
+    .finance-workspace-nav.workspace-subnav { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr)); }
+    .finance-workspace-nav.workspace-subnav > button { justify-content: center; text-align: center; }
+    .finance-analysis-tables { margin-top: 1rem; }
+    #finance-analysis-data > .finance-metrics { margin-top: .9rem; }
+    #finance-analysis-data .financial-report-table { min-width: 27rem; font-size: .8125rem; }
+    #finance-analysis-data .print-table-caption { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    #finance-analysis-data .financial-report-table :is(th,td) { padding: .6rem .7rem; }
+    #finance-analysis-data .financial-report-table :is(th,td):not(:last-child) { overflow-wrap: anywhere; }
+    .financial-report-table.finance-analysis-table :is(th,td):last-child { width: auto; }
+    .finance-analysis-table td { font-variant-numeric: tabular-nums; }
+    .finance-trend-meter { display: block; width: 100%; height: .3rem; margin: .32rem 0 .1rem; accent-color: #087f5b; }
     .finance-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.2rem), 1fr)); gap: .65rem; }
     .finance-metric { min-width: 0; display: grid; align-content: start; gap: .35rem; border: 1px solid #e2e8f0; border-radius: .75rem; padding: .8rem .9rem; background: #f8fafc; }
     .finance-metric dt { font-size: .75rem; font-weight: 650; color: #475569; line-height: 1.25; }
@@ -2590,7 +2601,7 @@ License: bitstream-vera
                             </div>
                             <div class="finance-actions">
                                 <button type="button" id="finance-refresh-btn" onclick="refreshFinancialReportNow(this)" class="finance-action"><i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i>Perbarui Data</button>
-                                <button type="button" onclick="printFinancialReport()" class="finance-action finance-action-primary"><i class="fa-solid fa-print" aria-hidden="true"></i>Cetak Laporan</button>
+                                <button type="button" onclick="printFinancialWorkspace()" class="finance-action finance-action-primary"><i class="fa-solid fa-print" aria-hidden="true"></i><span id="finance-print-label">Cetak Laporan</span></button>
                             </div>
                         </header>
                         <div class="finance-panel space-y-4">
@@ -2614,6 +2625,20 @@ License: bitstream-vera
                                 </div>
                             </details>
                         </div>
+                        <div class="workspace-subnav finance-workspace-nav" role="group" aria-label="Tampilan Laporan Keuangan">
+                            <button type="button" data-subview="overview" aria-controls="finance-workspace-view" aria-pressed="true" onclick="selectFinancialWorkspace('overview')">Ringkasan</button>
+                            <button type="button" data-subview="reseller" aria-controls="finance-workspace-view" aria-pressed="false" onclick="selectFinancialWorkspace('reseller')">Reseller Teratas</button>
+                            <button type="button" data-subview="customer" aria-controls="finance-workspace-view" aria-pressed="false" onclick="selectFinancialWorkspace('customer')">Pelanggan Teratas</button>
+                            <button type="button" data-subview="product" aria-controls="finance-workspace-view" aria-pressed="false" onclick="selectFinancialWorkspace('product')">Produk Terlaris</button>
+                            <button type="button" data-subview="trend" aria-controls="finance-workspace-view" aria-pressed="false" onclick="selectFinancialWorkspace('trend')">Tren Penjualan</button>
+                        </div>
+                        <div id="finance-workspace-view">
+                            <section id="finance-analysis-view" class="finance-panel hidden" aria-labelledby="finance-analysis-title">
+                                <div class="finance-panel-heading"><h3 id="finance-analysis-title"></h3></div>
+                                <p id="finance-analysis-note" class="finance-note"></p>
+                                <div id="finance-analysis-data"></div>
+                            </section>
+                            <div id="finance-overview-content" class="space-y-4">
                         <section class="finance-panel" aria-labelledby="finance-profit-heading">
                             <div class="finance-panel-heading"><h3 id="finance-profit-heading">Ringkasan Laba Rugi</h3></div>
                             <dl class="finance-metrics" id="finance-kpi-grid">
@@ -2711,6 +2736,8 @@ License: bitstream-vera
                         </div>
                         <div class="rounded-xl border border-slate-200 overflow-hidden"><div class="p-4 border-b border-slate-100"><h3 class="font-bold text-sm text-slate-800">Riwayat Biaya & Pemasukan Lain</h3><p class="text-xs text-slate-500">Data ini tersimpan terpisah dari nota penjualan.</p></div><div class="overflow-x-auto"><table class="min-w-full text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-3 text-left">Tanggal</th><th class="p-3 text-left">Jenis</th><th class="p-3 text-left">Kategori / Keterangan</th><th class="p-3 text-right">Nominal</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="finance-entries-tbody"><tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada catatan.</td></tr></tbody></table></div></div>
                         <p class="text-[11px] text-slate-500">Laba bersih operasional mengikuti biaya dan pemasukan yang tercatat. Nota lama dapat memakai harga modal produk saat ini sebagai perkiraan.</p>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -7135,12 +7162,21 @@ function createShippingLabelPdf(output) {
             const modeStart=mode==='pt'?(cfg.ptDate||cfg.startDate):cfg.startDate;
             const effectiveStart=[start,modeStart].filter(Boolean).sort().pop()||'';
             const inPeriod=d=>{const v=String(d||'').slice(0,10);return (!effectiveStart||v>=effectiveStart)&&(!end||v<=end);};
-            const allOrders=(appState.orders||[]).filter(o=>(!customer||String(o.customerId||'')===customer)&&(!reseller||String(o.resellerName||o.orderByName||o.reseller||'')===reseller));
+            const customerName = customer ? normalizeFinanceParty((appState.customers || []).find(person => String(person.id) === customer)?.name) : '';
+            const matchLegacyCustomer = customerName && (appState.customers || []).filter(person => normalizeFinanceParty(person.name) === customerName).length === 1;
+            const resellerName = normalizeFinanceParty(reseller);
+            const allOrders = (appState.orders || []).filter(order => {
+                const customerMatches = !customer || (order.buyerType !== 'reseller' && (order.customerId
+                    ? String(order.customerId) === customer
+                    : matchLegacyCustomer && normalizeFinanceParty(getFinancialCustomerName(order)) === customerName));
+                return customerMatches && (!resellerName || normalizeFinanceParty(getSavedOrderResellerName(order)) === resellerName);
+            });
             const orders=allOrders.filter(o=>inPeriod(o.date));
             const entries=(appState.financialEntries||[]).filter(x=>inPeriod(x.date)&&x.type!=='book-settings'&&(mode==='pt'?x.bookMode==='pt':(!x.bookMode||x.bookMode==='business')));
             const fulfilled = getFulfilledOrderIds();
             const products = new Map((appState.products || []).map(product => [String(product.id), product]));
             const productRows = new Map();
+            const orderSales = [];
             const profitByStatus = Object.fromEntries(FINANCE_PROFIT_GROUPS.map(([key]) => [key, {profit: 0, count: 0}]));
             let revenue=0,discount=0,cogs=0,estimatedCostItems=0,missingCostItems=0,receivables=0;
             for (const order of orders) {
@@ -7181,6 +7217,7 @@ function createShippingLabelPdf(output) {
                 discount += disc;
                 cogs += lineCost;
                 const net = sub - disc;
+                orderSales.push({order, net});
                 const balance = hasRecordedTotal ? getOrderBalance(order) : Math.max(0, net - getOrderPaid(order));
                 receivables += balance;
                 const openPreorder = !fulfilled.has(String(order.id)) && (isPreorder(order) || items.some(item => getPendingPreorderQuantity(item) > 0));
@@ -7193,12 +7230,191 @@ function createShippingLabelPdf(output) {
             const expenses=entries.filter(x=>x.type==='expense'||(x.type==='pt-manual'&&x.subtype==='expense')).reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
             const otherIncome=entries.filter(x=>x.type==='income'||(x.type==='pt-manual'&&x.subtype==='other-income')).reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
             const netSales=Math.max(0,revenue-discount), gross=netSales-cogs, netProfit=gross-expenses+otherIncome;
-            return {orders,entries,revenue,discount,netSales,cogs,gross,profitByStatus,productSales,expenses,otherIncome,netProfit,paid:payments.received,paidInFull:payments.paidInFull,installments:payments.installments,paymentUnclassified:payments.unclassified,receivables,estimatedCostItems,missingCostItems,start:effectiveStart,end};
+            return {orders,orderSales,entries,revenue,discount,netSales,cogs,gross,profitByStatus,productSales,expenses,otherIncome,netProfit,paid:payments.received,paidInFull:payments.paidInFull,installments:payments.installments,paymentUnclassified:payments.unclassified,receivables,estimatedCostItems,missingCostItems,start:effectiveStart,end};
         }
         function setSubmenuSelection(containerId, selected) {
             document.querySelectorAll('button[data-subview][aria-controls="' + containerId + '"]').forEach(button => {
                 button.setAttribute('aria-pressed', String(button.dataset.subview === selected));
             });
+        }
+
+        const FINANCE_ANALYSIS = {
+            reseller: {
+                title: 'Reseller dengan Belanja Terbanyak',
+                note: 'Diurutkan menurut nilai nota setelah diskon. Satu nota dapat muncul pada peringkat reseller dan pelanggan jika mencantumkan keduanya.',
+                columns: ['Peringkat', 'Reseller', 'Jumlah Nota', 'Total Belanja']
+            },
+            customer: {
+                title: 'Pelanggan dengan Belanja Terbanyak',
+                note: 'Diurutkan menurut nilai nota setelah diskon. Nota khusus reseller dikelompokkan pada peringkat reseller.',
+                columns: ['Peringkat', 'Pelanggan', 'Jumlah Nota', 'Total Belanja']
+            },
+            product: {
+                title: 'Produk Terlaris',
+                note: 'Diurutkan berdasarkan jumlah unit pada nota. Penjualan bersih memakai bagian diskon nota yang dialokasikan ke tiap produk.',
+                columns: ['Peringkat', 'Produk', 'Unit Terjual', 'Penjualan Bersih']
+            },
+            trend: {
+                title: 'Tren Penjualan',
+                note: 'Penjualan bersih dikelompokkan menurut tanggal nota. Rentang hingga 31 hari ditampilkan per hari. Rentang lebih panjang ditampilkan per bulan.',
+                columns: ['Periode Aktif', 'Jumlah Nota', 'Penjualan Bersih']
+            }
+        };
+        let financialWorkspace = 'overview';
+        const financeQuantity = new Intl.NumberFormat('id-ID', {maximumFractionDigits: 8});
+
+        function normalizeFinanceParty(name) {
+            return String(name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('id-ID');
+        }
+
+        function getFinancialCustomerName(order) {
+            const name = String(order.customerName || order.customer || '').trim();
+            if (order.buyerType === 'reseller') return '';
+            if (!order.customerId && order.buyerType !== 'customer' &&
+                normalizeFinanceParty(name) === normalizeFinanceParty(getSavedOrderResellerName(order))) return '';
+            return name;
+        }
+
+        function financialBuyerRanking(sales, kind) {
+            const forCustomer = kind === 'customer';
+            const master = (forCustomer ? appState.customers : appState.resellers) || [];
+            const byId = new Map(master.map(person => [String(person.id), person]));
+            const byName = new Map();
+            for (const person of master) {
+                const key = normalizeFinanceParty(person.name);
+                if (key) byName.set(key, byName.has(key) ? null : person);
+            }
+
+            const buyers = new Map();
+            for (const {order, net} of sales) {
+                if (forCustomer && order.buyerType === 'reseller') continue;
+                const id = String((forCustomer ? order.customerId : order.resellerId || order.resellerID) || '').trim();
+                const recordedName = forCustomer ? getFinancialCustomerName(order) : getSavedOrderResellerName(order);
+                const recordedKey = normalizeFinanceParty(recordedName);
+                const person = id ? byId.get(id) : byName.get(recordedKey);
+                const name = String(person?.name || recordedName || '').trim();
+                if (!name || name === '-') continue;
+                const buyerId = id || person?.id;
+                const key = buyerId ? 'id:' + buyerId : 'name:' + recordedKey;
+                if (!buyers.has(key)) buyers.set(key, {name, count: 0, net: 0});
+                const row = buyers.get(key);
+                row.count++;
+                row.net += net;
+            }
+            return [...buyers.values()].sort((a, b) => b.net - a.net || b.count - a.count || a.name.localeCompare(b.name,'id-ID'));
+        }
+
+        function getFinancialSalesTrend(report) {
+            const months = new Intl.DateTimeFormat('id-ID', {month:'long', year:'numeric', timeZone:'UTC'});
+            const dates = report.orderSales.map(({order}) => String(order.date || '').slice(0,10))
+                .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date))).sort();
+            const first = Date.parse(report.start || dates[0]);
+            const last = Date.parse(report.end || dates.at(-1));
+            const daily = Number.isFinite(first) && Number.isFinite(last) && (last - first) / 86400000 < 31;
+            const periods = new Map();
+            for (const entry of report.orderSales) {
+                const date = String(entry.order.date || '').slice(0,10);
+                const valid = /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date));
+                const key = valid ? date.slice(0, daily ? 10 : 7) : '';
+                if (!periods.has(key)) {
+                    const name = !valid ? 'Tanggal belum tercatat' : daily ? formatDateID(date) : months.format(new Date(date + 'T00:00:00Z'));
+                    periods.set(key, {name, count: 0, net: 0});
+                }
+                const period = periods.get(key);
+                period.count++;
+                period.net += entry.net;
+            }
+            return [...periods].sort(([a],[b]) => a.localeCompare(b)).map(([, row]) => row);
+        }
+
+        function getFinancialAnalysis(kind, report) {
+            let rows, summary;
+            if (kind === 'trend') {
+                rows = getFinancialSalesTrend(report);
+                const peak = rows.reduce((best, row) => !best || row.net > best.net ? row : best, null);
+                summary = [['Penjualan Bersih', formatRupiah(report.netSales)], ['Periode Penjualan Tertinggi', peak ? peak.name : '—']];
+            } else if (kind === 'product') {
+                rows = report.productSales.filter(row => row.qty > 0)
+                    .map(row => ({name: row.name, count: row.qty, net: row.revenue - row.discount}))
+                    .sort((a,b) => b.count - a.count || b.net - a.net || a.name.localeCompare(b.name,'id-ID'));
+                summary = [['Produk Terlaris', rows[0]?.name || '—'],
+                    ['Total Unit Terjual', financeQuantity.format(rows.reduce((total, row) => total + row.count, 0))]];
+            } else {
+                rows = financialBuyerRanking(report.orderSales, kind);
+                const reseller = kind === 'reseller';
+                summary = [[reseller ? 'Reseller Teratas' : 'Pelanggan Teratas', rows[0]?.name || '—'],
+                    [reseller ? 'Reseller dengan 2 Nota atau Lebih' : 'Pelanggan dengan 2 Nota atau Lebih',
+                        financeQuantity.format(rows.filter(row => row.count >= 2).length)]];
+            }
+            return { ...FINANCE_ANALYSIS[kind], rows, summary, trend: kind === 'trend' };
+        }
+
+        function renderFinancialAnalysisTable(view, forPrint = false) {
+            const peak = view.trend && !forPrint ? view.rows.reduce((max, row) => Math.max(max, row.net), 0) : 0;
+            const columns = view.trend ? [49, 17, 34] : [15, 40, 17, 28];
+            const body = view.rows.map((row, index) => `<tr>
+                ${view.trend ? '' : `<td>${index + 1}</td>`}
+                <td>${escapeHTML(row.name)}${peak ? `<progress class="finance-trend-meter" max="${peak}" value="${row.net}" aria-hidden="true"></progress>` : ''}</td>
+                <td>${financeQuantity.format(row.count)}</td>
+                <td>${formatRupiah(row.net)}</td></tr>`).join('') ||
+                `<tr><td colspan="${view.columns.length}">Belum ada data pada periode dan filter terpilih.</td></tr>`;
+            return `<table class="financial-report-table finance-analysis-table" data-print-table="${escapeHTML(view.title)}">
+                <caption class="print-table-caption">${escapeHTML(view.title)}</caption>
+                <colgroup>${columns.map(width => `<col style="width:${width}%">`).join('')}</colgroup>
+                <thead><tr>${view.columns.map(title => `<th scope="col">${escapeHTML(title)}</th>`).join('')}</tr></thead>
+                <tbody>${body}</tbody>
+            </table>`;
+        }
+
+        function updateFinancialWorkspace(report) {
+            const overview = financialWorkspace === 'overview';
+            document.getElementById('finance-overview-content').classList.toggle('hidden', !overview);
+            document.getElementById('finance-analysis-view').classList.toggle('hidden', overview);
+            document.getElementById('finance-print-label').textContent = overview ? 'Cetak Laporan' : 'Cetak Tampilan Ini';
+            if (overview) return;
+            const view = getFinancialAnalysis(financialWorkspace, report);
+            document.getElementById('finance-analysis-title').textContent = view.title;
+            document.getElementById('finance-analysis-note').textContent = view.note;
+            document.getElementById('finance-analysis-data').innerHTML = `
+                <dl class="finance-metrics">${view.summary.map(([label, value], index) =>
+                    `<div class="finance-metric"${index === 0 ? ' data-tone="net"' : ''}>
+                        <dt>${escapeHTML(label)}</dt><dd>${escapeHTML(value)}</dd>
+                     </div>`).join('')}</dl>
+                <div class="finance-analysis-tables overflow-x-auto" role="region" aria-labelledby="finance-analysis-title" tabindex="0">
+                    ${renderFinancialAnalysisTable(view)}
+                </div>`;
+        }
+
+        function selectFinancialWorkspace(kind) {
+            if (kind !== 'overview' && !Object.hasOwn(FINANCE_ANALYSIS, kind)) return;
+            financialWorkspace = kind;
+            setSubmenuSelection('finance-workspace-view', kind);
+            updateFinancialWorkspace(kind === 'overview' ? null : getFinancialPeriodData());
+        }
+
+        function printFinancialWorkspace() {
+            if (financialWorkspace === 'overview') return printFinancialReport();
+            const report = getFinancialPeriodData();
+            const view = getFinancialAnalysis(financialWorkspace, report);
+            if (!view.rows.length) return showToast('Belum ada data untuk filter ini.', 'info');
+            const company = appState.company || {};
+            const customer = document.getElementById('finance-customer-filter').selectedOptions[0]?.textContent || 'Semua pelanggan';
+            const reseller = document.getElementById('finance-reseller-filter').selectedOptions[0]?.textContent || 'Semua reseller';
+            const date = new Date().toLocaleString('id-ID', {timeZone:'Asia/Jakarta', day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'});
+            const docType = view.title.toLocaleUpperCase('id-ID');
+            const docNo = createPrintDocumentNumber('ANP', JSON.stringify([financialWorkspace, report.start, report.end, customer, reseller, view.rows]));
+            const qrId = 'finance-analysis-director-qrcode';
+            const html = `<section class="financial-report-document bg-white text-slate-900" data-default-orientation="portrait">
+                ${renderStandardDocumentHeader(company, docType, docNo, date, {headerClass:'financial-report-header'})}
+                <div class="financial-report-period">
+                    <b>Periode</b> ${escapeHTML(formatFinancialPeriod(report))}<br>
+                    <b>Pelanggan</b> ${escapeHTML(customer)} · <b>Reseller</b> ${escapeHTML(reseller)}
+                </div>
+                <p class="financial-report-note">${escapeHTML(view.note)}</p>
+                ${renderFinancialAnalysisTable(view, true)}
+                ${renderStandardDocumentSignature(company, qrId, {signatureClass:'financial-report-signature'})}
+            </section>`;
+            openFinancePrintPreview(html, 'Pratinjau ' + view.title, docNo, docType, qrId);
         }
 
         function renderFinancialProductTable(report) {
@@ -7293,6 +7509,7 @@ function createShippingLabelPdf(output) {
                 element.toggleAttribute('data-negative', value < 0);
             });
             document.getElementById('finance-report-period').textContent = `Periode ${formatFinancialPeriod(d)} · ${d.orders.length} nota`;
+            updateFinancialWorkspace(d);
             document.getElementById('finance-payment-note').textContent = getFinancePaymentNote(d);
             document.getElementById('finance-inventory-date').textContent = formatInventoryDate(inventory);
             document.getElementById('finance-product-detail').innerHTML = renderFinancialProductTable(d);
