@@ -6,7 +6,7 @@
     <title>JV FOOD CENTER - Sistem Manajemen Penjualan, Stok & Nota</title>
     <meta name="description" content="Penjualan, stok, nota, dan pengiriman JV Food Center.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="jv-release" content="resi-thermal-packing">
+    <meta name="jv-release" content="resi-thermal-ringkas">
     <script>
 function isPublicSupabaseKey(value) {
     if (/^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(value)) return true;
@@ -1153,6 +1153,7 @@ body.print-shipping-recap #print-area .shipping-recap-sign #shipping-recap-direc
 .shipping-history-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem; }
 .shipping-history-header-title { flex:1 1 11rem; min-width:0; }
 .shipping-history-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; min-width:0; }
+.shipping-history-actions button:disabled { opacity:.6; cursor:not-allowed; }
 .shipping-items-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9em; line-height: 1.3; }
 .shipping-items-table :is(th, td) { padding: .9mm .65mm; border-bottom: 1px dotted #94a3b8; overflow-wrap: anywhere; }
 .shipping-items-table th { font-weight: 750; }
@@ -1885,9 +1886,9 @@ License: bitstream-vera
 .shipping-output-workspace { position:absolute; left:-20000px; top:0; width:100mm; pointer-events:none; }
 .shipping-output-sheet.shipping-paper { margin:0; height:150mm; overflow:hidden; }
 .shipping-output-sheet.shipping-paper > :not(.st-items) { flex-shrink:0; }
-.shipping-output-sheet.shipping-paper .st-items { flex:1 0 auto; overflow:visible; }
+.shipping-output-sheet.shipping-paper .st-items { flex:0 0 auto; overflow:visible; }
 .shipping-items-overflow { margin:.9mm 0 0; font-size:9px; line-height:1.3; }
-.shipping-output-sheet.shipping-paper .st-bottom { margin-top:auto; }
+.shipping-output-sheet.shipping-paper .st-bottom { margin-top:1.5mm; }
 .shipping-preview-pages { width:100%; min-width:0; align-self:flex-start; }
 .shipping-preview-pages > .shipping-preview-page { display:block; width:min(100%,100mm); height:auto; margin:0 auto; background:white; box-shadow:0 1px 3px #1112; }
 .shipping-preview-pages > .shipping-preview-page + .shipping-preview-page { margin-top:.8rem; }
@@ -1959,19 +1960,21 @@ License: bitstream-vera
 <style>
 /* Tata letak resi thermal 100 × 150 mm untuk pratinjau, cetak, dan PDF. */
 .shipping-output-sheet.shipping-paper {
-    padding: 5mm;
+    padding: 3mm;
     color: #000;
-    font: 12px/1.34 Arial, sans-serif;
+    font: 12px/1.22 Arial, sans-serif;
 }
 .shipping-output-sheet .st-head {
     min-height: 0;
-    padding-bottom: 1.7mm;
+    gap: 2mm;
+    padding-bottom: 1.4mm;
     border-bottom: 1px solid #000;
 }
-.shipping-output-sheet .st-brand { font-size: 10px; }
-.shipping-output-sheet .st-company { font-size: 15px; }
+.shipping-output-sheet .st-logo { width: 12.5mm; height: 12.5mm; flex-basis: 12.5mm; }
+.shipping-output-sheet .st-brand { font-size: 10px; line-height: 1.2; }
+.shipping-output-sheet .st-company { font-size: 15px; margin-bottom: .5mm; }
 .shipping-output-sheet .st-tag {
-    margin: 1.7mm 0 1mm;
+    margin: 1.2mm 0 .4mm;
     font-size: 10px;
     line-height: 1.2;
     letter-spacing: 0.055em;
@@ -1982,18 +1985,18 @@ License: bitstream-vera
 }
 .shipping-output-sheet .st-barcode {
     max-width: 73mm;
-    height: 14mm;
-    margin: 1.6mm auto 0;
+    height: 11.5mm;
+    margin: 1.5mm auto 0;
 }
 .shipping-output-sheet .st-date {
-    margin-top: 1.9mm;
+    margin-top: 1mm;
     font-size: 11px;
 }
 .shipping-output-sheet .st-rule {
     box-sizing: content-box;
     height: 0;
     border-top: 1px solid #000;
-    margin: 2.3mm 0;
+    margin: 1.65mm 0;
 }
 .shipping-output-sheet .st-recipient { font-size: 17px; }
 .shipping-output-sheet .st-parties {
@@ -2008,27 +2011,21 @@ License: bitstream-vera
     font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.045em;
-    margin-bottom: 1mm;
+    margin-bottom: .5mm;
 }
 .shipping-output-sheet .st-address {
-    margin-top: 1.5mm;
+    margin-top: .75mm;
     font-size: 13px;
-    line-height: 1.36;
+    line-height: 1.25;
     font-weight: 700;
 }
-.shipping-output-sheet:not(:has(.st-items)) .st-recipient { font-size: 19px; }
-.shipping-output-sheet:not(:has(.st-items)) .st-address {
-    font-size: 15px;
-    margin-top: 2mm;
-}
-.shipping-output-sheet:not(:has(.st-items)) .st-address + .st-rule { display: none; }
 .shipping-output-sheet .shipping-items-table { font-size: 11px; }
 .shipping-output-sheet .shipping-items-table :is(th, td) {
-    padding: 0.65mm 0;
+    padding: .55mm 0;
     border-bottom: 0;
 }
 .shipping-output-sheet .st-bottom {
-    padding: 2mm 0 0;
+    padding: 1mm 0 0;
     border-top: 1px solid #000;
 }
 .shipping-output-sheet .st-bottom-copy { font-size: 10px; }
@@ -2036,19 +2033,20 @@ License: bitstream-vera
     font-size: 9px;
     margin-bottom: 0.3mm;
 }
-.shipping-output-sheet .st-bottom-copy .st-footer { font-size: 9px; }
+.shipping-output-sheet .st-bottom-copy .st-note-line { margin-bottom: .7mm; }
+.shipping-output-sheet .st-bottom-copy .st-footer { font-size: 9px; margin-top: .7mm; }
 .shipping-output-sheet .st-qr {
-    width: 22mm !important;
-    height: 22mm !important;
-    min-width: 22mm !important;
-    min-height: 22mm !important;
-    max-width: 22mm !important;
-    max-height: 22mm !important;
-    flex-basis: 22mm !important;
+    width: 20mm !important;
+    height: 20mm !important;
+    min-width: 20mm !important;
+    min-height: 20mm !important;
+    max-width: 20mm !important;
+    max-height: 20mm !important;
+    flex-basis: 20mm !important;
 }
 .shipping-output-sheet .st-qr img {
-    left: 2mm !important;
-    top: 2mm !important;
+    left: 1mm !important;
+    top: 1mm !important;
     width: 18mm !important;
     height: 18mm !important;
     min-width: 18mm !important;
@@ -2057,7 +2055,7 @@ License: bitstream-vera
     max-height: 18mm !important;
 }
 
-.shipping-output-sheet .shipping-items-overflow { padding-bottom: .7mm; }
+.shipping-output-sheet .shipping-items-overflow { padding-bottom: .4mm; }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
@@ -2763,11 +2761,12 @@ License: bitstream-vera
                                 <div class="shipping-history-header-title">
                                     <h2 class="font-bold text-slate-800">Riwayat Resi Pengiriman</h2>
                                     <p class="text-xs text-slate-500">Pilih resi untuk pratinjau atau cetak ulang.</p>
+                                    <output id="shipping-selected-count" aria-live="polite" class="inline-block mt-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold">0 resi dipilih</output>
                                 </div>
                                 <div class="shipping-history-actions">
                                     <button type="button" onclick="toggleAllShippingSelections(true)" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold">Pilih Semua</button>
                                     <button type="button" onclick="toggleAllShippingSelections(false)" aria-label="Kosongkan pilihan resi" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold">Kosongkan</button>
-                                    <button type="button" onclick="printSelectedShippingReceipts()" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-print shrink-0" aria-hidden="true"></i><span>Pratinjau Resi Terpilih</span></button>
+                                    <button type="button" id="shipping-print-selected" onclick="printSelectedShippingReceipts()" disabled class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-print shrink-0" aria-hidden="true"></i><span>Pratinjau Resi Terpilih</span></button>
                                 </div>
                                 <span id="shipping-count" class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">0 Resi</span>
                             </div>
@@ -4742,10 +4741,18 @@ function shippingSheetFits(sheet) {
     return sheet.lastElementChild.getBoundingClientRect().bottom <= bottom + .5;
 }
 
-function makeShippingSheet(workspace, source) {
+function makeShippingSheet(workspace, source, logoSrc) {
     const sheet = document.createElement('section');
     sheet.className = 'shipping-paper shipping-output-sheet';
     sheet.append(...Array.from(source.children, child => child.cloneNode(true)));
+    const logo = sheet.querySelector('.st-logo');
+    if (logo && logoSrc) {
+        const thermalLogo = new Image();
+        thermalLogo.className = logo.className;
+        thermalLogo.alt = logo.alt;
+        thermalLogo.src = logoSrc;
+        logo.replaceWith(thermalLogo);
+    } else logo?.remove();
     workspace.append(sheet);
     const layout = { sheet, hiddenItemCount: 0, notesShortened: false };
     if (shippingSheetFits(sheet)) return layout;
@@ -4826,6 +4833,133 @@ function getShippingRenderer() {
     return window.html2canvas;
 }
 
+function shippingLogoThreshold(histogram, count, totalLuma) {
+    let darkCount = 0;
+    let darkLuma = 0;
+    let bestScore = 0;
+    let threshold = 245;
+    for (let value = 0; value < 255; value++) {
+        darkCount += histogram[value];
+        darkLuma += value * histogram[value];
+        const lightCount = count - darkCount;
+        if (!darkCount || !lightCount) continue;
+        const difference = darkLuma / darkCount - (totalLuma - darkLuma) / lightCount;
+        const score = darkCount * lightCount * difference ** 2;
+        if (score > bestScore) {
+            bestScore = score;
+            threshold = value;
+        }
+    }
+    return { threshold, hasContrast: bestScore > 0 };
+}
+
+function maskShippingLogoMargin(pixels, width, height) {
+    // Distinguish white padding around an opaque dark logo from white artwork inside it.
+    const mask = new Uint8Array(width * height);
+    const queue = [];
+    const visit = (x, y) => {
+        const index = y * width + x;
+        const offset = 4 * index;
+        if (mask[index]) return;
+        if (pixels[offset + 3] >= 128 && Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]) < 238) return;
+        mask[index] = 1;
+        queue.push(index);
+    };
+    for (let x = 0; x < width; x++) { visit(x, 0); visit(x, height - 1); }
+    for (let y = 0; y < height; y++) { visit(0, y); visit(width - 1, y); }
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+        const x = queue[cursor] % width;
+        const y = Math.floor(queue[cursor] / width);
+        if (x > 0) visit(x - 1, y);
+        if (x + 1 < width) visit(x + 1, y);
+        if (y > 0) visit(x, y - 1);
+        if (y + 1 < height) visit(x, y + 1);
+    }
+    return mask;
+}
+
+async function renderShippingThermalLogo(src) {
+    const image = new Image();
+    if (/^https?:/i.test(src)) image.crossOrigin = 'anonymous';
+    const loaded = new Promise(resolve => {
+        const finish = result => {
+            clearTimeout(timer);
+            image.onload = image.onerror = null;
+            resolve(result);
+        };
+        const timer = setTimeout(() => finish(false), 2500);
+        image.onload = () => finish(true);
+        image.onerror = () => finish(false);
+    });
+    image.src = src;
+    if (!await loaded || !image.naturalWidth || !image.naturalHeight) return '';
+
+    try {
+        const canvas = document.createElement('canvas');
+        const scale = 160 / Math.max(image.naturalWidth, image.naturalHeight);
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const raster = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const pixels = raster.data;
+        const count = pixels.length / 4;
+        const luminance = new Uint8Array(count);
+        const histogram = new Uint32Array(256);
+        const innerHistogram = new Uint32Array(256);
+        const margin = maskShippingLogoMargin(pixels, canvas.width, canvas.height);
+        let opaque = 0;
+        let totalLuma = 0;
+        let innerCount = 0;
+        let innerLuma = 0;
+        for (let index = 0; index < count; index++) {
+            const offset = index * 4;
+            if (pixels[offset + 3] < 128) continue;
+            const value = Math.round(.2126 * pixels[offset] + .7152 * pixels[offset + 1] + .0722 * pixels[offset + 2]);
+            luminance[index] = value;
+            histogram[value]++;
+            opaque++;
+            totalLuma += value;
+            if (!margin[index]) {
+                innerHistogram[value]++;
+                innerCount++;
+                innerLuma += value;
+            }
+        }
+
+        const inner = shippingLogoThreshold(innerHistogram, innerCount, innerLuma);
+        const darkCount = innerHistogram.slice(0, Math.min(inner.threshold, 115) + 1).reduce((sum, value) => sum + value, 0);
+        const invert = inner.hasContrast && darkCount > .38 * count && darkCount >= .62 * innerCount;
+        const normal = shippingLogoThreshold(histogram, opaque, totalLuma);
+        let backgroundLuma = 0;
+        if (invert) {
+            for (let value = 1; value <= Math.min(inner.threshold, 115); value++) {
+                if (innerHistogram[value] > innerHistogram[backgroundLuma]) backgroundLuma = value;
+            }
+        }
+        // A large dark fill can hide midtone lettering if we use the global threshold alone.
+        const thermalCutoff = invert ? Math.min(inner.threshold, backgroundLuma + 19) : normal.threshold;
+        let inkCount = 0;
+        for (let index = 0; index < count; index++) {
+            const offset = index * 4;
+            const ink = pixels[offset + 3] >= 128 && (
+                !normal.hasContrast ? opaque < .98 * count :
+                invert ? luminance[index] > thermalCutoff && !margin[index] :
+                luminance[index] <= thermalCutoff
+            );
+            if (ink) inkCount++;
+            pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = ink ? 0 : 255;
+            pixels[offset + 3] = 255;
+        }
+        if (!inkCount || inkCount >= .94 * count) return '';
+        ctx.putImageData(raster, 0, 0);
+        return canvas.toDataURL('image/png');
+    } catch (_) {
+        return '';
+    }
+}
+
 async function prepareShippingOutput(area, isCurrent) {
     const source = area.classList.contains('shipping-paper') ? [area] : [...area.querySelectorAll('.shipping-bulk-label .shipping-paper')];
     if (!source.length) throw new Error('Resi belum tersedia.');
@@ -4835,12 +4969,18 @@ async function prepareShippingOutput(area, isCurrent) {
     workspace.setAttribute('aria-hidden','true');
     document.body.append(workspace);
     const pages = [];
+    const logos = new Map();
     try {
         const render = getShippingRenderer();
         for (const label of source) {
             if (!isCurrent()) return null;
             const number = label.querySelector('.st-number')?.textContent.trim();
-            const { sheet, hiddenItemCount, notesShortened } = makeShippingSheet(workspace, label);
+            const originalLogo = label.querySelector('.st-logo')?.getAttribute('src');
+            if (originalLogo && !logos.has(originalLogo)) logos.set(originalLogo, await renderShippingThermalLogo(originalLogo));
+            if (!isCurrent()) return null;
+            const { sheet, hiddenItemCount, notesShortened } = makeShippingSheet(workspace, label, logos.get(originalLogo));
+            const thermalLogo = sheet.querySelector('.st-logo');
+            if (thermalLogo) await thermalLogo.decode().catch(() => thermalLogo.remove());
             const canvas = await render(sheet, { scale:3, backgroundColor:'#fff', useCORS:true, logging:false, imageTimeout:2500 });
             const src = canvas.toDataURL('image/png');
             canvas.width = canvas.height = 0;
@@ -6427,37 +6567,58 @@ function createShippingLabelPdf(output) {
             modal.classList.add('flex');
         }
 
+        let preparingBulkShipping = false;
+        function getSelectedShippingNumbers() {
+            return Array.from(document.querySelectorAll('#shipping-history .shipping-bulk-check:checked'), box => box.value);
+        }
+
+        function updateShippingSelection() {
+            const count = getSelectedShippingNumbers().length;
+            document.getElementById('shipping-selected-count').textContent = `${count} resi dipilih`;
+            document.getElementById('shipping-print-selected').disabled = !count || preparingBulkShipping;
+        }
+
+        document.getElementById('shipping-history').addEventListener('change', event => {
+            if (event.target.matches('.shipping-bulk-check')) updateShippingSelection();
+        });
+
         function renderShippingHistory() {
             const box = document.getElementById('shipping-history');
+            const selected = new Set(getSelectedShippingNumbers());
             const list = appState.shippingReceipts || [];
             document.getElementById('shipping-count').textContent = `${list.length} Resi`;
-            if (!list.length) { box.innerHTML = '<div class="text-center py-10 text-slate-400 text-xs">Belum ada resi pengiriman.</div>'; return; }
+            if (!list.length) {
+                box.innerHTML = '<div class="text-center py-10 text-slate-400 text-xs">Belum ada resi pengiriman.</div>';
+                updateShippingSelection();
+                return;
+            }
             const courierOptions = (appState.couriers||[]).filter(c=>c.active!==false);
             box.innerHTML = list.map(r => {
                 const pickup = ['pickup','self_pickup','self-pickup','ambil_sendiri','diambil_sendiri'].includes(String(r.deliveryMethod||'delivery').toLowerCase());
                 const courierSelect = !pickup ? `<div class="flex flex-col sm:flex-row sm:items-center gap-2 text-xs"><label class="m-0 text-slate-500">Kurir:</label><select aria-label="Kurir resi ${escapeHTML(r.number)}" onchange="assignCourierToReceipt('${escapeJS(r.number)}',this.value)" class="min-w-0 flex-1 px-2 py-2 rounded-lg border border-slate-200 bg-white"><option value="">-- Pilih kurir --</option>${courierOptions.map(c=>`<option value="${escapeHTML(c.id)}" ${String(c.id)===String(r.courierId)?'selected':''}>${escapeHTML(c.name)} · ${escapeHTML(c.service||'Kurir')}</option>`).join('')}</select></div>` : '';
                 const courierInfo = pickup ? 'Diambil sendiri oleh pelanggan' : (r.courierName ? `${r.courierName} · ${r.courierService||'Kurir'} · ${r.courierPhone||'Kontak belum ada'}` : 'Kurir belum ditentukan');
                 return `<div class="border border-slate-200 rounded-xl p-3 space-y-2">
-                    <div class="flex justify-between gap-2"><label class="flex items-center gap-2 text-xs"><input type="checkbox" class="shipping-bulk-check" value="${escapeHTML(r.number)}" aria-label="Pilih resi ${escapeHTML(r.number)}"><strong class="font-mono text-xs text-brand-700">${escapeHTML(r.number)}</strong></label><span class="text-[11px] text-slate-500">${formatDateID((r.createdAt||'').slice(0,10))}</span></div>
+                    <div class="flex justify-between gap-2"><label class="flex items-center gap-2 text-xs"><input type="checkbox" class="shipping-bulk-check" value="${escapeHTML(r.number)}" aria-label="Pilih resi ${escapeHTML(r.number)}" ${selected.has(String(r.number)) ? 'checked' : ''}><strong class="font-mono text-xs text-brand-700">${escapeHTML(r.number)}</strong></label><span class="text-[11px] text-slate-500">${formatDateID((r.createdAt||'').slice(0,10))}</span></div>
                     <div class="text-xs"><strong>${escapeHTML(r.recipient||'-')}</strong><div class="text-slate-500">${escapeHTML(r.orderId)} · ${escapeHTML(r.phone||'-')}</div>${r.address?`<div class="text-slate-500">${escapeHTML(r.address)}</div>`:''}<div class="mt-1 text-slate-600">${escapeHTML(courierInfo)}</div><div class="mt-1 font-semibold text-indigo-700">${SHIPPING_STATUS_LABELS[r.deliveryStatus] || 'Resi Dibuat'}</div></div>
                     ${courierSelect}
                     <div class="flex flex-wrap justify-end gap-2"><button type="button" onclick="editShippingReceipt('${escapeJS(r.number)}')" class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-bold"><i class="fa-solid fa-pen mr-1"></i>Edit</button><button type="button" onclick="deleteShippingReceipt('${escapeJS(r.number)}')" class="px-3 py-2 rounded-lg border border-red-200 text-red-700 text-xs font-bold"><i class="fa-solid fa-trash mr-1"></i>Hapus Resi</button><button type="button" onclick="copyPublicTrackingLink('${escapeJS(r.number)}')" class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-bold"><i class="fa-solid fa-link mr-1"></i>Salin Link</button><button type="button" onclick="openShippingPrint('${escapeJS(r.number)}')" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Cetak Ulang</button></div>
                 </div>`;
             }).join('');
+            updateShippingSelection();
         }
 
         function toggleAllShippingSelections(checked) {
-            document.querySelectorAll('.shipping-bulk-check').forEach(el => {
+            document.querySelectorAll('#shipping-history .shipping-bulk-check').forEach(el => {
                 if (!checked || !el.closest('[hidden]')) el.checked = Boolean(checked);
             });
+            updateShippingSelection();
         }
-
-        let preparingBulkShipping = false;
         async function printSelectedShippingReceipts() {
             if (preparingBulkShipping) return;
-            const numbers = [...document.querySelectorAll('.shipping-bulk-check:checked')].map(box => box.value);
+            const numbers = getSelectedShippingNumbers();
             if (!numbers.length) return showToast('Pilih minimal satu resi untuk dicetak.', 'warning');
             preparingBulkShipping = true;
+            updateShippingSelection();
             try {
                 const fresh = await refreshLatestCloudBeforePrint();
                 if (!fresh) {
@@ -6483,6 +6644,7 @@ function createShippingLabelPdf(output) {
                 await openShippingPreview(numbers.length + ' Resi Terpilih');
             } finally {
                 preparingBulkShipping = false;
+                updateShippingSelection();
             }
         }
 
@@ -6720,17 +6882,6 @@ function createShippingLabelPdf(output) {
             } else {
                 barcode.outerHTML = '<div class="st-barcode-fallback">Barcode tidak tersedia</div>';
             }
-
-            // Pastikan logo benar-benar selesai dimuat sebelum preview/cetak.
-            const logoImg = area.querySelector('.st-logo');
-            if (logoImg && !logoImg.complete && !options.noWait) {
-                await new Promise(resolve => {
-                    logoImg.addEventListener('load', resolve, {once:true});
-                    logoImg.addEventListener('error', resolve, {once:true});
-                    setTimeout(resolve, 2500);
-                });
-            }
-            if (logoImg && logoImg.complete && logoImg.naturalWidth === 0) logoImg.remove();
 
             if (!options.area) await openShippingPreview('Pratinjau Resi Thermal 100 × 150 mm');
             return true;
